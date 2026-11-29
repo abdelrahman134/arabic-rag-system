@@ -44,13 +44,13 @@ logs:  ## Follow service logs
 	docker compose logs -f --tail=100
 
 corpus:  ## Generate the synthetic evaluation corpus (deterministic for a given SEED)
-	$(PY) -m eval.generate_corpus --out $(CORPUS_DIR) --seed $(SEED)
+	PYTHONPATH=backend:. $(PY) -m eval.generate_corpus --out $(CORPUS_DIR) --seed $(SEED) --force
 
 verify-corpus:  ## Re-extract every generated file and check each fact is where the manifest says
-	$(PY) -m eval.generate_corpus.verify --corpus $(CORPUS_DIR)
+	PYTHONPATH=backend:. $(PY) -m eval.generate_corpus.verify --corpus $(CORPUS_DIR)
 
 dataset:  ## Build eval/datasets/synthetic_v1.jsonl from question sources + corpus manifest
-	$(PY) -m eval.datasets.build --corpus $(CORPUS_DIR)
+	PYTHONPATH=backend:. $(PY) -m eval.datasets.build --corpus $(CORPUS_DIR)
 
 validate-dataset:  ## Validate the test set against its schema and the corpus manifest
-	$(PY) -m eval.datasets.validate --corpus $(CORPUS_DIR)
+	PYTHONPATH=backend:. $(PY) -m eval.datasets.validate --corpus $(CORPUS_DIR)
