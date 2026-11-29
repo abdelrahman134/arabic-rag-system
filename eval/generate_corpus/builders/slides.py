@@ -134,6 +134,7 @@ def build_strategy(c: Corpus) -> None:
         ],
     )
     c.place(e, "strat.revenue_target", "210 مليون ريال", slide=3, part="table")
+    c.place(e, "strat.incident_target", "معدل الحوادث المسجلة أقل من 10", slide=3, part="table")
 
     s = _bullets(
         prs,
@@ -252,6 +253,7 @@ def build_projects_status(c: Corpus) -> None:
         ],
     )
     c.place(e, "pst.p101", "65%", slide=2, part="table")
+    c.place(e, "pst.p104_progress", "استبدال المضخات الرئيسية 30% متأخر", slide=2, part="table")
     _bullets(
         prs,
         "المخاطر والتحديات",

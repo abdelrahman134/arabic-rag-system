@@ -94,3 +94,45 @@ Status: **accepted** unless noted.
   non-ASCII text unescaped. Human-readable mode is available via `LOG_JSON=false`.
 - **Why:** no extra dependency; logs are easy to search and to ship to an audit store.
 - **Alternatives:** structlog, loguru (nice, but not needed).
+
+## D-007 — Evaluation schema lives in the backend (Phase 1)
+
+- **What:** `backend/app/evaluation/dataset.py` defines one test-set row (`EvalQuestion`,
+  `SourceRef`), the cross-row rules, and JSONL I/O. `eval/` scripts import it.
+- **Why:** the admin Evaluation page (Phase 5) must accept the client's own questions in
+  exactly the same format, so the schema is part of the shipped application.
+- **Alternatives:** a separate `eval` package (would duplicate the schema); plain JSON
+  Schema only (loses the cross-field rules).
+
+## D-008 — Question language detection counts words, not letters (Phase 1)
+
+- **What:** `app/core/language.py` takes the majority of **words** by script, with the
+  letter count as tie-breaker. Inputs with fewer than 3 letters ("ok", "لا", "2026") reuse
+  the previous message's language.
+- **Why:** the spec says "count Arabic vs. Latin letters". That misclassifies common Arabic
+  questions with English names. Example: `ما موعد إطلاق Project Falcon؟` has 13 Latin vs
+  11 Arabic letters, but 4 Arabic vs 2 Latin words. **Deviation from the spec; owner
+  review requested.**
+- **Alternatives:** a language-ID model (fastText/CLD3): heavier, and unreliable on short
+  mixed queries.
+
+## D-009 — Synthetic corpus: manifest-driven, verified ground truth (Phase 1)
+
+- **What:**
+  - Builders record where every fact is written (`manifest.json`).
+  - Expected sources in the test set are resolved from the manifest.
+  - Table answers are computed from seeded data.
+  - `verify.py` re-extracts each file with independent readers and checks every placement.
+  - The dataset build rejects any must-contain value not found in its cited source.
+- **Why:** hand-typed page numbers and hand-computed sums are the most likely source of
+  wrong "expected answers", and a wrong ground truth silently corrupts every accuracy
+  number that follows.
+- **Alternatives:** hand-written JSONL (error-prone); LLM-generated questions (not
+  verifiable, and would need remote models).
+
+## D-010 — Arabic in rendered images uses Amiri (Phase 1, dev-only)
+
+- **What:** the corpus generator renders Arabic text in images with Amiri (OFL). Word,
+  PowerPoint and PDF documents use Noto Naskh Arabic + Noto Sans.
+- **Why:** Noto Naskh Arabic has no Latin letters or symbols (`% - / ×`). A single-font
+  image renderer would show empty boxes for mixed lines such as "15%" or "2026-02-11".

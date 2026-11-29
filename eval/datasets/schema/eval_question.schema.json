@@ -1,0 +1,270 @@
+{
+  "$defs": {
+    "Category": {
+      "description": "What a question tests. Reports break metrics down by category.",
+      "enum": [
+        "fact",
+        "table_fact",
+        "table_calc",
+        "ocr_image",
+        "cross_lingual",
+        "compare",
+        "summary",
+        "follow_up",
+        "version",
+        "permission",
+        "unanswerable",
+        "metadata",
+        "chitchat"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "Route": {
+      "description": "Query-router routes (CLAUDE.md §7).",
+      "enum": [
+        "fact",
+        "summary",
+        "compare",
+        "table_calc",
+        "metadata",
+        "chitchat"
+      ],
+      "title": "Route",
+      "type": "string"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "description": "A location inside a document.\n\nExactly one locator kind may be set, or none (= the whole document):\n``page`` (PDF), ``slide`` (PowerPoint), ``sheet`` (Excel/CSV), ``section`` (Word,\nMarkdown, HTML: heading path joined with \" > \"), or ``line_start``/``line_end``\n(plain text and logs, 1-based, inclusive).",
+      "properties": {
+        "file": {
+          "description": "Path relative to the corpus root, '/'-separated",
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "slide": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slide"
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "line_start": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line Start"
+        },
+        "line_end": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line End"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One evaluation question with its expected answer and sources.",
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "category": {
+      "$ref": "#/$defs/Category"
+    },
+    "language": {
+      "description": "Language of the question = answer",
+      "enum": [
+        "ar",
+        "en"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "question": {
+      "minLength": 2,
+      "title": "Question",
+      "type": "string"
+    },
+    "expected_answer": {
+      "description": "Reference answer in the question's language (for correctness judging)",
+      "title": "Expected Answer",
+      "type": "string"
+    },
+    "answer_must_contain": {
+      "description": "Exact values (numbers, names, codes) the answer must contain. Compared after digit/diacritic normalisation; 'a|b' lists acceptable alternatives.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Answer Must Contain",
+      "type": "array"
+    },
+    "expected_sources": {
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      },
+      "title": "Expected Sources",
+      "type": "array"
+    },
+    "source_match": {
+      "default": "any",
+      "description": "'any': retrieving one listed source is a hit; 'all': every listed file must be retrieved (comparisons).",
+      "enum": [
+        "any",
+        "all"
+      ],
+      "title": "Source Match",
+      "type": "string"
+    },
+    "forbidden_sources": {
+      "description": "Files that must NOT be retrieved or cited (restricted, superseded).",
+      "items": {
+        "type": "string"
+      },
+      "title": "Forbidden Sources",
+      "type": "array"
+    },
+    "expect_not_found": {
+      "default": false,
+      "title": "Expect Not Found",
+      "type": "boolean"
+    },
+    "user_role": {
+      "default": "chat_user",
+      "minLength": 1,
+      "title": "User Role",
+      "type": "string"
+    },
+    "follow_up_of": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Follow Up Of"
+    },
+    "standalone_question": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Expected condensed form of a follow-up question",
+      "title": "Standalone Question"
+    },
+    "expected_route": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Route"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "id",
+    "category",
+    "language",
+    "question",
+    "expected_answer"
+  ],
+  "title": "EvalQuestion",
+  "type": "object",
+  "$id": "rag-eval-question-1.0"
+}

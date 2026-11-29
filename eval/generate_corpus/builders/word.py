@@ -91,6 +91,8 @@ def build_leave_policy(c: Corpus, version: int) -> None:
         rtl=True,
     )
     c.place(e, "leave.maternity", "10 أسابيع", section=sec, part="table")
+    c.place(e, "leave.marriage", "إجازة زواج 5 أيام", section=sec, part="table")
+    c.place(e, "leave.bereavement", "إجازة وفاة قريب 3 أيام", section=sec, part="table")
 
     if v2:
         sec = f"{LEAVE_ROOT} > العمل عن بعد"

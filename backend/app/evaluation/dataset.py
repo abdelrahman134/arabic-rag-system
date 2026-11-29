@@ -35,6 +35,7 @@ class Category(StrEnum):
     PERMISSION = "permission"  # restricted content; leak test
     UNANSWERABLE = "unanswerable"  # not in any accessible document
     METADATA = "metadata"  # about the documents themselves
+    CHITCHAT = "chitchat"  # greetings/thanks: short reply, no retrieval
 
 
 class Route(StrEnum):
@@ -120,7 +121,7 @@ class EvalQuestion(BaseModel):
     answer_must_contain: list[str] = Field(
         default_factory=list,
         description="Exact values (numbers, names, codes) the answer must contain. "
-        "Compared after digit normalisation.",
+        "Compared after digit/diacritic normalisation; 'a|b' lists acceptable alternatives.",
     )
     expected_sources: list[SourceRef] = Field(default_factory=list)
     source_match: Literal["any", "all"] = Field(
@@ -147,8 +148,14 @@ class EvalQuestion(BaseModel):
         if self.expect_not_found:
             if self.expected_sources or self.answer_must_contain:
                 raise ValueError("expect_not_found questions must have no expected sources/values")
-        elif not self.expected_sources and self.expected_route is not Route.CHITCHAT:
+        elif not self.expected_sources and self.category is not Category.CHITCHAT:
             raise ValueError("answerable questions need at least one expected source")
+        if self.category is Category.CHITCHAT and (
+            self.expected_sources
+            or self.expect_not_found
+            or self.expected_route is not Route.CHITCHAT
+        ):
+            raise ValueError("chitchat needs route 'chitchat', no sources, and not not-found")
         if (self.follow_up_of is None) != (self.standalone_question is None):
             raise ValueError("follow_up_of and standalone_question must be set together")
         if self.category is Category.FOLLOW_UP and self.follow_up_of is None:

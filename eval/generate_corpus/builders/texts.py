@@ -147,6 +147,13 @@ def build_all(c: Corpus) -> None:
     c.place(
         e, "md.badge", "مكتب الأمن في المبنى A، الطابق الأرضي", section=f"{root} > بطاقة الموظف"
     )
+    c.place(
+        e,
+        "txt.helpdesk",
+        "| IT helpdesk | 2020 |",
+        section=f"{root} > Useful contacts",
+        part="table",
+    )
 
     path = "text/backup_service.log"
     rng = random.Random(f"{c.seed}:log")

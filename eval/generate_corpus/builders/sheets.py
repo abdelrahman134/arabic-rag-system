@@ -101,7 +101,7 @@ def build_budget(c: Corpus) -> None:
     notes["A2"] = "Approved by the Finance Committee on 20 December 2025."
     wb.save(c.path(path))
     c.place(e, "tbl.budget", "الربع الأول", sheet="تفصيل الإدارات", part="table")
-    c.place(e, "tbl.budget", "إجمالي المخطط", sheet="ملخص", part="table")
+    c.place(e, "tbl.budget_summary", "إجمالي المخطط", sheet="ملخص", part="table")
 
 
 def build_staff(c: Corpus) -> None:
@@ -109,14 +109,14 @@ def build_staff(c: Corpus) -> None:
     path = "hr/staff_directory.xlsx"
     e = c.add(
         path,
-        title="دليل الموظفين",
+        title="دليل موظفي المقر الرئيسي",
         languages=["ar"],
         features=["single_table", "dates"],
         allowed_roles=PUBLIC,
     )
     wb = _wb()
     ws = wb.active
-    ws.title = "الموظفون"
+    ws.title = "موظفو المقر الرئيسي"
     ws.sheet_view.rightToLeft = True
     _head(ws, 1, ["الرقم الوظيفي", "الاسم", "الإدارة", "المرتبة", "المدينة", "تاريخ التعيين"])
     for i, emp in enumerate(c.data.employees, start=2):
@@ -127,7 +127,7 @@ def build_staff(c: Corpus) -> None:
         ws.cell(i, 5, emp.city)
         ws.cell(i, 6, emp.hire_date).number_format = "yyyy-mm-dd"
     wb.save(c.path(path))
-    c.place(e, "tbl.staff", "الرقم الوظيفي", sheet="الموظفون", part="table")
+    c.place(e, "tbl.staff", "الرقم الوظيفي", sheet="موظفو المقر الرئيسي", part="table")
 
 
 def _project_sheet(ws: Worksheet, year: int, projects: list[Project]) -> None:
@@ -175,8 +175,8 @@ def build_projects(c: Corpus) -> None:
     _project_sheet(ws, 2025, c.data.projects_2025)
     _project_sheet(wb.create_sheet("2026"), 2026, c.data.projects_2026)
     wb.save(c.path(path))
-    c.place(e, "tbl.projects", "Project Code", sheet="2025", part="table")
-    c.place(e, "tbl.projects", "Project Code", sheet="2026", part="table")
+    c.place(e, "tbl.projects_2025", "Project Code", sheet="2025", part="table")
+    c.place(e, "tbl.projects_2026", "Project Code", sheet="2026", part="table")
 
 
 def build_salary(c: Corpus) -> None:

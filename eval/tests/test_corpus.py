@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import shutil
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -14,9 +13,9 @@ from eval.generate_corpus.__main__ import generate
 from eval.generate_corpus.facts import ROLE_GENERAL, build_org_data
 from eval.generate_corpus.manifest import Manifest
 from eval.generate_corpus.verify import docx_units, pdf_pages, tokens_present, verify
+from eval.tests.conftest import SEED
 
 pytestmark = pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice missing")
-SEED = 20261129
 REQUIRED_FORMATS = {
     "docx",
     "doc",
@@ -39,13 +38,6 @@ REQUIRED_FORMATS = {
     "html",
     "log",
 }
-
-
-@pytest.fixture(scope="session")
-def corpus(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
-    out = tmp_path_factory.mktemp("corpus")
-    generate(out, SEED, force=True)
-    yield out
 
 
 @pytest.fixture(scope="session")

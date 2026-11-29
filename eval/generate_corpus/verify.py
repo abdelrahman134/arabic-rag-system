@@ -287,7 +287,7 @@ def _contains(fmt: str, evidence: str, text: str) -> bool:
     return normalize(evidence) in normalize(text)
 
 
-def _modernise(entries: list[FileEntry], corpus: Path, tmp: Path) -> dict[str, Path]:
+def modernise(entries: list[FileEntry], corpus: Path, tmp: Path) -> dict[str, Path]:
     """Convert legacy files back to OOXML with LibreOffice so they can be read."""
     target = {"doc": "docx", "odt": "docx", "rtf": "docx", "ppt": "pptx", "xls": "xlsx"}
     out: dict[str, Path] = {}
@@ -303,7 +303,7 @@ def verify(corpus: Path) -> Report:
     manifest = Manifest.load(corpus / "manifest.json")
     rep = Report()
     with tempfile.TemporaryDirectory(prefix="verify-") as tmpdir:
-        modern = _modernise(manifest.files, corpus, Path(tmpdir))
+        modern = modernise(manifest.files, corpus, Path(tmpdir))
         for entry in manifest.files:
             file = modern.get(entry.path, corpus / entry.path)
             _check_expected_status(entry, corpus / entry.path, rep)

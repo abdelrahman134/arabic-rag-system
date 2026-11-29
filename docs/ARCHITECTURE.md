@@ -6,7 +6,7 @@ Living document; updated at the end of each phase. The full requirements are in 
 
 | Phase | Status |
 |---|---|
-| 1. Skeleton + evaluation foundation | in progress |
+| 1. Skeleton + evaluation foundation | done, awaiting approval |
 | 2–7 | not started |
 
 ## Runtime services (Docker Compose)
@@ -37,6 +37,12 @@ Every model endpoint is either `local` or `remote` (D-002).
 call. The LLM is reached only through `app/generation/llm_client.py`
 (OpenAI-compatible).
 
+## Language detection
+
+`app/core/language.py`: script majority by words (D-008). Used for questions, answers
+(language post-check) and dataset validation.
+
 ## Evaluation foundation
 
-See `eval/README.md`.
+- Test-set schema: `app/evaluation/dataset.py` (D-007).
+- Synthetic corpus, ground truth and test set: see `eval/README.md` (D-009).

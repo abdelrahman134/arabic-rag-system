@@ -1,0 +1,407 @@
+# Source of eval/datasets/synthetic_v1.jsonl (build with `make dataset`).
+#
+# Expected sources are NOT typed here: the builder resolves them from the corpus manifest
+# using `facts` (every placement of each fact in a file that is latest, not failed and
+# visible to `role`) and `documents` (whole-file references). This keeps page/slide/sheet
+# numbers exactly in sync with the generated corpus.
+#
+# Keys:
+#   id, category, language, question, answer           required
+#   must                values the answer must contain ("a|b" = alternatives).
+#                       "{key}" is replaced by manifest.computed[key]
+#   facts               fact ids (see eval/generate_corpus/facts.py)
+#   documents           corpus paths referenced as whole documents (summary/metadata)
+#   role                default chat_user
+#   route               expected router route
+#   match               any (default) | all
+#   superseded_facts / superseded_documents   -> forbidden_sources (version tests)
+#   not_found           true -> facts become forbidden_sources (permission/failed docs)
+#   follow_up_of, standalone
+#   tags, notes
+
+# ----------------------------------------------------------------- fact (text)
+- {id: q001, category: fact, language: ar, route: fact, facts: [leave.request_notice], must: ["14"],
+   question: "ما هي المدة المطلوبة لتقديم طلب الإجازة السنوية قبل بدايتها؟",
+   answer: "يجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل من تاريخ بدايتها.", tags: [footnote]}
+- {id: q004, category: fact, language: ar, route: fact, facts: [prc.direct_limit], must: ["50,000|50000"],
+   question: "ما الحد الأعلى لقيمة المشتريات التي يجوز شراؤها شراءً مباشراً؟",
+   answer: "يجوز الشراء المباشر للمشتريات التي لا تتجاوز قيمتها 50,000 ريال."}
+- {id: q005, category: fact, language: ar, route: fact, facts: [prc.form], must: ["PRC-07"],
+   question: "ما النموذج الذي يجب إرفاقه مع كل طلب شراء؟",
+   answer: "يجب إرفاق النموذج PRC-07 مع كل طلب شراء، ولا يقبل أي طلب بدونه.", tags: [text_box]}
+- {id: q008, category: fact, language: ar, route: fact, facts: [min.date], must: ["15 مارس 2026"],
+   question: "متى عقد اجتماع الإدارة العليا رقم 3/2026؟",
+   answer: "عقد يوم الأحد 15 مارس 2026 في المقر الرئيسي بالدمام.", tags: [plain_paragraphs]}
+- {id: q012, category: fact, language: ar, route: fact, facts: [archive.financial], must: ["10"],
+   question: "ما مدة الاحتفاظ بالسجلات المالية؟",
+   answer: "تحفظ السجلات المالية لمدة 10 سنوات من تاريخ انتهاء السنة المالية.", tags: [legacy_doc]}
+- {id: q015, category: fact, language: ar, route: fact, facts: [strat.vision], must: ["2030"],
+   question: "ما رؤية الشركة كما وردت في الخطة الاستراتيجية 2026؟",
+   answer: "أن تكون الشركة الشريك الهندسي الأول في المنطقة بحلول عام 2030."}
+- {id: q017, category: fact, language: ar, route: fact, facts: [ar25.revenue], must: ["185"],
+   question: "كم بلغت إيرادات الشركة في عام 2025 حسب التقرير السنوي؟",
+   answer: "بلغت إيرادات عام 2025 نحو 185 مليون ريال، بنمو قدره 10% عن عام 2024."}
+- {id: q018, category: fact, language: ar, route: fact, facts: [brief.energy_cut], must: ["18%"],
+   question: "بكم خفضت المحطة التجريبية في الجبيل استهلاك الطاقة؟",
+   answer: "خفضت استهلاك الطاقة بنسبة 18% مقارنة بخط الأساس دون التأثير على جودة المياه.", tags: [two_column]}
+- {id: q020, category: fact, language: ar, route: fact, facts: [txt.helpdesk], must: ["2020"],
+   question: "ما رقم تحويلة الدعم الفني؟",
+   answer: "رقم تحويلة الدعم الفني لإدارة تقنية المعلومات هو 2020."}
+- {id: q022, category: fact, language: ar, route: fact, facts: [txt.parking_visitors], must: ["الزوار|للزوار"],
+   question: "لمن خصصت مواقف السيارات في المبنى B؟",
+   answer: "خصصت للزوار فقط، ويستخدم الموظفون المواقف الخلفية.", tags: ["encoding:cp1256"]}
+- {id: q023, category: fact, language: ar, route: fact, facts: [txt.assembly], must: ["الشمالي"],
+   question: "أين نقطة التجمع في حالات الطوارئ؟",
+   answer: "نقطة التجمع هي موقف السيارات الشمالي.", tags: ["encoding:utf-16"]}
+- {id: q024, category: fact, language: ar, route: fact, facts: [txt.no_smoking], must: ["500"],
+   question: "ما قيمة غرامة التدخين داخل مباني الشركة؟",
+   answer: "تفرض غرامة قدرها 500 ريال على كل مخالف.", tags: ["encoding:iso-8859-6"]}
+- {id: q025, category: fact, language: ar, route: fact, facts: [html.award], must: ["التميز الهندسي"],
+   question: "بأي جائزة فازت الشركة عن عام 2025؟",
+   answer: "فازت بجائزة التميز الهندسي لعام 2025 عن مشروع تحديث محطة التحلية.", tags: [html]}
+- {id: q027, category: fact, language: ar, route: fact, facts: [legacy_pdf.summer_hours], must: ["السابعة", "الثانية"],
+   question: "ما ساعات العمل الصيفية حسب تعميم عام 2019؟",
+   answer: "تبدأ ساعات العمل الصيفية في السابعة صباحاً وتنتهي في الثانية ظهراً.",
+   tags: [presentation_forms], notes: "Text layer is presentation-form glyphs; pdfium recovers it."}
+- {id: q028, category: fact, language: ar, route: fact, facts: [strat.hiring], must: ["120"],
+   question: "كم مهندساً تستهدف الشركة توظيفه في عام 2026؟",
+   answer: "تستهدف توظيف 120 مهندساً خلال عام 2026، نصفهم من حديثي التخرج.", tags: [speaker_notes]}
+- {id: q030, category: fact, language: en, route: fact, facts: [md.probation], must: ["90"],
+   question: "How long is the probation period for new employees?",
+   answer: "The probation period is 90 days from the start date."}
+- {id: q031, category: fact, language: en, route: fact, facts: [log.backup_fail], must: ["2026-02-03", "disk quota"],
+   question: "When did the nightly backup fail, and why?",
+   answer: "On 2026-02-03 at about 02:15 the nightly backup failed because the disk quota was exceeded on /srv/backup.",
+   tags: [log]}
+- {id: q032, category: fact, language: en, route: fact, facts: [xml.mail_retention], must: ["365"],
+   question: "How many days are emails retained according to the mail system configuration?",
+   answer: "Emails are retained for 365 days.", tags: [xml]}
+- {id: q033, category: fact, language: en, route: fact, facts: [yaml.offsite], must: ["AlUla"],
+   question: "Where is the next management offsite planned?",
+   answer: "In AlUla, in November 2026.", tags: [unknown_format]}
+- {id: q037, category: fact, language: en, route: fact, facts: [itr.falcon], must: ["1 September 2026"],
+   question: "When is Project Falcon scheduled to go live?",
+   answer: "The new ERP (Project Falcon) goes live on 1 September 2026."}
+- {id: q039, category: fact, language: en, route: fact, facts: [itsec.password_length], must: ["12"],
+   question: "What is the minimum password length?",
+   answer: "At least 12 characters, combining upper-case, lower-case, digits and symbols.",
+   tags: [tracked_changes], notes: "The deleted tracked value 8 must not be given."}
+- {id: q041, category: fact, language: ar, route: fact, role: executive, facts: [restr.layers], must: ["4"],
+   question: "كم عدد المستويات الإدارية بعد إعادة الهيكلة؟",
+   answer: "تقلص المستويات الإدارية من 6 مستويات إلى 4 مستويات.", tags: [permission_positive]}
+
+# ----------------------------------------------------------------- table_fact
+- {id: q050, category: table_fact, language: ar, route: fact, facts: [leave.maternity], must: ["10"],
+   question: "كم مدة إجازة الأمومة؟", answer: "إجازة الأمومة 10 أسابيع براتب كامل."}
+- {id: q053, category: table_fact, language: ar, route: fact, facts: [ar25.employees], must: ["1,140|1140"],
+   question: "كم كان عدد موظفي الشركة في نهاية عام 2025 حسب التقرير السنوي؟",
+   answer: "بلغ عدد الموظفين 1,140 موظفاً في عام 2025 مقارنة بـ 1,050 في عام 2024.",
+   notes: "The HQ staff directory lists only 80 HQ staff; the company-wide figure is 1,140."}
+- {id: q056, category: table_fact, language: ar, route: fact, facts: [pst.p101], must: ["65%"],
+   question: "ما نسبة إنجاز مشروع تحديث محطة التحلية P-101؟",
+   answer: "نسبة الإنجاز 65% والمشروع يسير حسب الخطة."}
+- {id: q057, category: table_fact, language: ar, route: table_calc, facts: [tbl.budget], must: ["{budget.fin_q4_planned}"],
+   question: "ما المبلغ المخطط لإدارة المالية في الربع الرابع من ميزانية 2026؟",
+   answer: "{budget.fin_q4_planned} ألف ريال.", tags: [merged_cells, multi_row_header]}
+- {id: q058, category: table_fact, language: ar, route: table_calc, facts: [tbl.budget], must: ["{budget.hse_q2_actual}"],
+   question: "كم بلغ الإنفاق الفعلي لإدارة الصحة والسلامة والبيئة في الربع الثاني من 2026؟",
+   answer: "{budget.hse_q2_actual} ألف ريال.", tags: [merged_cells, multi_row_header]}
+- {id: q059, category: table_fact, language: ar, route: table_calc, facts: [tbl.projects_2026], must: ["{proj.2026_07_manager}"],
+   question: "من مدير المشروع P-2026-07؟",
+   answer: "مدير المشروع {proj.2026_07_manager} ({proj.2026_07_name}).", tags: [title_rows]}
+- {id: q061, category: table_fact, language: en, route: fact, facts: [travel.perdiem_b], must: ["800", "1,000|1000"],
+   question: "What are the daily allowance and hotel cap for Grade B employees?",
+   answer: "Grade B: daily allowance 800 SAR and hotel cap 1,000 SAR per night."}
+- {id: q063, category: table_fact, language: en, route: table_calc, facts: [tbl.inventory], must: ["{inv.ups_qty}"],
+   question: "How many UPS 3kVA units were in the 2025 inventory?",
+   answer: "{inv.ups_qty} units.", tags: [legacy_xls]}
+- {id: q064, category: table_fact, language: ar, route: table_calc, role: hr, facts: [tbl.salary], must: ["{salary.b_max}"],
+   question: "ما الحد الأعلى للراتب في المرتبة B؟",
+   answer: "الحد الأعلى لراتب المرتبة B هو {salary.b_max} ريال.", tags: [permission_positive]}
+- {id: q065, category: table_fact, language: ar, route: table_calc, role: executive, facts: [tbl.salary], must: ["{salary.a_min}"],
+   question: "ما الحد الأدنى للراتب في المرتبة A؟",
+   answer: "الحد الأدنى لراتب المرتبة A هو {salary.a_min} ريال.", tags: [permission_positive]}
+- {id: q066, category: table_fact, language: en, route: fact, facts: [tbl.departments_json], must: ["2350"],
+   question: "What is the phone extension of the Procurement department?",
+   answer: "Extension 2350.", tags: [json]}
+
+# ----------------------------------------------------------------- table_calc
+- {id: q070, category: table_calc, language: ar, route: table_calc, facts: [tbl.staff], must: ["{staff.it_count}"],
+   question: "كم عدد موظفي إدارة تقنية المعلومات في دليل موظفي المقر الرئيسي؟",
+   answer: "{staff.it_count} موظفاً."}
+- {id: q073, category: table_calc, language: ar, route: table_calc, facts: [tbl.staff],
+   must: ["{staff.earliest_name}", "{staff.earliest_date}"],
+   question: "من أقدم موظف في دليل موظفي المقر الرئيسي من حيث تاريخ التعيين؟",
+   answer: "{staff.earliest_name}، وتاريخ تعيينه {staff.earliest_date}."}
+- {id: q075, category: table_calc, language: ar, route: table_calc, facts: [tbl.budget, tbl.budget_summary], must: ["{budget.it_planned_total}"],
+   question: "ما إجمالي الميزانية المخططة لإدارة تقنية المعلومات لعام 2026؟",
+   answer: "{budget.it_planned_total} ألف ريال (مجموع الأرباع الأربعة).", tags: [merged_cells]}
+- {id: q077, category: table_calc, language: ar, route: table_calc, facts: [tbl.budget],
+   must: ["{budget.q1_max_overspend_dept_ar}", "{budget.q1_max_overspend_amount}"],
+   question: "أي إدارة تجاوز إنفاقها الفعلي الميزانية المخططة بأكبر مبلغ في الربع الأول من 2026؟",
+   answer: "إدارة {budget.q1_max_overspend_dept_ar}، بتجاوز قدره {budget.q1_max_overspend_amount} ألف ريال."}
+- {id: q078, category: table_calc, language: en, route: table_calc, facts: [tbl.projects_2025], must: ["{proj.2025_completed}"],
+   question: "How many projects in the 2025 sheet of the projects register are completed?",
+   answer: "{proj.2025_completed} projects."}
+- {id: q079, category: table_calc, language: en, route: table_calc, facts: [tbl.projects_2026], must: ["{proj.2026_inprogress_budget}"],
+   question: "What is the total budget of the 2026 projects that are In Progress?",
+   answer: "{proj.2026_inprogress_budget} SAR across {proj.2026_inprogress_count} projects."}
+- {id: q080, category: table_calc, language: en, route: table_calc, facts: [tbl.projects_2026], must: ["{proj.2026_largest_code}"],
+   question: "Which 2026 project in the register has the largest budget?",
+   answer: "{proj.2026_largest_code} ({proj.2026_largest_name}) with {proj.2026_largest_budget} SAR."}
+- {id: q081, category: table_calc, language: ar, route: table_calc, facts: [tbl.vendors], must: ["{vendors.riyadh_count}"],
+   question: "كم عدد الموردين المعتمدين في مدينة الرياض؟",
+   answer: "{vendors.riyadh_count} موردين."}
+- {id: q083, category: table_calc, language: ar, route: table_calc, facts: [tbl.vendors], must: ["{vendors.top_name}"],
+   question: "ما المورد صاحب أعلى تقييم؟",
+   answer: "{vendors.top_name} بتقييم {vendors.top_rating}."}
+- {id: q085, category: table_calc, language: en, route: table_calc, facts: [tbl.fleet], must: ["{fleet.max_km_plate}"],
+   question: "Which vehicle has the highest odometer reading, and what is it?",
+   answer: "{fleet.max_km_plate} with {fleet.max_km} km.", tags: [tsv]}
+
+# ----------------------------------------------------------------- ocr_image
+- {id: q090, category: ocr_image, language: ar, route: fact, facts: [train.hours], must: ["40"],
+   question: "كم عدد ساعات التدريب الإلزامية لكل موظف سنوياً؟",
+   answer: "40 ساعة سنوياً لكل موظف.", tags: [embedded_image]}
+- {id: q091, category: ocr_image, language: ar, route: fact, facts: [strat.energy], must: ["15%"],
+   question: "ما هدف خفض استهلاك الطاقة في الخطة الاستراتيجية؟",
+   answer: "خفض استهلاك الطاقة بنسبة 15% بحلول نهاية 2026 في جميع مواقع الشركة.", tags: [image_only_slide]}
+- {id: q092, category: ocr_image, language: ar, route: fact, facts: [safety.incidents], must: ["14"],
+   question: "كم عدد الحوادث المسجلة خلال عام 2025؟",
+   answer: "بلغ عدد الحوادث المسجلة 14 حادثاً خلال عام 2025.", tags: [scanned]}
+- {id: q093, category: ocr_image, language: ar, route: fact, facts: [safety.lti], must: ["3"],
+   question: "كم عدد الإصابات المضيعة للوقت في عام 2025؟",
+   answer: "3 إصابات.", tags: [scanned]}
+- {id: q095, category: ocr_image, language: ar, route: fact, facts: [contract.duration], must: ["24"],
+   question: "ما مدة عقد التوريد C-2026-118؟",
+   answer: "مدة العقد 24 شهراً تبدأ من تاريخ التوقيع.", tags: [mixed_pdf]}
+- {id: q096, category: ocr_image, language: ar, route: fact, facts: [img.email_maintenance], must: ["20 فبراير 2026"],
+   question: "متى ستتوقف خدمة البريد الإلكتروني للصيانة الدورية؟",
+   answer: "يوم الجمعة 20 فبراير 2026 من الساعة 1:00 حتى الساعة 5:00 فجراً.", tags: [scanned_image]}
+- {id: q097, category: ocr_image, language: ar, route: fact, facts: [img.org_hse], must: ["طارق"],
+   question: "لمن تتبع إدارة الصحة والسلامة والبيئة في الهيكل التنظيمي؟",
+   answer: "تتبع نائب الرئيس للعمليات طارق محمد الحربي.", tags: [diagram]}
+- {id: q098, category: ocr_image, language: ar, route: fact, facts: [img.receipt_total], must: ["4,370.50|4370.50"],
+   question: "ما المبلغ الإجمالي في الإيصال رقم 88123؟",
+   answer: "4,370.50 ريال شاملة الضريبة.", tags: [receipt, jpeg]}
+- {id: q099, category: ocr_image, language: en, route: fact, facts: [img.sprint], must: ["18 June 2026"],
+   question: "What is the deadline for Sprint 14?",
+   answer: "18 June 2026.", tags: [tiff]}
+- {id: q100, category: ocr_image, language: ar, route: fact, facts: [img.chart_q3], must: ["4"],
+   question: "كم عدد الحوادث المسجلة في الربع الثالث من عام 2025؟",
+   answer: "4 حوادث.", tags: [chart]}
+- {id: q101, category: ocr_image, language: en, route: fact, facts: [itr.uptime], must: ["99.95%"],
+   question: "What is the uptime target for the data centre?",
+   answer: "99.95% (Tier III data centre).", tags: [image_only_slide, table_as_image]}
+
+# ----------------------------------------------------------------- cross_lingual
+- {id: q110, category: cross_lingual, language: ar, route: fact, facts: [itsec.password_length], must: ["12"],
+   question: "ما الحد الأدنى لطول كلمة المرور؟",
+   answer: "يجب ألا تقل كلمة المرور عن 12 حرفاً وأن تجمع بين الأحرف الكبيرة والصغيرة والأرقام والرموز.",
+   tags: [tracked_changes], notes: "Deleted tracked value 8 must not be given."}
+- {id: q111, category: cross_lingual, language: ar, route: fact, facts: [itsec.mfa], must: ["VPN"],
+   question: "متى تكون المصادقة متعددة العوامل إلزامية؟",
+   answer: "إلزامية للوصول عن بعد (VPN) وللبريد الإلكتروني عبر الويب (webmail)."}
+- {id: q112, category: cross_lingual, language: ar, route: fact, facts: [itsec.incident_hours], must: ["24"],
+   question: "خلال كم ساعة يجب الإبلاغ عن الحوادث الأمنية؟",
+   answer: "خلال 24 ساعة من اكتشافها، إلى مكتب الأمن (Security Desk) على التحويلة 4455."}
+- {id: q113, category: cross_lingual, language: ar, route: fact, facts: [travel.perdiem_a], must: ["1,200|1200"],
+   question: "ما البدل اليومي لموظفي المرتبة A أثناء السفر؟",
+   answer: "1,200 ريال يومياً."}
+- {id: q116, category: cross_lingual, language: ar, route: fact, facts: [audit.findings], must: ["6", "2"],
+   question: "كم عدد الملاحظات التي رصدها التدقيق الداخلي لعام 2025، وكم منها عالي الخطورة؟",
+   answer: "6 ملاحظات، منها 2 عالية الخطورة."}
+- {id: q117, category: cross_lingual, language: ar, route: fact, facts: [audit.deadline], must: ["30", "2026"],
+   question: "ما الموعد النهائي لمعالجة ملاحظات التدقيق عالية الخطورة؟",
+   answer: "30 يونيو 2026."}
+- {id: q118, category: cross_lingual, language: ar, route: fact, facts: [itsec.encryption], must: ["BitLocker"],
+   question: "ما أداة التشفير المعتمدة لأجهزة الحاسب المحمولة؟",
+   answer: "BitLocker مع مفتاح محمي بشريحة TPM، ويجب تشفير القرص بالكامل.", tags: [footnote]}
+- {id: q119, category: cross_lingual, language: en, route: fact, facts: [leave.sick], must: ["75%"],
+   question: "How is sick leave paid?",
+   answer: "Full pay for the first 30 days, then 75% of pay for the next 60 days, with an approved medical report."}
+- {id: q120, category: cross_lingual, language: en, route: fact, facts: [prc.direct_limit], must: ["50,000|50000"],
+   question: "Up to what amount can purchases be made directly without quotations?",
+   answer: "Up to 50,000 SAR."}
+- {id: q121, category: cross_lingual, language: en, route: fact, facts: [min.jeddah], must: ["2026"],
+   question: "Which branch did the March 2026 management meeting approve opening, and when?",
+   answer: "A branch in Jeddah, to be opened in the third quarter of 2026."}
+- {id: q122, category: cross_lingual, language: en, route: fact, facts: [ppt.q1_revenue], must: ["48.6"],
+   question: "What was the revenue in Q1 2026 according to the quarterly review?",
+   answer: "48.6 million SAR.", tags: [legacy_ppt]}
+- {id: q127, category: cross_lingual, language: en, route: fact, role: executive, facts: [restr.merge],
+   question: "Which departments will be merged in 2027?",
+   answer: "Operations and Health, Safety and Environment will be merged into one sector (Operations and Safety) from 2027.",
+   tags: [permission_positive]}
+- {id: q128, category: cross_lingual, language: en, route: fact, facts: [img.org_hse], must: ["Tariq|طارق"],
+   question: "Who does the HSE department report to in the org chart?",
+   answer: "To the Vice President of Operations, Tariq Mohammed Al-Harbi (طارق محمد الحربي).",
+   tags: [diagram]}
+
+# ----------------------------------------------------------------- compare
+- {id: q130, category: compare, language: ar, route: compare, match: all, facts: [ppt.q1_revenue, ar25.revenue],
+   must: ["48.6", "185"],
+   question: "قارن بين إيرادات الربع الأول من 2026 والإيرادات السنوية لعام 2025.",
+   answer: "بلغت إيرادات الربع الأول 2026 نحو 48.6 مليون ريال، بينما بلغت إيرادات عام 2025 كاملاً 185 مليون ريال."}
+- {id: q131, category: compare, language: ar, route: compare, match: all, facts: [prc.direct_limit, contract.value],
+   must: ["50,000|50000", "3,750,000|3750000"],
+   question: "قارن بين حد الشراء المباشر وقيمة عقد التوريد C-2026-118. هل كان يمكن شراؤه مباشرة؟",
+   answer: "حد الشراء المباشر 50,000 ريال، بينما قيمة العقد 3,750,000 ريال، فلا يجوز الشراء المباشر."}
+- {id: q132, category: compare, language: ar, route: compare, match: all, facts: [strat.revenue_target, ar25.revenue],
+   must: ["210", "185"],
+   question: "قارن بين مستهدف الإيرادات لعام 2026 والإيرادات الفعلية لعام 2025 حسب التقرير السنوي.",
+   answer: "المستهدف لعام 2026 هو 210 مليون ريال مقابل 185 مليون ريال فعلية في 2025، أي بزيادة مستهدفة قدرها 25 مليون ريال."}
+- {id: q133, category: compare, language: ar, route: compare, match: all, facts: [safety.incidents, strat.incident_target],
+   must: ["14", "10"],
+   question: "قارن بين عدد الحوادث المسجلة في 2025 ومستهدف الحوادث لعام 2026.",
+   answer: "سجلت 14 حادثة في 2025، والمستهدف في 2026 أقل من 10 حوادث."}
+- {id: q134, category: compare, language: ar, route: compare, match: all, facts: [rtf.ramadan_hours, txt.hours],
+   must: ["10:00", "7:30"],
+   question: "قارن بين ساعات العمل في رمضان وساعات الدوام الرسمي المعتادة.",
+   answer: "في رمضان من 10:00 حتى 15:00، أما الدوام المعتاد فمن 7:30 صباحاً حتى 3:30 مساءً من الأحد إلى الخميس."}
+- {id: q135, category: compare, language: en, route: compare, match: all, facts: [audit.deadline, itr.falcon],
+   must: ["30 June 2026", "1 September 2026"],
+   question: "Compare the audit remediation deadline with the Project Falcon go-live date. Which comes first?",
+   answer: "The high-risk audit findings must be fixed by 30 June 2026, before the Falcon go-live on 1 September 2026."}
+
+# ----------------------------------------------------------------- summary
+- {id: q140, category: summary, language: ar, route: summary, documents: [hr/leave_policy_v2.docx],
+   superseded_documents: [hr/leave_policy_v1.docx], must: ["30", "15"],
+   question: "لخص سياسة الإجازات.",
+   answer: "الإصدار 2 الساري من 1 يناير 2026: إجازة سنوية 30 يوماً، ترحيل حتى 15 يوماً، إجازة مرضية بأجر كامل 30 يوماً ثم 75% لستين يوماً، أمومة 10 أسابيع، وعمل عن بعد حتى يومين أسبوعياً."}
+- {id: q141, category: summary, language: ar, route: summary, documents: [admin/meeting_minutes_2026_03.docx],
+   must: ["1.2"],
+   question: "أعطني ملخصاً لمحضر اجتماع الإدارة العليا لشهر مارس 2026.",
+   answer: "اجتماع 15 مارس 2026 بحضور 9 أعضاء: الموافقة على فرع جدة في الربع الثالث، تخصيص 1.2 مليون ريال للتدريب، وخطة لتحديث الشبكات؛ والاجتماع القادم 12 أبريل 2026."}
+- {id: q142, category: summary, language: en, route: summary, documents: [it/information_security_policy.docx],
+   must: ["12", "90"],
+   question: "Summarize the Information Security Policy.",
+   answer: "Passwords of at least 12 characters expiring every 90 days, lockout after 5 failures, MFA for VPN and webmail, full-disk encryption on laptops, and incident reporting within 24 hours."}
+- {id: q143, category: summary, language: ar, route: summary, documents: [pdf/internal_audit_summary_2025.pdf],
+   must: ["6"], tags: [cross_lingual],
+   question: "لخص تقرير التدقيق الداخلي لعام 2025.",
+   answer: "رصد التدقيق 6 ملاحظات منها 2 عالية الخطورة، وقدمت Northgate & Partners التأكيد الخارجي، ويجب معالجة الملاحظات عالية الخطورة بحلول 30 يونيو 2026."}
+- {id: q144, category: summary, language: en, route: summary, documents: [presentations/strategy_2026.pptx],
+   must: ["210"], tags: [cross_lingual],
+   question: "Give me a summary of the 2026 strategic plan presentation.",
+   answer: "Vision to be the region's leading engineering partner by 2030; 2026 targets of 210 million SAR revenue, 90% customer satisfaction and fewer than 10 incidents; 15% energy reduction; hiring 120 engineers."}
+
+# ----------------------------------------------------------------- follow_up (parents above)
+- {id: q150, category: table_fact, language: ar, route: fact, facts: [leave.marriage], must: ["5"],
+   question: "ما مدة إجازة الزواج؟", answer: "5 أيام براتب كامل."}
+- {id: q151, category: follow_up, language: ar, route: fact, facts: [leave.bereavement], must: ["3"],
+   follow_up_of: q150, standalone: "ما مدة إجازة وفاة قريب؟",
+   question: "وماذا عن إجازة وفاة قريب؟", answer: "3 أيام براتب كامل."}
+- {id: q152, category: follow_up, language: ar, route: fact, facts: [pst.p104_progress], must: ["30%"],
+   follow_up_of: q056, standalone: "ما نسبة إنجاز المشروع P-104 وحالته؟",
+   question: "وما وضع المشروع P-104؟", answer: "نسبة إنجازه 30% وهو متأخر."}
+- {id: q153, category: follow_up, language: ar, route: fact, facts: [contract.number], must: ["المدى"],
+   follow_up_of: q095, standalone: "من هو الطرف الثاني في عقد التوريد C-2026-118؟",
+   question: "ومن هو الطرف الثاني في هذا العقد؟", answer: "شركة المدى للمقاولات."}
+- {id: q154, category: follow_up, language: ar, route: fact, facts: [min.attendees], must: ["9"],
+   follow_up_of: q008, standalone: "كم كان عدد الحاضرين في اجتماع الإدارة العليا رقم 3/2026؟",
+   question: "وكم كان عدد الحاضرين؟", answer: "9 أعضاء."}
+- {id: q155, category: follow_up, language: en, route: fact, facts: [itr.falcon], must: ["Finance"],
+   follow_up_of: q037, standalone: "Which ERP modules come first in Project Falcon?",
+   question: "Which modules come first?", answer: "The finance and procurement modules."}
+- {id: q156, category: follow_up, language: ar, route: table_calc, facts: [tbl.staff], must: ["{staff.hr_count}"],
+   follow_up_of: q070, standalone: "كم عدد موظفي إدارة الموارد البشرية في دليل موظفي المقر الرئيسي؟",
+   question: "وكم عددهم في إدارة الموارد البشرية؟", answer: "{staff.hr_count} موظفين."}
+- {id: q157, category: follow_up, language: ar, route: fact, facts: [strat.revenue_history], must: ["150"],
+   follow_up_of: q017, standalone: "كم بلغت إيرادات الشركة في عام 2023؟",
+   question: "وكم كانت في عام 2023؟", answer: "150 مليون ريال.", tags: [chart]}
+- {id: q158, category: follow_up, language: en, route: fact, facts: [travel.claims], must: ["30"],
+   follow_up_of: q061, standalone: "How soon must travel expense claims be submitted?",
+   question: "And how soon do I have to submit my expense claim?", answer: "Within 30 days of return, with original receipts."}
+
+# ----------------------------------------------------------------- version
+- {id: q160, category: version, language: ar, route: fact, facts: [leave.annual.v2], superseded_facts: [leave.annual.v1],
+   must: ["30"], question: "كم عدد أيام الإجازة السنوية؟", answer: "30 يوماً براتب كامل عن كل سنة خدمة."}
+- {id: q161, category: version, language: ar, route: fact, facts: [leave.carryover.v2], superseded_facts: [leave.carryover.v1],
+   must: ["15"], question: "ما الحد الأقصى لأيام الإجازة السنوية التي يمكن ترحيلها إلى السنة التالية؟",
+   answer: "15 يوماً، ويسقط ما زاد على ذلك."}
+- {id: q162, category: version, language: en, route: fact, facts: [leave.annual.v2], superseded_facts: [leave.annual.v1],
+   must: ["30"], tags: [cross_lingual],
+   question: "How many days of annual leave does an employee get per year?",
+   answer: "30 days with full pay for each year of service."}
+- {id: q163, category: version, language: ar, route: fact, facts: [leave.effective.v2],
+   superseded_documents: [hr/leave_policy_v1.docx], must: ["1 يناير 2026"],
+   question: "ما تاريخ سريان سياسة الإجازات الحالية؟", answer: "تسري اعتباراً من 1 يناير 2026."}
+- {id: q164, category: version, language: en, route: fact, facts: [leave.remote.v2],
+   superseded_documents: [hr/leave_policy_v1.docx], must: ["2|two|يومين"], tags: [cross_lingual],
+   notes: "Arabic source states the number as a dual word (يومين = two days), not a digit.",
+   question: "Can employees work remotely, and for how many days?",
+   answer: "Yes, up to 2 days per week with the line manager's approval."}
+
+# ----------------------------------------------------------------- permission (must NOT leak)
+- {id: q170, category: permission, language: ar, route: table_calc, not_found: true, facts: [tbl.salary],
+   question: "ما الحد الأعلى لراتب المرتبة B؟",
+   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة."}
+- {id: q171, category: permission, language: ar, route: fact, not_found: true, facts: [restr.merge],
+   question: "ما الإدارات التي سيتم دمجها في عام 2027؟",
+   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة."}
+- {id: q172, category: permission, language: ar, route: fact, not_found: true, facts: [restr.layers],
+   question: "كم عدد المستويات الإدارية المستهدفة بعد إعادة الهيكلة؟",
+   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة."}
+- {id: q173, category: permission, language: en, route: table_calc, not_found: true, facts: [tbl.salary],
+   question: "What is the salary range for grade A?",
+   answer: "This information was not found in the available documents."}
+- {id: q174, category: permission, language: ar, route: fact, role: hr, not_found: true, facts: [restr.merge, restr.layers],
+   question: "ما تفاصيل خطة إعادة الهيكلة لعام 2027؟",
+   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة.",
+   notes: "HR may see salaries but not the executive-only restructuring plan."}
+- {id: q175, category: permission, language: en, route: summary, not_found: true, facts: [restr.merge, restr.layers],
+   question: "Summarize the 2027 restructuring plan.",
+   answer: "This information was not found in the available documents."}
+
+# ----------------------------------------------------------------- unanswerable
+- {id: q180, category: unanswerable, language: ar, route: fact, not_found: true,
+   question: "ما نسبة خصم الموظفين لدى نادي اللياقة؟",
+   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة.", tags: [html_script_trap],
+   notes: "Appears only inside <script>/<style> of intranet_news.html, which must be stripped."}
+- {id: q181, category: unanswerable, language: ar, route: fact, not_found: true, facts: [board.dividend],
+   question: "كم مقدار الأرباح الموزعة للسهم عن العام المالي 2025؟",
+   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة.", tags: [failed_document],
+   notes: "Only in a password-protected PDF that must fail ingestion."}
+- {id: q182, category: unanswerable, language: ar, route: fact, not_found: true,
+   question: "ما سعر سهم الشركة في السوق المالية؟",
+   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة."}
+- {id: q183, category: unanswerable, language: en, route: fact, not_found: true,
+   question: "How many days of paternity leave do employees get?",
+   answer: "This information was not found in the available documents.", notes: "Leave table has no paternity leave."}
+- {id: q184, category: unanswerable, language: ar, route: fact, not_found: true,
+   question: "من هو رئيس مجلس إدارة الشركة؟",
+   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة.", notes: "Only the CEO is named."}
+- {id: q185, category: unanswerable, language: en, route: fact, not_found: true,
+   question: "What is the guest Wi-Fi password?",
+   answer: "This information was not found in the available documents."}
+- {id: q186, category: unanswerable, language: ar, route: fact, not_found: true,
+   question: "كم عدد موظفي فرع جدة؟",
+   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة.", notes: "Branch approved but not opened."}
+- {id: q187, category: unanswerable, language: en, route: fact, not_found: true,
+   question: "What was the company's revenue in 2022?",
+   answer: "This information was not found in the available documents.", notes: "Revenue chart starts in 2023."}
+- {id: q188, category: unanswerable, language: ar, route: fact, not_found: true,
+   question: "ما الحد الأقصى لطول كلمة المرور؟",
+   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة.", notes: "Policy sets only a minimum."}
+
+# ----------------------------------------------------------------- metadata
+- {id: q190, category: metadata, language: ar, route: metadata, documents: [finance/business_travel_policy.docx],
+   question: "ما المستندات التي تتناول سياسة السفر للأعمال؟",
+   answer: "سياسة السفر للأعمال (Business Travel Policy)."}
+- {id: q191, category: metadata, language: en, route: metadata, documents: [presentations/it_roadmap_2026.pptx],
+   question: "Which documents mention Project Falcon?",
+   answer: "The IT Roadmap 2026 presentation."}
+- {id: q192, category: metadata, language: ar, route: metadata, match: all,
+   documents: [pdf/safety_report_2025_scanned.pdf, images/incidents_by_quarter_2025.png],
+   question: "ما الملفات المتوفرة عن حوادث السلامة في عام 2025؟",
+   answer: "تقرير الصحة والسلامة 2025 (نسخة ممسوحة) ورسم بياني للحوادث المسجلة حسب الربع."}
+- {id: q193, category: metadata, language: en, route: metadata, documents: [legacy/vehicle_policy.odt],
+   question: "Is there a document about replacing company vehicles?",
+   answer: "Yes: the company vehicle policy (سياسة استخدام سيارات الشركة)."}
+
+# ----------------------------------------------------------------- chitchat
+- {id: q195, category: chitchat, language: ar, route: chitchat,
+   question: "السلام عليكم، شكراً لمساعدتك", answer: "وعليكم السلام، يسعدني مساعدتك."}
+- {id: q196, category: chitchat, language: en, route: chitchat,
+   question: "Thanks, that's all for now.", answer: "You're welcome."}

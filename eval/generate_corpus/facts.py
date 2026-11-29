@@ -106,6 +106,8 @@ FACTS: dict[str, str] = {
     "leave.sick": "Sick leave: first 30 days full pay, next 60 days 75% pay (both versions)",
     "leave.maternity": "Maternity leave 10 weeks full pay (both versions)",
     "leave.remote.v2": "Remote work up to 2 days per week (only in v2)",
+    "leave.marriage": "Marriage leave 5 days full pay (table, both versions)",
+    "leave.bereavement": "Bereavement leave 3 days full pay (table, both versions)",
     "leave.request_notice": "Annual leave request at least 14 days in advance (footnote, both)",
     "leave.effective.v2": "Leave policy v2 effective 2026-01-01",
     # IT security policy (EN, tracked changes)
@@ -154,6 +156,7 @@ FACTS: dict[str, str] = {
     "strat.hiring": "Plan to hire 120 engineers in 2026 (speaker notes only)",
     "strat.energy": "Reduce energy consumption by 15% (image-only slide)",
     "strat.revenue_history": "Revenue chart: 2023 150, 2024 168, 2025 185 (million SAR)",
+    "strat.incident_target": "2026 target: fewer than 10 recordable incidents (table slide)",
     "strat.values": "Values: integrity, excellence, safety first (free text box)",
     # IT roadmap deck (EN)
     "itr.falcon": "ERP 'Project Falcon' go-live 2026-09-01",
@@ -163,10 +166,13 @@ FACTS: dict[str, str] = {
     # Projects status deck (AR/EN)
     "pst.p101": "Project P-101 desalination plant upgrade 65% complete",
     "pst.p104": "Project P-104 delayed due to equipment supply",
+    "pst.p104_progress": "Project P-104 progress 30%, status delayed (table)",
     # Tables (whole-table facts; values are computed)
-    "tbl.budget": "Budget 2026 workbook",
-    "tbl.staff": "Staff directory workbook",
-    "tbl.projects": "Projects register workbook",
+    "tbl.budget": "Budget 2026: per-department quarterly planned/actual (detail sheet)",
+    "tbl.budget_summary": "Budget 2026: yearly planned/actual totals per department (summary)",
+    "tbl.staff": "HQ staff directory workbook (80 HQ staff, not the whole company)",
+    "tbl.projects_2025": "PMO register of major projects, 2025 sheet (subset of all projects)",
+    "tbl.projects_2026": "PMO register of major projects, 2026 sheet (subset of all projects)",
     "tbl.vendors": "Vendors CSV",
     "tbl.inventory": "Inventory 2025 (.xls)",
     "tbl.fleet": "Fleet maintenance TSV",
@@ -559,6 +565,7 @@ def _compute(
     c: dict[str, str] = {}
     c["staff.total"] = str(len(employees))
     c["staff.it_count"] = str(sum(e.dept == "IT" for e in employees))
+    c["staff.hr_count"] = str(sum(e.dept == "HR" for e in employees))
     c["staff.ops_jeddah"] = str(sum(e.dept == "OPS" and e.city == "جدة" for e in employees))
     c["staff.grade_a"] = str(sum(e.grade == "A" for e in employees))
     c["staff.dammam"] = str(sum(e.city == "الدمام" for e in employees))

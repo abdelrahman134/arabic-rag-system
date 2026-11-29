@@ -124,4 +124,4 @@ def build_all(c: Corpus) -> None:
         features=["chart", "needs_vlm"],
         allowed_roles=PUBLIC,
     )
-    c.place(e, "img.chart_q3", "الربع الثالث", check="ocr_only", part="chart")
+    c.place(e, "img.chart_q3", "الربع الثالث: 4", check="ocr_only", part="chart")
