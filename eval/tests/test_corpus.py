@@ -55,7 +55,7 @@ def manifest(corpus: Path) -> Manifest:
 
 def test_size_and_formats(manifest: Manifest) -> None:
     assert len(manifest.files) >= 40
-    assert REQUIRED_FORMATS <= {f.format for f in manifest.files}
+    assert {f.format for f in manifest.files} >= REQUIRED_FORMATS
 
 
 def test_required_features_present(manifest: Manifest) -> None:
