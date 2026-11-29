@@ -1,0 +1,56 @@
+# Developer commands. Run from the repository root.
+SHELL := /bin/bash
+PY := backend/.venv/bin/python
+UV_RUN := cd backend && uv run --frozen
+CORPUS_DIR ?= eval/corpus
+SEED ?= 20261129
+
+.PHONY: help install lint format typecheck test license-check check up down ps logs \
+        corpus verify-corpus dataset validate-dataset
+
+help:  ## List targets
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-18s %s\n", $$1, $$2}'
+
+install:  ## Create backend/.venv with pinned dependencies (Python 3.12)
+	cd backend && uv sync --frozen --python 3.12
+
+lint:  ## Ruff lint
+	$(UV_RUN) ruff check app tests ../eval ../scripts
+
+format:  ## Ruff format + autofix
+	$(UV_RUN) ruff format app tests ../eval ../scripts && $(UV_RUN) ruff check --fix app tests ../eval ../scripts
+
+typecheck:  ## mypy (strict) on backend code
+	$(UV_RUN) mypy app
+
+test:  ## Run all tests (backend + eval)
+	$(UV_RUN) pytest
+
+license-check:  ## Fail on GPL/AGPL/NC/SSPL/unknown licences in shipped backend deps
+	$(PY) scripts/check_licenses.py
+
+check: lint typecheck license-check test  ## Everything CI would run
+
+up:  ## Start data services and wait until healthy
+	docker compose up -d --wait
+
+down:  ## Stop services (keeps volumes)
+	docker compose down
+
+ps:  ## Service status
+	docker compose ps
+
+logs:  ## Follow service logs
+	docker compose logs -f --tail=100
+
+corpus:  ## Generate the synthetic evaluation corpus (deterministic for a given SEED)
+	$(PY) -m eval.generate_corpus --out $(CORPUS_DIR) --seed $(SEED)
+
+verify-corpus:  ## Re-extract every generated file and check each fact is where the manifest says
+	$(PY) -m eval.generate_corpus.verify --corpus $(CORPUS_DIR)
+
+dataset:  ## Build eval/datasets/synthetic_v1.jsonl from question sources + corpus manifest
+	$(PY) -m eval.datasets.build --corpus $(CORPUS_DIR)
+
+validate-dataset:  ## Validate the test set against its schema and the corpus manifest
+	$(PY) -m eval.datasets.validate --corpus $(CORPUS_DIR)

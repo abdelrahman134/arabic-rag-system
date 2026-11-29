@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Local config and data (never commit secrets or data)
+.env
+data/
+models/
+
+# Generated corpus (reproducible from the seed via `make corpus`)
+eval/corpus/
+eval/reports/*
+!eval/reports/.gitkeep
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,96 @@
+# Decision log
+
+One entry per significant decision: what, why, alternatives. Newest at the bottom.
+Status: **accepted** unless noted.
+
+---
+
+## D-001 — Tooling: uv, Python 3.12, exact pins (Phase 1)
+
+- **What:** `uv` manages `backend/.venv` from `backend/pyproject.toml` + `uv.lock`.
+  Python 3.12 (Docker and dev). Every dependency pinned to an exact version. Ruff (lint +
+  format) and mypy `--strict`. `make check` = lint + typecheck + licence check + tests.
+- **Why:** 3.12 is the version with the broadest support across docling, vLLM and torch
+  (approved by the project owner). The lockfile makes offline installs reproducible.
+- **Alternatives:** Poetry (slower, no advantage here); pip-tools (fine, but uv also
+  manages the interpreter).
+
+## D-002 — Model providers: `local` vs `remote`, guarded by `ALLOW_REMOTE_MODELS` (Phase 1)
+
+*Project-owner decision, 2026-11-29.*
+
+- **What:**
+  - Every model group (LLM, embeddings, reranker, OCR, VLM) has
+    `<GROUP>_PROVIDER=local|remote` plus `BASE_URL`, `API_KEY` and `MODEL`. `remote` = any
+    hosted OpenAI-compatible API, used in development. `local` = vLLM or an in-process CPU
+    model, used in production.
+  - The client code is the same for both, so switching is configuration only. The LLM is
+    called only through `app/generation/llm_client.py`.
+  - `ALLOW_REMOTE_MODELS` (default `false`) must be `true` for any remote call. When it
+    is on, a WARNING is logged at startup, plus an ERROR if `APP_ENV=production`.
+  - The check runs at startup (`validate_model_access`) and again before every call
+    (`assert_endpoint_allowed`).
+  - A `local` endpoint whose `BASE_URL` is a public host is treated as remote, so a
+    misconfiguration cannot leak data. Private IPs, loopback, single-label Docker names
+    and `LOCAL_MODEL_HOSTS` count as local.
+  - Only synthetic and public data may be sent to remote models.
+- **Development hardware:** the 12 GB GPU server is not used during development.
+- **Phase 4 benchmark rule:** the LLM comparison must test the actual open-weight
+  candidates at the sizes and quantizations that fit 12 GB. They run on a hosted provider
+  that serves those exact weights, or on a rented 12 GB GPU, never on a larger cloud
+  model. Each report records the serving provider and the quantization
+  (`LLM_SERVING_PROVIDER_LABEL`, `LLM_QUANTIZATION_LABEL`).
+- **Why:** this keeps development fast while making sure accuracy numbers reflect what
+  will be deployed. Classified production data can never reach a hosted API by accident.
+- **Alternatives:** separate client classes per provider were rejected because they
+  duplicate code paths that could diverge. A single global "offline mode" flag was
+  rejected because it is too coarse and cannot catch a misconfigured "local" URL.
+
+## D-003 — No PyMuPDF in delivered code; pypdfium2 as second PDF extractor; licence gate (Phase 1)
+
+*Project-owner decision, 2026-11-29.*
+
+- **What:**
+  - PyMuPDF (AGPL-3.0 or paid commercial licence) is not used anywhere in delivered code.
+    The second PDF extractor in Phase 2 will be **pypdfium2** (Apache-2.0 / BSD-3).
+  - The dev-only corpus generator also avoids PyMuPDF. It uses pypdfium2 to rasterise
+    pages and pypdf (BSD-3) for encryption, so no exception was needed.
+  - `make license-check` (`scripts/check_licenses.py`) checks every runtime dependency
+    of the backend, using the lockfile closure with environment markers evaluated.
+    - It fails on GPL, AGPL, SSPL, RSAL, BUSL, Commons Clause, any non-commercial (NC)
+      licence, and UNKNOWN licences.
+    - LGPL fails unless listed in `scripts/license_allowlist.json` with a written
+      justification.
+    - It also fails if `backend/app` imports `fitz`/`pymupdf` or a corpus-only library.
+  - Dev tools and the `corpus` dependency group are excluded because they are never
+    shipped.
+- **Why:** the client may use the system commercially, and AGPL obligations would apply
+  to the whole delivered product.
+- **Alternatives:** buying a PyMuPDF commercial licence (cost, and it is the client's
+  decision); pdfplumber/pdfminer.six (MIT, but weaker for Arabic than pdfium).
+
+## D-004 — Valkey instead of Redis for the queue/cache (Phase 1) — *flagged for owner review*
+
+- **What:** the `redis` compose service runs `valkey/valkey:9.2.1-trixie` (BSD-3).
+  Clients use the standard `redis` Python package (MIT), which is protocol-compatible.
+- **Why:** the spec names Redis. Redis 7.4 is RSALv2/SSPLv1, and Redis 8 adds AGPLv3 as a
+  third option. None of these is a clean fit for a commercial on-prem delivery. Valkey is
+  the Linux Foundation fork of Redis 7.2 (BSD) and is a drop-in replacement.
+- **Alternatives:** Redis 7.2.x (BSD, but at end of life); Redis 8 under AGPL (probably
+  acceptable for an unmodified server, but needs a legal opinion). Reverting is a
+  one-line image change.
+
+## D-005 — OpenAI Python SDK v3 as the LLM client (Phase 1)
+
+- **What:** `openai==3.60.0` (Apache-2.0). It speaks to vLLM and to hosted
+  OpenAI-compatible APIs. The SDK uses `httpx2` internally, so the wrapper and tests use
+  `httpx2`, not `httpx`.
+- **Why:** one well-known client for every OpenAI-compatible server. No bespoke HTTP code.
+- **Alternatives:** LiteLLM (larger dependency surface, not needed); raw httpx (more code).
+
+## D-006 — Logging: standard library with a JSON formatter (Phase 1)
+
+- **What:** `app/core/logging.py` writes JSON lines, including `extra=` fields and
+  non-ASCII text unescaped. Human-readable mode is available via `LOG_JSON=false`.
+- **Why:** no extra dependency; logs are easy to search and to ship to an audit store.
+- **Alternatives:** structlog, loguru (nice, but not needed).

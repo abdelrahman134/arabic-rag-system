@@ -1,0 +1,284 @@
+"""Application settings.
+
+All configuration comes from environment variables (optionally a ``.env`` file) and is
+validated here with Pydantic Settings. Business logic must read values from
+:func:`get_settings` and never hard-code model names, URLs, paths or thresholds.
+
+Settings are grouped; each group reads variables with its own prefix, e.g. ``LLM_MODEL``
+or ``EMBEDDING_DEVICE``. Top-level settings have no prefix (``ALLOW_REMOTE_MODELS``).
+See ``.env.example`` for every variable with documentation.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+ENV_FILE = ".env"
+
+
+class ModelProvider(StrEnum):
+    """Where a model runs.
+
+    ``local``: on-premise (vLLM container, in-process CPU model, or a service on the
+    private network). ``remote``: a hosted API reached over the internet; allowed only
+    when ``ALLOW_REMOTE_MODELS=true`` and only for synthetic/public data.
+    """
+
+    LOCAL = "local"
+    REMOTE = "remote"
+
+
+class Device(StrEnum):
+    """Compute device for in-process models."""
+
+    CPU = "cpu"
+    CUDA = "cuda"
+
+
+def _base_config(prefix: str) -> SettingsConfigDict:
+    return SettingsConfigDict(
+        env_prefix=prefix,
+        env_file=ENV_FILE,
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+
+def _split_csv(value: object) -> object:
+    """Allow list settings to be written as ``a,b,c`` in env files."""
+    if isinstance(value, str):
+        return [item.strip() for item in value.split(",") if item.strip()]
+    return value
+
+
+class _EndpointSettings(BaseSettings):
+    """Common fields for a model that may run locally or behind an HTTP endpoint.
+
+    ``base_url`` is required for the ``remote`` provider and for ``local`` models that are
+    served over HTTP (e.g. vLLM). In-process local models (CPU embeddings) leave it empty.
+    """
+
+    provider: ModelProvider = ModelProvider.LOCAL
+    model: str = ""
+    base_url: str = ""
+    api_key: SecretStr = SecretStr("")
+    timeout_s: float = Field(default=60.0, gt=0)
+
+    @model_validator(mode="after")
+    def _remote_needs_url(self) -> _EndpointSettings:
+        if self.provider is ModelProvider.REMOTE and not self.base_url:
+            raise ValueError("provider=remote requires a base_url")
+        return self
+
+
+class LLMSettings(_EndpointSettings):
+    """Generation LLM. Always called through the OpenAI-compatible client wrapper."""
+
+    model_config = _base_config("LLM_")
+
+    base_url: str = "http://vllm:8000/v1"
+    model: str = "UNSET-choose-in-phase-4"
+    max_context_tokens: int = Field(default=8192, gt=0)
+    max_output_tokens: int = Field(default=1024, gt=0)
+    temperature: float = Field(default=0.1, ge=0.0, le=0.2)
+    # Optional: record what is actually being served, so evaluation reports can state it.
+    serving_provider_label: str = ""
+    quantization_label: str = ""
+
+
+class EmbeddingSettings(_EndpointSettings):
+    """Dense + sparse embedding model (bge-m3 by default)."""
+
+    model_config = _base_config("EMBEDDING_")
+
+    model: str = "BAAI/bge-m3"
+    local_path: Path = Path("/models/bge-m3")
+    device: Device = Device.CPU
+    batch_size: int = Field(default=16, gt=0)
+    max_seq_tokens: int = Field(default=1024, gt=0)
+
+
+class RerankerSettings(_EndpointSettings):
+    """Cross-encoder reranker."""
+
+    model_config = _base_config("RERANKER_")
+
+    model: str = "BAAI/bge-reranker-v2-m3"
+    local_path: Path = Path("/models/bge-reranker-v2-m3")
+    device: Device = Device.CPU
+    batch_size: int = Field(default=16, gt=0)
+    use_onnx_int8: bool = False
+
+
+class OCRSettings(_EndpointSettings):
+    """Arabic OCR backend (pluggable)."""
+
+    model_config = _base_config("OCR_")
+
+    backend: str = "UNSET-choose-in-phase-2"
+    model: str = ""
+    local_path: Path = Path("/models/ocr")
+    device: Device = Device.CPU
+    render_dpi: int = Field(default=300, ge=72, le=600)
+
+
+class VLMSettings(_EndpointSettings):
+    """Vision-language model used to describe charts and diagrams."""
+
+    model_config = _base_config("VLM_")
+
+    model: str = "UNSET-choose-in-phase-2"
+    device: Device = Device.CPU
+    enabled: bool = True
+
+
+class DatabaseSettings(BaseSettings):
+    """PostgreSQL connection."""
+
+    model_config = _base_config("POSTGRES_")
+
+    host: str = "localhost"
+    port: int = 5432
+    db: str = "rag"
+    user: str = "rag"
+    password: SecretStr = SecretStr("")
+
+    @property
+    def url(self) -> str:
+        """SQLAlchemy URL (psycopg 3 driver)."""
+        pw = self.password.get_secret_value()
+        return f"postgresql+psycopg://{self.user}:{pw}@{self.host}:{self.port}/{self.db}"
+
+
+class QdrantSettings(BaseSettings):
+    """Vector store."""
+
+    model_config = _base_config("QDRANT_")
+
+    url: str = "http://localhost:6333"
+    api_key: SecretStr = SecretStr("")
+    collection_alias: str = "chunks"
+
+
+class ChunkingSettings(BaseSettings):
+    """Sentence-aware chunking parameters (section 5.2)."""
+
+    model_config = _base_config("CHUNK_")
+
+    target_tokens: int = Field(default=400, gt=0)
+    overlap_sentences: int = Field(default=1, ge=0, le=5)
+    parent_tokens: int = Field(default=1500, gt=0)
+
+    @model_validator(mode="after")
+    def _parent_bigger(self) -> ChunkingSettings:
+        if self.parent_tokens < self.target_tokens:
+            raise ValueError("CHUNK_PARENT_TOKENS must be >= CHUNK_TARGET_TOKENS")
+        return self
+
+
+class RetrievalSettings(BaseSettings):
+    """Hybrid retrieval and rerank parameters (section 7)."""
+
+    model_config = _base_config("RETRIEVAL_")
+
+    candidates: int = Field(default=30, gt=0)
+    rerank_top_k: int = Field(default=6, gt=0)
+    # Placeholder; must be calibrated on the evaluation set in Phase 3.
+    rerank_min_score: float = 0.0
+    rrf_k: int = Field(default=60, gt=0)
+    cross_lingual_expansion: bool = True
+    verification_enabled: bool = False
+
+
+class ConcurrencySettings(BaseSettings):
+    """Chat concurrency limiter and ingestion throttling."""
+
+    model_config = _base_config("CONCURRENCY_")
+
+    chat_max_inflight: int = Field(default=32, gt=0)
+    chat_queue_max: int = Field(default=200, gt=0)
+    ingest_pause_when_chat_inflight_over: int = Field(default=8, ge=0)
+    night_mode_enabled: bool = False
+    night_window: str = "22:00-06:00"
+
+
+class AuthSettings(BaseSettings):
+    """Authentication and password policy."""
+
+    model_config = _base_config("AUTH_")
+
+    jwt_secret: SecretStr = SecretStr("")
+    access_token_minutes: int = Field(default=30, gt=0)
+    refresh_token_days: int = Field(default=7, gt=0)
+    lockout_threshold: int = Field(default=5, gt=0)
+    lockout_minutes: int = Field(default=15, gt=0)
+    password_min_length: int = Field(default=12, ge=8)
+    password_require_classes: int = Field(default=3, ge=1, le=4)
+
+
+class Settings(BaseSettings):
+    """Root settings object. Obtain via :func:`get_settings`."""
+
+    model_config = _base_config("")
+
+    app_env: Literal["development", "test", "production"] = "development"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_json: bool = True
+
+    # Data-protection switch: must be true for ANY call to a remote model endpoint.
+    allow_remote_models: bool = False
+    # Hostnames on the private network that count as local (e.g. an on-prem DNS name).
+    local_model_hosts: Annotated[list[str], NoDecode] = Field(default_factory=list)
+
+    redis_url: str = "redis://localhost:6379/0"
+    storage_root: Path = Path("./data/storage")
+    duckdb_path: Path = Path("./data/tables.duckdb")
+    prompts_dir: Path = Path(__file__).resolve().parent.parent / "prompts"
+
+    history_turns: int = Field(default=6, ge=0)
+    default_document_roles: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["chat_user"]
+    )
+    digit_style: Literal["western", "arabic_indic"] = "western"
+    ui_default_language: Literal["ar", "en"] = "ar"
+    admin_can_view_deleted_history: bool = False
+
+    llm: LLMSettings = Field(default_factory=LLMSettings)
+    embedding: EmbeddingSettings = Field(default_factory=EmbeddingSettings)
+    reranker: RerankerSettings = Field(default_factory=RerankerSettings)
+    ocr: OCRSettings = Field(default_factory=OCRSettings)
+    vlm: VLMSettings = Field(default_factory=VLMSettings)
+    database: DatabaseSettings = Field(default_factory=DatabaseSettings)
+    qdrant: QdrantSettings = Field(default_factory=QdrantSettings)
+    chunking: ChunkingSettings = Field(default_factory=ChunkingSettings)
+    retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
+    concurrency: ConcurrencySettings = Field(default_factory=ConcurrencySettings)
+    auth: AuthSettings = Field(default_factory=AuthSettings)
+
+    @field_validator("local_model_hosts", "default_document_roles", mode="before")
+    @classmethod
+    def _csv(cls, value: object) -> object:
+        return _split_csv(value)
+
+    def model_endpoints(self) -> dict[str, _EndpointSettings]:
+        """All model endpoint groups, keyed by a short name used in logs and errors."""
+        return {
+            "llm": self.llm,
+            "embedding": self.embedding,
+            "reranker": self.reranker,
+            "ocr": self.ocr,
+            "vlm": self.vlm,
+        }
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return the process-wide settings (cached). Tests call ``get_settings.cache_clear()``."""
+    return Settings()

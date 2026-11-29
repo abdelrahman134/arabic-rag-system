@@ -1,0 +1,64 @@
+# Phase 1 services: data stores only. api, worker, frontend, vllm and ocr are added in
+# later phases. Images are pinned to exact versions (docs/DECISIONS.md).
+# Ports bind to 127.0.0.1 only; nothing is exposed to the network by default.
+name: rag
+
+x-healthcheck: &hc
+  interval: 5s
+  timeout: 5s
+  retries: 20
+  start_period: 5s
+
+services:
+  postgres:
+    image: postgres:16.16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-rag}
+      POSTGRES_USER: ${POSTGRES_USER:-rag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+
+  redis:
+    # Valkey: BSD-3 drop-in for Redis (Redis 7.4+/8 are RSAL/SSPL/AGPL). See D-004.
+    image: valkey/valkey:9.2.1-trixie
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      <<: *hc
+      test: ["CMD", "valkey-cli", "ping"]
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    restart: unless-stopped
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-}
+    volumes:
+      - qdrantdata:/qdrant/storage
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+    healthcheck:
+      <<: *hc
+      # The image ships without curl/wget; probe /readyz over bash's /dev/tcp.
+      test:
+        - CMD
+        - bash
+        - -c
+        - "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q ' 200 ' <&3"
+
+volumes:
+  pgdata:
+  redisdata:
+  qdrantdata:
