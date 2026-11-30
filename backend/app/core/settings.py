@@ -183,6 +183,23 @@ class ChunkingSettings(BaseSettings):
         return self
 
 
+class ParsingSettings(BaseSettings):
+    """Document parsing and format normalisation (CLAUDE.md §5)."""
+
+    model_config = _base_config("PARSING_")
+
+    libreoffice_bin: str = "soffice"
+    libreoffice_timeout_s: int = Field(default=180, gt=0)
+    docling_artifacts_path: Path = Path("./models/docling")
+    # PDF text layer for Docling: "pypdfium2" (better Arabic ligatures in tests) or
+    # "docling_parse". The other one is used as the second extractor.
+    pdf_primary_backend: Literal["pypdfium2", "docling_parse"] = "pypdfium2"
+    pdf_render_dpi: int = Field(default=200, ge=72, le=600)
+    docx_page_mapping: bool = True  # render accepted .docx to PDF to approximate pages
+    max_file_mb: int = Field(default=200, gt=0)
+    text_paragraph_max_lines: int = Field(default=40, gt=0)
+
+
 class RetrievalSettings(BaseSettings):
     """Hybrid retrieval and rerank parameters (section 7)."""
 
@@ -257,6 +274,7 @@ class Settings(BaseSettings):
     vlm: VLMSettings = Field(default_factory=VLMSettings)
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
     qdrant: QdrantSettings = Field(default_factory=QdrantSettings)
+    parsing: ParsingSettings = Field(default_factory=ParsingSettings)
     chunking: ChunkingSettings = Field(default_factory=ChunkingSettings)
     retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
     concurrency: ConcurrencySettings = Field(default_factory=ConcurrencySettings)

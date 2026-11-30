@@ -33,7 +33,7 @@ FORBIDDEN = re.compile(
 )
 NEEDS_REVIEW = re.compile(r"LGPL|Lesser General Public|UNKNOWN", re.IGNORECASE)
 FORBIDDEN_IMPORTS = re.compile(
-    r"^\s*(import|from)\s+(fitz|pymupdf|docx|pptx|reportlab|arabic_reshaper)\b", re.MULTILINE
+    r"^\s*(import|from)\s+(fitz|pymupdf|reportlab|arabic_reshaper)\b", re.MULTILINE
 )
 
 
@@ -77,6 +77,7 @@ def licences(packages: list[str]) -> list[dict[str, str]]:
             str(BACKEND / ".venv" / "bin" / "pip-licenses"),
             "--format=json",
             "--from=mixed",
+            "--with-system",  # otherwise setuptools/pip/wheel are silently skipped
             "--packages",
             *packages,
         ],

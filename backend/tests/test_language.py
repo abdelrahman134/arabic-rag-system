@@ -80,7 +80,7 @@ def test_very_short_inputs(text: str) -> None:
         if len([c for c in text if c.isalpha()]) < 3:
             assert result == previous
         else:  # 3+ letters: decided by script ("نعم" -> ar, "yes"/"thx" -> en)
-            assert result == ("ar" if "؀" <= text[0] <= "ۿ" else "en")
+            assert result == ("ar" if "\u0600" <= text[0] <= "ۿ" else "en")
 
 
 def test_tie_falls_back_to_previous() -> None:

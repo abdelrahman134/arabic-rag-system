@@ -291,3 +291,30 @@ def test_migrations_downgrade_and_upgrade(db_settings: Any) -> None:
     assert "documents" not in inspect(get_engine(db_settings)).get_table_names()
     command.upgrade(cfg, "head")
     assert "documents" in inspect(get_engine(db_settings)).get_table_names()
+
+
+def test_parse_stage_persists_units(db_settings: Any, tmp_path: Path) -> None:
+    from app.db.models import ExtractionAttempt
+    from app.ingestion.stages.parse import ParseStage
+
+    src = tmp_path / "in" / "notes.md"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_text("# دليل\n\nمقدمة\n\n## القسم الأول\n\nنص القسم\n", "utf-8")
+    r = _register(db_settings, src, "guide")
+    stage = ParseStage()
+    pipe = _pipeline(db_settings, [stage])
+    pipe.run(r.version_id)
+    pipe2 = _pipeline(db_settings, [stage])  # second run: reset makes it idempotent
+    with session_scope(db_settings) as s:
+        job = s.scalar(select(IngestJob).where(IngestJob.version_id == r.version_id))
+        assert job is not None
+        job.completed_stage = None
+    pipe2.run(r.version_id)
+    with session_scope(db_settings) as s:
+        units = s.query(Unit).filter(Unit.version_id == r.version_id).order_by(Unit.ordinal).all()
+        assert [u.heading_path for u in units] == ["دليل", "دليل > القسم الأول"]
+        assert units[1].blocks[0]["kind"] == "heading" and "نص القسم" in units[1].markdown
+        assert units[1].line_start == 5
+        v = s.get(DocumentVersion, r.version_id)
+        assert v is not None and v.status is VersionStatus.PARSING and v.unit_count == 2
+        assert s.query(ExtractionAttempt).count() == 2

@@ -1,0 +1,166 @@
+"""PDF parser: Docling layout + tables over a selectable text-layer backend.
+
+* Encrypted / corrupted files fail early with a clear reason (pdfium error codes).
+* One unit per page. Running headers/footers are excluded (Docling puts them in the
+  furniture layer). The heading path carries across pages.
+* Pages are rendered to PNG (for OCR fallback and the preview UI).
+* Backend: ``pypdfium2`` (default: keeps Arabic lam-alef ligatures and table cell order
+  in our tests) or ``docling_parse``. The other backend and raw pdfium text are the second
+  extractors used by the quality stage.
+"""
+
+from __future__ import annotations
+
+import io
+from collections.abc import Callable
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Literal
+
+import pypdfium2 as pdfium
+
+from app.ingestion.model import Block, ParsedDocument, ParsedUnit
+from app.ingestion.pipeline import IngestionError
+
+ImageSink = Callable[[bytes, str], str]
+Backend = Literal["pypdfium2", "docling_parse"]
+_TEXT_LAYER_MIN_CHARS = 20
+_PDFIUM_ERR = {
+    2: "file not found or could not be opened",
+    3: "corrupted or not a PDF",
+    4: "password-protected PDF (no password provided)",
+    5: "unsupported security scheme",
+    6: "page error",
+}
+
+
+def open_pdf(path: Path) -> pdfium.PdfDocument:
+    """Open with pdfium, translating failures into user-explainable reasons."""
+    try:
+        return pdfium.PdfDocument(str(path))
+    except pdfium.PdfiumError as exc:
+        code = getattr(exc, "err_code", None)
+        reason = _PDFIUM_ERR.get(code or -1, f"unreadable PDF ({exc})")
+        raise IngestionError(reason) from exc
+
+
+def pdfium_page_texts(path: Path) -> list[str]:
+    """Raw pdfium text per page (a second extractor)."""
+    pdf = open_pdf(path)
+    try:
+        return [page.get_textpage().get_text_range() for page in pdf]
+    finally:
+        pdf.close()
+
+
+def render_pages(path: Path, dpi: int, sink: ImageSink) -> list[str]:
+    """Render every page to PNG through the image sink; returns storage keys."""
+    pdf = open_pdf(path)
+    keys = []
+    try:
+        for page in pdf:
+            img = page.render(scale=dpi / 72).to_pil()
+            buf = io.BytesIO()
+            img.save(buf, format="PNG", optimize=True)
+            keys.append(sink(buf.getvalue(), ".png"))
+    finally:
+        pdf.close()
+    return keys
+
+
+@lru_cache(maxsize=4)
+def _converter(backend: Backend, artifacts: str) -> Any:
+    from docling.backend.docling_parse_backend import DoclingParseDocumentBackend
+    from docling.backend.pypdfium2_backend import PyPdfiumDocumentBackend
+    from docling.datamodel.base_models import InputFormat
+    from docling.datamodel.pipeline_options import PdfPipelineOptions
+    from docling.document_converter import DocumentConverter, PdfFormatOption
+
+    opts = PdfPipelineOptions(artifacts_path=Path(artifacts), do_ocr=False, do_table_structure=True)
+    cls = PyPdfiumDocumentBackend if backend == "pypdfium2" else DoclingParseDocumentBackend
+    return DocumentConverter(
+        format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=opts, backend=cls)}
+    )
+
+
+def _table_rows(item: Any) -> tuple[list[list[str]], int]:
+    grid = item.data.grid
+    rows = [[(c.text or "").strip() for c in row] for row in grid]
+    header = 0
+    for row in grid:
+        if row and all(getattr(c, "column_header", False) for c in row):
+            header += 1
+        else:
+            break
+    return rows, max(header, 1)
+
+
+def parse_pdf(
+    path: Path, *, backend: Backend, artifacts: Path, dpi: int, image_sink: ImageSink | None
+) -> ParsedDocument:
+    """Parse a PDF into page units with Docling (OCR disabled: our fallback chain owns OCR)."""
+    pdf = open_pdf(path)
+    n_pages = len(pdf)
+    chars = [page.get_textpage().count_chars() for page in pdf]
+    pdf.close()
+    if n_pages == 0:
+        raise IngestionError("PDF has no pages")
+    try:
+        result = _converter(backend, str(artifacts.resolve())).convert(
+            str(path), raises_on_error=False
+        )
+    except Exception as exc:  # Docling failures are reported, not hidden
+        raise IngestionError(f"PDF layout analysis failed: {type(exc).__name__}: {exc}") from exc
+    doc = result.document
+    units = [
+        ParsedUnit(
+            kind="page",
+            page=i + 1,
+            has_text_layer=chars[i] >= _TEXT_LAYER_MIN_CHARS,
+            flags={"text_layer_chars": chars[i]},
+        )
+        for i in range(n_pages)
+    ]
+    stack: list[str] = []
+    from docling_core.types.doc.labels import DocItemLabel
+
+    last_page = 0
+    for item, _level in doc.iterate_items():
+        if not getattr(item, "prov", None):
+            continue
+        prov = item.prov[0]
+        page_no = int(prov.page_no)
+        if not 1 <= page_no <= n_pages:
+            continue
+        unit = units[page_no - 1]
+        if page_no != last_page:
+            unit.heading_path = " > ".join(stack) or None
+            last_page = page_no
+        b = prov.bbox
+        bbox = (float(b.l), float(b.t), float(b.r), float(b.b)) if b is not None else None
+        label = item.label
+        if label in (DocItemLabel.TITLE, DocItemLabel.SECTION_HEADER):
+            level = 1 if label == DocItemLabel.TITLE else int(getattr(item, "level", 1) or 1) + 1
+            stack = [*stack[: level - 1], item.text.strip()]
+            if unit.heading_path is None or not unit.blocks:
+                unit.heading_path = " > ".join(stack)
+            unit.blocks.append(Block(kind="heading", text=item.text, level=level, bbox=bbox))
+        elif label == DocItemLabel.TABLE:
+            rows, hdr = _table_rows(item)
+            unit.blocks.append(Block(kind="table", rows=rows, header_rows=hdr, bbox=bbox))
+        elif label == DocItemLabel.PICTURE:
+            unit.blocks.append(Block(kind="image", bbox=bbox))
+            unit.flags["has_images"] = True
+        elif label == DocItemLabel.LIST_ITEM:
+            unit.blocks.append(Block(kind="list_item", text=item.text, bbox=bbox))
+        elif label == DocItemLabel.FOOTNOTE:
+            unit.blocks.append(Block(kind="footnote", text=item.text, bbox=bbox))
+        elif label == DocItemLabel.CAPTION:
+            unit.blocks.append(Block(kind="caption", text=item.text, bbox=bbox))
+        elif hasattr(item, "text") and item.text and item.text.strip():
+            unit.blocks.append(Block(kind="paragraph", text=item.text, bbox=bbox))
+    if image_sink is not None:
+        for u, key in zip(units, render_pages(path, dpi, image_sink), strict=True):
+            u.page_image_key = key
+    meta = {"pages": n_pages, "pdf_backend": backend, "docling_status": str(result.status)}
+    return ParsedDocument(units=units, metadata=meta, engine=f"docling+{backend}")

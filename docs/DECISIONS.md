@@ -200,3 +200,47 @@ Status: **accepted** unless noted.
   `ingest_jobs`, `llm_cache`.
 - Users, permissions and chat tables come in Phase 5.
 - After Phase 3, schema changes need owner approval (CLAUDE.md §0).
+
+## D-016 — Parser per format; Docling for PDF only (Phase 2) — *flagged for owner review*
+
+- **What:**
+  - **PDF:** Docling 2.154 (layout + TableFormer, Docling's OCR disabled; our fallback
+    chain owns OCR), using the **pypdfium2** text-layer backend by default. Docling's own
+    `docling-parse` backend is used as a second extractor.
+  - **.docx / .pptx / .xlsx** (and legacy formats after LibreOffice → OOXML): native
+    readers (raw WordprocessingML via lxml, python-pptx, openpyxl).
+  - **Text family:** own small parsers.
+- **Why (measured on the eval corpus, not assumed):**
+  - Docling's default PDF backend broke Arabic. It split the lam-alef ligature and
+    reordered the pieces (`الأداء المالي` → `أداء المالي ال`, `استهلاك` → `استهل اك`) and
+    reversed word order in table cells (`عدد الموظفين` → `الموظفين عدد`). The pypdfium2
+    backend kept both correct and still dropped running headers/footers.
+  - Docling's Word backend **dropped footnotes**; its PowerPoint backend **dropped speaker
+    notes and chart values**. The spec requires all three, and the OOXML readers capture
+    them losslessly.
+  - Result: every one of the 104 facts placed in a text layer is extracted into the
+    correct unit (`make parse-check`). The 3 expected failures fail with clear reasons.
+- **Remaining PDF text-layer defects** (handled by the quality stage, measured by CER):
+  - `%10`/`،2024` punctuation placement;
+  - mixed codes reordered (`C-2026-118` → `-2026-118C`);
+  - mirrored parentheses;
+  - tanween words reversed by raw pdfium (`يوماً` → `امويً`).
+- **Alternatives:** Docling for everything with supplementary extraction (two code paths
+  per format, harder to reason about); pdfminer (weaker for Arabic).
+
+## D-017 — Format normalisation and unknown formats (Phase 2)
+
+- Tracked changes are accepted at XML level **before** any LibreOffice conversion of a Word
+  file (`w:del`/`w:moveFrom` removed, `w:ins`/`w:moveTo` unwrapped).
+- Legacy `.doc/.rtf/.odt/.wpd/.ppt/.odp/.xls/.ods` are converted to OOXML. The LibreOffice
+  `.txt` export is never used.
+- **Unknown formats:** plain-text detection runs *before* LibreOffice, a small reordering
+  of spec §9d, because LibreOffice only wraps plain text in a document. If LibreOffice
+  output has plausibility < 0.9 or Arabic/Latin letter share < 0.3, the file fails. Tests
+  found that LibreOffice "converts" random bytes into CJK-looking text, so the output must
+  be checked.
+- **Encoding detection:** BOM, then strict UTF-8, then Windows-1256 vs ISO-8859-6 scored
+  by Arabic-letter share and common Arabic words (charset-normalizer only as an extra
+  candidate).
+- **Word page numbers:** approximated by rendering the change-accepted .docx to PDF and
+  matching each section's first tokens. They are flagged `approx_page`.

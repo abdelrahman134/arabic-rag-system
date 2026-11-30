@@ -14,6 +14,17 @@ dependencies = [
     "psycopg[binary]==3.3.9",
     "rq==3.0.1",
     "redis==8.2.0",
+    "docling==2.154.0",
+    "torch==2.15.0",
+    "torchvision==0.29.2",
+    "python-docx==1.2.0",
+    "python-pptx==1.0.2",
+    "openpyxl==3.1.5",
+    "pypdfium2==5.15.2",
+    "lxml==6.2.1",
+    "beautifulsoup4==4.15.0",
+    "charset-normalizer==3.5.3",
+    "rapidfuzz==3.14.6",
 ]
 
 [dependency-groups]
@@ -29,14 +40,10 @@ dev = [
 # Development-only tooling for the synthetic evaluation corpus (eval/generate_corpus).
 # NEVER imported by backend/app and never installed in the production image.
 corpus = [
-    "python-docx==1.2.0",
-    "python-pptx==1.0.2",
-    "openpyxl==3.1.5",
     "reportlab==5.1.2",
     "pillow==13.0.0",
     "numpy==2.5.5",
     "pypdf==7.2.0",
-    "pypdfium2==5.15.2",
     "arabic-reshaper==3.1.0",
     "cryptography==50.0.2",
 ]
@@ -44,6 +51,17 @@ corpus = [
 [tool.uv]
 default-groups = ["dev", "corpus"]
 package = false
+
+# CPU-only PyTorch: the GPU is reserved for vLLM (CLAUDE.md §12); CPU wheels avoid
+# several GB of CUDA libraries. A GPU profile can switch this index (docs/GPU_REMEASURE.md).
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
 
 [tool.ruff]
 line-length = 100
@@ -54,6 +72,9 @@ src = [".", ".."]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 # RUF001-003: Arabic text legitimately contains characters ruff flags as "ambiguous".
 ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/db/migrations/versions/*" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app", "eval"]
@@ -66,7 +87,8 @@ mypy_path = ".."
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["docx.*", "pptx.*", "openpyxl.*", "reportlab.*", "pypdfium2.*", "arabic_reshaper.*"]
+module = ["docx.*", "pptx.*", "openpyxl.*", "reportlab.*", "pypdfium2.*", "arabic_reshaper.*",
+          "lxml.*", "docling.*", "docling_core.*", "rq.*", "bs4.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

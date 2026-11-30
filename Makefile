@@ -5,7 +5,7 @@ UV_RUN := cd backend && uv run --frozen
 CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
-.PHONY: help install hooks secret-scan db-upgrade worker lint format typecheck test license-check check up down ps logs \
+.PHONY: help install hooks secret-scan db-upgrade worker models parse-check lint format typecheck test license-check check up down ps logs \
         corpus verify-corpus dataset validate-dataset
 
 help:  ## List targets
@@ -14,17 +14,19 @@ help:  ## List targets
 install:  ## Create backend/.venv with pinned dependencies (Python 3.12)
 	cd backend && uv sync --frozen --python 3.12
 
-lint:  ## Ruff lint
+lint:  ## Ruff lint + no invisible characters in source
 	$(UV_RUN) ruff check app tests ../eval ../scripts
+	$(PY) scripts/check_source_chars.py
 
-format:  ## Ruff format + autofix
+format:  ## Ruff format + autofix (+ escape invisible characters)
+	$(PY) scripts/check_source_chars.py --fix
 	$(UV_RUN) ruff format app tests ../eval ../scripts && $(UV_RUN) ruff check --fix app tests ../eval ../scripts
 
 typecheck:  ## mypy (strict) on backend code
 	$(UV_RUN) mypy app
 
 test:  ## Run all tests (backend + eval)
-	$(UV_RUN) pytest
+	PARSING_DOCLING_ARTIFACTS_PATH=$(CURDIR)/models/docling $(UV_RUN) pytest
 
 license-check:  ## Fail on GPL/AGPL/NC/SSPL/unknown licences in shipped backend deps
 	$(PY) scripts/check_licenses.py
@@ -54,6 +56,12 @@ db-upgrade:  ## Apply database migrations
 
 worker:  ## Run an ingestion worker (RQ, queue 'ingest')
 	cd backend && uv run --frozen python -m app.cli worker
+
+models:  ## Download all model weights into ./models (needs internet; dev / offline bundle)
+	$(PY) scripts/download_models.py
+
+parse-check:  ## Parse the corpus with production parsers; every text fact must be extracted
+	PYTHONPATH=backend:. PARSING_DOCLING_ARTIFACTS_PATH=$(CURDIR)/models/docling $(PY) -m eval.parse_check --corpus $(CORPUS_DIR)
 
 corpus:  ## Generate the synthetic evaluation corpus (deterministic for a given SEED)
 	PYTHONPATH=backend:. $(PY) -m eval.generate_corpus --out $(CORPUS_DIR) --seed $(SEED) --force

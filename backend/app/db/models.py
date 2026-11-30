@@ -184,6 +184,8 @@ class Unit(Base):
     line_start: Mapped[int | None] = mapped_column(Integer)
     line_end: Mapped[int | None] = mapped_column(Integer)
     markdown: Mapped[str] = mapped_column(Text, default="")
+    blocks: Mapped[list[dict[str, Any]]] = mapped_column(JSONType, default=list)
+    has_text_layer: Mapped[bool] = mapped_column(Boolean, default=True)
     extraction_path: Mapped[ExtractionPath] = mapped_column(
         Enum(
             ExtractionPath, name="extraction_path", values_callable=lambda e: [x.value for x in e]
