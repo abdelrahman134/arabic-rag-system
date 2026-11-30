@@ -22,6 +22,9 @@ add an item whenever a number in a report comes from CPU or from a remote endpoi
 | 13 | Quality-score thresholds (D-028 #3) | 2 | synthetic corpus + first real-world reports only | re-calibrate on the full real-world corpus and production-like documents (signal distributions per unit) |
 | 14 | Vision cost per image (D-028 #5, D-029 #6) | 2 | CPU, synthetic: 43-130 s/image. CPU, real reports (20 images, partly contended): mean 237 s, median 298 s, max 763 s. Real-world run done with vision OFF | s/image on GPU (bf16), and whether vision can share the GPU with vLLM; how many images are decorative/repeated; re-run `make real-world RW_VISION=true` and compare |
 | 15 | Real-world quality false positives (D-029 #1-3) | 2 | CPU run, counted by `eval/repair_signals.py` | after fixing: re-run on the real-world corpus; count repair matches by kind and flagged pages |
+| 16 | Rerank threshold `RETRIEVAL_RERANK_MIN_SCORE=0.22` (D-030 #1) | 3 | synthetic set, bge-reranker-v2-m3 fp32 on CPU | re-calibrate with the same model on GPU (fp16) / ONNX int8 and on real-document questions; check cross-lingual questions (D-030 #3) |
+| 17 | Rerank latency (30 candidates) | 3 | CPU only: p50 21.2 s, p95 24.4 s per query | ms/query on GPU (fp16) and on server CPU with ONNX int8; pick `RETRIEVAL_CANDIDATES` for the latency budget and re-run `retrieval_eval` |
+| 18 | Query translation and chunk descriptions | 3 | **remote, full precision**: Gemma 4 26B-A4B (free-tier Gemini API), translation p50 13.9 s | the production quantized local LLM: translation quality (re-run `retrieval_eval` both variants) and ms/query; description quality and ingestion time |
 
 Notes
 - GPU memory is reserved for vLLM in production (CLAUDE.md §12). OCR/VLM on the GPU is only

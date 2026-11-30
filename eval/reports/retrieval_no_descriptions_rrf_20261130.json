@@ -1,0 +1,8105 @@
+{
+ "rows": [
+  {
+   "id": "q001",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما هي المدة المطلوبة لتقديم طلب الإجازة السنوية قبل بدايتها؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the required period for submitting an annual leave request before its start?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 3.740307998668868,
+    "embed": 2089.5236319993273,
+    "qdrant": 10.794476998853497,
+    "rerank": 0.0013509998098015785,
+    "expand": 7.417216002068017,
+    "total": 2111.4769839987275
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q004",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما الحد الأعلى لقيمة المشتريات التي يجوز شراؤها شراءً مباشراً؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the maximum limit for the value of purchases that may be made via direct purchase?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.535446001274977,
+    "embed": 121.80474900014815,
+    "qdrant": 9.242422998795519,
+    "rerank": 0.0009189971024170518,
+    "expand": 4.173994999291608,
+    "total": 137.75753199661267
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 2. حدود الصلاحيات المالية",
+     "score": 0.0
+    },
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 2. حدود الصلاحيات المالية",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 2. حدود الصلاحيات المالية",
+     "score": 0.0
+    },
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 1. نطاق التطبيق",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q005",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما النموذج الذي يجب إرفاقه مع كل طلب شراء؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What form must be attached with every purchase order?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.17496200275491,
+    "embed": 133.43162199817016,
+    "qdrant": 6.630900999880396,
+    "rerank": 0.0009679970389697701,
+    "expand": 3.7332459978642873,
+    "total": 145.97169899570872
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 2. حدود الصلاحيات المالية",
+     "score": 0.0
+    },
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 1. نطاق التطبيق",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Expense claims",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q008",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "متى عقد اجتماع الإدارة العليا رقم 3/2026؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "When was the Senior Management meeting 3/2026 held?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.290543998242356,
+    "embed": 101.09886999998707,
+    "qdrant": 6.360871997458162,
+    "rerank": 0.0009630020940676332,
+    "expand": 3.3727590016496833,
+    "total": 113.12400799943134
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "misc/offsite_planning.yaml",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/supply_contract_C-2026-118.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "عقد رقم -2026-118C",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q012",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما مدة الاحتفاظ بالسجلات المالية؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the financial records retention period?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.0004870020784438,
+    "embed": 96.07623899864848,
+    "qdrant": 7.967852001456777,
+    "rerank": 0.0006549998943228275,
+    "expand": 3.9904889999888837,
+    "total": 110.0357220020669
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "legacy/archive_policy.doc",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة حفظ السجلات والأرشفة > مدد الاحتفاظ",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/archive_policy.doc",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة حفظ السجلات والأرشفة",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 5. Email",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q015",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما رؤية الشركة كما وردت في الخطة الاستراتيجية 2026؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.5,
+   "first_rank": 2,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the company's vision as stated in the strategic plan 2026?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.526297001168132,
+    "embed": 105.68935999981477,
+    "qdrant": 6.307088999164989,
+    "rerank": 0.0005689980753231794,
+    "expand": 7.2000789987214375,
+    "total": 121.72339399694465
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 5,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "رؤيتنا",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 1,
+     "sheet": null,
+     "heading": "الخطة الاستراتيجية 2026",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q017",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم بلغت إيرادات الشركة في عام 2025 حسب التقرير السنوي؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What were the company revenues in 2025 according to the annual report?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.6044660007755738,
+    "embed": 104.13390399844502,
+    "qdrant": 6.446379000408342,
+    "rerank": 0.0006199989002197981,
+    "expand": 3.811840000707889,
+    "total": 116.99720899923705
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 4,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q018",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "بكم خفضت المحطة التجريبية في الجبيل استهلاك الطاقة؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "By how much did the pilot plant in Jubail reduce energy consumption?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.5524180018692277,
+    "embed": 133.73264099936932,
+    "qdrant": 5.379938000260154,
+    "rerank": 0.0005199981387704611,
+    "expand": 3.9628240010642912,
+    "total": 145.62834100070177
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/research_brief_two_column.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "موجز بحثي: كفاءة الطاقة في محطات التحلية",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/research_brief_two_column.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "موجز بحثي: كفاءة الطاقة في محطات التحلية",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "Infrastructure",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 5,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q020",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما رقم تحويلة الدعم الفني؟",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the technical support extension number?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.4189840005419683,
+    "embed": 89.98675999828265,
+    "qdrant": 6.435636998503469,
+    "rerank": 0.00090500179794617,
+    "expand": 5.0559190021886025,
+    "total": 103.89820500131464
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/departments.json",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 4. Incident reporting",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Useful contacts",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q022",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "لمن خصصت مواقف السيارات في المبنى B؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.5,
+   "first_rank": 2,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "To whom were the parking spaces in Building B allocated?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.628136997373076,
+    "embed": 104.15258899956825,
+    "qdrant": 8.940955998696154,
+    "rerank": 0.0012000018614344299,
+    "expand": 4.2577080021146685,
+    "total": 119.98058999961358
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "admin/memo_it_relocation_bilingual.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "مذكرة داخلية | Internal Memo",
+     "score": 0.0
+    },
+    {
+     "file": "text/parking_circular_2019_cp1256.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/evacuation_notes_utf16.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q023",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "أين نقطة التجمع في حالات الطوارئ؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Where is the assembly point in emergencies?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.3831680009607226,
+    "embed": 112.94054799873265,
+    "qdrant": 10.304095998435514,
+    "rerank": 0.0006379996193572879,
+    "expand": 3.841585999907693,
+    "total": 129.47003599765594
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "text/evacuation_notes_utf16.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 3,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/research_brief_two_column.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "موجز بحثي: كفاءة الطاقة في محطات التحلية",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q024",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما قيمة غرامة التدخين داخل مباني الشركة؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the value of the smoking fine inside company buildings?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.5841060014499817,
+    "embed": 130.16613299987512,
+    "qdrant": 7.993220999196637,
+    "rerank": 0.000676998752169311,
+    "expand": 4.452269000466913,
+    "total": 145.19640599974082
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "text/no_smoking_notice_iso8859-6.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    },
+    {
+     "file": "finance/vendors.csv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "finance/vendors.csv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q025",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "بأي جائزة فازت الشركة عن عام 2025؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.5,
+   "first_rank": 2,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Which award did the company win for the year 2025?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.35588000214193,
+    "embed": 108.76031199950376,
+    "qdrant": 6.873392998386407,
+    "rerank": 0.0009309987945016474,
+    "expand": 3.9891259984869976,
+    "total": 121.97964199731359
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "text/intranet_news.html",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "أخبار الشركة > جائزة التميز",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q027",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما ساعات العمل الصيفية حسب تعميم عام 2019؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.5,
+   "first_rank": 2,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What are the summer working hours according to the 2019 circular?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.336819001357071,
+    "embed": 130.91575499856845,
+    "qdrant": 6.527795001602499,
+    "rerank": 0.0007399976311717182,
+    "expand": 3.3124459987448063,
+    "total": 143.093554997904
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "legacy/ramadan_hours_announcement.rtf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/legacy_encoded_circular_2019.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/parking_circular_2019_cp1256.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 4. Incident reporting",
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q028",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم مهندساً تستهدف الشركة توظيفه في عام 2026؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many engineers is the company targeting to hire in 2026?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.9206549986847676,
+    "embed": 149.62922599806916,
+    "qdrant": 10.293610001099296,
+    "rerank": 0.0006499976734630764,
+    "expand": 3.3026310011337046,
+    "total": 165.1467719966604
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "خطة القوى العاملة",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    },
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "hr/hr_newsletter_q4_2025.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "Infrastructure",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q030",
+   "category": "fact",
+   "language": "en",
+   "role": "chat_user",
+   "question": "How long is the probation period for new employees?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "ما هي مدة فترة التجربة للموظفين الجدد؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.3491140018450096,
+    "embed": 164.35569399982342,
+    "qdrant": 8.572493999963626,
+    "rerank": 0.0006929985829629004,
+    "expand": 3.4878580008808058,
+    "total": 178.76585300109582
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    },
+    {
+     "file": "hr/hr_newsletter_q4_2025.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q031",
+   "category": "fact",
+   "language": "en",
+   "role": "chat_user",
+   "question": "When did the nightly backup fail, and why?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "متى فشل الـ nightly backup ولماذا؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.0485509994614404,
+    "embed": 153.39395699993474,
+    "qdrant": 9.741439997014822,
+    "rerank": 0.0008019997039809823,
+    "expand": 3.892135999194579,
+    "total": 169.07688599530957
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "text/backup_service.log",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 3,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "text/mail_system_config.xml",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q032",
+   "category": "fact",
+   "language": "en",
+   "role": "chat_user",
+   "question": "How many days are emails retained according to the mail system configuration?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": null,
+   "notes": [
+    "query translation unavailable: keyword search on original only"
+   ],
+   "timings_ms": {
+    "translate": 101306.38470399936,
+    "embed": 172.76292099995771,
+    "qdrant": 5.912725999223767,
+    "rerank": 0.0006230002327356488,
+    "expand": 3.765051002119435,
+    "total": 101488.82602500089
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "text/mail_system_config.xml",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 5. Email",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q033",
+   "category": "fact",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Where is the next management offsite planned?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": null,
+   "notes": [
+    "query translation unavailable: keyword search on original only"
+   ],
+   "timings_ms": {
+    "translate": 35496.245261001604,
+    "embed": 94.6842529992864,
+    "qdrant": 6.195611000293866,
+    "rerank": 0.0007230009941849858,
+    "expand": 4.144177000853233,
+    "total": 35601.27002500303
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "misc/offsite_planning.yaml",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "admin/memo_it_relocation_bilingual.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "مذكرة داخلية | Internal Memo",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q037",
+   "category": "fact",
+   "language": "en",
+   "role": "chat_user",
+   "question": "When is Project Falcon scheduled to go live?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "متى من المقرر أن ينطلق Project Falcon؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.3685769992880523,
+    "embed": 95.21508200123208,
+    "qdrant": 7.924593999632634,
+    "rerank": 0.0011429983715061098,
+    "expand": 4.842173999350052,
+    "total": 110.35156999787432
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "ERP Programme",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q039",
+   "category": "fact",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What is the minimum password length?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "ما هو الحد الأدنى لطول كلمة المرور؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.5877810003294144,
+    "embed": 75.78765499783913,
+    "qdrant": 6.015322000166634,
+    "rerank": 0.0006180016498547047,
+    "expand": 5.194394998397911,
+    "total": 89.58577099838294
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q041",
+   "category": "fact",
+   "language": "ar",
+   "role": "executive",
+   "question": "كم عدد المستويات الإدارية بعد إعادة الهيكلة؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many administrative levels after restructuring?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.346820001548622,
+    "embed": 165.41249099827837,
+    "qdrant": 7.368245998804923,
+    "rerank": 0.0006789996405132115,
+    "expand": 5.48397000238765,
+    "total": 180.61220600066008
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/restricted/restructuring_plan_2027.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/restricted/restructuring_plan_2027.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "hr/hr_newsletter_q4_2025.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+     "score": 0.0
+    },
+    {
+     "file": "text/departments.json",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q050",
+   "category": "table_fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم مدة إجازة الأمومة؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How long is the maternity leave?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.7017229984048754,
+    "embed": 122.8708020025806,
+    "qdrant": 5.768486000306439,
+    "rerank": 0.0007019989425316453,
+    "expand": 3.2822819994180463,
+    "total": 133.6239949996525
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/supply_contract_C-2026-118.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "عقد رقم -2026-118C",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q053",
+   "category": "table_fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم كان عدد موظفي الشركة في نهاية عام 2025 حسب التقرير السنوي؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.25,
+   "first_rank": 4,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What was the number of company employees at the end of year 2025 according to the annual report?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.8173799981013872,
+    "embed": 119.19328200019663,
+    "qdrant": 6.093715001043165,
+    "rerank": 0.0007329981599468738,
+    "expand": 3.066322999075055,
+    "total": 130.1714329965762
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/hr_newsletter_q4_2025.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 4,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q056",
+   "category": "table_fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما نسبة إنجاز مشروع تحديث محطة التحلية P-101؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the completion percentage of the desalination plant update project P-101?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.7923000013979618,
+    "embed": 96.88350999931572,
+    "qdrant": 5.921552998188417,
+    "rerank": 0.0007100024959072471,
+    "expand": 3.063539999857312,
+    "total": 107.66161300125532
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/projects_status_q1_2026.pptx",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "ملخص حالة المشاريع",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "text/intranet_news.html",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "أخبار الشركة > جائزة التميز",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q057",
+   "category": "table_fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما المبلغ المخطط لإدارة المالية في الربع الرابع من ميزانية 2026؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the planned amount for the Finance Department in the fourth quarter of the 2026 budget?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.2383830000762828,
+    "embed": 166.115247997368,
+    "qdrant": 6.354729997838149,
+    "rerank": 0.0006859991117380559,
+    "expand": 4.071939998539165,
+    "total": 178.78098699293332
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "ملخص",
+     "heading": "ملخص",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q058",
+   "category": "table_fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم بلغ الإنفاق الفعلي لإدارة الصحة والسلامة والبيئة في الربع الثاني من 2026؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What was the actual spending for the Health, Safety, and Environment department in the second quarter of 2026?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.8031220024568029,
+    "embed": 165.07979499874637,
+    "qdrant": 7.109303998731775,
+    "rerank": 0.000971998815657571,
+    "expand": 3.1949650001479313,
+    "total": 177.18815799889853
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "ملخص",
+     "heading": "ملخص",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "text/departments.json",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q059",
+   "category": "table_fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "من مدير المشروع P-2026-07؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Who is the project manager P-2026-07?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.791951999621233,
+    "embed": 110.9667470009299,
+    "qdrant": 7.853539998905035,
+    "rerank": 0.0006299997039604932,
+    "expand": 3.3694769990688656,
+    "total": 123.982345998229
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/projects_status_q1_2026.pptx",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "ملخص حالة المشاريع",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q061",
+   "category": "table_fact",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What are the daily allowance and hotel cap for Grade B employees?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": null,
+   "notes": [
+    "query translation unavailable: keyword search on original only"
+   ],
+   "timings_ms": {
+    "translate": 39575.231015998725,
+    "embed": 150.4296589992009,
+    "qdrant": 9.319754000898683,
+    "rerank": 0.0011929987522307783,
+    "expand": 4.81479100199067,
+    "total": 39739.79641299957
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 2. Multi-factor authentication",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q063",
+   "category": "table_fact",
+   "language": "en",
+   "role": "chat_user",
+   "question": "How many UPS 3kVA units were in the 2025 inventory?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "كم عدد وحدات UPS 3kVA التي كانت في مخزون 2025؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 5.550688001676463,
+    "embed": 229.61902099996223,
+    "qdrant": 6.406694003089797,
+    "rerank": 0.0007659982657060027,
+    "expand": 3.7525699990510475,
+    "total": 245.32973900204524
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "legacy/inventory_2025.xls",
+     "page": null,
+     "slide": null,
+     "sheet": "Inventory 2025",
+     "heading": "Inventory 2025",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/inventory_2025.xls",
+     "page": null,
+     "slide": null,
+     "sheet": "Inventory 2025",
+     "heading": "Inventory 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q064",
+   "category": "table_fact",
+   "language": "ar",
+   "role": "hr",
+   "question": "ما الحد الأعلى للراتب في المرتبة B؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the maximum salary limit in grade B?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.6161849998752587,
+    "embed": 89.02690300237737,
+    "qdrant": 5.95394700212637,
+    "rerank": 0.0006509981176350266,
+    "expand": 3.2714459994167555,
+    "total": 99.86913200191339
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/salary_scale_confidential.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "سلم الرواتب",
+     "heading": "سلم الرواتب",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q065",
+   "category": "table_fact",
+   "language": "ar",
+   "role": "executive",
+   "question": "ما الحد الأدنى للراتب في المرتبة A؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the minimum salary in rank A?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.1509289981622715,
+    "embed": 105.23813599866116,
+    "qdrant": 6.2503419976565056,
+    "rerank": 0.0008879978850018233,
+    "expand": 3.3846549995359965,
+    "total": 117.02494999190094
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/salary_scale_confidential.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "سلم الرواتب",
+     "heading": "سلم الرواتب",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q066",
+   "category": "table_fact",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What is the phone extension of the Procurement department?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "ما هي تحويلة الهاتف لقسم Procurement؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.1044429995527025,
+    "embed": 142.59960900017177,
+    "qdrant": 5.970299000182422,
+    "rerank": 0.00098699820227921,
+    "expand": 3.4822749985323753,
+    "total": 154.15761299664155
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "text/departments.json",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Useful contacts",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 4. Incident reporting",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q070",
+   "category": "table_calc",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد موظفي إدارة تقنية المعلومات في دليل موظفي المقر الرئيسي؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many IT Department employees are in the Headquarters employee handbook?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.399289998720633,
+    "embed": 133.50871199872927,
+    "qdrant": 6.103974999859929,
+    "rerank": 0.0007069975254125893,
+    "expand": 3.8784019998274744,
+    "total": 145.89108599466272
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q073",
+   "category": "table_calc",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "من أقدم موظف في دليل موظفي المقر الرئيسي من حيث تاريخ التعيين؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Who is the most senior employee in the Headquarters Employee Directory in terms of hire date?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.017369999521179,
+    "embed": 112.09650599994347,
+    "qdrant": 5.932918000326026,
+    "rerank": 0.000652999005978927,
+    "expand": 3.265789997385582,
+    "total": 123.31323699618224
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 2. Multi-factor authentication",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q075",
+   "category": "table_calc",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما إجمالي الميزانية المخططة لإدارة تقنية المعلومات لعام 2026؟",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the total planned budget for the IT department for the year 2026?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.865389000158757,
+    "embed": 113.61705099989194,
+    "qdrant": 5.520868999155937,
+    "rerank": 0.0008910028554964811,
+    "expand": 3.6685779996332712,
+    "total": 124.6727780016954
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "ملخص",
+     "heading": "ملخص",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "hr/training_program_2026.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "برنامج التدريب والتطوير 2026 > الميزانية",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q077",
+   "category": "table_calc",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "أي إدارة تجاوز إنفاقها الفعلي الميزانية المخططة بأكبر مبلغ في الربع الأول من 2026؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Which department's actual spending exceeded the planned budget by the largest amount in the first quarter of 2026?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.8398529973637778,
+    "embed": 140.59513300162507,
+    "qdrant": 5.604276000667596,
+    "rerank": 0.0006340014806482941,
+    "expand": 3.7180199979047757,
+    "total": 151.75791599904187
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q078",
+   "category": "table_calc",
+   "language": "en",
+   "role": "chat_user",
+   "question": "How many projects in the 2025 sheet of the projects register are completed?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "كم عدد المشاريع المكتملة في 2025 sheet من projects register؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.5727190004545264,
+    "embed": 108.89724699882208,
+    "qdrant": 6.196721999003785,
+    "rerank": 0.0005840010999236256,
+    "expand": 3.3523629972478375,
+    "total": 121.01963499662816
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q079",
+   "category": "table_calc",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What is the total budget of the 2026 projects that are In Progress?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "ما هي الميزانية الإجمالية لمشاريع 2026 التي هي In Progress؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.9218020024709404,
+    "embed": 116.31028500050888,
+    "qdrant": 6.4879640012804884,
+    "rerank": 0.0007640010153409094,
+    "expand": 3.5721060012292583,
+    "total": 128.2929210065049
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q080",
+   "category": "table_calc",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Which 2026 project in the register has the largest budget?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "أي مشروع 2026 في السجل لديه أكبر ميزانية؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.046089997747913,
+    "embed": 103.49259199938388,
+    "qdrant": 7.189739997556899,
+    "rerank": 0.0009590003173798323,
+    "expand": 3.9421090004907455,
+    "total": 116.67148999549681
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "hr/training_program_2026.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "برنامج التدريب والتطوير 2026 > الميزانية",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q081",
+   "category": "table_calc",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد الموردين المعتمدين في مدينة الرياض؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": false,
+   "hit5_file": true,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": 0.0,
+   "top_score": 0.0,
+   "translation": "How many approved suppliers in Riyadh city?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.4787340007605962,
+    "embed": 100.14537299866788,
+    "qdrant": 8.060447999014286,
+    "rerank": 0.000829000782687217,
+    "expand": 3.804637999564875,
+    "total": 114.49002199879033
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/vendors.csv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "finance/vendors.csv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "Notes",
+     "heading": "Notes",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "Notes",
+     "heading": "Notes",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q083",
+   "category": "table_calc",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما المورد صاحب أعلى تقييم؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": false,
+   "hit5_file": true,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": 0.0,
+   "top_score": 0.0,
+   "translation": "Which supplier has the highest rating?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.200819999416126,
+    "embed": 107.77091500131064,
+    "qdrant": 5.794964999950025,
+    "rerank": 0.0009119976311922073,
+    "expand": 3.9228089990501758,
+    "total": 119.69042099735816
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/vendors.csv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "finance/vendors.csv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q085",
+   "category": "table_calc",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Which vehicle has the highest odometer reading, and what is it?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": false,
+   "hit5_file": true,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": 0.0,
+   "top_score": 0.0,
+   "translation": "أي مركبة لديها أعلى odometer reading، وما هي؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.644566000526538,
+    "embed": 110.11407300247811,
+    "qdrant": 8.465827999316389,
+    "rerank": 0.0009120012691710144,
+    "expand": 4.198331000225153,
+    "total": 125.42371000381536
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "ops/fleet_maintenance.tsv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "ops/fleet_maintenance.tsv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q090",
+   "category": "ocr_image",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد ساعات التدريب الإلزامية لكل موظف سنوياً؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many mandatory training hours per employee annually?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.3818340014258865,
+    "embed": 89.36602299945662,
+    "qdrant": 5.883493002329487,
+    "rerank": 0.0009030009096022695,
+    "expand": 3.8592620003328193,
+    "total": 101.49151500445441
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/training_program_2026.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "برنامج التدريب والتطوير 2026 > الساعات التدريبية",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "hr/training_program_2026.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "برنامج التدريب والتطوير 2026 > الميزانية",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/ramadan_hours_announcement.rtf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q091",
+   "category": "ocr_image",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما هدف خفض استهلاك الطاقة في الخطة الاستراتيجية؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the goal of reducing energy consumption in the strategic plan?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.5390949995198753,
+    "embed": 117.27792999954545,
+    "qdrant": 6.0169489988766145,
+    "rerank": 0.0006539994501508772,
+    "expand": 4.006078001111746,
+    "total": 129.84070599850384
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 5,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/research_brief_two_column.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "موجز بحثي: كفاءة الطاقة في محطات التحلية",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "خطة القوى العاملة",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 3,
+     "sheet": null,
+     "heading": "مؤشرات الأداء المستهدفة 2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q092",
+   "category": "ocr_image",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد الحوادث المسجلة خلال عام 2025؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many accidents were recorded during the year 2025?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.1331589996407274,
+    "embed": 104.26030699818511,
+    "qdrant": 7.219707000331255,
+    "rerank": 0.0008999995770864189,
+    "expand": 3.810739999607904,
+    "total": 117.42481299734209
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "images/incidents_by_quarter_2025.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "ops/fleet_maintenance.tsv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "ops/fleet_maintenance.tsv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q093",
+   "category": "ocr_image",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد الإصابات المضيعة للوقت في عام 2025؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many time-wasting injuries in 2025?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.4910470019676723,
+    "embed": 93.95493500051089,
+    "qdrant": 8.994801999506308,
+    "rerank": 0.0006669979484286159,
+    "expand": 3.106860000116285,
+    "total": 108.54831100004958
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/inventory_2025.xls",
+     "page": null,
+     "slide": null,
+     "sheet": "Inventory 2025",
+     "heading": "Inventory 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q095",
+   "category": "ocr_image",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما مدة عقد التوريد C-2026-118؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the duration of supply contract C-2026-118?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.9781410010182299,
+    "embed": 87.21022300233017,
+    "qdrant": 6.348719998641172,
+    "rerank": 0.0008059978426899761,
+    "expand": 3.528426001139451,
+    "total": 99.06631600097171
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/supply_contract_C-2026-118.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "عقد رقم -2026-118C",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "admin/memo_it_relocation_bilingual.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "مذكرة داخلية | Internal Memo",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q096",
+   "category": "ocr_image",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "متى ستتوقف خدمة البريد الإلكتروني للصيانة الدورية؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "When will the email service stop for periodic maintenance?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.849412998126354,
+    "embed": 113.20639699988533,
+    "qdrant": 8.48112099993159,
+    "rerank": 0.0006640002538915724,
+    "expand": 3.7282409975887276,
+    "total": 127.26583599578589
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "images/email_maintenance_notice.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "Infrastructure",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 5. Email",
+     "score": 0.0
+    },
+    {
+     "file": "admin/memo_it_relocation_bilingual.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "مذكرة داخلية | Internal Memo",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/archive_policy.doc",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة حفظ السجلات والأرشفة > مدد الاحتفاظ",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q097",
+   "category": "ocr_image",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "لمن تتبع إدارة الصحة والسلامة والبيئة في الهيكل التنظيمي؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "To whom does the Health, Safety, and Environment department report in the organizational structure?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.971885001694318,
+    "embed": 128.71778899716446,
+    "qdrant": 7.7301960009208415,
+    "rerank": 0.000929001544136554,
+    "expand": 4.21419399935985,
+    "total": 142.6349930006836
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "images/org_chart.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/departments.json",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "ملخص",
+     "heading": "ملخص",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q098",
+   "category": "ocr_image",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما المبلغ الإجمالي في الإيصال رقم 88123؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the total amount in receipt number 88123?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 7.8306280011020135,
+    "embed": 111.62095699910424,
+    "qdrant": 6.193255998368841,
+    "rerank": 0.000672000169288367,
+    "expand": 3.938435998861678,
+    "total": 129.58394899760606
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "images/receipt_88123.jpg",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "legacy/inventory_2025.xls",
+     "page": null,
+     "slide": null,
+     "sheet": "Inventory 2025",
+     "heading": "Inventory 2025",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q099",
+   "category": "ocr_image",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What is the deadline for Sprint 14?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "ما هو الموعد النهائي لـ Sprint 14؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.431770000839606,
+    "embed": 135.96173900077702,
+    "qdrant": 7.998900000529829,
+    "rerank": 0.0011299998732283711,
+    "expand": 4.757220998726552,
+    "total": 151.15076000074623
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "images/whiteboard_sprint14.tiff",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q100",
+   "category": "ocr_image",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد الحوادث المسجلة في الربع الثالث من عام 2025؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.5,
+   "first_rank": 2,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many accidents were recorded in the third quarter of 2025?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.6441260015417356,
+    "embed": 112.63292999865371,
+    "qdrant": 5.664792002789909,
+    "rerank": 0.0006820009730290622,
+    "expand": 3.3957889972953126,
+    "total": 124.3383190012537
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "images/incidents_by_quarter_2025.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 3,
+     "sheet": null,
+     "heading": "مؤشرات الأداء المستهدفة 2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q101",
+   "category": "ocr_image",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What is the uptime target for the data centre?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "ما هو uptime target لـ data centre؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.809107998473337,
+    "embed": 99.73447300217231,
+    "qdrant": 5.832791997818276,
+    "rerank": 0.000914998963708058,
+    "expand": 3.6009599971293937,
+    "total": 111.97824799455702
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 3,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q110",
+   "category": "cross_lingual",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما الحد الأدنى لطول كلمة المرور؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the minimum password length?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.9364359977771528,
+    "embed": 85.10282400311553,
+    "qdrant": 5.307903000357328,
+    "rerank": 0.0006219997885636985,
+    "expand": 3.170159998262534,
+    "total": 95.51794499930111
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 2. Multi-factor authentication",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q111",
+   "category": "cross_lingual",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "متى تكون المصادقة متعددة العوامل إلزامية؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "When is multi-factor authentication mandatory?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.214346000982914,
+    "embed": 111.14389400245273,
+    "qdrant": 5.391743001382565,
+    "rerank": 0.0008919996616896242,
+    "expand": 3.1339919987658504,
+    "total": 121.88486700324574
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 2. Multi-factor authentication",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/ramadan_hours_announcement.rtf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > العمل عن بعد",
+     "score": 0.0
+    },
+    {
+     "file": "images/whiteboard_sprint14.tiff",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 2. حدود الصلاحيات المالية",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q112",
+   "category": "cross_lingual",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "خلال كم ساعة يجب الإبلاغ عن الحوادث الأمنية؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Within how many hours must security incidents be reported?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.7002720014716033,
+    "embed": 96.61289300129283,
+    "qdrant": 5.852640999364667,
+    "rerank": 0.0006949994713068008,
+    "expand": 3.607204998843372,
+    "total": 107.77370600044378
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 4. Incident reporting",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Expense claims",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q113",
+   "category": "cross_lingual",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما البدل اليومي لموظفي المرتبة A أثناء السفر؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.5,
+   "first_rank": 2,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the daily allowance for Grade A employees during travel?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.0884279983874876,
+    "embed": 123.14640000113286,
+    "qdrant": 7.17000199801987,
+    "rerank": 0.0008850001904647797,
+    "expand": 3.288578001956921,
+    "total": 135.6942929996876
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q116",
+   "category": "cross_lingual",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد الملاحظات التي رصدها التدقيق الداخلي لعام 2025، وكم منها عالي الخطورة؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many observations were detected by Internal Audit for the year 2025, and how many of them are high risk?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.9525970019458327,
+    "embed": 149.0912629997183,
+    "qdrant": 7.643311000720132,
+    "rerank": 0.0012310010788496584,
+    "expand": 3.358289999596309,
+    "total": 162.04669200305943
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025 > Remediation",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "Notes",
+     "heading": "Notes",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q117",
+   "category": "cross_lingual",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما الموعد النهائي لمعالجة ملاحظات التدقيق عالية الخطورة؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the deadline for addressing high risk audit findings?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.261927002109587,
+    "embed": 113.31225200046902,
+    "qdrant": 5.8801380000659265,
+    "rerank": 0.000652999005978927,
+    "expand": 3.599192001274787,
+    "total": 125.0541620029253
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025 > Remediation",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "text/evacuation_notes_utf16.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "خطة القوى العاملة",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q118",
+   "category": "cross_lingual",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما أداة التشفير المعتمدة لأجهزة الحاسب المحمولة؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the approved encryption tool for laptops?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.474971999617992,
+    "embed": 111.90601199996308,
+    "qdrant": 5.865546998393256,
+    "rerank": 0.0011609990906435996,
+    "expand": 3.9331480002147146,
+    "total": 124.18083999727969
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 2. Multi-factor authentication",
+     "score": 0.0
+    },
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 4. سداد مستحقات الموردين",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q119",
+   "category": "cross_lingual",
+   "language": "en",
+   "role": "chat_user",
+   "question": "How is sick leave paid?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "كيف يتم دفع الإجازة المرضية؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.6321629993617535,
+    "embed": 67.88405499901273,
+    "qdrant": 5.435244002001127,
+    "rerank": 0.0006949994713068008,
+    "expand": 3.921006002201466,
+    "total": 79.87316300204839
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q120",
+   "category": "cross_lingual",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Up to what amount can purchases be made directly without quotations?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "ما هو الحد الأقصى للمبلغ الذي يمكن إجراء المشتريات به مباشرة بدون عروض أسعار؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.9028919998381753,
+    "embed": 155.35504999934346,
+    "qdrant": 9.855188000074122,
+    "rerank": 0.0006219997885636985,
+    "expand": 3.5052669991273433,
+    "total": 171.61901899817167
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 2. حدود الصلاحيات المالية",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 2. حدود الصلاحيات المالية",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "Infrastructure",
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q121",
+   "category": "cross_lingual",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Which branch did the March 2026 management meeting approve opening, and when?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "أي فرع وافق اجتماع الإدارة في March 2026 على فتحه، ومتى؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.085698997689178,
+    "embed": 131.28126400260953,
+    "qdrant": 6.3049740019778255,
+    "rerank": 0.0008879978850018233,
+    "expand": 4.026733000500826,
+    "total": 143.69955800066236
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "admin/jeddah_branch_announcement.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إعلان",
+     "score": 0.0
+    },
+    {
+     "file": "misc/offsite_planning.yaml",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q122",
+   "category": "cross_lingual",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What was the revenue in Q1 2026 according to the quarterly review?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.16666666666666666,
+   "first_rank": 6,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "ما هي الإيرادات في Q1 2026 وفقاً لـ quarterly review؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.667037999344757,
+    "embed": 114.66326599838794,
+    "qdrant": 6.1232150001160335,
+    "rerank": 0.0008699971658643335,
+    "expand": 3.5599350012489595,
+    "total": 127.01432399626356
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "Infrastructure",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 6,
+     "sheet": null,
+     "heading": "الإيرادات السنوية (مليون ريال)",
+     "score": 0.0
+    },
+    {
+     "file": "text/evacuation_notes_utf16.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q127",
+   "category": "cross_lingual",
+   "language": "en",
+   "role": "executive",
+   "question": "Which departments will be merged in 2027?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "أي أقسام سيتم دمجها في 2027؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.037277998169884,
+    "embed": 89.77395700276247,
+    "qdrant": 5.274959999951534,
+    "rerank": 0.0009299983503296971,
+    "expand": 3.7005869999120478,
+    "total": 100.78771199914627
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/restricted/restructuring_plan_2027.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "Infrastructure",
+     "score": 0.0
+    },
+    {
+     "file": "images/email_maintenance_notice.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q128",
+   "category": "cross_lingual",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Who does the HSE department report to in the org chart?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.3333333333333333,
+   "first_rank": 3,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "لمن ترفع إدارة HSE department تقاريرها في الهيكل التنظيمي؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.227930999652017,
+    "embed": 98.03386299972772,
+    "qdrant": 6.190248001075815,
+    "rerank": 0.000838997948449105,
+    "expand": 3.962801001762273,
+    "total": 110.41568200016627
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "images/org_chart.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/departments.json",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q130",
+   "category": "compare",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "قارن بين إيرادات الربع الأول من 2026 حسب عرض مراجعة الربع الأول والإيرادات السنوية لعام 2025 حسب التقرير السنوي.",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.5,
+   "first_rank": 2,
+   "source_recall_k": 0.5,
+   "top_score": 0.0,
+   "translation": "Compare Q1 2026 revenues according to the Q1 review presentation and the annual revenues for 2025 according to the annual report.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.348759997403249,
+    "embed": 124.5981540014327,
+    "qdrant": 5.729477001295891,
+    "rerank": 0.0006070004019420594,
+    "expand": 3.624807999585755,
+    "total": 136.30180600011954
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/q1_2026_review.ppt",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "أبرز النتائج",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 6,
+     "sheet": null,
+     "heading": "الإيرادات السنوية (مليون ريال)",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/q1_2026_review.ppt",
+     "page": null,
+     "slide": 1,
+     "sheet": null,
+     "heading": "مراجعة الربع الأول 2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q131",
+   "category": "compare",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "قارن بين حد الشراء المباشر وقيمة عقد التوريد C-2026-118. هل كان يمكن شراؤه مباشرة؟",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Compare the direct purchase limit and the value of supply contract C-2026-118. Could it have been purchased directly?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.8935369989776518,
+    "embed": 122.36257300173747,
+    "qdrant": 8.564915999158984,
+    "rerank": 0.0009969990060199052,
+    "expand": 3.4134069974243175,
+    "total": 136.23542999630445
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/supply_contract_C-2026-118.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "عقد رقم -2026-118C",
+     "score": 0.0
+    },
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 2. حدود الصلاحيات المالية",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "procurement/procurement_procedure.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إجراءات الشراء والتعاقد > 2. حدود الصلاحيات المالية",
+     "score": 0.0
+    },
+    {
+     "file": "admin/memo_it_relocation_bilingual.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "مذكرة داخلية | Internal Memo",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q132",
+   "category": "compare",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "قارن بين مستهدف الإيرادات لعام 2026 والإيرادات الفعلية لعام 2025 حسب التقرير السنوي.",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": false,
+   "hit5_file": true,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": 0.0,
+   "top_score": 0.0,
+   "translation": "Compare the revenue target for 2026 and the actual revenue for 2025 according to the annual report.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.6423490014858544,
+    "embed": 199.00569899982656,
+    "qdrant": 6.408104996808106,
+    "rerank": 0.0009879986464511603,
+    "expand": 3.707055002450943,
+    "total": 210.76419599921792
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 6,
+     "sheet": null,
+     "heading": "الإيرادات السنوية (مليون ريال)",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q133",
+   "category": "compare",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "قارن بين عدد الحوادث المسجلة في 2025 ومستهدف الحوادث لعام 2026.",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Compare the number of recorded accidents in 2025 and the accident target for the year 2026.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.3095309989003,
+    "embed": 116.12385800253833,
+    "qdrant": 5.40093000017805,
+    "rerank": 0.0007189992174971849,
+    "expand": 3.1382939996547066,
+    "total": 126.97333200048888
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "images/incidents_by_quarter_2025.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 3,
+     "sheet": null,
+     "heading": "مؤشرات الأداء المستهدفة 2026",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "Notes",
+     "heading": "Notes",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q134",
+   "category": "compare",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "قارن بين ساعات العمل في رمضان وساعات الدوام الرسمي المعتادة.",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Compare working hours in Ramadan and regular official working hours.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.724695997836534,
+    "embed": 132.47496799885994,
+    "qdrant": 6.080844999814872,
+    "rerank": 0.0008470015018247068,
+    "expand": 3.6821739995502867,
+    "total": 143.96352999756346
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "legacy/ramadan_hours_announcement.rtf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/legacy_encoded_circular_2019.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "hr/training_program_2026.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "برنامج التدريب والتطوير 2026 > الساعات التدريبية",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q135",
+   "category": "compare",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Compare the audit remediation deadline with the Project Falcon go-live date. Which comes first?",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "قارن audit remediation deadline مع Project Falcon go-live date. أيهما يأتي أولاً؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.8741479980235454,
+    "embed": 160.52106699862634,
+    "qdrant": 5.602327000815421,
+    "rerank": 0.0006789996405132115,
+    "expand": 3.0527350027114153,
+    "total": 171.05095599981723
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "ERP Programme",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025 > Remediation",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q140",
+   "category": "summary",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "لخص سياسة الإجازات.",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Summarize leave policy.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.8464159984432627,
+    "embed": 87.80144900083542,
+    "qdrant": 6.708675999107072,
+    "rerank": 0.0006450027285609394,
+    "expand": 3.638386002421612,
+    "total": 99.99557200353593
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > أحكام عامة",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q141",
+   "category": "summary",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "أعطني ملخصاً لمحضر اجتماع الإدارة العليا لشهر مارس 2026.",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Summary of Senior Management meeting minutes for March 2026.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.5139270001091063,
+    "embed": 112.0595050015254,
+    "qdrant": 7.855907999328338,
+    "rerank": 0.000738997186999768,
+    "expand": 305.6839000018954,
+    "total": 428.1139790000452
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "ملخص",
+     "heading": "ملخص",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q142",
+   "category": "summary",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Summarize the Information Security Policy.",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "لخص سياسة أمن المعلومات.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.241271999082528,
+    "embed": 74.7094130019832,
+    "qdrant": 6.685545999062015,
+    "rerank": 0.0008759998308960348,
+    "expand": 3.573609999875771,
+    "total": 87.2107169998344
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 4. Incident reporting",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/vehicle_policy.odt",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة استخدام سيارات الشركة",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/archive_policy.doc",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة حفظ السجلات والأرشفة",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q143",
+   "category": "summary",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "لخص تقرير التدقيق الداخلي لعام 2025.",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Summarize the internal audit report for 2025.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.34510099835461,
+    "embed": 80.75508500041906,
+    "qdrant": 5.692890001228079,
+    "rerank": 0.0006439986464101821,
+    "expand": 3.6901109997415915,
+    "total": 92.48383099838975
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025 > Remediation",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q144",
+   "category": "summary",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Give me a summary of the 2026 strategic plan presentation.",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "أعطني ملخصاً لعرض الخطة الاستراتيجية 2026.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.661459999217186,
+    "embed": 98.8282190010068,
+    "qdrant": 7.895654998719692,
+    "rerank": 0.001138996594818309,
+    "expand": 4.893485998763936,
+    "total": 114.27995899430243
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 1,
+     "sheet": null,
+     "heading": "الخطة الاستراتيجية 2026",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 7,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "Notes",
+     "heading": "Notes",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q150",
+   "category": "table_fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما مدة إجازة الزواج؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.5,
+   "first_rank": 2,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the duration of marriage leave?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.6293390001228545,
+    "embed": 79.72246699864627,
+    "qdrant": 7.205956000689184,
+    "rerank": 0.0012799973774235696,
+    "expand": 4.929816001094878,
+    "total": 94.48885799793061
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/supply_contract_C-2026-118.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "عقد رقم -2026-118C",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q151",
+   "category": "follow_up",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما مدة إجازة وفاة قريب؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the duration of bereavement leave for a relative?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.9383119981503114,
+    "embed": 82.35414400041918,
+    "qdrant": 5.613672001345549,
+    "rerank": 0.000724001438356936,
+    "expand": 3.6231119993317407,
+    "total": 94.52996400068514
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q152",
+   "category": "follow_up",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما نسبة إنجاز المشروع P-104 وحالته؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the completion percentage of project P-104 and its status?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.1230479978839867,
+    "embed": 95.3425950028759,
+    "qdrant": 7.013237998762634,
+    "rerank": 0.001047999830916524,
+    "expand": 4.541309001069749,
+    "total": 109.02123800042318
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/projects_status_q1_2026.pptx",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "ملخص حالة المشاريع",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/projects_status_q1_2026.pptx",
+     "page": null,
+     "slide": 3,
+     "sheet": null,
+     "heading": "المخاطر والتحديات",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q153",
+   "category": "follow_up",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "من هو الطرف الثاني في عقد التوريد C-2026-118؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "Who is the second party in supply contract C-2026-118?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.494955999281956,
+    "embed": 113.00803999984055,
+    "qdrant": 6.284556999162305,
+    "rerank": 0.0007980015652719885,
+    "expand": 3.7571370012301486,
+    "total": 125.54548800108023
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/supply_contract_C-2026-118.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "عقد رقم -2026-118C",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 2. Multi-factor authentication",
+     "score": 0.0
+    },
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/vendors.csv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "admin/memo_it_relocation_bilingual.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "مذكرة داخلية | Internal Memo",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q154",
+   "category": "follow_up",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم كان عدد الحاضرين في اجتماع الإدارة العليا رقم 3/2026؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many attendees were in the Senior Management Meeting number 3/2026?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.6087849983014166,
+    "embed": 117.17108299853862,
+    "qdrant": 6.021042998327175,
+    "rerank": 0.0006699992809444666,
+    "expand": 3.6804669980483595,
+    "total": 129.48204799249652
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "misc/offsite_planning.yaml",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q155",
+   "category": "follow_up",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Which ERP modules come first in Project Falcon?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "أي ERP modules تأتي أولاً في Project Falcon؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.4134430022968445,
+    "embed": 79.206325000996,
+    "qdrant": 6.098943998949835,
+    "rerank": 0.0007150010787881911,
+    "expand": 3.65059000250767,
+    "total": 91.37001700582914
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "ERP Programme",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q156",
+   "category": "follow_up",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد موظفي إدارة الموارد البشرية في دليل موظفي المقر الرئيسي؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many Human Resources Department employees in the Headquarters employee handbook?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.4158109990821686,
+    "embed": 115.49325599844451,
+    "qdrant": 6.051712000044063,
+    "rerank": 0.0006890004442539066,
+    "expand": 3.6225519979780074,
+    "total": 127.584019995993
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q157",
+   "category": "follow_up",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم بلغت إيرادات الشركة في عام 2023؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 0.25,
+   "first_rank": 4,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How much were the company revenues in 2023?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.5126680011453573,
+    "embed": 81.93882100022165,
+    "qdrant": 5.989003999275155,
+    "rerank": 0.0006340014806482941,
+    "expand": 3.773601998545928,
+    "total": 94.21472900066874
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/q1_2026_review.ppt",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "أبرز النتائج",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 6,
+     "sheet": null,
+     "heading": "الإيرادات السنوية (مليون ريال)",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q158",
+   "category": "follow_up",
+   "language": "en",
+   "role": "chat_user",
+   "question": "How soon must travel expense claims be submitted?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "ما هي المدة التي يجب خلالها تقديم مطالبات مصاريف السفر؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.9353909992787521,
+    "embed": 78.60350700138952,
+    "qdrant": 5.522416999156121,
+    "rerank": 0.0006370028131641448,
+    "expand": 3.4981369972229004,
+    "total": 89.56008899986045
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Expense claims",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 4. Incident reporting",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q160",
+   "category": "version",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد أيام الإجازة السنوية؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many days of annual leave?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 3.133086000161711,
+    "embed": 84.68294100021012,
+    "qdrant": 5.348373997549061,
+    "rerank": 0.0007429989636875689,
+    "expand": 3.8271119992714375,
+    "total": 96.99225599615602
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Expense claims",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q161",
+   "category": "version",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما الحد الأقصى لأيام الإجازة السنوية التي يمكن ترحيلها إلى السنة التالية؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the maximum number of annual leave days that can be carried over to the next year?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.0819340024900157,
+    "embed": 110.75615799927618,
+    "qdrant": 5.719249002140714,
+    "rerank": 0.0008110000635497272,
+    "expand": 3.464511999482056,
+    "total": 122.02266400345252
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q162",
+   "category": "version",
+   "language": "en",
+   "role": "chat_user",
+   "question": "How many days of annual leave does an employee get per year?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "كم عدد أيام الإجازة السنوية التي يحصل عليها الموظف في السنة؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.105146002577385,
+    "embed": 93.08155000326224,
+    "qdrant": 5.979046996799298,
+    "rerank": 0.0008790011634118855,
+    "expand": 3.992074001871515,
+    "total": 105.15869600567385
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q163",
+   "category": "version",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما تاريخ سريان سياسة الإجازات الحالية؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the effective date of the current leave policy?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.7958440005022567,
+    "embed": 81.25660400037304,
+    "qdrant": 5.691651000233833,
+    "rerank": 0.0007320013537537307,
+    "expand": 3.7076970002090093,
+    "total": 93.4525280026719
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > أحكام عامة",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q164",
+   "category": "version",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Can employees work remotely, and for how many days?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "هل يمكن للموظفين العمل عن بعد، ولمدة كم يوم؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.193686999817146,
+    "embed": 91.44063699932303,
+    "qdrant": 5.683665996912168,
+    "rerank": 0.0007089984137564898,
+    "expand": 3.6034359982295427,
+    "total": 102.92213499269565
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > العمل عن بعد",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "hr/hr_newsletter_q4_2025.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q170",
+   "category": "permission",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما الحد الأعلى لراتب المرتبة B؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "What is the maximum limit for the salary of Grade B?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.019013001699932,
+    "embed": 80.17699899937725,
+    "qdrant": 5.416445001173997,
+    "rerank": 0.0006199989002197981,
+    "expand": 3.4029259986709803,
+    "total": 91.01600299982238
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q171",
+   "category": "permission",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما الإدارات التي سيتم دمجها في عام 2027؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "What departments will be merged in 2027?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 9.220202999131288,
+    "embed": 96.09643000294454,
+    "qdrant": 5.6711119977990165,
+    "rerank": 0.0007899980118963867,
+    "expand": 4.0266440009872895,
+    "total": 115.01517899887403
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "Infrastructure",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "images/email_maintenance_notice.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q172",
+   "category": "permission",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد المستويات الإدارية المستهدفة بعد إعادة الهيكلة؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "How many administrative levels are targeted after restructuring?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.5775540016184095,
+    "embed": 113.43147999650682,
+    "qdrant": 5.301484998199157,
+    "rerank": 0.0006560003384947777,
+    "expand": 3.2869999995455146,
+    "total": 124.5981749962084
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "hr/hr_newsletter_q4_2025.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+     "score": 0.0
+    },
+    {
+     "file": "text/departments.json",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 3,
+     "sheet": null,
+     "heading": "مؤشرات الأداء المستهدفة 2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q173",
+   "category": "permission",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What is the salary range for grade A?",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "ما هو نطاق الراتب لـ grade A؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.7915140015247744,
+    "embed": 81.2114489999658,
+    "qdrant": 6.057010999938939,
+    "rerank": 0.0009089999366551638,
+    "expand": 3.2524899979762267,
+    "total": 92.31337299934239
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q174",
+   "category": "permission",
+   "language": "ar",
+   "role": "hr",
+   "question": "ما تفاصيل خطة إعادة الهيكلة لعام 2027؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "What are the details of the restructuring plan for 2027?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.6367779971915297,
+    "embed": 91.9277629982389,
+    "qdrant": 7.345573998463806,
+    "rerank": 0.0006810005288571119,
+    "expand": 3.2247240014839917,
+    "total": 104.13551999590709
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "خطة القوى العاملة",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q175",
+   "category": "permission",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Summarize the 2027 restructuring plan.",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "لخص خطة إعادة الهيكلة 2027",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.8620400005602278,
+    "embed": 92.35063000232913,
+    "qdrant": 5.6534959985583555,
+    "rerank": 0.0007710004865657538,
+    "expand": 2.9988860005687457,
+    "total": 102.86582300250302
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    },
+    {
+     "file": "text/evacuation_notes_utf16.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "خطة القوى العاملة",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q180",
+   "category": "unanswerable",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما نسبة خصم الموظفين لدى نادي اللياقة؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "What is the employee discount percentage at Fitness Club?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.7414419999113306,
+    "embed": 82.85704500303837,
+    "qdrant": 5.940981001913315,
+    "rerank": 0.0008409988367930055,
+    "expand": 3.346726000017952,
+    "total": 93.88703500371776
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "text/no_smoking_notice_iso8859-6.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/projects_status_q1_2026.pptx",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "ملخص حالة المشاريع",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/q1_2026_review.ppt",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "أبرز النتائج",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 5,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q181",
+   "category": "unanswerable",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم مقدار الأرباح الموزعة للسهم عن العام المالي 2025؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "What is the amount of dividends per share for the fiscal year 2025?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.028469996730564,
+    "embed": 118.35966600119718,
+    "qdrant": 6.68152200159966,
+    "rerank": 0.0006200025381986052,
+    "expand": 3.0226939998101443,
+    "total": 130.09297200187575
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 6,
+     "sheet": null,
+     "heading": "الإيرادات السنوية (مليون ريال)",
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "Notes",
+     "heading": "Notes",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q182",
+   "category": "unanswerable",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما سعر سهم الشركة في السوق المالية؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "What is the company's share price in the financial market?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.2408639997593127,
+    "embed": 92.60403200096334,
+    "qdrant": 6.077399000787409,
+    "rerank": 0.0006400005077011883,
+    "expand": 3.3456480014137924,
+    "total": 104.26858300343156
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "finance/vendors.csv",
+     "page": null,
+     "slide": null,
+     "sheet": "input",
+     "heading": "input",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/inventory_2025.xls",
+     "page": null,
+     "slide": null,
+     "sheet": "Inventory 2025",
+     "heading": "Inventory 2025",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/inventory_2025.xls",
+     "page": null,
+     "slide": null,
+     "sheet": "Inventory 2025",
+     "heading": "Inventory 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q183",
+   "category": "unanswerable",
+   "language": "en",
+   "role": "chat_user",
+   "question": "How many days of paternity leave do employees get?",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "كم عدد أيام إجازة الأبوة التي يحصل عليها الموظفون؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.0972700003767386,
+    "embed": 106.34106499855989,
+    "qdrant": 5.427579999377485,
+    "rerank": 0.0008159986464306712,
+    "expand": 3.5574120011006016,
+    "total": 117.42414299806114
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Expense claims",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q184",
+   "category": "unanswerable",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "من هو رئيس مجلس إدارة الشركة؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "Who is the Chairman of the Board of the company?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.1472520020324737,
+    "embed": 73.85121900006197,
+    "qdrant": 6.226944999070838,
+    "rerank": 0.0009089999366551638,
+    "expand": 3.3186820000992157,
+    "total": 85.54500700120116
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "images/org_chart.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 4,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q185",
+   "category": "unanswerable",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What is the guest Wi-Fi password?",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "ما هي كلمة مرور guest Wi-Fi؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.869780997367343,
+    "embed": 83.35061400066479,
+    "qdrant": 5.659460999595467,
+    "rerank": 0.0008499991963617504,
+    "expand": 3.6645340005634353,
+    "total": 94.5452399973874
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "Infrastructure",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 2. Multi-factor authentication",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q186",
+   "category": "unanswerable",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد موظفي فرع جدة؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "How many employees in Jeddah branch?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.8449089984642342,
+    "embed": 149.59027000077185,
+    "qdrant": 6.889215001137927,
+    "rerank": 0.0009350005711894482,
+    "expand": 4.2650719988159835,
+    "total": 162.5904009997612
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "admin/jeddah_branch_announcement.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إعلان",
+     "score": 0.0
+    },
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    },
+    {
+     "file": "hr/hr_newsletter_q4_2025.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q187",
+   "category": "unanswerable",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What was the company's revenue in 2022?",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "كم كانت إيرادات الشركة في 2022؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.1469669991347473,
+    "embed": 113.25472300086403,
+    "qdrant": 6.06701699871337,
+    "rerank": 0.0007060007192194462,
+    "expand": 3.487850000965409,
+    "total": 124.95726300039678
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/q1_2026_review.ppt",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "أبرز النتائج",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/research_brief_two_column.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "موجز بحثي: كفاءة الطاقة في محطات التحلية",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q188",
+   "category": "unanswerable",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما الحد الأقصى لطول كلمة المرور؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0,
+   "translation": "What is the maximum password length?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.139913001883542,
+    "embed": 81.64232700073626,
+    "qdrant": 5.8826489985222,
+    "rerank": 0.0007429989636875689,
+    "expand": 3.8385010011552367,
+    "total": 93.50413300126093
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy",
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q190",
+   "category": "metadata",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما المستندات التي تتناول سياسة السفر للأعمال؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What documents address the business travel policy?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.05020200155559,
+    "embed": 113.75369199959096,
+    "qdrant": 5.721230998460669,
+    "rerank": 0.0008319984772242606,
+    "expand": 3.1618579996575136,
+    "total": 124.68781499774195
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > أحكام عامة",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q191",
+   "category": "metadata",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Which documents mention Project Falcon?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "أي مستندات تذكر Project Falcon؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.098471999488538,
+    "embed": 70.0107670018042,
+    "qdrant": 5.327639999450184,
+    "rerank": 0.0008419992809649557,
+    "expand": 3.925435001292499,
+    "total": 81.36315600131638
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "ERP Programme",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2025",
+     "heading": "2025",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q192",
+   "category": "metadata",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما الملفات المتوفرة عن حوادث السلامة في عام 2025؟",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 0.5,
+   "top_score": 0.0,
+   "translation": "What files are available about safety accidents in 2025?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.59801799984416,
+    "embed": 115.0260310023441,
+    "qdrant": 6.7009929989581,
+    "rerank": 0.0011129995982628316,
+    "expand": 4.673046001698822,
+    "total": 128.99920100244344
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "legacy/inventory_2025.xls",
+     "page": null,
+     "slide": null,
+     "sheet": "Inventory 2025",
+     "heading": "Inventory 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/internal_audit_summary_2025.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Internal Audit Summary 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q193",
+   "category": "metadata",
+   "language": "en",
+   "role": "chat_user",
+   "question": "Is there a document about replacing company vehicles?",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "هل هناك وثيقة حول استبدال مركبات الشركة؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.9461289996106643,
+    "embed": 127.13505200008512,
+    "qdrant": 8.37892500203452,
+    "rerank": 0.000971998815657571,
+    "expand": 4.632850999769289,
+    "total": 143.09392900031526
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "legacy/vehicle_policy.odt",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة استخدام سيارات الشركة > استبدال السيارات",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/vehicle_policy.odt",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة استخدام سيارات الشركة",
+     "score": 0.0
+    },
+    {
+     "file": "images/email_maintenance_notice.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q200",
+   "category": "conflicting_sources",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم كان عدد موظفي الشركة في نهاية عام 2025؟",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "How many company employees were there at the end of 2025?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 2.3339549989032093,
+    "embed": 167.41560000082245,
+    "qdrant": 6.012200999975903,
+    "rerank": 0.000910000380827114,
+    "expand": 2.988734002428828,
+    "total": 178.75140000251122
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/hr_newsletter_q4_2025.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q201",
+   "category": "conflicting_sources",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "متى سيتم افتتاح فرع الشركة في جدة؟",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "When will the company branch in Jeddah open?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.6326349978044163,
+    "embed": 129.45483300063643,
+    "qdrant": 7.011461002548458,
+    "rerank": 0.0007540002116002142,
+    "expand": 3.2621539976389613,
+    "total": 141.36183699883986
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "admin/jeddah_branch_announcement.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "إعلان",
+     "score": 0.0
+    },
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "Infrastructure",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 3. Devices",
+     "score": 0.0
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q202",
+   "category": "conflicting_sources",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما ميزانية برامج تدريب الموظفين لعام 2026؟",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "What is the budget for employee training programs for the year 2026?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.6277750000881497,
+    "embed": 91.37187099986477,
+    "qdrant": 9.274426996853435,
+    "rerank": 0.001067997800419107,
+    "expand": 3.3507070002087858,
+    "total": 105.62584799481556
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/training_program_2026.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "برنامج التدريب والتطوير 2026 > الميزانية",
+     "score": 0.0
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.0
+    },
+    {
+     "file": "projects/projects_register.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "2026",
+     "heading": "2026",
+     "score": 0.0
+    },
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q203",
+   "category": "conflicting_sources",
+   "language": "en",
+   "role": "chat_user",
+   "question": "What was the company's revenue in Q1 2026?",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "كم كانت إيرادات الشركة في Q1 2026؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.945300002262229,
+    "embed": 161.6941760003101,
+    "qdrant": 5.699936002201866,
+    "rerank": 0.0006929985829629004,
+    "expand": 2.9386969981715083,
+    "total": 172.27880200152867
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/finance_flash_report_q1_2026.pdf",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Finance Flash Report - Q1 2026",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/q1_2026_review.ppt",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "أبرز النتائج",
+     "score": 0.0
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/it_roadmap_2026.pptx",
+     "page": null,
+     "slide": 4,
+     "sheet": null,
+     "heading": "Infrastructure",
+     "score": 0.0
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 5,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q204",
+   "category": "conflicting_sources",
+   "language": "en",
+   "role": "chat_user",
+   "question": "How long are emails retained?",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.0,
+   "translation": "ما هي مدة الاحتفاظ بـ emails؟",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.5263879977283068,
+    "embed": 84.37416100059636,
+    "qdrant": 5.8719400003610644,
+    "rerank": 0.0006899972504470497,
+    "expand": 3.0227880015445407,
+    "total": 94.79596699748072
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 5. Email",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/archive_policy.doc",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة حفظ السجلات والأرشفة > مدد الاحتفاظ",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    },
+    {
+     "file": "text/mail_system_config.xml",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/evacuation_notes_utf16.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "q205",
+   "category": "conflicting_sources",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم مدة الاحتفاظ بالبريد الإلكتروني؟",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 0.5,
+   "top_score": 0.0,
+   "translation": "How long is the email retention period?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.54609499804792,
+    "embed": 91.11483300148393,
+    "qdrant": 7.059027997456724,
+    "rerank": 0.0009699979273136705,
+    "expand": 3.7634319996868726,
+    "total": 103.48435799460276
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 5. Email",
+     "score": 0.0
+    },
+    {
+     "file": "images/email_maintenance_notice.png",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0
+    },
+    {
+     "file": "legacy/archive_policy.doc",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة حفظ السجلات والأرشفة > مدد الاحتفاظ",
+     "score": 0.0
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.0
+    }
+   ]
+  }
+ ],
+ "stats": {
+  "llm_cache_hits": 114,
+  "llm_calls": 3,
+  "llm_retries": 6,
+  "llm_failures": 3,
+  "llm_empty_after_reasoning": 3
+ },
+ "translator": "generativelanguage.googleapis.com:gemma-4-26b-a4b-it",
+ "calibration": {
+  "threshold": 0.0,
+  "answerable_kept": 102,
+  "answerable": 102,
+  "refusals_correct": 0,
+  "must_refuse": 15,
+  "answerable_scores": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "refuse_scores": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "generated": "2026-11-30T21:16:07.985709+00:00",
+ "collection": "chunks",
+ "rerank": false
+}

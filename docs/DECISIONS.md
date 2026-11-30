@@ -579,3 +579,28 @@ Measured on the 21 real-world files: `eval/reports/real_world_extraction_*.md` a
    OCR text only. Vision timing on the first two real reports, before it was switched
    off: 20 images, mean 237 s, median 298 s, max 763 s, 79 min in total. Part of that
    ran while another CPU job was running.
+
+## D-030 — Phase 3 retrieval decisions (2026-11-30)
+
+Evidence: `eval/reports/phase3_summary.md`.
+
+1. **Not-found threshold `RETRIEVAL_RERANK_MIN_SCORE=0.22`.** Calibrated on the synthetic
+   set: it keeps 99 of 102 answerable questions and drops 12 of 15 must-refuse ones. The 3
+   must-refuse questions that pass are unanswerable questions with on-topic chunks, so the
+   generator must decline them.
+2. **Chunk descriptions stay on.** After the reranker they make no difference (97.1 %,
+   MRR 0.946 either way). Before it, they raise hit@5 from 95.1 % to 97.1 % and MRR from
+   0.892 to 0.903. Cost: one enrichment LLM call per chunk at ingestion.
+3. **Known limitation: cross-lingual rerank scores are low.** The 3 answerable questions
+   that fall below the threshold are cross-lingual, with the right chunk at rank 1 and scores
+   of 0.02–0.06. Candidate fix (not done): also rerank against the translated query and
+   take the max score. Re-measure on the GPU with the production LLM's translations.
+4. **Known limitation: the CPU reranker takes about 21 s per query for 30 candidates.**
+   This exceeds the chat budget. It needs the GPU or ONNX int8, and the candidate count
+   must be measured on the server.
+5. **Known limitation: empty translations.** The free-tier Gemma sometimes returns only
+   reasoning, so the query falls back to the original language (3 of 117 queries; all
+   still hits).
+6. **Per-minute 429s that outlast the retries now count as ordinary failed calls**, not as
+   an exhausted daily quota. The old behaviour opened the breaker for 15 minutes and
+   skipped 7 documents' descriptions when two processes shared the free quota.

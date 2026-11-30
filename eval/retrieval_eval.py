@@ -33,14 +33,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
-
 from app.core.settings import Settings
 from app.db.models import Document, DocumentVersion
 from app.db.session import session_scope
 from app.evaluation.dataset import EvalQuestion, SourceRef, load_jsonl
 from app.retrieval.build import build_retriever, role_ids_for
 from app.retrieval.search import Hit
+from sqlalchemy import select
+
 from eval.generate_corpus.manifest import Manifest
 
 REPORTS = Path(__file__).resolve().parent / "reports"
@@ -135,7 +135,8 @@ def evaluate(args: argparse.Namespace, settings: Settings) -> dict[str, Any]:
             role_cache[role] = role_ids_for(settings, [role])
         roles = role_cache[role]
         text = q.standalone_question or q.question
-        res = retriever.search(text, roles, min_score=0.0, top_k=settings.retrieval.candidates)
+        res = retriever.search(text, roles, min_score=0.0, top_k=settings.retrieval.candidates,
+                               rerank=not args.no_rerank)
         ranked = res.hits  # all candidates, reranked (threshold applied later, calibrated)
         rows.append(_row(q, role, roles, res, ranked, paths, allowed, latest))
         out.write(json.dumps(rows[-1], ensure_ascii=False, default=str) + "\n")
@@ -205,7 +206,7 @@ def calibrate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     ans = [r["top_score"] for r in rows if not r["expect_not_found"] and r["n_refs"]]
     ref = [r["top_score"] for r in rows if r["expect_not_found"]]
     best = (-1.0, 0.0)
-    for t in sorted({0.0, *ans, *ref, *[x / 100 for x in range(0, 100)]}):
+    for t in sorted({0.0, *ans, *ref, *[x / 100 for x in range(100)]}):
         kept = sum(s >= t for s in ans)
         refused = sum(s < t for s in ref)
         score = kept + refused
@@ -234,7 +235,10 @@ def write(rep: dict[str, Any], label: str, settings: Settings) -> Path:
          f"Generated {rep['generated']}. Index: `{rep['collection']}`. Embeddings bge-m3 "
          "(local, CPU), reranker bge-reranker-v2-m3 (local, CPU), BM25 on §6-normalised "
          f"tokens, RRF fusion, {settings.retrieval.candidates} candidates. Query translation: "
-         f"`{rep['translator'] or 'off'}`. Follow-ups use their standalone question.", "",
+         f"`{rep['translator'] or 'off'}`. Follow-ups use their standalone question."
+         + ("" if rep.get("rerank", True) else " **Reranker off: ranks are the RRF "
+            "fusion order (first stage only); the threshold below is not meaningful.**"),
+         "",
          "## Summary", "",
          f"* Questions with expected sources: {len(scored)}; hit@5 "
          f"{sum(r['hit5'] for r in scored) / max(len(scored), 1):.1%}, file-level hit@5 "
@@ -308,6 +312,8 @@ def main(argv: list[str] | None = None) -> int:
                     default=Path(__file__).resolve().parent / "corpus")
     ap.add_argument("--collection", default=None, help="Qdrant collection/alias (variant)")
     ap.add_argument("--no-translate", action="store_true")
+    ap.add_argument("--no-rerank", action="store_true",
+                    help="rank by RRF fusion only (isolates first-stage retrieval)")
     ap.add_argument("--per-category", type=int, default=0, help="fast subset: N per category")
     args = ap.parse_args(argv)
     settings = Settings()
@@ -315,6 +321,7 @@ def main(argv: list[str] | None = None) -> int:
     rep["calibration"] = calibrate(rep["rows"])
     rep["generated"] = datetime.now(UTC).isoformat()
     rep["collection"] = args.collection or settings.qdrant.collection_alias
+    rep["rerank"] = not args.no_rerank
     print("report:", write(rep, args.label, settings))
     leaks = sum(len(r["leaks"]) for r in rep["rows"])
     return 1 if leaks else 0

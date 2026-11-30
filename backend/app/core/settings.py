@@ -264,8 +264,10 @@ class RetrievalSettings(BaseSettings):
 
     candidates: int = Field(default=30, gt=0)
     rerank_top_k: int = Field(default=6, gt=0)
-    # Placeholder; must be calibrated on the evaluation set in Phase 3.
-    rerank_min_score: float = 0.0
+    # Calibrated in Phase 3 on the synthetic eval set (eval/reports/phase3_summary.md):
+    # keeps 99/102 answerable questions and drops 12/15 must-refuse ones. Re-calibrate
+    # on the GPU server and on real documents (docs/GPU_REMEASURE.md #16).
+    rerank_min_score: float = Field(default=0.22, ge=0.0, le=1.0)
     rrf_k: int = Field(default=60, gt=0)
     cross_lingual_expansion: bool = True
     verification_enabled: bool = False
