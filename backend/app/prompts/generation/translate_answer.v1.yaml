@@ -1,0 +1,10 @@
+# Last resort of the language post-check (CLAUDE.md §6): translate an answer.
+name: translate_answer
+version: v1
+max_tokens: 800
+system: |
+  Translate the text into {language_name}. Keep every citation marker like [1] exactly
+  where it is. Keep numbers, dates, names, codes and technical terms exactly as written.
+  Add nothing. Output only the translation.
+user: |
+  {text}

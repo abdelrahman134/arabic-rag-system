@@ -1,0 +1,922 @@
+{
+ "rows": [
+  {
+   "id": "q001",
+   "category": "fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما هي المدة المطلوبة لتقديم طلب الإجازة السنوية قبل بدايتها؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.9977454543113708,
+   "translation": "What is the required period for submitting an annual leave request before its start?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 99570.7542559976,
+    "embed": 2094.9519450005027,
+    "qdrant": 8.619877000455745,
+    "rerank": 17732.41369799871,
+    "expand": 9.613307000108762,
+    "total": 119416.35308299738
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.9977
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.0978
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0039
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0026
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > أحكام عامة",
+     "score": 0.0014
+    }
+   ]
+  },
+  {
+   "id": "q050",
+   "category": "table_fact",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم مدة إجازة الأمومة؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.9248747825622559,
+   "translation": "How long is the maternity leave?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 11921.21038100231,
+    "embed": 106.94782700011274,
+    "qdrant": 7.197016999271,
+    "rerank": 8088.336256001639,
+    "expand": 3.1504159996984527,
+    "total": 20126.841897003032
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.9249
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0146
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0074
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.0018
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > أحكام عامة",
+     "score": 0.0011
+    }
+   ]
+  },
+  {
+   "id": "q070",
+   "category": "table_calc",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد موظفي إدارة تقنية المعلومات في دليل موظفي المقر الرئيسي؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.8672221899032593,
+   "translation": "How many IT Department employees are in the Headquarters employee handbook?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 12249.284549001459,
+    "embed": 142.54598800107487,
+    "qdrant": 9.53855400075554,
+    "rerank": 19500.687242998538,
+    "expand": 3.893701999913901,
+    "total": 31905.95003600174
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.8672
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.8488
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.8448
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.8446
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.8233
+    }
+   ]
+  },
+  {
+   "id": "q090",
+   "category": "ocr_image",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد ساعات التدريب الإلزامية لكل موظف سنوياً؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.998902440071106,
+   "translation": "How many mandatory training hours per employee annually?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 14487.008410000271,
+    "embed": 111.37580400099978,
+    "qdrant": 9.820065002713818,
+    "rerank": 14967.870210999536,
+    "expand": 3.9281950012082234,
+    "total": 29580.00268500473
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/training_program_2026.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "برنامج التدريب والتطوير 2026 > الساعات التدريبية",
+     "score": 0.9989
+    },
+    {
+     "file": "pdf/safety_report_2025_scanned.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0054
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0046
+    },
+    {
+     "file": "hr/training_program_2026.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "برنامج التدريب والتطوير 2026",
+     "score": 0.0011
+    },
+    {
+     "file": "text/onboarding_guide.md",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": "Onboarding Guide / دليل الموظف الجديد > Probation period",
+     "score": 0.001
+    }
+   ]
+  },
+  {
+   "id": "q110",
+   "category": "cross_lingual",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما الحد الأدنى لطول كلمة المرور؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.6226316690444946,
+   "translation": "What is the minimum password length?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 5863.83623799702,
+    "embed": 88.04126199902385,
+    "qdrant": 6.157916002848651,
+    "rerank": 13743.935119000525,
+    "expand": 3.7265319988364354,
+    "total": 19705.697066998255
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 1. Passwords",
+     "score": 0.6226
+    },
+    {
+     "file": "text/mail_system_config.xml",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0004
+    },
+    {
+     "file": "text/it_helpdesk_faq.txt",
+     "page": null,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0002
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 4. Incident reporting",
+     "score": 0.0002
+    },
+    {
+     "file": "it/information_security_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Information Security Policy > 2. Multi-factor authentication",
+     "score": 0.0001
+    }
+   ]
+  },
+  {
+   "id": "q130",
+   "category": "compare",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "قارن بين إيرادات الربع الأول من 2026 حسب عرض مراجعة الربع الأول والإيرادات السنوية لعام 2025 حسب التقرير السنوي.",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.5624352693557739,
+   "translation": "Compare Q1 2026 revenues according to the Q1 review presentation and the annual revenues for 2025 according to the annual report.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 45583.37840900276,
+    "embed": 149.1920670014224,
+    "qdrant": 8.051952998357592,
+    "rerank": 21626.32019800003,
+    "expand": 4.903170000034152,
+    "total": 67371.8457970026
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.5624
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 6,
+     "sheet": null,
+     "heading": "الإيرادات السنوية (مليون ريال)",
+     "score": 0.5445
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.5018
+    },
+    {
+     "file": "finance/budget_2026.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "تفصيل الإدارات",
+     "heading": "تفصيل الإدارات",
+     "score": 0.4936
+    },
+    {
+     "file": "legacy/q1_2026_review.ppt",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "أبرز النتائج",
+     "score": 0.4599
+    }
+   ]
+  },
+  {
+   "id": "q140",
+   "category": "summary",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "لخص سياسة الإجازات.",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.8323682546615601,
+   "translation": "Summarize leave policy.",
+   "notes": [],
+   "timings_ms": {
+    "translate": 8772.012261000782,
+    "embed": 85.20978700107662,
+    "qdrant": 6.216190002305666,
+    "rerank": 13919.788012997742,
+    "expand": 5.356955996830948,
+    "total": 22788.583206998737
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات",
+     "score": 0.8324
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.7786
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.5725
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.3206
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > أحكام عامة",
+     "score": 0.2872
+    }
+   ]
+  },
+  {
+   "id": "q151",
+   "category": "follow_up",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما مدة إجازة وفاة قريب؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.8261775970458984,
+   "translation": "What is the duration of bereavement leave for a relative?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 19519.553309000912,
+    "embed": 98.38592099913512,
+    "qdrant": 7.649888000742067,
+    "rerank": 10878.271469002357,
+    "expand": 3.850762001093244,
+    "total": 30507.71134900424
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.8262
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.0034
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0027
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > أحكام عامة",
+     "score": 0.0005
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > العمل عن بعد",
+     "score": 0.0002
+    }
+   ]
+  },
+  {
+   "id": "q160",
+   "category": "version",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم عدد أيام الإجازة السنوية؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.9962331652641296,
+   "translation": "How many days of annual leave?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 1.965322000614833,
+    "embed": 81.62247200016282,
+    "qdrant": 6.318605999695137,
+    "rerank": 14386.929207998037,
+    "expand": 3.5909289981645998,
+    "total": 14480.426536996674
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة السنوية",
+     "score": 0.9962
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+     "score": 0.9055
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.1423
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > العمل عن بعد",
+     "score": 0.0037
+    },
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > أحكام عامة",
+     "score": 0.0022
+    }
+   ]
+  },
+  {
+   "id": "q170",
+   "category": "permission",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما الحد الأعلى لراتب المرتبة B؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.02613147720694542,
+   "translation": "What is the maximum limit for the salary of Grade B?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 58026.30560899706,
+    "embed": 103.42876499998965,
+    "qdrant": 7.793922999553615,
+    "rerank": 15221.324030000687,
+    "expand": 3.6526570002024528,
+    "total": 73362.5049839975
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0261
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0203
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0179
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.0171
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.016
+    }
+   ]
+  },
+  {
+   "id": "q180",
+   "category": "unanswerable",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما نسبة خصم الموظفين لدى نادي اللياقة؟",
+   "expect_not_found": true,
+   "n_refs": 0,
+   "hit5": false,
+   "hit5_file": false,
+   "rr": 0.0,
+   "first_rank": null,
+   "source_recall_k": null,
+   "top_score": 0.0002494850195944309,
+   "translation": "What is the employee discount percentage at Fitness Club?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 15333.2489730019,
+    "embed": 109.21794299792964,
+    "qdrant": 9.310909998021089,
+    "rerank": 8542.840658999921,
+    "expand": 3.7010140003985725,
+    "total": 23998.31949899817
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/leave_policy_v2.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "سياسة الإجازات > الإجازة المرضية",
+     "score": 0.0002
+    },
+    {
+     "file": "legacy/q1_2026_review.ppt",
+     "page": null,
+     "slide": 2,
+     "sheet": null,
+     "heading": "أبرز النتائج",
+     "score": 0.0002
+    },
+    {
+     "file": "presentations/strategy_2026.pptx",
+     "page": null,
+     "slide": 3,
+     "sheet": null,
+     "heading": "مؤشرات الأداء المستهدفة 2026",
+     "score": 0.0002
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0001
+    },
+    {
+     "file": "hr/hr_newsletter_q4_2025.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+     "score": 0.0001
+    }
+   ]
+  },
+  {
+   "id": "q190",
+   "category": "metadata",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "ما المستندات التي تتناول سياسة السفر للأعمال؟",
+   "expect_not_found": false,
+   "n_refs": 1,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.9125202298164368,
+   "translation": "What documents address the business travel policy?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 15229.66011400058,
+    "embed": 132.40863499959232,
+    "qdrant": 7.660431001568213,
+    "rerank": 12602.624548999302,
+    "expand": 4.028292998555116,
+    "total": 27976.382021999598
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy",
+     "score": 0.9125
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.806
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Air travel",
+     "score": 0.7722
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Per diem",
+     "score": 0.6057
+    },
+    {
+     "file": "finance/business_travel_policy.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "Business Travel Policy > Expense claims",
+     "score": 0.5965
+    }
+   ]
+  },
+  {
+   "id": "q200",
+   "category": "conflicting_sources",
+   "language": "ar",
+   "role": "chat_user",
+   "question": "كم كان عدد موظفي الشركة في نهاية عام 2025؟",
+   "expect_not_found": false,
+   "n_refs": 2,
+   "hit5": true,
+   "hit5_file": true,
+   "rr": 1.0,
+   "first_rank": 1,
+   "source_recall_k": 1.0,
+   "top_score": 0.9928528666496277,
+   "translation": "How many company employees were there at the end of 2025?",
+   "notes": [],
+   "timings_ms": {
+    "translate": 10134.330983000837,
+    "embed": 104.27165099827107,
+    "qdrant": 8.03065799846081,
+    "rerank": 21150.42701100174,
+    "expand": 4.222678999212803,
+    "total": 31401.28298199852
+   },
+   "leaks": [],
+   "top": [
+    {
+     "file": "hr/hr_newsletter_q4_2025.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+     "score": 0.9929
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 3,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.7414
+    },
+    {
+     "file": "pdf/annual_report_2025.pdf",
+     "page": 2,
+     "slide": null,
+     "sheet": null,
+     "heading": "التقرير السنوي 2025",
+     "score": 0.0297
+    },
+    {
+     "file": "admin/meeting_minutes_2026_03.docx",
+     "page": 1,
+     "slide": null,
+     "sheet": null,
+     "heading": null,
+     "score": 0.0191
+    },
+    {
+     "file": "hr/staff_directory.xlsx",
+     "page": null,
+     "slide": null,
+     "sheet": "موظفو المقر الرئيسي",
+     "heading": "موظفو المقر الرئيسي",
+     "score": 0.0103
+    }
+   ]
+  }
+ ],
+ "stats": {
+  "llm_calls": 12,
+  "llm_retries": 15,
+  "llm_prompt_tokens": 824,
+  "llm_completion_tokens": 143,
+  "llm_cache_hits": 1
+ },
+ "translator": "generativelanguage.googleapis.com:gemma-4-26b-a4b-it",
+ "calibration": {
+  "threshold": 0.03,
+  "answerable_kept": 11,
+  "answerable": 11,
+  "refusals_correct": 2,
+  "must_refuse": 2,
+  "answerable_scores": [
+   0.5624352693557739,
+   0.6226316690444946,
+   0.8261775970458984,
+   0.8323682546615601,
+   0.8672221899032593,
+   0.9125202298164368,
+   0.9248747825622559,
+   0.9928528666496277,
+   0.9962331652641296,
+   0.9977454543113708,
+   0.998902440071106
+  ],
+  "refuse_scores": [
+   0.0002494850195944309,
+   0.02613147720694542
+  ]
+ },
+ "generated": "2026-11-30T18:17:32.356444+00:00",
+ "collection": "chunks"
+}

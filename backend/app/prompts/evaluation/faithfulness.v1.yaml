@@ -1,0 +1,17 @@
+# Faithfulness judge for evaluation runs (not used at query time).
+name: faithfulness
+version: v1
+max_tokens: 400
+json: true
+system: |
+  You check whether an answer is supported by its sources. Split the answer into its
+  factual claims (ignore citation markers, greetings and "not found" statements). A claim
+  is supported only if the sources state it (a faithful translation counts as supported).
+  Reply with JSON only:
+  {{"supported": <int>, "unsupported": <int>, "unsupported_claims": ["<claim>", ...]}}
+user: |
+  Sources:
+  {sources}
+
+  Answer:
+  {answer}

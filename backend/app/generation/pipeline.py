@@ -1,0 +1,579 @@
+"""Query pipeline after authentication (CLAUDE.md §7 steps 2-8, §6, §8).
+
+condense (follow-ups) -> detect language (code) -> route (rule hints + LLM JSON) ->
+route handler (retrieval / summary / compare / text-to-SQL / metadata / chitchat) ->
+answer with numbered sources -> citation check -> language post-check.
+
+Rules enforced in code, not left to the LLM:
+* Nothing is generated from documents the user cannot read: retrieval filters inside
+  Qdrant, SQL sees only permitted tables, metadata lists only permitted documents.
+* No source passes the relevance threshold -> the fixed "not found" answer, without a
+  generation call.
+* Citation markers must point to a provided source; invalid markers are removed and
+  counted.
+* The answer language must match the question language: one regeneration with a stronger
+  reminder, then a translation call (§6 post-check).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.language import detect_language
+from app.core.settings import Settings
+from app.db.models import Document, DocumentRole, DocumentVersion
+from app.generation.prompts import PromptTemplate, load_prompt
+from app.generation.table_sql import (
+    SQLRejected,
+    format_result,
+    permitted_tables,
+    run_sql,
+)
+from app.ingestion.enrich import EnrichmentClient
+from app.retrieval.search import Retriever, Section
+from app.services.storage import Storage
+
+NOT_FOUND = {
+    "ar": "لم يتم العثور على هذه المعلومة في المستندات المتاحة.",
+    "en": "This information was not found in the available documents.",
+}
+LANG_NAME = {"ar": "Arabic", "en": "English"}
+ROUTES = {"fact", "summary", "compare", "table_calc", "metadata", "chitchat"}
+_CITE = re.compile(r"\[(\d{1,2})\]")
+_CHITCHAT = re.compile(
+    r"^\W*(السلام عليكم|مرحبا|أهلا|اهلا|شكرا|شكراً|صباح الخير|مساء الخير|hi|hello|hey|thanks|"
+    r"thank you|good (morning|evening)|bye|مع السلامة)\b",
+    re.IGNORECASE,
+)
+_METADATA = re.compile(
+    r"(ما|ماهي|ما هي) (المستندات|الملفات|الوثائق)|أي (المستندات|الملفات)|"
+    r"\b(which|what) (documents|files)\b|\buploaded\b|تم رفع",
+    re.IGNORECASE,
+)
+SOURCE_CHAR_BUDGET = 14000
+TASKS: dict[str, str | dict[str, str]] = {
+    "fact": "",
+    "summary": {
+        "ar": "المهمة: لخّص المستند المحدد من المصادر في فقرة قصيرة أو نقاط، مع أرقام المصادر.",
+        "en": "Task: summarise the identified document from the sources, briefly, with "
+        "source numbers.",
+    },
+    "compare": {
+        "ar": "المهمة: قارن بين المستندات أو القيم المطلوبة مقارنة منظمة (نقاط أو جدول قصير)، "
+        "مع ذكر مصدر كل قيمة.",
+        "en": "Task: compare the requested documents or values in a structured way (bullets "
+        "or a short table), citing the source of each value.",
+    },
+    "table_calc": {
+        "ar": "المهمة: المصدر [1] نتيجة استعلام محسوبة من جدول المستند. أجب منها مباشرة "
+        "واستشهد بها.",
+        "en": "Task: source [1] is a query result computed from the document's table. "
+        "Answer from it directly and cite it.",
+    },
+    "metadata": {
+        "ar": "المهمة: السؤال عن المستندات نفسها. اذكر المستندات المناسبة من القائمة بأسمائها "
+        "مع أرقام مصادرها.",
+        "en": "Task: the question is about the documents themselves. Name the matching "
+        "documents from the list, with their source numbers.",
+    },
+}
+
+
+@dataclass
+class SourceRef:
+    """A numbered source given to the generator."""
+
+    n: int
+    kind: str  # section | summary | sql | document
+    file_name: str
+    version_id: str
+    document_id: str
+    page: int | None = None
+    slide: int | None = None
+    sheet: str | None = None
+    heading_path: str | None = None
+    chunk_ids: list[str] = field(default_factory=list)
+    text: str = ""
+
+    def label(self) -> str:
+        """Human-readable location."""
+        loc = (
+            f"page {self.page}"
+            if self.page
+            else f"slide {self.slide}"
+            if self.slide
+            else f"sheet {self.sheet}"
+            if self.sheet
+            else self.heading_path or ""
+        )
+        return f"{self.file_name}" + (f" — {loc}" if loc else "")
+
+
+@dataclass
+class Answer:
+    """Pipeline output."""
+
+    question: str
+    standalone_question: str
+    language: str
+    route: str
+    text: str
+    not_found: bool
+    sources: list[SourceRef]
+    cited: list[int]
+    invalid_citations: int = 0
+    language_fix: str | None = None  # None | regenerated | translated | failed
+    sql: str | None = None
+    llm_error: str | None = None
+    timings_ms: dict[str, float] = field(default_factory=dict)
+    retrieval_candidates: list[dict[str, Any]] = field(default_factory=list)
+
+
+class QueryPipeline:
+    """Answers one question for a user (role ids)."""
+
+    def __init__(
+        self,
+        settings: Settings,
+        retriever: Retriever,
+        session_factory: Callable[[], Session],
+        storage: Storage,
+        llm: EnrichmentClient | None = None,
+        stats: Counter[str] | None = None,
+    ) -> None:
+        """``llm`` defaults to the cached client on the ``LLM_*`` endpoint."""
+        self.settings, self.retriever = settings, retriever
+        self.session_factory, self.storage = session_factory, storage
+        self.llm = llm or EnrichmentClient(settings, section="llm")
+        self.stats: Counter[str] = stats if stats is not None else Counter()
+        self.prompts: dict[str, PromptTemplate] = {
+            n: load_prompt("generation", n)
+            for n in (
+                "answer_ar",
+                "answer_en",
+                "condense",
+                "router",
+                "sql",
+                "chitchat",
+                "translate_answer",
+            )
+        }
+
+    # ------------------------------------------------------------------ helpers
+    def _call(self, name: str, values: dict[str, str]) -> tuple[str | None, str | None]:
+        with self.session_factory() as s:
+            r = self.llm.complete(s, self.prompts[name], values, self.stats)
+            s.commit()
+        return r.text, (r.error if r.text is None else None)
+
+    @property
+    def model_label(self) -> str:
+        """Provider host + model, recorded in reports."""
+        return self.llm.model_label
+
+    # ------------------------------------------------------------------ entry
+    def answer(
+        self,
+        question: str,
+        role_ids: list[int],
+        history: list[tuple[str, str]] | None = None,
+        previous_language: str | None = None,
+    ) -> Answer:
+        """Full pipeline for one question."""
+        t: dict[str, float] = {}
+        t0 = time.perf_counter()
+        lang = detect_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
+        standalone = question
+        if history:
+            hist = "\n".join(f"{who}: {text}" for who, text in history[-6:])
+            text, _ = self._call(
+                "condense",
+                {"history": hist, "question": question, "language_name": LANG_NAME[lang]},
+            )
+            if text and text.strip():
+                standalone = text.strip().splitlines()[0]
+        t["condense"] = (time.perf_counter() - t0) * 1000
+
+        t0 = time.perf_counter()
+        route = self._route(standalone)
+        t["route"] = (time.perf_counter() - t0) * 1000
+
+        handler = {
+            "chitchat": self._chitchat,
+            "table_calc": self._table_calc,
+            "metadata": self._metadata,
+            "summary": self._summary,
+            "compare": self._compare,
+        }.get(route, self._fact)
+        ans = handler(question, standalone, lang, role_ids, t)
+        ans.route = route if ans.route == "" else ans.route
+        ans.timings_ms = {**t, "total": sum(t.values())}
+        return ans
+
+    def _route(self, q: str) -> str:
+        words = q.split()
+        if _CHITCHAT.search(q) and len(words) <= 8:
+            return "chitchat"
+        text, _ = self._call("router", {"question": q})
+        route = "fact"
+        if text:
+            try:
+                route = str(json.loads(_json_part(text)).get("route", "fact"))
+            except (json.JSONDecodeError, AttributeError):
+                route = "fact"
+        if route not in ROUTES:
+            route = "fact"
+        if route == "fact" and _METADATA.search(q):
+            route = "metadata"  # rule hint: questions about the documents themselves
+        return route
+
+    # ------------------------------------------------------------------ routes
+    def _fact(
+        self,
+        question: str,
+        standalone: str,
+        lang: str,
+        roles: list[int],
+        t: dict[str, float],
+        *,
+        top_k: int | None = None,
+        task: str = "fact",
+    ) -> Answer:
+        t0 = time.perf_counter()
+        res = self.retriever.search(standalone, roles, top_k=top_k)
+        t["retrieve"] = (time.perf_counter() - t0) * 1000
+        cands = [
+            {
+                "file": h.file_name,
+                "version_id": h.version_id,
+                "document_id": h.document_id,
+                "score": h.rerank_score,
+            }
+            for h in res.candidates
+        ]
+        if res.not_found:
+            a = self._not_found(question, standalone, lang, task)
+            a.retrieval_candidates = cands
+            return a
+        sections = res.sections
+        if task == "compare":
+            sections = _diverse(sections, per_doc=2, docs=3)
+        sources = _sources_from_sections(sections)
+        a = self._generate(question, standalone, lang, task, sources, t)
+        a.retrieval_candidates = cands
+        return a
+
+    def _compare(
+        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
+    ) -> Answer:
+        return self._fact(question, standalone, lang, roles, t, top_k=10, task="compare")
+
+    def _summary(
+        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
+    ) -> Answer:
+        t0 = time.perf_counter()
+        res = self.retriever.search(standalone, roles, top_k=12)
+        t["retrieve"] = (time.perf_counter() - t0) * 1000
+        if res.not_found:
+            return self._not_found(question, standalone, lang, "summary")
+        doc_id = res.hits[0].document_id
+        sections = [s for s in res.sections if s.hits[0].document_id == doc_id][:5]
+        sources = _sources_from_sections(sections)
+        with self.session_factory() as s:
+            v = s.scalar(
+                select(DocumentVersion).where(
+                    DocumentVersion.document_id == _uuid(doc_id),
+                    DocumentVersion.is_latest.is_(True),
+                )
+            )
+            summary = (v.enrichment or {}).get("summary") if v else None
+        if summary and v is not None:
+            sources.insert(
+                0,
+                SourceRef(
+                    0,
+                    "summary",
+                    v.file_name,
+                    str(v.id),
+                    doc_id,
+                    text=f"Document summary: {summary}",
+                ),
+            )
+            for i, src in enumerate(sources, 1):
+                src.n = i
+        return self._generate(question, standalone, lang, "summary", sources, t)
+
+    def _table_calc(
+        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
+    ) -> Answer:
+        t0 = time.perf_counter()
+        res = self.retriever.search(standalone, roles, top_k=8)
+        versions = list(dict.fromkeys(h.version_id for h in res.hits))[:3]
+        with self.session_factory() as s:
+            tables = permitted_tables(s, roles, versions or None)
+            if not tables:
+                tables = permitted_tables(s, roles)[:8]
+        t["retrieve"] = (time.perf_counter() - t0) * 1000
+        if not tables:
+            return self._fact(question, standalone, lang, roles, t)
+        schemas = "\n\n".join(tb.schema for tb in tables[:8])
+        error = ""
+        t0 = time.perf_counter()
+        for _attempt in range(2):
+            text, _ = self._call(
+                "sql", {"question": standalone, "schemas": schemas, "error": error}
+            )
+            if not text:
+                break
+            try:
+                data = json.loads(_json_part(text))
+                result = run_sql(self.storage, tables, str(data.get("sql", "")))
+            except (json.JSONDecodeError, SQLRejected, Exception) as exc:
+                error = f"The previous query failed: {str(exc)[:300]}. Write a corrected query."
+                self.stats["sql_failures"] += 1
+                continue
+            t["sql"] = (time.perf_counter() - t0) * 1000
+            used = [tb for tb in tables if tb.name in result["sql"]] or tables[:1]
+            tb = used[0]
+            src = SourceRef(
+                1,
+                "sql",
+                tb.file_name,
+                tb.version_id,
+                _doc_of(res, tb.version_id),
+                page=tb.page,
+                sheet=tb.sheet,
+                text=f"Query: {result['sql']}\nResult:\n{format_result(result)}",
+            )
+            a = self._generate(question, standalone, lang, "table_calc", [src], t)
+            a.sql = result["sql"]
+            return a
+        t["sql"] = (time.perf_counter() - t0) * 1000
+        self.stats["sql_fallback_to_fact"] += 1
+        a = self._fact(question, standalone, lang, roles, t)
+        a.route = "table_calc->fact"
+        return a
+
+    def _metadata(
+        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
+    ) -> Answer:
+        t0 = time.perf_counter()
+        res = self.retriever.search(standalone, roles, top_k=10)
+        relevant = list(dict.fromkeys(h.document_id for h in res.hits))
+        with self.session_factory() as s:
+            q = (
+                select(Document, DocumentVersion)
+                .join(DocumentVersion, DocumentVersion.document_id == Document.id)
+                .join(DocumentRole, DocumentRole.document_id == Document.id)
+                .where(DocumentVersion.is_latest.is_(True), DocumentRole.role_id.in_(roles))
+            )
+            docs = {str(d.id): (d, v) for d, v in s.execute(q).all()}
+        t["retrieve"] = (time.perf_counter() - t0) * 1000
+        chosen = [docs[d] for d in relevant if d in docs][:8]
+        if not chosen:
+            return self._not_found(question, standalone, lang, "metadata")
+        sources = []
+        for i, (d, v) in enumerate(chosen, 1):
+            e = v.enrichment or {}
+            sources.append(
+                SourceRef(
+                    i,
+                    "document",
+                    v.file_name,
+                    str(v.id),
+                    str(d.id),
+                    text=(
+                        f"Title: {d.title}\nFile: {v.file_name} ({v.file_type})\n"
+                        f"Added: {v.created_at:%Y-%m-%d}\n"
+                        f"Summary: {e.get('summary') or '-'}\nKeywords: {e.get('keywords') or '-'}"
+                    ),
+                )
+            )
+        return self._generate(question, standalone, lang, "metadata", sources, t)
+
+    def _chitchat(
+        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
+    ) -> Answer:
+        t0 = time.perf_counter()
+        text, err = self._call("chitchat", {"question": question, "language_name": LANG_NAME[lang]})
+        t["generate"] = (time.perf_counter() - t0) * 1000
+        return Answer(
+            question,
+            standalone,
+            lang,
+            "chitchat",
+            (text or "").strip(),
+            False,
+            [],
+            [],
+            llm_error=err,
+        )
+
+    # ------------------------------------------------------------------ generation
+    def _not_found(self, question: str, standalone: str, lang: str, route: str) -> Answer:
+        self.stats["not_found_without_llm"] += 1
+        return Answer(question, standalone, lang, route, NOT_FOUND[lang], True, [], [])
+
+    def _generate(
+        self,
+        question: str,
+        standalone: str,
+        lang: str,
+        task: str,
+        sources: list[SourceRef],
+        t: dict[str, float],
+    ) -> Answer:
+        prompt = "answer_ar" if lang == "ar" else "answer_en"
+        task_text = TASKS.get(task, "")
+        task_line = task_text[lang] if isinstance(task_text, dict) else task_text
+        values: dict[str, str] = {"sources": _format_sources(sources), "question": standalone, "task": task_line}
+        t0 = time.perf_counter()
+        text, err = self._call(prompt, values)
+        t["generate"] = (time.perf_counter() - t0) * 1000
+        if text is None:
+            return Answer(question, standalone, lang, task, "", False, sources, [], llm_error=err)
+        text, fix = self._language_check(text, lang, prompt, values, t)
+        return _finish(question, standalone, lang, task, text, sources, fix)
+
+    def _language_check(
+        self, text: str, lang: str, prompt: str, values: dict[str, str], t: dict[str, float]
+    ) -> tuple[str, str | None]:
+        if _answer_language(text) in (lang, None):
+            return text, None
+        t0 = time.perf_counter()
+        self.stats["language_regenerated"] += 1
+        reminder = {
+            "ar": "تنبيه مهم: الإجابة السابقة لم تكن بالعربية. اكتب الإجابة بالعربية فقط.",
+            "en": "Important: the previous answer was not in English. Write in English only.",
+        }
+        retry_values = {**values, "task": values["task"] + "\n" + reminder[lang]}
+        text2, _ = self._call(prompt, retry_values)
+        t["language_retry"] = (time.perf_counter() - t0) * 1000
+        if text2 and _answer_language(text2) in (lang, None):
+            return text2, "regenerated"
+        self.stats["language_translated"] += 1
+        t0 = time.perf_counter()
+        tr, _ = self._call(
+            "translate_answer", {"text": text2 or text, "language_name": LANG_NAME[lang]}
+        )
+        t["translate_answer"] = (time.perf_counter() - t0) * 1000
+        if tr and _answer_language(tr) in (lang, None):
+            return tr, "translated"
+        return text2 or text, "failed"
+
+
+# ---------------------------------------------------------------------- utilities
+def _uuid(s: str) -> Any:
+    import uuid
+
+    return uuid.UUID(s)
+
+
+def _doc_of(res: Any, version_id: str) -> str:
+    return next((h.document_id for h in res.hits if h.version_id == version_id), "")
+
+
+def _json_part(text: str) -> str:
+    m = re.search(r"\{.*\}", text, re.DOTALL)
+    return m.group(0) if m else text
+
+
+def _diverse(sections: list[Section], per_doc: int, docs: int) -> list[Section]:
+    out: list[Section] = []
+    count: Counter[str] = Counter()
+    for s in sections:
+        d = s.hits[0].document_id
+        if d not in count and len(count) >= docs:
+            continue
+        if count[d] < per_doc:
+            out.append(s)
+            count[d] += 1
+    return out
+
+
+def _sources_from_sections(sections: list[Section]) -> list[SourceRef]:
+    out = []
+    for i, s in enumerate(sections, 1):
+        h = s.hits[0]
+        out.append(
+            SourceRef(
+                i,
+                "section",
+                h.file_name,
+                h.version_id,
+                h.document_id,
+                page=h.page,
+                slide=h.slide,
+                sheet=h.sheet,
+                heading_path=h.heading_path,
+                chunk_ids=[x.chunk_id for x in s.hits],
+                text=s.text,
+            )
+        )
+    return out
+
+
+def _format_sources(sources: list[SourceRef]) -> str:
+    budget = SOURCE_CHAR_BUDGET
+    parts = []
+    for s in sources:
+        body = s.text[: max(500, budget // max(len(sources), 1))]
+        parts.append(f"[{s.n}] {s.label()}\n{body}")
+    return "\n\n".join(parts)
+
+
+def _answer_language(text: str) -> str | None:
+    """Language of the answer prose (citation markers and digits ignored)."""
+    return detect_language(_CITE.sub(" ", text))
+
+
+def _finish(
+    question: str,
+    standalone: str,
+    lang: str,
+    task: str,
+    text: str,
+    sources: list[SourceRef],
+    fix: str | None,
+) -> Answer:
+    text = text.strip()
+    if NOT_FOUND[lang] in text or NOT_FOUND["ar" if lang == "en" else "en"] in text:
+        return Answer(
+            question, standalone, lang, task, NOT_FOUND[lang], True, sources, [], language_fix=fix
+        )
+    valid = {s.n for s in sources}
+    cited: list[int] = []
+    invalid = 0
+
+    def keep(m: re.Match[str]) -> str:
+        nonlocal invalid
+        n = int(m.group(1))
+        if n in valid:
+            if n not in cited:
+                cited.append(n)
+            return m.group(0)
+        invalid += 1
+        return ""
+
+    text = _CITE.sub(keep, text)
+    return Answer(
+        question,
+        standalone,
+        lang,
+        task,
+        text,
+        False,
+        sources,
+        cited,
+        invalid_citations=invalid,
+        language_fix=fix,
+    )

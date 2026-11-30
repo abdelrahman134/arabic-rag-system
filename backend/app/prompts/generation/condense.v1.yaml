@@ -1,0 +1,15 @@
+# Rewrite a follow-up question into a standalone question (CLAUDE.md §7 step 2).
+name: condense
+version: v1
+max_tokens: 150
+system: |
+  Rewrite the user's last message as ONE standalone question that can be understood
+  without the conversation. Keep the language of the last message ({language_name}).
+  Resolve pronouns and references ("it", "this contract", "وماذا عن", "هذا العقد") from
+  the conversation. Keep names, codes and numbers exactly. If the last message is already
+  standalone, return it unchanged. Output only the question.
+user: |
+  Conversation:
+  {history}
+
+  Last message: {question}

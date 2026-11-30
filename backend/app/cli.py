@@ -182,6 +182,31 @@ def cmd_search(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
+    """Answer one question through the full query pipeline (Phase 4 CLI)."""
+    from sqlalchemy.orm import sessionmaker
+
+    from app.db.session import get_engine
+    from app.generation.pipeline import QueryPipeline
+    from app.retrieval.build import build_retriever, role_ids_for
+
+    roles = role_ids_for(settings, args.roles.split(","))
+    factory = sessionmaker(bind=get_engine(settings), expire_on_commit=False)
+    pipe = QueryPipeline(settings, build_retriever(settings), factory,
+                         LocalStorage(settings.storage_root))
+    a = pipe.answer(args.question, roles)
+    print(f"model={pipe.model_label} route={a.route} language={a.language} "
+          f"not_found={a.not_found} language_fix={a.language_fix}")
+    print(a.text)
+    for s in a.sources:
+        mark = "*" if s.n in a.cited else " "
+        print(f" {mark}[{s.n}] {s.label()}")
+    if a.sql:
+        print(f"sql: {a.sql}")
+    print("timings_ms: " + json.dumps({k: round(v) for k, v in a.timings_ms.items()}))
+    return 0
+
+
 def cmd_versions(args: argparse.Namespace, settings: Settings) -> int:
     """List document versions and statuses."""
     with session_scope(settings) as s:
@@ -242,6 +267,9 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--roles", default="chat_user", help="comma-separated role names")
     q.add_argument("--k", type=int, default=None)
     q.add_argument("--no-translate", action="store_true")
+    a = sub.add_parser("ask", help="answer a question through the query pipeline")
+    a.add_argument("question")
+    a.add_argument("--roles", default="chat_user", help="comma-separated role names")
     sub.add_parser("versions", help="list document versions")
     sub.add_parser("db-upgrade", help="apply database migrations")
     sub.add_parser("worker", help="run an ingestion worker")
@@ -251,6 +279,7 @@ def main(argv: list[str] | None = None) -> int:
         "ingest": cmd_ingest,
         "reprocess": cmd_reprocess,
         "search": cmd_search,
+        "ask": cmd_ask,
         "versions": cmd_versions,
         "db-upgrade": cmd_db_upgrade,
         "worker": cmd_worker,

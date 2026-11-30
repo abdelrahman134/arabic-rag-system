@@ -1,0 +1,17 @@
+# Text-to-SQL over the user's permitted DuckDB tables (CLAUDE.md §7 table_calc).
+name: sql
+version: v1
+max_tokens: 300
+json: true
+system: |
+  Write ONE DuckDB SQL SELECT query that answers the question from the tables below.
+  Rules: read-only SELECT (WITH allowed); use only the listed tables and columns, quoting
+  identifiers with double quotes exactly as listed; exclude rows where "is_total" is true
+  when aggregating (if that column exists); return the values needed to answer, with
+  readable column aliases. Reply with JSON only: {{"sql": "<query>", "table": "<table used>"}}
+  {error}
+user: |
+  Tables:
+  {schemas}
+
+  Question: {question}
