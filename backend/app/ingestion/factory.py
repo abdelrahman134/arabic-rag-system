@@ -15,7 +15,8 @@ from sqlalchemy.orm import sessionmaker
 from app.core.settings import Settings
 from app.db.session import get_engine
 from app.ingestion.enrich import EnrichmentClient
-from app.ingestion.ocr import OCREngine, VisionDescriber, build_ocr
+from app.ingestion.model_cache import CachedOCR, CachedVision
+from app.ingestion.ocr import Describer, OCREngine, VisionDescriber, build_ocr
 from app.ingestion.pipeline import Pipeline, Stage, Throttle
 from app.ingestion.stages.finalize import FinalizeStage
 from app.ingestion.stages.indexing import ChunkStage, EmbedStage, EnrichStage, promote_in_index
@@ -39,13 +40,15 @@ def _shared(settings: Settings, name: str, make: Callable[[], Any]) -> Any:
 
 
 def _ocr(settings: Settings) -> OCREngine:
-    engine: OCREngine = _shared(settings, "ocr", lambda: build_ocr(settings))
+    engine: OCREngine = _shared(settings, "ocr", lambda: CachedOCR(build_ocr(settings), settings))
     return engine
 
 
-def _vision(settings: Settings) -> VisionDescriber | None:
-    vision: VisionDescriber | None = _shared(
-        settings, "vision", lambda: VisionDescriber(settings) if settings.vlm.enabled else None
+def _vision(settings: Settings) -> Describer | None:
+    vision: Describer | None = _shared(
+        settings,
+        "vision",
+        lambda: CachedVision(VisionDescriber(settings), settings) if settings.vlm.enabled else None,
     )
     return vision
 

@@ -1,6 +1,6 @@
 # Phase 2 ingestion report (synthetic corpus)
 
-Generated 2026-11-30T12:59:32.654024+00:00. Hardware: dev CPU (4 cores, 15 GB RAM); see docs/GPU_REMEASURE.md.
+Generated 2026-11-30T14:12:47.840355+00:00. Hardware: dev CPU (4 cores, 15 GB RAM); see docs/GPU_REMEASURE.md.
 
 ## 1. Status per file
 
@@ -76,7 +76,7 @@ Strict CER keeps diacritics, digits and punctuation; normalised CER applies the 
 | log | 1 | 0.000 | 0.000 | 0.000 | 1.000 |
 | md | 1 | 0.000 | 0.000 | 0.000 | 1.000 |
 | odt | 2 | 0.000 | 0.000 | 0.000 | 1.000 |
-| pdf | 15 | 0.153 | 0.149 | 0.059 | 0.995 |
+| pdf | 15 | 0.003 | 0.002 | 0.021 | 0.995 |
 | png | 3 | 0.061 | 0.059 | 0.185 | 0.981 |
 | ppt | 2 | 0.000 | 0.000 | 0.000 | 1.000 |
 | pptx | 14 | 0.055 | 0.056 | 0.121 | 0.995 |
@@ -90,7 +90,7 @@ Strict CER keeps diacritics, digits and punctuation; normalised CER applies the 
 
 | path | units | CER | CER norm | WER | word recall |
 |---|---:|---:|---:|---:|---:|
-| direct | 71 | 0.054 | 0.053 | 0.039 | 0.998 |
+| direct | 71 | 0.015 | 0.014 | 0.031 | 0.998 |
 | ocr | 9 | 0.065 | 0.065 | 0.158 | 0.976 |
 
 ### Every attempt on the same units (path comparison)
@@ -99,16 +99,16 @@ All attempts are stored, chosen or not, so each extractor is scored on the same 
 
 | attempt | engine | scope | units | CER | CER norm | word recall | word precision | mean s | chosen |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| direct | direct+repair | unit | 5 | 0.263 | 0.257 | 0.946 | 0.982 | 0.0 | 5 |
-| direct | docling+pypdfium2 | unit | 13 | 0.196 | 0.192 | 0.964 | 0.961 | 0.0 | 13 |
+| direct | direct+repair | unit | 5 | 0.026 | 0.026 | 0.946 | 0.982 | 0.0 | 5 |
+| direct | docling+pypdfium2 | unit | 13 | 0.033 | 0.031 | 0.964 | 0.961 | 0.0 | 13 |
 | direct | json | unit | 1 | 0.123 | 0.123 | 1.000 | 0.909 | 0.0 | 1 |
 | direct | ooxml-docx | unit | 33 | 0.012 | 0.011 | 0.988 | 1.000 | 0.0 | 33 |
 | direct | python-pptx | unit | 14 | 0.032 | 0.032 | 1.000 | 1.000 | 0.0 | 14 |
 | direct | text | unit | 6 | 0.000 | 0.000 | 1.000 | 1.000 | 0.0 | 6 |
 | direct | xml | unit | 1 | 0.000 | 0.000 | 1.000 | 1.000 | 0.0 | 1 |
-| ocr | nuqta:Nuqta-Arabic-OCR-0.8B | region | 9 | 0.097 | 0.096 | 0.818 | 0.968 | 34.7 | 0 |
-| ocr | nuqta:Nuqta-Arabic-OCR-0.8B | unit | 2 | 0.000 | 0.000 | 1.000 | 1.000 | 46.4 | 2 |
-| vision | vlm:Qwen3-VL-4B-Instruct | region | 8 | n/a | n/a | 0.373 | 0.247 | 109.2 | 0 |
+| ocr | nuqta:Nuqta-Arabic-OCR-0.8B | region | 9 | 0.097 | 0.096 | 0.818 | 0.968 | 25.4 | 0 |
+| ocr | nuqta:Nuqta-Arabic-OCR-0.8B | unit | 2 | 0.000 | 0.000 | 1.000 | 1.000 | 42.5 | 2 |
+| vision | vlm:Qwen3-VL-4B-Instruct | region | 8 | n/a | n/a | 0.373 | 0.247 | 58.1 | 0 |
 
 ## 3. Worst 10 pages/units by CER
 
@@ -131,13 +131,6 @@ EXTRACTED: الساعات التدريبية ⏎ توضح الصورة التا�
 ```
 TRUTH:     قيمنا: النزاهة، التميز، السلامة أولاً ⏎ ESES 2026
 EXTRACTED: ESES 2026 ⏎ قيمنا: النزاهة، التميز، السلامة أولاً
-```
-
-**pdf/research_brief_two_column.pdf p.1** (pdf, path `direct`) CER 0.405, normalised 0.397, word recall 1.000
-
-```
-TRUTH:     موجز بحثي: كفاءة الطاقة في محطات التحلية ⏎ وتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل. ⏎ كما تواصل الشركة الاستثمار في تأه
-EXTRACTED: وتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل. كما تواصل الشركة الاستثمار في تأهيل الكوادر الوطنية وتوفير بيئة عمل آمنة و
 ```
 
 **presentations/strategy_2026.pptx slide 6** (pptx, path `direct`) CER 0.373, normalised 0.373, word recall 1.000
@@ -180,6 +173,13 @@ EXTRACTED: أخبار الشركة ⏎ جائزة التميز ⏎ فازت شر
 ```
 TRUTH:     التقرير السنوي 2025 ⏎ شركة رمال الشرق للحلول الهندسية ⏎ الدمام - المملكة العربية السعودية
 EXTRACTED: التقرير السنوي 2025 ⏎ شركة رمال الشرق للحلول الهندسية - - الدمام المملكة العربية السعودية
+```
+
+**images/whiteboard_sprint14.tiff** (tiff, path `ocr`) CER 0.064, normalised 0.064, word recall 1.000
+
+```
+TRUTH:     Sprint 14 goals ⏎ - Finish API authentication ⏎ - Load test the search endpoint ⏎ - Deadline: 18 June 2026
+EXTRACTED: Sprint 14 goals - Finish API authentication - Load test the search endpoint - Deadline: 18 June 2026
 ```
 
 ## 4. Fact recovery in final unit text
@@ -374,12 +374,12 @@ EXTRACTED: التقرير السنوي 2025 ⏎ شركة رمال الشرق ل�
 
 | stage | total s | max s (file) |
 |---|---:|---:|
-| chunk | 0.5 | 0.0 |
-| embed | 214.6 | 78.8 |
-| parse | 52.4 | 18.5 |
-| enrich | 1.7 | 0.7 |
-| tables | 1.4 | 0.2 |
-| quality | 1279.6 | 525.6 |
+| chunk | 0.6 | 0.0 |
+| embed | 58.3 | 8.3 |
+| parse | 49.1 | 18.2 |
+| enrich | 1.2 | 0.7 |
+| tables | 1.3 | 0.2 |
+| quality | 778.2 | 131.2 |
 | finalize | 0.5 | 0.0 |
 
 ## 8. Run totals (incl. LLM usage)
@@ -391,13 +391,13 @@ EXTRACTED: التقرير السنوي 2025 ⏎ شركة رمال الشرق ل�
  "points": 121,
  "tables": 19,
  "path:ocr": 9,
- "llm_calls": 2,
+ "llm_calls": 1,
  "ocr_pages": 2,
  "ocr_images": 9,
  "path:direct": 90,
- "llm_failures": 2,
+ "llm_failures": 1,
  "vision_images": 8,
- "llm_skipped_breaker_open": 166
+ "llm_skipped_breaker_open": 167
 }
 ```
 
@@ -454,7 +454,7 @@ EXTRACTED: التقرير السنوي 2025 ⏎ شركة رمال الشرق ل�
 | pdf/internal_audit_summary_2025.pdf | p.1 | pdf | direct | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 |
 | pdf/internal_audit_summary_2025.pdf | p.2 | pdf | direct | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 |
 | pdf/legacy_encoded_circular_2019.pdf | p.1 | pdf | direct | 0.015 | 0.000 | 0.091 | 0.000 | 1.000 |
-| pdf/research_brief_two_column.pdf | p.1 | pdf | direct | 0.405 | 0.397 | 0.563 | 0.563 | 1.000 |
+| pdf/research_brief_two_column.pdf | p.1 | pdf | direct | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 |
 | pdf/research_brief_two_column.pdf | p.2 | pdf | direct | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 |
 | pdf/restricted/restructuring_plan_2027.pdf | p.1 | pdf | direct | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 |
 | pdf/restricted/restructuring_plan_2027.pdf | p.2 | pdf | direct | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 |

@@ -17,6 +17,10 @@ add an item whenever a number in a report comes from CPU or from a remote endpoi
 | 9 | Tesseract vs Nuqta trade-off for bulk scans | 2 | CPU only | pages/hour for each on the server; decide OCR_BACKEND for night-mode bulk ingestion |
 | 8 | Enrichment LLM (summaries, chunk descriptions) | 2 | **Not measured**: HF Inference (Qwen3.5-9B, D-023) returned 402 (no credits), so no descriptions were generated | local vLLM throughput; description quality on the corpus; ingestion time with enrichment on |
 | 10 | Stage timings in the Phase 2 reports (`eval/reports/phase2_ingestion_*.md` §7, `real_world_extraction_*.md`) | 2 | CPU only | same reports on the server; OCR/vision dominate on CPU |
+| 11 | Page OCR of multi-column pages (D-028 #1) | 2 | CPU: Nuqta 0.8B recovered 67 % of words on a two-column page | Nuqta 4B and per-region OCR on GPU; content-word recall on `make quality-damage-check` scenario B |
+| 12 | pdfium fallback losing table cells (D-028 #2) | 2 | measured once (contract page, recall 0.82) | re-run the damage test after any fallback change; check pages with tables |
+| 13 | Quality-score thresholds (D-028 #3) | 2 | synthetic corpus + first real-world reports only | re-calibrate on the full real-world corpus and production-like documents (signal distributions per unit) |
+| 14 | Vision cost per image (D-028 #5) | 2 | CPU: ~49 s/image; decorative images included | s/image on GPU; how many images are decorative/repeated; whether to skip them |
 
 Notes
 - GPU memory is reserved for vLLM in production (CLAUDE.md §12). OCR/VLM on the GPU is only

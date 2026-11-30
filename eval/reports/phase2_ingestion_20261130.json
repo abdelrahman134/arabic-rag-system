@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T12:59:32.654024+00:00",
+ "generated": "2026-11-30T14:12:47.840355+00:00",
  "files": [
   {
    "path": "admin/jeddah_branch_announcement.docx",
@@ -13,12 +13,12 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 13,
-    "embed": 78804,
-    "parse": 784,
-    "enrich": 678,
-    "tables": 4,
-    "quality": 16,
-    "finalize": 22
+    "embed": 2851,
+    "parse": 754,
+    "enrich": 658,
+    "tables": 2,
+    "quality": 9,
+    "finalize": 16
    },
    "enrichment": {
     "summary_status": "failed",
@@ -39,13 +39,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 10,
-    "embed": 13620,
-    "parse": 789,
-    "enrich": 8,
+    "chunk": 14,
+    "embed": 611,
+    "parse": 715,
+    "enrich": 11,
     "tables": 4,
-    "quality": 7,
-    "finalize": 11
+    "quality": 9,
+    "finalize": 9
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -66,13 +66,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 11,
-    "embed": 3992,
-    "parse": 628,
+    "chunk": 9,
+    "embed": 337,
+    "parse": 667,
     "enrich": 10,
-    "tables": 2,
-    "quality": 5,
-    "finalize": 10
+    "tables": 3,
+    "quality": 7,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -93,13 +93,13 @@
    "chunks": 6,
    "tables": 2,
    "timings_ms": {
-    "chunk": 21,
-    "embed": 10691,
-    "parse": 27,
+    "chunk": 27,
+    "embed": 4514,
+    "parse": 38,
     "enrich": 19,
-    "tables": 91,
-    "quality": 10,
-    "finalize": 11
+    "tables": 100,
+    "quality": 14,
+    "finalize": 13
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -120,13 +120,13 @@
    "chunks": 5,
    "tables": 1,
    "timings_ms": {
-    "chunk": 16,
-    "embed": 5646,
-    "parse": 800,
-    "enrich": 30,
-    "tables": 47,
-    "quality": 10,
-    "finalize": 12
+    "chunk": 15,
+    "embed": 824,
+    "parse": 796,
+    "enrich": 16,
+    "tables": 50,
+    "quality": 13,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -147,13 +147,13 @@
    "chunks": 2,
    "tables": 1,
    "timings_ms": {
-    "chunk": 20,
-    "embed": 7281,
-    "parse": 9,
-    "enrich": 10,
-    "tables": 85,
-    "quality": 8,
-    "finalize": 15
+    "chunk": 18,
+    "embed": 1698,
+    "parse": 6,
+    "enrich": 13,
+    "tables": 67,
+    "quality": 5,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -174,12 +174,12 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 9,
-    "embed": 2220,
-    "parse": 639,
-    "enrich": 7,
-    "tables": 3,
-    "quality": 8,
+    "chunk": 6,
+    "embed": 424,
+    "parse": 623,
+    "enrich": 5,
+    "tables": 2,
+    "quality": 5,
     "finalize": 11
    },
    "enrichment": {
@@ -202,12 +202,12 @@
    "tables": 1,
    "timings_ms": {
     "chunk": 10,
-    "embed": 1278,
+    "embed": 348,
     "parse": 18,
-    "enrich": 10,
-    "tables": 54,
+    "enrich": 9,
+    "tables": 57,
     "quality": 6,
-    "finalize": 10
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -228,12 +228,12 @@
    "chunks": 9,
    "tables": 1,
    "timings_ms": {
-    "chunk": 38,
-    "embed": 12819,
-    "parse": 43,
+    "chunk": 45,
+    "embed": 8338,
+    "parse": 28,
     "enrich": 24,
-    "tables": 102,
-    "quality": 16,
+    "tables": 121,
+    "quality": 12,
     "finalize": 12
    },
    "enrichment": {
@@ -255,13 +255,13 @@
    "chunks": 3,
    "tables": 0,
    "timings_ms": {
-    "chunk": 10,
-    "embed": 5821,
-    "parse": 776,
-    "enrich": 9,
-    "tables": 2,
-    "quality": 525639,
-    "finalize": 14
+    "chunk": 17,
+    "embed": 1685,
+    "parse": 788,
+    "enrich": 14,
+    "tables": 3,
+    "quality": 60825,
+    "finalize": 8
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -283,12 +283,12 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 8,
-    "embed": 2464,
-    "parse": 9,
+    "embed": 1225,
+    "parse": 7,
     "enrich": 7,
-    "tables": 2,
-    "quality": 60506,
-    "finalize": 8
+    "tables": 3,
+    "quality": 60571,
+    "finalize": 9
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -309,13 +309,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 8,
-    "embed": 1771,
-    "parse": 5,
-    "enrich": 6,
+    "chunk": 7,
+    "embed": 1332,
+    "parse": 6,
+    "enrich": 7,
     "tables": 3,
-    "quality": 95768,
-    "finalize": 9
+    "quality": 82737,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -337,15 +337,15 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 10,
-    "embed": 1966,
-    "parse": 4,
-    "enrich": 539,
+    "embed": 1404,
+    "parse": 5,
+    "enrich": 8,
     "tables": 3,
-    "quality": 124816,
-    "finalize": 13
+    "quality": 131167,
+    "finalize": 11
    },
    "enrichment": {
-    "summary_status": "failed",
+    "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
      "skipped_unavailable": 1
     },
@@ -364,12 +364,12 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 9,
-    "embed": 1582,
-    "parse": 10,
+    "embed": 353,
+    "parse": 4,
     "enrich": 8,
     "tables": 3,
-    "quality": 44509,
-    "finalize": 9
+    "quality": 40425,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -390,13 +390,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 8,
-    "embed": 1595,
-    "parse": 6,
-    "enrich": 8,
-    "tables": 3,
-    "quality": 96163,
-    "finalize": 11
+    "chunk": 10,
+    "embed": 1406,
+    "parse": 5,
+    "enrich": 11,
+    "tables": 4,
+    "quality": 86620,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -418,12 +418,12 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 13,
-    "embed": 3446,
-    "parse": 1482,
-    "enrich": 14,
+    "embed": 1154,
+    "parse": 1244,
+    "enrich": 16,
     "tables": 2,
-    "quality": 13,
-    "finalize": 12
+    "quality": 18,
+    "finalize": 8
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -444,13 +444,13 @@
    "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 7,
-    "embed": 1369,
-    "parse": 1434,
-    "enrich": 8,
+    "chunk": 9,
+    "embed": 484,
+    "parse": 1239,
+    "enrich": 9,
     "tables": 2,
     "quality": 8,
-    "finalize": 9
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -471,12 +471,12 @@
    "chunks": 2,
    "tables": 1,
    "timings_ms": {
-    "chunk": 16,
-    "embed": 4251,
-    "parse": 610,
-    "enrich": 11,
-    "tables": 223,
-    "quality": 5,
+    "chunk": 17,
+    "embed": 1481,
+    "parse": 463,
+    "enrich": 10,
+    "tables": 155,
+    "quality": 8,
     "finalize": 12
    },
    "enrichment": {
@@ -499,12 +499,12 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 6,
-    "embed": 564,
-    "parse": 682,
-    "enrich": 6,
-    "tables": 2,
-    "quality": 8,
-    "finalize": 7
+    "embed": 236,
+    "parse": 737,
+    "enrich": 9,
+    "tables": 1,
+    "quality": 5,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -525,12 +525,12 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 6,
-    "embed": 418,
-    "parse": 1073,
-    "enrich": 7,
-    "tables": 2,
-    "quality": 5,
+    "chunk": 8,
+    "embed": 204,
+    "parse": 1102,
+    "enrich": 8,
+    "tables": 3,
+    "quality": 6,
     "finalize": 10
    },
    "enrichment": {
@@ -552,12 +552,12 @@
    "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 7,
-    "embed": 709,
-    "parse": 1331,
-    "enrich": 9,
+    "chunk": 5,
+    "embed": 361,
+    "parse": 1183,
+    "enrich": 8,
     "tables": 2,
-    "quality": 8,
+    "quality": 7,
     "finalize": 9
    },
    "enrichment": {
@@ -596,13 +596,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 6,
-    "embed": 994,
-    "parse": 6,
+    "chunk": 7,
+    "embed": 326,
+    "parse": 5,
     "enrich": 7,
     "tables": 2,
-    "quality": 6,
-    "finalize": 12
+    "quality": 4,
+    "finalize": 9
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -623,13 +623,13 @@
    "chunks": 2,
    "tables": 1,
    "timings_ms": {
-    "chunk": 13,
-    "embed": 5964,
-    "parse": 8,
-    "enrich": 11,
-    "tables": 79,
-    "quality": 7,
-    "finalize": 10
+    "chunk": 16,
+    "embed": 1505,
+    "parse": 6,
+    "enrich": 9,
+    "tables": 66,
+    "quality": 5,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -650,13 +650,13 @@
    "chunks": 5,
    "tables": 1,
    "timings_ms": {
-    "chunk": 17,
-    "embed": 2751,
-    "parse": 9946,
-    "enrich": 17,
-    "tables": 78,
-    "quality": 16,
-    "finalize": 14
+    "chunk": 14,
+    "embed": 1028,
+    "parse": 8296,
+    "enrich": 13,
+    "tables": 65,
+    "quality": 19,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -711,12 +711,12 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 7,
-    "embed": 519,
-    "parse": 928,
-    "enrich": 9,
+    "chunk": 8,
+    "embed": 234,
+    "parse": 904,
+    "enrich": 8,
     "tables": 3,
-    "quality": 5,
+    "quality": 6,
     "finalize": 11
    },
    "enrichment": {
@@ -738,13 +738,13 @@
    "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 9,
-    "embed": 612,
-    "parse": 1829,
-    "enrich": 11,
-    "tables": 4,
-    "quality": 8,
-    "finalize": 11
+    "chunk": 11,
+    "embed": 391,
+    "parse": 1659,
+    "enrich": 12,
+    "tables": 3,
+    "quality": 9,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -766,9 +766,9 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 7,
-    "embed": 420,
-    "parse": 1228,
-    "enrich": 9,
+    "embed": 242,
+    "parse": 1093,
+    "enrich": 8,
     "tables": 2,
     "quality": 6,
     "finalize": 10
@@ -792,13 +792,13 @@
    "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 14,
-    "embed": 4169,
-    "parse": 2437,
-    "enrich": 12,
-    "tables": 3,
-    "quality": 13,
-    "finalize": 15
+    "chunk": 13,
+    "embed": 1726,
+    "parse": 2268,
+    "enrich": 9,
+    "tables": 2,
+    "quality": 19,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -819,13 +819,13 @@
    "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 10,
-    "embed": 522,
-    "parse": 1963,
-    "enrich": 10,
+    "chunk": 7,
+    "embed": 302,
+    "parse": 1627,
+    "enrich": 9,
     "tables": 3,
-    "quality": 11,
-    "finalize": 12
+    "quality": 9,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -846,13 +846,13 @@
    "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 9,
-    "embed": 1239,
-    "parse": 18453,
-    "enrich": 9,
-    "tables": 3,
-    "quality": 92863,
-    "finalize": 14
+    "chunk": 12,
+    "embed": 480,
+    "parse": 18239,
+    "enrich": 11,
+    "tables": 4,
+    "quality": 84922,
+    "finalize": 15
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -873,13 +873,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 18,
-    "embed": 2189,
-    "parse": 1631,
-    "enrich": 10,
-    "tables": 4,
-    "quality": 69524,
-    "finalize": 11
+    "chunk": 10,
+    "embed": 1554,
+    "parse": 1411,
+    "enrich": 8,
+    "tables": 3,
+    "quality": 61702,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -900,12 +900,12 @@
    "chunks": 4,
    "tables": 0,
    "timings_ms": {
-    "chunk": 12,
-    "embed": 3014,
-    "parse": 33,
-    "enrich": 18,
+    "chunk": 10,
+    "embed": 1838,
+    "parse": 26,
+    "enrich": 12,
     "tables": 3,
-    "quality": 69764,
+    "quality": 68733,
     "finalize": 11
    },
    "enrichment": {
@@ -927,12 +927,12 @@
    "chunks": 3,
    "tables": 1,
    "timings_ms": {
-    "chunk": 13,
-    "embed": 2179,
-    "parse": 20,
-    "enrich": 11,
-    "tables": 154,
-    "quality": 9,
+    "chunk": 16,
+    "embed": 953,
+    "parse": 17,
+    "enrich": 13,
+    "tables": 134,
+    "quality": 11,
     "finalize": 9
    },
    "enrichment": {
@@ -954,13 +954,13 @@
    "chunks": 7,
    "tables": 2,
    "timings_ms": {
-    "chunk": 14,
-    "embed": 3603,
-    "parse": 29,
-    "enrich": 17,
-    "tables": 73,
-    "quality": 99783,
-    "finalize": 10
+    "chunk": 26,
+    "embed": 2231,
+    "parse": 24,
+    "enrich": 20,
+    "tables": 103,
+    "quality": 100201,
+    "finalize": 20
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -981,12 +981,12 @@
    "chunks": 7,
    "tables": 1,
    "timings_ms": {
-    "chunk": 13,
-    "embed": 1975,
-    "parse": 1157,
-    "enrich": 17,
+    "chunk": 18,
+    "embed": 1413,
+    "parse": 1411,
+    "enrich": 22,
     "tables": 38,
-    "quality": 11,
+    "quality": 12,
     "finalize": 12
    },
    "enrichment": {
@@ -1008,13 +1008,13 @@
    "chunks": 5,
    "tables": 2,
    "timings_ms": {
-    "chunk": 22,
-    "embed": 4989,
-    "parse": 31,
-    "enrich": 14,
-    "tables": 81,
-    "quality": 11,
-    "finalize": 12
+    "chunk": 21,
+    "embed": 4563,
+    "parse": 46,
+    "enrich": 15,
+    "tables": 96,
+    "quality": 13,
+    "finalize": 13
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1035,13 +1035,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 8,
-    "embed": 891,
-    "parse": 5,
-    "enrich": 6,
-    "tables": 2,
-    "quality": 4,
-    "finalize": 8
+    "chunk": 12,
+    "embed": 745,
+    "parse": 6,
+    "enrich": 10,
+    "tables": 3,
+    "quality": 6,
+    "finalize": 17
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1062,13 +1062,13 @@
    "chunks": 2,
    "tables": 1,
    "timings_ms": {
-    "chunk": 11,
-    "embed": 1598,
+    "chunk": 14,
+    "embed": 1559,
     "parse": 6,
-    "enrich": 8,
+    "enrich": 11,
     "tables": 61,
-    "quality": 5,
-    "finalize": 8
+    "quality": 7,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1089,13 +1089,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 5,
-    "embed": 499,
-    "parse": 4,
-    "enrich": 5,
-    "tables": 1,
-    "quality": 3,
-    "finalize": 11
+    "chunk": 6,
+    "embed": 467,
+    "parse": 5,
+    "enrich": 6,
+    "tables": 2,
+    "quality": 4,
+    "finalize": 13
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1116,13 +1116,13 @@
    "chunks": 3,
    "tables": 0,
    "timings_ms": {
-    "chunk": 9,
-    "embed": 728,
-    "parse": 10,
-    "enrich": 13,
+    "chunk": 7,
+    "embed": 365,
+    "parse": 9,
+    "enrich": 9,
     "tables": 2,
     "quality": 8,
-    "finalize": 9
+    "finalize": 12
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1143,13 +1143,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 11,
-    "embed": 1130,
+    "chunk": 7,
+    "embed": 431,
     "parse": 5,
-    "enrich": 9,
+    "enrich": 13,
     "tables": 2,
-    "quality": 4,
-    "finalize": 8
+    "quality": 5,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1170,13 +1170,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 6,
-    "embed": 347,
-    "parse": 5,
-    "enrich": 7,
-    "tables": 2,
-    "quality": 4,
-    "finalize": 14
+    "chunk": 8,
+    "embed": 291,
+    "parse": 6,
+    "enrich": 9,
+    "tables": 3,
+    "quality": 5,
+    "finalize": 12
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1197,11 +1197,11 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 6,
-    "embed": 816,
-    "parse": 104,
-    "enrich": 8,
-    "tables": 4,
+    "chunk": 7,
+    "embed": 230,
+    "parse": 77,
+    "enrich": 6,
+    "tables": 2,
     "quality": 5,
     "finalize": 10
    },
@@ -1225,12 +1225,12 @@
    "tables": 1,
    "timings_ms": {
     "chunk": 9,
-    "embed": 546,
+    "embed": 610,
     "parse": 7,
     "enrich": 12,
-    "tables": 35,
-    "quality": 9,
-    "finalize": 9
+    "tables": 38,
+    "quality": 8,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1251,13 +1251,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 7,
-    "embed": 357,
-    "parse": 23,
+    "chunk": 8,
+    "embed": 247,
+    "parse": 28,
     "enrich": 7,
     "tables": 2,
-    "quality": 4,
-    "finalize": 10
+    "quality": 6,
+    "finalize": 12
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1278,13 +1278,13 @@
    "chunks": 6,
    "tables": 1,
    "timings_ms": {
-    "chunk": 14,
-    "embed": 1839,
-    "parse": 659,
-    "enrich": 15,
-    "tables": 45,
-    "quality": 16,
-    "finalize": 13
+    "chunk": 23,
+    "embed": 1808,
+    "parse": 739,
+    "enrich": 18,
+    "tables": 51,
+    "quality": 19,
+    "finalize": 12
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1305,12 +1305,12 @@
    "chunks": 5,
    "tables": 1,
    "timings_ms": {
-    "chunk": 13,
-    "embed": 8426,
-    "parse": 738,
-    "enrich": 16,
-    "tables": 40,
-    "quality": 11,
+    "chunk": 14,
+    "embed": 1453,
+    "parse": 707,
+    "enrich": 12,
+    "tables": 50,
+    "quality": 15,
     "finalize": 12
    },
    "enrichment": {
@@ -2026,7 +2026,7 @@
    "needs_review": false,
    "reasons": [],
    "repairs": 4,
-   "text_sample": "وتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل. كما تواصل الشركة الاستثمار في تأهيل الكوادر الوطنية وتوفير بيئة عمل آمنة ومحفزة للإبداع والابتكار في جميع مواقعها. وأظهرت نتائج التجربة أن المحطة التجريبية في الجبيل خفضت است"
+   "text_sample": "موجز بحثي: كفاءة الطاقة في محطات التحلية\nوتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل. كما تواصل الشركة الاستثمار في تأهيل الكوادر الوطنية وتوفير بيئة عمل آمنة ومحفزة للإبداع والابتكار في جميع مواقعها. وتلتزم الشركة بتطب"
   },
   {
    "path": "pdf/research_brief_two_column.pdf",
@@ -2996,7 +2996,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": false,
-   "ms": 86573,
+   "ms": 9692,
    "scope": "region",
    "truth_kind": "mixed",
    "cer_valid": false,
@@ -3014,7 +3014,7 @@
    "attempt": "vision",
    "engine": "vlm:Qwen3-VL-4B-Instruct",
    "chosen": false,
-   "ms": 439047,
+   "ms": 51112,
    "scope": "region",
    "truth_kind": "mixed",
    "cer_valid": false,
@@ -3050,7 +3050,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": false,
-   "ms": 37276,
+   "ms": 34916,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -3068,7 +3068,7 @@
    "attempt": "vision",
    "engine": "vlm:Qwen3-VL-4B-Instruct",
    "chosen": false,
-   "ms": 23217,
+   "ms": 25642,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": false,
@@ -3086,7 +3086,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": false,
-   "ms": 30657,
+   "ms": 31434,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -3104,7 +3104,7 @@
    "attempt": "vision",
    "engine": "vlm:Qwen3-VL-4B-Instruct",
    "chosen": false,
-   "ms": 65098,
+   "ms": 51290,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": false,
@@ -3122,7 +3122,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": false,
-   "ms": 29518,
+   "ms": 31368,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -3140,7 +3140,7 @@
    "attempt": "vision",
    "engine": "vlm:Qwen3-VL-4B-Instruct",
    "chosen": false,
-   "ms": 95281,
+   "ms": 99786,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": false,
@@ -3158,7 +3158,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": false,
-   "ms": 44495,
+   "ms": 40414,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -3176,7 +3176,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": false,
-   "ms": 31206,
+   "ms": 30050,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -3194,7 +3194,7 @@
    "attempt": "vision",
    "engine": "vlm:Qwen3-VL-4B-Instruct",
    "chosen": false,
-   "ms": 64943,
+   "ms": 56555,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": false,
@@ -3630,10 +3630,10 @@
    "scope": "unit",
    "truth_kind": "text",
    "cer_valid": true,
-   "cer": 0.405,
-   "wer": 0.5714,
-   "cer_norm": 0.3979,
-   "wer_norm": 0.563,
+   "cer": 0.0112,
+   "wer": 0.042,
+   "cer_norm": 0.0093,
+   "wer_norm": 0.0294,
    "word_recall_norm": 0.9832,
    "word_precision_norm": 0.971,
    "ref_chars": 1516
@@ -3648,10 +3648,10 @@
    "scope": "unit",
    "truth_kind": "text",
    "cer_valid": true,
-   "cer": 0.405,
-   "wer": 0.563,
-   "cer_norm": 0.3966,
-   "wer_norm": 0.563,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 1516
@@ -3752,7 +3752,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": true,
-   "ms": 47204,
+   "ms": 43453,
    "scope": "unit",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -3770,7 +3770,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": true,
-   "ms": 45647,
+   "ms": 41456,
    "scope": "unit",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -3824,7 +3824,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": false,
-   "ms": 5856,
+   "ms": 5510,
    "scope": "region",
    "truth_kind": "mixed",
    "cer_valid": false,
@@ -3842,7 +3842,7 @@
    "attempt": "vision",
    "engine": "vlm:Qwen3-VL-4B-Instruct",
    "chosen": false,
-   "ms": 63619,
+   "ms": 56131,
    "scope": "region",
    "truth_kind": "mixed",
    "cer_valid": false,
@@ -3896,7 +3896,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": false,
-   "ms": 10087,
+   "ms": 9084,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -3914,7 +3914,7 @@
    "attempt": "vision",
    "engine": "vlm:Qwen3-VL-4B-Instruct",
    "chosen": false,
-   "ms": 59657,
+   "ms": 59630,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": false,
@@ -4076,7 +4076,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": false,
-   "ms": 36721,
+   "ms": 35722,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -4094,7 +4094,7 @@
    "attempt": "vision",
    "engine": "vlm:Qwen3-VL-4B-Instruct",
    "chosen": false,
-   "ms": 63040,
+   "ms": 64452,
    "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": false,
@@ -5898,15 +5898,15 @@
    "ref": "pdf/research_brief_two_column.pdf p.1",
    "truth_kind": "text",
    "path_used": "direct",
-   "cer": 0.405,
-   "wer": 0.563,
-   "cer_norm": 0.3966,
-   "wer_norm": 0.563,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 1516,
    "truth_sample": "موجز بحثي: كفاءة الطاقة في محطات التحلية\nوتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل.\nكما تواصل الشركة الاستثمار في تأه",
-   "extracted_sample": "وتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل. كما تواصل الشركة الاستثمار في تأهيل الكوادر الوطنية وتوفير بيئة عمل آمنة و"
+   "extracted_sample": "موجز بحثي: كفاءة الطاقة في محطات التحلية\nوتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل. كما تواصل الشركة الاستثمار في تأه"
   },
   {
    "path": "pdf/research_brief_two_column.pdf",
@@ -6571,12 +6571,12 @@
   "points": 121,
   "tables": 19,
   "path:ocr": 9,
-  "llm_calls": 2,
+  "llm_calls": 1,
   "ocr_pages": 2,
   "ocr_images": 9,
   "path:direct": 90,
-  "llm_failures": 2,
+  "llm_failures": 1,
   "vision_images": 8,
-  "llm_skipped_breaker_open": 166
+  "llm_skipped_breaker_open": 167
  }
 }

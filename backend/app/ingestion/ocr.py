@@ -325,6 +325,16 @@ class NuqtaEngine:
         )
 
 
+class Describer(Protocol):
+    """Describes an image (charts, diagrams) in a language, grounded on its OCR text."""
+
+    name: str
+
+    def describe(self, image: Image.Image, language: str, ocr_text: str = "") -> OCRResult:
+        """Factual description of ``image``."""
+        ...
+
+
 class VisionDescriber:
     """Describes charts/diagrams with a vision-language model (VLM_* settings)."""
 

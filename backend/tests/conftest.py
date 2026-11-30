@@ -111,7 +111,7 @@ def db_settings(pg_env: dict[str, str], monkeypatch: pytest.MonkeyPatch, tmp_pat
         c.execute(
             text(
                 "TRUNCATE roles, documents, document_versions, units, extraction_attempts, chunks, "
-                "tables, ingest_runs, ingest_jobs, llm_cache CASCADE"
+                "tables, ingest_runs, ingest_jobs, llm_cache, model_output_cache CASCADE"
             )
         )
     return settings

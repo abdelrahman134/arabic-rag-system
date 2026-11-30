@@ -210,3 +210,86 @@ def test_tables_stage_writes_duckdb_and_registry(db_settings: Any, tmp_path: Pat
     db = LocalStorage(db_settings.storage_root).local_path(duckdb_key(r.version_id))
     con = duckdb.connect(str(db), read_only=True)
     assert con.execute('SELECT sum("العدد") FROM u1_t1 WHERE NOT is_total_row').fetchone() == (8,)
+
+
+PROSE_AR = (
+    "تعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة "
+    "التشغيل وخفض تكاليف الصيانة على المدى الطويل. كما تواصل الشركة الاستثمار في تأهيل "
+    "الكوادر الوطنية وتوفير بيئة عمل آمنة ومحفزة للإبداع والابتكار في جميع مواقعها. "
+    "وتلتزم الإدارة بتطبيق أعلى معايير الجودة والسلامة في جميع مراحل تنفيذ المشاريع "
+    "من التصميم وحتى التسليم النهائي للعميل وفق الخطة المعتمدة."
+)
+
+
+def test_fully_reversed_arabic_is_rejected_even_without_marker_letters() -> None:
+    import re
+
+    cluster = re.compile("[^ً-ٰٟ][ً-ٰٟ]*")
+    reversed_text = re.sub(
+        "[ء-ي]+", lambda m: "".join(reversed(cluster.findall(m.group(0)))), PROSE_AR
+    )
+    assert assess(PROSE_AR).ok
+    q = assess(reversed_text)
+    assert not q.ok and "reversed Arabic text (definite article at word end)" in q.reasons
+    # the word-level repair fixes only marker words; the rest stays reversed and rejected
+    assert not assess(repair_arabic(reversed_text)[0]).ok
+
+
+def test_random_arabic_letters_are_rejected() -> None:
+    import random
+
+    rng = random.Random(7)
+    letters = [chr(c) for c in range(0x0628, 0x063B)]
+    gibberish = "".join(c if c.isspace() else rng.choice(letters) for c in PROSE_AR)
+    q = assess(gibberish)
+    assert not q.ok and "no Arabic definite articles (gibberish or wrong encoding)" in q.reasons
+
+
+def test_random_symbol_noise_is_rejected() -> None:
+    import random
+
+    rng = random.Random(3)
+    alphabet = "abcdefghijklmnopqrstuvwxyz0123456789#$%&*+-=<>?@[]^_{}~|\\/"
+    noise = "".join(c if c.isspace() else rng.choice(alphabet) for c in PROSE_AR)
+    q = assess(noise)
+    assert not q.ok
+    assert "symbols inside words (random characters / broken font mapping)" in q.reasons
+    # codes, amounts, e-mail addresses and dates in real text are not noise
+    real = (
+        PROSE_AR + " نموذج PRC-07 بقيمة 1,250.00 ريال، العقد C-2026-118 بتاريخ "
+        "2026-02-11، للتواصل it.support@eses.example أو الرابط https://eses.example/a."
+    )
+    assert assess(real).ok
+
+
+def test_short_damaged_pages_are_rejected() -> None:
+    import random
+
+    short = (
+        "دمج إدارتي العمليات والصحة والسلامة والبيئة في قطاع واحد باسم قطاع العمليات "
+        "والسلامة اعتباراً من عام 2027 وفق خطة إعادة الهيكلة المعتمدة."
+    )
+    assert assess(short).ok
+    rng = random.Random(5)
+    letters = [chr(c) for c in range(0x0628, 0x063B)]
+    assert not assess("".join(c if c.isspace() else rng.choice(letters) for c in short)).ok
+    alphabet = "abcdefghijklmnopqrstuvwxyz0123456789#$%&*+-=<>?@[]^_{}~|\\/"
+    assert not assess("".join(c if c.isspace() else rng.choice(alphabet) for c in short)).ok
+
+
+def test_systemic_reversal_is_not_repaired() -> None:
+    from app.ingestion.quality import repair_trustworthy
+
+    assert repair_trustworthy("المشاريع، اءدبً من التصميم " + PROSE_AR)  # sporadic: repair
+    words = PROSE_AR.split()
+    reversed_text = " ".join(w[::-1] for w in words)
+    assert not repair_trustworthy(reversed_text)
+
+
+def test_second_extractor_does_not_patch_systemic_reversal(tmp_path: Path) -> None:
+    from app.ingestion.quality import repair_trustworthy
+
+    reversed_text = " ".join(w[::-1] for w in PROSE_AR.split())
+    # what _second_extractors scores when the raw text layer is reversed: unrepaired
+    assert not repair_trustworthy(reversed_text)
+    assert not assess(reversed_text).ok

@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.core.settings import Settings
 from app.db.models import DocumentVersion, IngestJob, IngestRun, VersionStatus
+from app.ingestion.fingerprint import stage_fingerprints
 from app.ingestion.status import set_status
 from app.services.storage import Storage
 
@@ -89,6 +90,50 @@ class Throttle:
         return waited
 
 
+# Status a version must be in when a stage starts (re-processing from the middle).
+_ENTRY_STATUS = {
+    "parse": VersionStatus.PARSING,
+    "quality": VersionStatus.PARSING,
+    "tables": VersionStatus.PARSING,
+    "chunk": VersionStatus.PARSING,
+    "enrich": VersionStatus.CHUNKING,
+    "embed": VersionStatus.CHUNKING,
+    "finalize": VersionStatus.EMBEDDING,
+}
+
+
+def first_pending_stage(
+    names: Sequence[str], job: IngestJob | None, current: dict[str, str]
+) -> int | None:
+    """Index of the first stage not yet run, or whose output came from other code/settings.
+
+    None means every stage output of this version is current (nothing to do).
+    """
+    if job is None:
+        return 0
+    stored = job.stage_fingerprints or {}
+    completed = job.completed_stage
+    done = (
+        set(names[: list(names).index(completed) + 1])
+        if completed is not None and completed in names
+        else set()
+    )
+    return next(
+        (i for i, n in enumerate(names) if n not in done or stored.get(n) != current[n]), None
+    )
+
+
+def _rewind(version: DocumentVersion, stage: str) -> None:
+    """Move a finished version back to the state ``stage`` expects (via allowed steps)."""
+    set_status(version, VersionStatus.PARSING, f"re-processing from {stage}")
+    entry = _ENTRY_STATUS.get(stage, VersionStatus.PARSING)
+    for step in (VersionStatus.CHUNKING, VersionStatus.EMBEDDING):
+        if entry in (VersionStatus.CHUNKING, VersionStatus.EMBEDDING) and (
+            step is VersionStatus.CHUNKING or entry is VersionStatus.EMBEDDING
+        ):
+            set_status(version, step, f"re-processing from {stage}")
+
+
 class Pipeline:
     """Runs stages for one document version."""
 
@@ -136,19 +181,28 @@ class Pipeline:
             if job is None:
                 job = IngestJob(version_id=version_id, run_id=run_id, attempts=0, timings_ms={})
                 session.add(job)
-            if (
-                version.status
-                in (VersionStatus.READY, VersionStatus.FAILED, VersionStatus.NEEDS_REVIEW)
-                and job.completed_stage is None
+            names = [s.name for s in self.stages]
+            current = stage_fingerprints(names, version.sha256, self.settings)
+            stored = dict(job.stage_fingerprints or {})
+            start = first_pending_stage(names, job, current)
+            if start is None:
+                session.commit()
+                return version.status  # every stage output is current: nothing to do
+            if version.status in (
+                VersionStatus.READY,
+                VersionStatus.FAILED,
+                VersionStatus.NEEDS_REVIEW,
             ):
-                set_status(version, VersionStatus.PARSING, "re-processing")
+                _rewind(version, names[start])
+            for n in names[start:]:
+                stored.pop(n, None)
+            job.stage_fingerprints = stored
+            job.completed_stage = names[start - 1] if start else None
             job.attempts += 1
             job.error = None
             job.started_at = job.started_at or datetime.now(UTC)
             session.commit()
 
-            names = [s.name for s in self.stages]
-            start = names.index(job.completed_stage) + 1 if job.completed_stage in names else 0
             ctx = StageContext(session, self.settings, self.storage, version)
             for stage in self.stages[start:]:
                 waited = self.throttle.wait()
@@ -158,6 +212,10 @@ class Pipeline:
                 stage.reset(ctx)
                 stage.run(ctx)
                 job.completed_stage = stage.name
+                job.stage_fingerprints = {
+                    **(job.stage_fingerprints or {}),
+                    stage.name: current[stage.name],
+                }
                 timings = dict(job.timings_ms or {})
                 timings[stage.name] = int((time.perf_counter() - t0) * 1000)
                 job.timings_ms = timings
@@ -187,6 +245,7 @@ class Pipeline:
             if job is not None:
                 job.error = traceback.format_exc()[-4000:]
                 job.completed_stage = None  # a retry starts from scratch
+                job.stage_fingerprints = {}
                 job.finished_at = datetime.now(UTC)
             session.commit()
             return VersionStatus.FAILED

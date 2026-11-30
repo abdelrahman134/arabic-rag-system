@@ -36,6 +36,19 @@ def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _error_message(exc: APIStatusError) -> str:
+    """The provider's error message from the response body (never request headers)."""
+    body = exc.body
+    if isinstance(body, dict):
+        err = body.get("error", body)
+        msg = err.get("message", err) if isinstance(err, dict) else err
+        return str(msg)[:300]
+    try:
+        return exc.response.text[:300]
+    except Exception:
+        return str(exc)[:300]
+
+
 @dataclass
 class Breaker:
     """Consecutive-failure circuit breaker shared by one worker process."""
@@ -134,7 +147,7 @@ class EnrichmentClient:
         try:
             resp = self._client_or_create().chat.completions.create(**kwargs)
         except APIStatusError as exc:
-            reason = f"HTTP {exc.status_code}: {str(exc)[:200]}"
+            reason = f"HTTP {exc.status_code}: {_error_message(exc)}"
             self.breaker.failure(reason, fatal=exc.status_code in NON_RETRYABLE)
             stats["llm_failures"] += 1
             logger.warning("enrichment call failed", extra={"reason": reason})

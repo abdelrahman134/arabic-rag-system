@@ -1,0 +1,2503 @@
+{
+ "generated": "2026-11-30T14:17:56.840245+00:00",
+ "min_score": 0.75,
+ "rows": [
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "reversed_arabic",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.243,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2",
+    "2025",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 14.9
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "reversed_arabic",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.243,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2",
+    "2025",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 54.6
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "reversed_arabic",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "none",
+   "final_score": 0.4545,
+   "final_reasons": [
+    "reversed Arabic text (definite article at word end)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.3825,
+   "word_recall": 0.39534883720930236,
+   "extra_words": [
+    "ءادالا",
+    "امب",
+    "تاداريا",
+    "تغلب",
+    "ريوطت",
+    "ضفخو",
+    "عاطق",
+    "عفر",
+    "فيلاكت",
+    "لاير",
+    "لمعتو",
+    "لوصالا",
+    "ليغشتلا",
+    "ليوطلا",
+    "ماع",
+    "ماع",
+    "نع",
+    "نمضي",
+    "نويلم",
+    "هايملا"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "mojibake",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.243,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2",
+    "2025",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "mojibake",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.243,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2",
+    "2025",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "mojibake",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "needs_review": true,
+   "final_cer": 1.5498,
+   "word_recall": 0.06976744186046513,
+   "extra_words": [
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "empty",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.243,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2",
+    "2025",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "empty",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.243,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2",
+    "2025",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "empty",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "no text"
+   ],
+   "needs_review": true,
+   "final_cer": 1.0,
+   "word_recall": 0.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "random_chars",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.243,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2",
+    "2025",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "random_chars",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.243,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2",
+    "2025",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "random_chars",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.8327,
+   "word_recall": 0.0,
+   "extra_words": [
+    "0",
+    "0t",
+    "1",
+    "2",
+    "2",
+    "26r",
+    "3",
+    "3",
+    "35",
+    "3w",
+    "4t",
+    "56",
+    "6",
+    "6",
+    "66x6",
+    "697",
+    "6x",
+    "7",
+    "7",
+    "7i"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "random_arabic_letters",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.4302,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.243,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2",
+    "2025",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "random_arabic_letters",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.4302,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.243,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2",
+    "2025",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "random_arabic_letters",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.4302,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "none",
+   "final_score": 0.5,
+   "final_reasons": [
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.8167,
+   "word_recall": 0.0,
+   "extra_words": [
+    "بتثتبه",
+    "جظظس",
+    "جيذ",
+    "خمثهغقهذ",
+    "دبحزح",
+    "دوخيه",
+    "رذفخ",
+    "زولوحي",
+    "سبيه",
+    "ستتهيي",
+    "سحدك",
+    "شهميظس",
+    "صم",
+    "صيلنههس",
+    "صيي",
+    "ضحنشلم",
+    "ضزش",
+    "ضقظد",
+    "ضييضسغمع",
+    "طذطظ"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.8462,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0558,
+   "word_recall": 0.9302325581395349,
+   "extra_words": [
+    "تاداريا",
+    "تغلب",
+    "نمضي"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.8462,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0558,
+   "word_recall": 0.9302325581395349,
+   "extra_words": [
+    "تاداريا",
+    "تغلب",
+    "نمضي"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.2",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.8462,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0558,
+   "word_recall": 0.9302325581395349,
+   "extra_words": [
+    "تاداريا",
+    "تغلب",
+    "نمضي"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "reversed_arabic",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.4919,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2025",
+    "3",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 4.4
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "reversed_arabic",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.4919,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2025",
+    "3",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 47.8
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "reversed_arabic",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)"
+   ],
+   "path": "none",
+   "final_score": 0.2222,
+   "final_reasons": [
+    "reversed Arabic text (definite article at word end)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.4839,
+   "word_recall": 0.47619047619047616,
+   "extra_words": [
+    "تارشؤملا",
+    "ددع",
+    "دراوملا",
+    "رشؤملا",
+    "زربا",
+    "صخلي",
+    "عيراشملا",
+    "عيراشملاو",
+    "لودجلا",
+    "نيفظوملا",
+    "يلاتلا"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "mojibake",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.4919,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2025",
+    "3",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "mojibake",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.4919,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2025",
+    "3",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "mojibake",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "needs_review": true,
+   "final_cer": 1.3387,
+   "word_recall": 0.38095238095238093,
+   "extra_words": [
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "empty",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.4919,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2025",
+    "3",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "empty",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.4919,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2025",
+    "3",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "empty",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "no text"
+   ],
+   "needs_review": true,
+   "final_cer": 1.0,
+   "word_recall": 0.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "random_chars",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.4919,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2025",
+    "3",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "random_chars",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.4919,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2025",
+    "3",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "random_chars",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.8548,
+   "word_recall": 0.09523809523809523,
+   "extra_words": [
+    "0",
+    "2",
+    "4",
+    "4",
+    "48",
+    "4q9om",
+    "7y",
+    "8ix",
+    "94z",
+    "a",
+    "a",
+    "b",
+    "b",
+    "ct",
+    "e",
+    "ek",
+    "i",
+    "j",
+    "jo",
+    "k"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "random_arabic_letters",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.4211,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.4919,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2025",
+    "3",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "random_arabic_letters",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.4211,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.4919,
+   "word_recall": 1.0,
+   "extra_words": [
+    "2025",
+    "3",
+    "التقرير",
+    "السنوي",
+    "الشرق",
+    "الهندسيه",
+    "رمال",
+    "شركه",
+    "صفحه",
+    "للحلول"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "random_arabic_letters",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.4211,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "none",
+   "final_score": 0.5,
+   "final_reasons": [
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.8226,
+   "word_recall": 0.0,
+   "extra_words": [
+    "جدقجيظ",
+    "جيسث",
+    "حنغه",
+    "خذكصنقير",
+    "دغعجسفط",
+    "ديزكبيذف",
+    "ذعدخلطعوع",
+    "رنبويذطفم",
+    "سعغصغ",
+    "شمبكنت",
+    "صظوشغ",
+    "طجه",
+    "طشقي",
+    "غث",
+    "قغتفبوط",
+    "كلحليزع",
+    "مهغض",
+    "يشلهصش",
+    "يغ"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 1.0,
+   "damaged_reasons": [],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0645,
+   "word_recall": 0.9047619047619048,
+   "extra_words": [
+    "زربا",
+    "يلاتلا"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 1.0,
+   "damaged_reasons": [],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0645,
+   "word_recall": 0.9047619047619048,
+   "extra_words": [
+    "زربا",
+    "يلاتلا"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "annual_report_2025.pdf p.3",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 1.0,
+   "damaged_reasons": [],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0645,
+   "word_recall": 0.9047619047619048,
+   "extra_words": [
+    "زربا",
+    "يلاتلا"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "reversed_arabic",
+   "scenario": "A",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0282,
+   "word_recall": 0.9565217391304348,
+   "extra_words": [
+    "ارابتعا"
+   ],
+   "seconds": 1.9
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "reversed_arabic",
+   "scenario": "B",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.338,
+   "word_recall": 0.4347826086956522,
+   "extra_words": [
+    "تايلمعلا",
+    "تايلمعلا",
+    "جمد",
+    "دحاو",
+    "رابتعاا",
+    "عاطق",
+    "عاطق",
+    "ماع",
+    "مساب",
+    "نم",
+    "يترادا",
+    "يرس",
+    "يف"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "reversed_arabic",
+   "scenario": "C",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.338,
+   "word_recall": 0.4347826086956522,
+   "extra_words": [
+    "تايلمعلا",
+    "تايلمعلا",
+    "جمد",
+    "دحاو",
+    "رابتعاا",
+    "عاطق",
+    "عاطق",
+    "ماع",
+    "مساب",
+    "نم",
+    "يترادا",
+    "يرس",
+    "يف"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "mojibake",
+   "scenario": "A",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0282,
+   "word_recall": 0.9565217391304348,
+   "extra_words": [
+    "ارابتعا"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "mojibake",
+   "scenario": "B",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 41.8
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "mojibake",
+   "scenario": "C",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "needs_review": true,
+   "final_cer": 1.5634,
+   "word_recall": 0.08695652173913049,
+   "extra_words": [
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "empty",
+   "scenario": "A",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0282,
+   "word_recall": 0.9565217391304348,
+   "extra_words": [
+    "ارابتعا"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "empty",
+   "scenario": "B",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "empty",
+   "scenario": "C",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "no text"
+   ],
+   "needs_review": true,
+   "final_cer": 1.0,
+   "word_recall": 0.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "random_chars",
+   "scenario": "A",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0282,
+   "word_recall": 0.9565217391304348,
+   "extra_words": [
+    "ارابتعا"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "random_chars",
+   "scenario": "B",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "random_chars",
+   "scenario": "C",
+   "clean_score": 0.8696,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.8521,
+   "word_recall": 0.0,
+   "extra_words": [
+    "0",
+    "16",
+    "2",
+    "24",
+    "259owo",
+    "3s",
+    "5",
+    "5",
+    "6",
+    "6z",
+    "8a",
+    "9",
+    "a",
+    "b0",
+    "b7o",
+    "bb",
+    "c4p",
+    "eqh",
+    "g",
+    "g"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "random_arabic_letters",
+   "scenario": "A",
+   "clean_score": 0.8696,
+   "damaged_score": 0.4423,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0282,
+   "word_recall": 0.9565217391304348,
+   "extra_words": [
+    "ارابتعا"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "random_arabic_letters",
+   "scenario": "B",
+   "clean_score": 0.8696,
+   "damaged_score": 0.4423,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.1
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "random_arabic_letters",
+   "scenario": "C",
+   "clean_score": 0.8696,
+   "damaged_score": 0.4423,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "none",
+   "final_score": 0.5,
+   "final_reasons": [
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.8169,
+   "word_recall": 0.0,
+   "extra_words": [
+    "ببقعبيشك",
+    "تضكظث",
+    "ثحقم",
+    "جغي",
+    "خثطب",
+    "خصمبظد",
+    "دغثيزب",
+    "دنضربصو",
+    "ذمه",
+    "زيمل",
+    "شصكحسع",
+    "طنضطقشه",
+    "ظشغيهطدم",
+    "ظصظو",
+    "عق",
+    "فننبلض",
+    "كخررغيطي",
+    "كمس",
+    "لن",
+    "مثري"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "A",
+   "clean_score": 0.8696,
+   "damaged_score": 0.6087,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0282,
+   "word_recall": 0.9565217391304348,
+   "extra_words": [
+    "ارابتعا"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "B",
+   "clean_score": 0.8696,
+   "damaged_score": 0.6087,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0563,
+   "word_recall": 0.8695652173913043,
+   "extra_words": [
+    "دحاو",
+    "ماع",
+    "نم"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "restructuring_plan_2027.pdf p.1",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "C",
+   "clean_score": 0.8696,
+   "damaged_score": 0.6087,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0563,
+   "word_recall": 0.8695652173913043,
+   "extra_words": [
+    "دحاو",
+    "ماع",
+    "نم"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "reversed_arabic",
+   "scenario": "A",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 1.6
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "reversed_arabic",
+   "scenario": "B",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.3318,
+   "word_recall": 0.6680672268907564,
+   "extra_words": [],
+   "seconds": 74.5
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "reversed_arabic",
+   "scenario": "C",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "none",
+   "final_score": 0.5068,
+   "final_reasons": [
+    "reversed Arabic text (definite article at word end)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.4248,
+   "word_recall": 0.3697478991596639,
+   "extra_words": [
+    "ءدبا",
+    "ءدبا",
+    "ءدبا",
+    "امب",
+    "امب",
+    "امب",
+    "امب",
+    "امك",
+    "امك",
+    "امك",
+    "امك",
+    "اهعقاوم",
+    "اهعقاوم",
+    "اهعقاوم",
+    "اهعقاوم",
+    "تاطحم",
+    "ترهظاو",
+    "تضفخ",
+    "جئاتن",
+    "ذيفنت"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "mojibake",
+   "scenario": "A",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "mojibake",
+   "scenario": "B",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.3318,
+   "word_recall": 0.6680672268907564,
+   "extra_words": [],
+   "seconds": 0.1
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "mojibake",
+   "scenario": "C",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "needs_review": true,
+   "final_cer": 1.6715,
+   "word_recall": 0.004201680672268893,
+   "extra_words": [
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "empty",
+   "scenario": "A",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "empty",
+   "scenario": "B",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.3318,
+   "word_recall": 0.6680672268907564,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "empty",
+   "scenario": "C",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "no text"
+   ],
+   "needs_review": true,
+   "final_cer": 1.0,
+   "word_recall": 0.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "random_chars",
+   "scenario": "A",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "random_chars",
+   "scenario": "B",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.3318,
+   "word_recall": 0.6680672268907564,
+   "extra_words": [],
+   "seconds": 0.1
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "random_chars",
+   "scenario": "C",
+   "clean_score": 0.963,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.8476,
+   "word_recall": 0.0,
+   "extra_words": [
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0v",
+    "1",
+    "1",
+    "1",
+    "1",
+    "1",
+    "1",
+    "16",
+    "19q82",
+    "1d",
+    "1ewe",
+    "1z",
+    "1zk",
+    "2",
+    "2"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "random_arabic_letters",
+   "scenario": "A",
+   "clean_score": 0.963,
+   "damaged_score": 0.4016,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "random_arabic_letters",
+   "scenario": "B",
+   "clean_score": 0.963,
+   "damaged_score": 0.4016,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.3318,
+   "word_recall": 0.6680672268907564,
+   "extra_words": [],
+   "seconds": 0.1
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "random_arabic_letters",
+   "scenario": "C",
+   "clean_score": 0.963,
+   "damaged_score": 0.4016,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "none",
+   "final_score": 0.4816,
+   "final_reasons": [
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.8173,
+   "word_recall": 0.0,
+   "extra_words": [
+    "بشجهمحضل",
+    "بطقجمذك",
+    "بععف",
+    "بفكبتصثوي",
+    "بقعبيش",
+    "بن",
+    "بهرم",
+    "بهلسغجغ",
+    "تتزفضثذ",
+    "تثدش",
+    "تذعيتمتب",
+    "تستك",
+    "تظكححنججو",
+    "تغعدغتذ",
+    "تنظق",
+    "تهذقث",
+    "تيثيفظغ",
+    "ثخت",
+    "ثصفع",
+    "ثضلضسرع"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "A",
+   "clean_score": 0.963,
+   "damaged_score": 0.8272,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0409,
+   "word_recall": 0.9411764705882353,
+   "extra_words": [
+    "ذيفنت",
+    "ريفوتو",
+    "ريوطت",
+    "ريوطت",
+    "عيراشملا",
+    "عيمج",
+    "كالهتسا",
+    "لمع",
+    "لوصالا",
+    "ليغشتلا",
+    "ليوطلا",
+    "ليوطلا",
+    "نمضي",
+    "يف"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "B",
+   "clean_score": 0.963,
+   "damaged_score": 0.8272,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0409,
+   "word_recall": 0.9411764705882353,
+   "extra_words": [
+    "ذيفنت",
+    "ريفوتو",
+    "ريوطت",
+    "ريوطت",
+    "عيراشملا",
+    "عيمج",
+    "كالهتسا",
+    "لمع",
+    "لوصالا",
+    "ليغشتلا",
+    "ليوطلا",
+    "ليوطلا",
+    "نمضي",
+    "يف"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "research_brief_two_column.pdf p.1",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "C",
+   "clean_score": 0.963,
+   "damaged_score": 0.8272,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0409,
+   "word_recall": 0.9411764705882353,
+   "extra_words": [
+    "ذيفنت",
+    "ريفوتو",
+    "ريوطت",
+    "ريوطت",
+    "عيراشملا",
+    "عيمج",
+    "كالهتسا",
+    "لمع",
+    "لوصالا",
+    "ليغشتلا",
+    "ليوطلا",
+    "ليوطلا",
+    "نمضي",
+    "يف"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "reversed_arabic",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.1925,
+   "word_recall": 0.8166666666666667,
+   "extra_words": [],
+   "seconds": 0.9
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "reversed_arabic",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 51.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "reversed_arabic",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "none",
+   "final_score": 0.3529,
+   "final_reasons": [
+    "reversed Arabic text (definite article at word end)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.4799,
+   "word_recall": 0.35,
+   "extra_words": [
+    "اذه",
+    "بيكرتو",
+    "تاخضم",
+    "تالواقملل",
+    "خضلا",
+    "دقع",
+    "دقعلا",
+    "دقعلا",
+    "دقعلا",
+    "ديروتل",
+    "فرطلا",
+    "فرطلا",
+    "فرطلا",
+    "قرشلا",
+    "لامر",
+    "لاير",
+    "لوالا",
+    "لولحلل",
+    "مربا",
+    "مزتلي"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "mojibake",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.1925,
+   "word_recall": 0.8166666666666667,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "mojibake",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "mojibake",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "needs_review": true,
+   "final_cer": 2.658,
+   "word_recall": 0.08333333333333337,
+   "extra_words": [
+    "000",
+    "10",
+    "118c",
+    "118c",
+    "2026",
+    "3",
+    "750",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø",
+    "ø"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "empty",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.1925,
+   "word_recall": 0.8166666666666667,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "empty",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "empty",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "no text"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "no text"
+   ],
+   "needs_review": true,
+   "final_cer": 1.0,
+   "word_recall": 0.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "random_chars",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.1925,
+   "word_recall": 0.8166666666666667,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "random_chars",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "random_chars",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.0,
+   "damaged_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "symbols inside words (random characters / broken font mapping)"
+   ],
+   "needs_review": true,
+   "final_cer": 1.4684,
+   "word_recall": 0.01666666666666672,
+   "extra_words": [
+    "0",
+    "0",
+    "0",
+    "0",
+    "05",
+    "05",
+    "1",
+    "1",
+    "16",
+    "16",
+    "24",
+    "259owo",
+    "259owo",
+    "2r",
+    "2r",
+    "3s",
+    "3s",
+    "5",
+    "5",
+    "5"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "random_arabic_letters",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.4388,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "second",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.1925,
+   "word_recall": 0.8166666666666667,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "random_arabic_letters",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.4388,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "ocr",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "random_arabic_letters",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.4388,
+   "damaged_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "path": "none",
+   "final_score": 0.4694,
+   "final_reasons": [
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "needs_review": true,
+   "final_cer": 1.3592,
+   "word_recall": 0.0,
+   "extra_words": [
+    "ب",
+    "ب",
+    "ببقع",
+    "ببقع",
+    "بضبنن",
+    "بضبنن",
+    "بطهرليفغغ",
+    "بطهرليفغغ",
+    "بلضذم",
+    "بلضذم",
+    "بيشكخ",
+    "بيشكخ",
+    "تححذظح",
+    "تححذظح",
+    "تضكظث",
+    "تضكظث",
+    "ث",
+    "ث",
+    "ثه",
+    "ثه"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "A",
+   "clean_score": 1.0,
+   "damaged_score": 0.8571,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0747,
+   "word_recall": 0.9166666666666666,
+   "extra_words": [
+    "بيكرتو",
+    "تاخضم",
+    "قرشلا",
+    "لولحلل",
+    "ميدقتب"
+   ],
+   "seconds": 5.7
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "B",
+   "clean_score": 1.0,
+   "damaged_score": 0.8571,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.0747,
+   "word_recall": 0.9166666666666666,
+   "extra_words": [
+    "بيكرتو",
+    "تاخضم",
+    "قرشلا",
+    "لولحلل",
+    "ميدقتب"
+   ],
+   "seconds": 0.0
+  },
+  {
+   "page": "supply_contract_C-2026-118.pdf p.1",
+   "damage": "reversed_arabic_10pct",
+   "scenario": "C",
+   "clean_score": 1.0,
+   "damaged_score": 0.8571,
+   "damaged_reasons": [
+    "reversed Arabic words"
+   ],
+   "path": "direct",
+   "final_score": 1.0,
+   "final_reasons": [],
+   "needs_review": false,
+   "final_cer": 0.7787,
+   "word_recall": 0.7833333333333333,
+   "extra_words": [
+    "000",
+    "10",
+    "118c",
+    "2026",
+    "3",
+    "750",
+    "ابرم",
+    "الاول",
+    "الثاني",
+    "الثاني",
+    "الرئيسيه",
+    "الضخ",
+    "الطرف",
+    "الطرف",
+    "الطرف",
+    "العقد",
+    "العقد",
+    "المدي",
+    "المضافه",
+    "الهندسيه"
+   ],
+   "seconds": 0.0
+  }
+ ]
+}

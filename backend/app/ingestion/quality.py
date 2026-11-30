@@ -15,6 +15,7 @@ The score is 1.0 for clean text and drops multiplicatively with each problem.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -33,6 +34,18 @@ _REVERSED_TANWEEN = re.compile(
 )
 _CLUSTER = re.compile(f".[{_MARKS}]*", re.DOTALL)
 _AR_CHAR = re.compile("[\u0600-\u06ff]")
+# Definite-article signals (calibrated on every ingested unit, eval/reports/
+# quality_damage_check_*.md): real Arabic prose has >= 13 % of words starting with "ال"
+# (min over units with >= 20 Arabic words) and practically no words ending in the
+# reversed article "لا". Fully reversed text inverts this; random letters have neither.
+_ARTICLE_MIN_WORDS = 15  # real min share 13.3 % already at 14 words
+_ARTICLE_MIN_SHARE = 0.03
+_REVERSED_ARTICLE_MIN = 8  # article-like words needed before the ratio is trusted
+_REVERSED_ARTICLE_MAX = 0.3
+# Symbols inside words: real units peak at 6.7 % (a receipt's "×"); random noise ~65 %.
+_NOISY_TOKEN_MAX = 0.2
+_NOISY_MIN_TOKENS = 8
+_IN_WORD_OK = set("-.,/:_@'\u2019%+&()")
 
 
 @dataclass
@@ -50,6 +63,32 @@ def reversed_words(text: str) -> tuple[int, int]:
     words = _AR_WORD.findall(text)
     bad = sum(1 for w in words if _REVERSED_START.match(w) or _REVERSED_TANWEEN.match(w))
     return bad, len(words)
+
+
+def article_signals(text: str) -> tuple[float, float, int]:
+    """(share of Arabic words starting with "ال", reversed-article ratio, Arabic words).
+
+    The ratio is words ending in "لا" / (those + words starting with "ال").
+    """
+    words = [w for w in _AR_WORD.findall(text) if len(w) >= 2]
+    al = sum(1 for w in words if w.startswith("\u0627\u0644"))
+    la = sum(1 for w in words if len(w) > 3 and w.endswith("\u0644\u0627"))
+    share = al / len(words) if words else 0.0
+    ratio = la / (al + la) if al + la >= _REVERSED_ARTICLE_MIN else 0.0
+    return share, ratio, len(words)
+
+
+def noisy_token_share(text: str) -> tuple[float, int]:
+    """(share of tokens with symbols inside them, tokens). Edge punctuation is ignored."""
+    tokens = bad = 0
+    for tok in text.split():
+        core = tok.strip("".join(c for c in tok if unicodedata.category(c)[0] == "P"))
+        if not core:
+            continue
+        tokens += 1
+        if any(unicodedata.category(c)[0] in "PS" and c not in _IN_WORD_OK for c in core):
+            bad += 1
+    return (bad / tokens if tokens else 0.0), tokens
 
 
 def assess(
@@ -85,7 +124,17 @@ def assess(
         if words
         else 0.0
     )
+    art_share, art_rev, art_words = article_signals(text)
+    no_articles = art_words >= _ARTICLE_MIN_WORDS and art_share < _ARTICLE_MIN_SHARE
+    noisy, n_tokens = noisy_token_share(text)
+    is_noisy = n_tokens >= _NOISY_MIN_TOKENS and noisy > _NOISY_TOKEN_MAX
     score = plaus
+    if is_noisy:
+        score *= max(0.0, 1 - 2 * noisy)
+    if art_rev > _REVERSED_ARTICLE_MAX:
+        score *= max(0.0, 1 - art_rev)
+    if no_articles:
+        score *= 0.5
     score *= max(0.0, 1 - 2 * pres)
     score *= max(0.0, 1 - 3 * rev)
     score *= max(0.0, 1 - 20 * moj)
@@ -101,6 +150,9 @@ def assess(
         "reversed_words": round(rev, 3),
         "mojibake": round(moj, 4),
         "valid_words": round(valid, 3),
+        "article_share": round(art_share, 3),
+        "reversed_article": round(art_rev, 3),
+        "noisy_tokens": round(noisy, 3),
     }
     if page_area_pt2:
         density = chars / (page_area_pt2 / 1000)
@@ -114,6 +166,12 @@ def assess(
         reasons.append("presentation-form glyphs")
     if rev > 0.03:
         reasons.append("reversed Arabic words")
+    if is_noisy:
+        reasons.append("symbols inside words (random characters / broken font mapping)")
+    if art_rev > _REVERSED_ARTICLE_MAX:
+        reasons.append("reversed Arabic text (definite article at word end)")
+    if no_articles:
+        reasons.append("no Arabic definite articles (gibberish or wrong encoding)")
     if moj > 0.002:
         reasons.append("mojibake / replacement characters")
     if plaus < 0.9:
@@ -168,6 +226,18 @@ def _fix_reversed_word(word: str) -> str:
         return "".join(reversed(clusters)) + "\u064b"
     clusters = _CLUSTER.findall(word)
     return "".join(reversed(clusters))
+
+
+# Word repairs fix sporadic pdfium defects (real pages: at most 4.3 % of Arabic words
+# flagged as reversed). Above this share the reversal is systemic: repairing only the
+# marker words would leave the rest reversed, so the repair must not be trusted.
+REPAIR_MAX_REVERSED_SHARE = 0.10
+
+
+def repair_trustworthy(text: str) -> bool:
+    """False when too many words look reversed for word-level repair to be safe."""
+    bad, words = reversed_words(text)
+    return not (words >= 5 and bad / words > REPAIR_MAX_REVERSED_SHARE)
 
 
 def repair_arabic(text: str, *, pdf: bool = True) -> tuple[str, dict[str, int]]:

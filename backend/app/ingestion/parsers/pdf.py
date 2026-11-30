@@ -100,6 +100,56 @@ def rtl_columns(rows: list[list[str]]) -> list[list[str]]:
     return rows
 
 
+def rtl_reading_order(blocks: list[Block], page_width: float) -> list[Block]:
+    """Right-to-left column order for multi-column Arabic pages.
+
+    Docling orders side-by-side columns left to right. On an RTL page the right column is
+    read first. Blocks are split into bands at full-width blocks (titles, wide tables);
+    inside a band, blocks are grouped into columns by horizontal overlap, columns are read
+    right to left and blocks top to bottom. Bands with a single column keep Docling's order.
+    Blocks without a bounding box keep their position relative to the band they follow.
+    """
+    if page_width <= 0 or len(blocks) < 2:
+        return blocks
+    out: list[Block] = []
+    band: list[Block] = []
+
+    def flush() -> None:
+        boxed = [b for b in band if b.bbox]
+        columns: list[list[Block]] = []
+        for b in sorted(boxed, key=lambda b: -(b.bbox[0] + b.bbox[2]) if b.bbox else 0):
+            assert b.bbox is not None
+            for col in columns:
+                c0 = min(x.bbox[0] for x in col if x.bbox)
+                c1 = max(x.bbox[2] for x in col if x.bbox)
+                if min(c1, b.bbox[2]) - max(c0, b.bbox[0]) > 0:
+                    col.append(b)
+                    break
+            else:
+                columns.append([b])
+        if len(columns) < 2:
+            out.extend(band)
+        else:
+            for col in columns:  # already right-to-left by x centre
+                out.extend(sorted(col, key=lambda x: x.bbox[1] if x.bbox else 0))
+            out.extend(b for b in band if not b.bbox)
+        band.clear()
+
+    for b in blocks:
+        if b.bbox and (b.bbox[2] - b.bbox[0]) > 0.6 * page_width:
+            flush()
+            out.append(b)
+        else:
+            band.append(b)
+    flush()
+    return out
+
+
+def _is_rtl(blocks: list[Block]) -> bool:
+    text = " ".join(b.text or " ".join(c for r in (b.rows or []) for c in r) for b in blocks)
+    return len(_AR_LETTER.findall(text)) > len(_LATIN_LETTER.findall(text))
+
+
 def _table_rows(item: Any) -> tuple[list[list[str]], int]:
     grid = item.data.grid
     rows = rtl_columns([[(c.text or "").strip() for c in row] for row in grid])
@@ -183,6 +233,9 @@ def parse_pdf(
             unit.blocks.append(Block(kind="caption", text=item.text, bbox=bbox))
         elif hasattr(item, "text") and item.text and item.text.strip():
             unit.blocks.append(Block(kind="paragraph", text=item.text, bbox=bbox))
+    for u in units:
+        if _is_rtl(u.blocks):
+            u.blocks = rtl_reading_order(u.blocks, float(u.flags["page_w_pt"]))
     if image_sink is not None:
         for u, key in zip(units, render_pages(path, dpi, image_sink), strict=True):
             u.page_image_key = key

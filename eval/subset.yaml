@@ -1,0 +1,17 @@
+# Fast iteration subset: one file per hard case (owner instruction, Phase 2 review).
+# `make subset` ingests/reprocesses only these files (incrementally: only stale stages
+# re-run) and writes the reports for them. The full synthetic + real-world corpus is run
+# once, at the end of a phase (`make full-eval`).
+synthetic:  # paths relative to eval/corpus
+  - pdf/research_brief_two_column.pdf      # two-column RTL reading order
+  - pdf/supply_contract_C-2026-118.pdf     # pdfium RTL defects: brackets, codes, table
+  - pdf/safety_report_2025_scanned.pdf     # scanned pages -> page OCR
+  - presentations/it_roadmap_2026.pptx     # image-only slide (table drawn as picture)
+  - hr/training_program_2026.docx          # fact only inside an embedded image
+  - images/org_chart.png                   # diagram -> vision description
+  - hr/staff_directory.xlsx                # table header detection
+  - legacy/archive_policy.doc              # legacy format via LibreOffice
+real_world:  # file names in eval/real_world/files
+  - ksu_powerpoint_training_ar.pdf         # slide deck exported to PDF
+  - nca_procedure_template_ar.docx         # real Arabic Word template
+  - hdx_syria_hpc_needs_2025.xlsx          # real open-data Excel

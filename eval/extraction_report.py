@@ -129,7 +129,7 @@ def _leaf_values(fmt: str, text: str) -> str:
 STRUCTURED = {"json", "xml"}
 
 
-def build(corpus: Path, settings: Settings) -> dict[str, Any]:
+def build(corpus: Path, settings: Settings, only: list[str] | None = None) -> dict[str, Any]:
     """Collect every number in the report."""
     m = Manifest.load(corpus / "manifest.json")
     truth = load_truth(corpus / "ground_truth.json")
@@ -146,7 +146,7 @@ def build(corpus: Path, settings: Settings) -> dict[str, Any]:
         rows = s.execute(select(Document.document_key, DocumentVersion).join(DocumentVersion)).all()
         for key, v in rows:
             entry: FileEntry | None = by_key.get((key, v.version_no))
-            if entry is None:
+            if entry is None or (only and entry.path not in only):
                 continue
             units = s.scalars(
                 select(Unit).where(Unit.version_id == v.id).order_by(Unit.ordinal)
@@ -290,7 +290,7 @@ def _agg(rows: list[dict[str, Any]], key: str) -> list[tuple[str, dict[str, Any]
     return out
 
 
-def write(rep: dict[str, Any], out_dir: Path) -> Path:
+def write(rep: dict[str, Any], out_dir: Path, suffix: str = "") -> Path:
     """Markdown + JSON."""
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%d")
@@ -497,9 +497,9 @@ def write(rep: dict[str, Any], out_dir: Path) -> Path:
             f"{r['wer']:.3f} | {r['wer_norm']:.3f} | {r['word_recall_norm']:.3f} |"
         )
     L.append("")
-    md = out_dir / f"phase2_ingestion_{stamp}.md"
+    md = out_dir / f"phase2_ingestion_{stamp}{suffix}.md"
     md.write_text("\n".join(L) + "\n", "utf-8")
-    (out_dir / f"phase2_ingestion_{stamp}.json").write_text(
+    (out_dir / f"phase2_ingestion_{stamp}{suffix}.json").write_text(
         json.dumps(rep, ensure_ascii=False, indent=1, default=str), "utf-8"
     )
     return md
@@ -516,9 +516,10 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--corpus", type=Path, default=Path("eval/corpus"))
+    ap.add_argument("--only", nargs="*", help="corpus paths (fast subset); report gets _subset")
     args = ap.parse_args(argv)
-    rep = build(args.corpus, Settings())
-    print(f"report: {write(rep, REPORTS)}")
+    rep = build(args.corpus, Settings(), args.only)
+    print(f"report: {write(rep, REPORTS, '_subset' if args.only else '')}")
     return 0
 
 

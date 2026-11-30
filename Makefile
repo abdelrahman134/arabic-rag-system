@@ -6,7 +6,7 @@ CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
 .PHONY: help install hooks secret-scan db-upgrade worker models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
-        corpus verify-corpus dataset validate-dataset real-world-download real-world extraction-report
+        corpus verify-corpus dataset validate-dataset real-world-download real-world extraction-report cer-breakdown quality-damage-check subset full-eval
 
 help:  ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -83,6 +83,28 @@ real-world: real-world-download  ## Ingest the real-world files into a separate 
 	cd backend && $(RW_ENV) uv run --frozen python -m app.cli db-upgrade
 	cd backend && $(RW_ENV) uv run --frozen python -m app.cli ingest ../eval/real_world/files --sync --create-roles
 	cd backend && $(RW_ENV) PYTHONPATH=.:.. uv run --frozen python -m eval.real_world.report
+
+SUBSET_SYN = $(shell $(PY) -m eval.subset synthetic 2>/dev/null)
+SUBSET_RW = $(shell $(PY) -m eval.subset real_world 2>/dev/null)
+
+subset:  ## Fast iteration: ingest/reprocess only eval/subset.yaml files (stale stages only) + reports
+	cd backend && uv run --frozen python -m app.cli db-upgrade
+	cd backend && uv run --frozen python -m app.cli ingest ../$(CORPUS_DIR) --metadata ../$(CORPUS_DIR)/ingest.json --sync --create-roles --only $(SUBSET_SYN)
+	cd backend && PYTHONPATH=.:.. uv run --frozen python -m eval.extraction_report --corpus ../$(CORPUS_DIR) --only $(SUBSET_SYN)
+	cd backend && PYTHONPATH=.:.. uv run --frozen python -m eval.accuracy_breakdown --corpus ../$(CORPUS_DIR) --only $(SUBSET_SYN)
+	cd backend && $(RW_ENV) uv run --frozen python -m app.cli db-upgrade
+	cd backend && $(RW_ENV) uv run --frozen python -m app.cli ingest ../eval/real_world/files --sync --create-roles --only $(SUBSET_RW)
+
+full-eval: real-world-download  ## End of phase only: whole synthetic + real-world corpus (incremental) + every report
+	cd backend && uv run --frozen python -m app.cli db-upgrade
+	cd backend && uv run --frozen python -m app.cli ingest ../$(CORPUS_DIR) --metadata ../$(CORPUS_DIR)/ingest.json --sync --create-roles
+	$(MAKE) extraction-report cer-breakdown tables-check quality-damage-check real-world
+
+cer-breakdown:  ## Attribute CER to whitespace, punctuation, orthography, order, real errors (+ OCR per model)
+	cd backend && PYTHONPATH=.:.. uv run --frozen python -m eval.accuracy_breakdown --corpus ../$(CORPUS_DIR)
+
+quality-damage-check:  ## Damage real pages; quality checks must reject them and fall back or flag needs_review
+	cd backend && PYTHONPATH=.:.. uv run --frozen python -m eval.quality_damage_check --corpus ../$(CORPUS_DIR)
 
 extraction-report:  ## CER/WER per page, type and path for the ingested synthetic corpus
 	cd backend && PYTHONPATH=.:.. uv run --frozen python -m eval.extraction_report --corpus ../$(CORPUS_DIR)

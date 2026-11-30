@@ -283,3 +283,23 @@ def test_pdf_tables_use_logical_rtl_column_order() -> None:
     assert rtl_columns(visual) == [["المؤشر", "2024", "2025"], ["عدد الموظفين", "1,050", "1,140"]]
     english = [["Item", "2024"], ["Staff", "1,050"]]
     assert rtl_columns(english) == english
+
+
+def test_pdf_rtl_two_column_page_reads_right_column_first() -> None:
+    from app.ingestion.model import Block
+    from app.ingestion.parsers.pdf import rtl_reading_order
+
+    # Docling's order on a measured two-column Arabic page: left column first.
+    left = Block(kind="paragraph", text="عمود أيسر", bbox=(94, 101, 288, 632))
+    title = Block(kind="heading", text="العنوان", bbox=(329, 101, 521, 141))
+    right = Block(kind="paragraph", text="عمود أيمن", bbox=(328, 156, 522, 665))
+    assert rtl_reading_order([left, title, right], 612) == [title, right, left]
+    # a full-width block separates bands; single-column bands keep their order
+    banner = Block(kind="heading", text="شريط", bbox=(50, 20, 560, 60))
+    single = [
+        banner,
+        Block(kind="paragraph", text="أ", bbox=(50, 70, 560, 90)),
+        Block(kind="paragraph", text="ب", bbox=(50, 95, 560, 120)),
+    ]
+    assert rtl_reading_order(single, 612) == single
+    assert rtl_reading_order([banner, left, title, right], 612) == [banner, title, right, left]

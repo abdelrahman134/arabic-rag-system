@@ -151,9 +151,9 @@ class _FakeOpenAI:
         return _Resp(out)
 
 
-def _status_error(code: int) -> APIStatusError:
+def _status_error(code: int, body: Any = None) -> APIStatusError:
     req = httpx2.Request("POST", "https://x/v1/chat/completions")
-    return APIStatusError("err", response=httpx2.Response(code, request=req), body=None)
+    return APIStatusError("err", response=httpx2.Response(code, request=req), body=body)
 
 
 class _Session:
@@ -343,3 +343,10 @@ def test_full_pipeline_versioning_and_index(
     ):
         assert key in payload
     assert payload["is_latest"] is True and payload["description_status"] == "disabled"
+
+
+def test_failure_reason_carries_the_provider_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    body = {"error": "Purchase pre-paid credits to continue using Inference Providers."}
+    c, _fake = _client(monkeypatch, [_status_error(402, body)])
+    r = c.complete(_Session(), _prompt(), VALUES, Counter())  # type: ignore[arg-type]
+    assert r.error == "HTTP 402: Purchase pre-paid credits to continue using Inference Providers."

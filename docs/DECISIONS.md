@@ -420,3 +420,126 @@ Found by scoring every page against ground truth (`eval/reports/phase2_ingestion
   - No genuine Arabic .pptx was downloadable (decks sit behind forms or are published as
     PDF exports), and the only legacy .doc candidate was unreachable.
   - Files dropped into `eval/real_world/files/` are picked up by the report.
+
+## D-026 — Review fixes: RTL column order, definite-article quality signals (Phase 2)
+
+Found while answering the owner's Phase 2 review questions:
+
+- **CER breakdown** (`make cer-breakdown`):
+  - On the direct path, almost all remaining CER is reading order, not wrong characters.
+  - Words were compared order-free after punctuation and orthographic normalisation.
+    PDF, Word and slide units had no missing or spurious words.
+- **Two-column Arabic PDF pages:** Docling read the left column first.
+  - `rtl_reading_order` now reads columns right to left on Arabic-dominant pages.
+  - Full-width blocks (titles, wide tables) split the page into bands.
+  - Bands with a single column are unchanged.
+- **Damage test** (`make quality-damage-check`): fully reversed Arabic was **not**
+  rejected.
+  - The ة/ى-initial signal fired, but the word repair fixed exactly those marker words.
+  - The rest of the text stayed reversed, and the repaired text scored as clean.
+- **New signals in `assess`** (calibrated on every ingested unit; real minimum vs damage):
+  - **Reversed article:** words ending in «لا» / (those + words starting with «ال»).
+    - Real text: 0.00 in all units.
+    - Fully reversed text: ≈ 1.0.
+    - Penalty above 0.3; needs ≥ 8 article-like words.
+  - **No articles:** share of «ال»-initial words below 3 % with ≥ 40 Arabic words.
+    - Real minimum: 13 %.
+    - Random letters: ≈ 0 %.
+    - The score is halved.
+  - Known limit: sparse reversal (e.g. 10 % of words) is below both thresholds. Only the
+    marker-letter signal and the repairs act on it; see the damage report.
+- **Symbols inside words** (`noisy_tokens`): the share of tokens with a symbol inside
+  them, after stripping edge punctuation. `- . , / : _ @ ' % + & ( )` are allowed, so
+  codes, amounts, e-mails and URLs pass.
+  - Real units: at most 6.7 % (a receipt's «×»). Random noise: ≈ 65 %.
+  - Penalty above 20 % with ≥ 20 tokens.
+- **Empty direct text on a PDF page that has a text layer** now tries the second
+  extractors before OCR (exact and cheaper). Before, it went straight to OCR.
+- **Second-extractor ties** go to pdfium+repair. Docling's other backend detaches «ال»
+  (D-016), and both scored 1.0 in the damage test.
+- **Damage-test harness bug fixed:** OCR results were cached by the first 4 KB of the page
+  image. Those bytes are blank on every page of the same size, so pages shared one OCR
+  result. The cache is now keyed by a hash of the whole image.
+- **Short pages** (about 20 words) escaped the first version of these signals. Minimums
+  are now lowered:
+  - Articles from 15 Arabic words: the real minimum share is 13.3 % already at 14 words.
+  - Noisy tokens from 8 tokens.
+- **Systemic reversal:** when more than 10 % of a PDF page's Arabic words look reversed,
+  the word repair is not used and the page goes to the fallbacks. Real pages had at most
+  4.3 % (sporadic tanween defects, which the repair fixes).
+- **Known limits, measured by `make quality-damage-check`:**
+  - **Sparse reversal** (10 % of words) is mostly not rejected. CER stays at 0.04-0.08:
+    the pages remain readable and lose a few words to search.
+  - **Page OCR of a two-column page** (Nuqta, full page) recovered only 67 % of the
+    content words. Open item for a later phase: OCR per layout region, i.e. columns cut
+    by Docling's layout model.
+  - **pdfium's raw text** of the contract page has none of the page's table cells. As a
+    fallback it loses that table (recall 0.82).
+
+## D-027 — Incremental ingestion and a fast iteration subset (owner instruction)
+
+- **Stage fingerprints** (`app/ingestion/fingerprint.py`): each stage's output records
+  `sha256(file sha256 | stage code version | previous stage's fingerprint)`.
+  - The code version hashes the stage's source files and the settings sections it reads.
+  - Secrets are masked. Model paths are reduced to the folder name, so the hash is the
+    same on every machine.
+  - Hashing source (instead of a manual version number) over-invalidates on comment
+    edits. It never skips a stage whose code changed.
+- **Re-running:** `ingest` on known files, and the new `reprocess [--only GLOB] [--dry-run]`,
+  run each version only from its first stale stage. A finished version is moved back
+  through allowed status steps (`_rewind`). Versions whose fingerprints all match are
+  skipped.
+- **OCR/vision cache:** the `model_output_cache` table, keyed by engine + `ocr.py` source +
+  OCR/VLM settings + a hash of the image pixels (and, for vision, the language and the
+  grounding OCR text).
+  - A quality-stage change re-scores pages without repeating 8-100 s of CPU model time
+    per image.
+  - Failures are not cached, and cache errors never fail ingestion.
+- **Fast subset** (`eval/subset.yaml`, `make subset`):
+  - 8 synthetic files (two-column RTL, pdfium defects, scan, image-only slide, image-only
+    fact, diagram, table header detection, legacy .doc) and 3 real-world files (slide
+    PDF, Word template, Excel).
+  - Reports are written with a `_subset` suffix.
+  - The whole corpus (`make full-eval`) is run once, at the end of a phase.
+- **Migration** `9c2d4e1f7a10` adds `ingest_jobs.stage_fingerprints` and
+  `model_output_cache`. Versions ingested before it have no fingerprints, so their first
+  `reprocess` runs every stage once.
+
+## D-028 — Known limitations at the close of Phase 2 (revisit on the GPU server)
+
+Recorded instead of fixed now (owner decision); each item is also in
+`docs/GPU_REMEASURE.md`.
+
+1. **Page OCR of multi-column pages:** Nuqta-Arabic-OCR-0.8B on a full two-column page
+   recovered 67 % of the content words. Candidate fix: OCR per layout region (columns
+   from Docling's layout model), and/or the 4B OCR model on GPU.
+2. **pdfium raw text drops table cells** on the contract page (recall 0.82 as a
+   fallback). When the primary text is unusable and pdfium wins, tables on that page can
+   be lost. Candidate fix: merge Docling table cells into the pdfium fallback, or prefer
+   OCR for pages with tables.
+3. **Quality thresholds** (article signals, noisy tokens, systemic reversal, min score
+   0.75) are calibrated on the synthetic corpus plus only the first real-world reports
+   available at calibration time. Re-calibrate on the full real-world corpus and on
+   production-like documents.
+4. **Sparse reversal** (≈10 % of words reversed) is mostly not rejected (CER 0.04-0.08).
+5. **Vision descriptions are slow on CPU** (≈49 s per image; ≈16 min for one 10-page
+   report with 17 images). Decorative images (logos) are described too. Candidates: GPU,
+   skipping images that repeat on many pages, and a minimum image area.
+6. **The real-world report** was produced with the code from before the last
+   second-extractor change: systemic reversal is no longer patched in the pdfium fallback
+   (D-026). That change affects only pages whose raw pdfium text has more than 10 %
+   reversed words. Its effect on the real-world corpus is checked in the Phase 2 summary.
+
+### D-023 update — exact enrichment error (2026-11-30)
+
+- **Full response from the HF router:**
+  `HTTP 402 {"error":"Purchase pre-paid credits to continue using Inference Providers.
+  Alternatively, subscribe to PRO to get monthly included credits."}`
+- **Network and authentication are fine:** the request reached the router and got an
+  answer, and `GET huggingface.co/api/whoami-v2` returns 200 with the injected token.
+- **Remedy (account side, nothing to change in the environment):**
+  - add pre-paid Inference Providers credits or a PRO subscription to the account that
+    owns the token, or
+  - use a token of an organisation that has credits.
+- **Logging fixed:** failure reasons now include the provider's error message from the
+  response body. Before, they said only "Error code: 402".

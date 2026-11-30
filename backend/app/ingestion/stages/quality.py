@@ -25,10 +25,16 @@ from sqlalchemy import delete, select
 from app.core.language import detect_language
 from app.db.models import ExtractionAttempt, ExtractionPath, Unit, VersionStatus
 from app.ingestion.model import Block, ParsedUnit
-from app.ingestion.ocr import OCREngine, VisionDescriber
+from app.ingestion.ocr import Describer, OCREngine
 from app.ingestion.parsers.pdf import parse_pdf, pdfium_page_texts
 from app.ingestion.pipeline import StageContext
-from app.ingestion.quality import Quality, assess, repair_arabic, repair_payload
+from app.ingestion.quality import (
+    Quality,
+    assess,
+    repair_arabic,
+    repair_payload,
+    repair_trustworthy,
+)
 from app.ingestion.status import set_status
 
 PARSED_KEY = "parsed_blocks"  # unit.quality_flags key holding the untouched parser output
@@ -55,11 +61,11 @@ class QualityStage:
 
     name = "quality"
 
-    def __init__(self, ocr: Callable[[], OCREngine], vision: Callable[[], VisionDescriber | None]):
+    def __init__(self, ocr: Callable[[], OCREngine], vision: Callable[[], Describer | None]):
         """Engines are created lazily (factories) so units without images cost nothing."""
         self._ocr_factory, self._vision_factory = ocr, vision
         self._ocr: OCREngine | None = None
-        self._vision: VisionDescriber | None = None
+        self._vision: Describer | None = None
         self._vision_loaded = False
 
     # -------------------------------------------------------------- engines
@@ -69,7 +75,7 @@ class QualityStage:
             self._ocr = self._ocr_factory()
         return self._ocr
 
-    def vision(self) -> VisionDescriber | None:
+    def vision(self) -> Describer | None:
         """Vision describer or None when disabled."""
         if not self._vision_loaded:
             self._vision = self._vision_factory()
@@ -160,9 +166,22 @@ class QualityStage:
         chosen_q: Quality | None = None
 
         text_blocks = [b for b in blocks if b.get("kind") != "image"]
-        if u.has_text_layer and _plain(text_blocks).strip():
+        if (
+            u.has_text_layer
+            and not _plain(text_blocks).strip()
+            and u.unit_type.value == "page"
+            and u.page
+        ):
+            # The PDF has a text layer but the primary extractor returned nothing: the
+            # second extractors read that layer exactly and cost far less than OCR.
+            alt = self._second_extractors(ctx, u, cfg, page_area, alt_cache)
+            if alt is not None and alt[1].ok:
+                blocks, chosen_q, path = alt[0], alt[1], ExtractionPath.SECOND
+        elif u.has_text_layer and _plain(text_blocks).strip():
             q_direct = self._assess(_plain(text_blocks), cfg, page_area, is_table_unit)
             repaired, n_fixes = repair_payload(blocks, pdf=u.unit_type.value == "page")
+            if not repair_trustworthy(_plain(text_blocks)):
+                n_fixes = 0  # systemic reversal: fall back instead of patching marker words
             q_rep = (
                 self._assess(
                     _plain([b for b in repaired if b.get("kind") != "image"]),
@@ -286,7 +305,9 @@ class QualityStage:
         t0 = time.perf_counter()
         if "pdfium" not in cache:
             cache["pdfium"] = pdfium_page_texts(src)
-        raw, _ = repair_arabic(cache["pdfium"][u.page - 1])
+        raw = cache["pdfium"][u.page - 1]
+        if repair_trustworthy(raw):  # systemic reversal is not patched (see quality.py)
+            raw, _ = repair_arabic(raw)
         q = self._assess(raw, cfg, page_area, False)
         self._record(
             ctx,
@@ -297,7 +318,9 @@ class QualityStage:
             q,
             int((time.perf_counter() - t0) * 1000),
         )
-        if best is None or q.score > best[1].score:
+        # Ties go to pdfium+repair: Docling's other backend detaches "ال" from Arabic words
+        # (D-016), which the quality signals cannot always see.
+        if best is None or q.score >= best[1].score:
             best = ([{"kind": "paragraph", "text": raw}], q)
         return best
 

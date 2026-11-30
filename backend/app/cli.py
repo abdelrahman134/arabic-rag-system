@@ -2,8 +2,13 @@
 
     python -m app.cli db-upgrade
     python -m app.cli ingest <folder> [--metadata meta.json] [--roles a,b] [--sync] [--create-roles]
+    python -m app.cli reprocess [--only GLOB ...] [--dry-run]
     python -m app.cli worker
     python -m app.cli versions
+
+Ingestion is incremental: each stage stores a fingerprint of its output (file hash +
+stage code version, see ``app/ingestion/fingerprint.py``). Re-running ``ingest`` on known
+files, or ``reprocess``, re-runs only the stages whose code, settings or input changed.
 
 ``--metadata`` (JSON) maps files to document identity, title, visibility and order::
 
@@ -23,6 +28,7 @@ import logging
 import sys
 from collections import Counter
 from datetime import UTC, datetime
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +67,8 @@ def cmd_ingest(args: argparse.Namespace, settings: Settings) -> int:
     folder: Path = args.folder.resolve()
     roles = args.roles.split(",") if args.roles else settings.default_document_roles
     plan = _plan(folder, args.metadata, roles)
+    if args.only:
+        plan = [i for i in plan if any(fnmatch(i["path"], pat) for pat in args.only)]
     storage = LocalStorage(settings.storage_root)
     counts: Counter[str] = Counter()
     with session_scope(settings) as s:
@@ -85,10 +93,10 @@ def cmd_ingest(args: argparse.Namespace, settings: Settings) -> int:
                 create_roles=args.create_roles,
             )
         counts[res.outcome.value] += 1
-        if res.outcome is RegisterOutcome.DUPLICATE:
+        if res.outcome is RegisterOutcome.DUPLICATE and pipeline is None:
             print(f"duplicate  {item['path']} (same content as version {res.version_id})")
             continue
-        if pipeline is not None:
+        if pipeline is not None:  # known files: only stale stages re-run (incremental)
             status = pipeline.run(res.version_id, run_id)
             counts[f"status:{status.value}"] += 1
             print(f"{status.value:12} {item['path']}")
@@ -110,6 +118,47 @@ def cmd_ingest(args: argparse.Namespace, settings: Settings) -> int:
     )
     llm = {k: v for k, v in totals.items() if k.startswith("llm_")}
     print(f"LLM usage this run: {llm or 'none'}")
+    return 0
+
+
+def cmd_reprocess(args: argparse.Namespace, settings: Settings) -> int:
+    """Re-run only the stages whose code, settings or input changed (all stored versions)."""
+    from app.db.models import IngestJob
+    from app.ingestion.factory import build_pipeline
+    from app.ingestion.fingerprint import STAGE_ORDER, stage_fingerprints
+    from app.ingestion.pipeline import first_pending_stage
+
+    names = list(STAGE_ORDER)
+    todo: list[tuple[Any, str, str]] = []
+    with session_scope(settings) as s:
+        for v in s.scalars(select(DocumentVersion).order_by(DocumentVersion.file_name)):
+            if args.only and not any(fnmatch(v.file_name, pat) for pat in args.only):
+                continue
+            job = s.scalar(select(IngestJob).where(IngestJob.version_id == v.id))
+            i = first_pending_stage(names, job, stage_fingerprints(names, v.sha256, settings))
+            if i is not None:
+                todo.append((v.id, v.file_name, names[i]))
+    counts: Counter[str] = Counter(stage for _, _, stage in todo)
+    print(f"{len(todo)} version(s) to re-process; first stale stage: {dict(counts)}")
+    for _, name, stage in todo:
+        print(f"  from {stage:9} {name}")
+    if args.dry_run or not todo:
+        return 0
+    with session_scope(settings) as s:
+        run = IngestRun(source="reprocess", stats={})
+        s.add(run)
+        s.flush()
+        run_id = run.id
+    pipeline = build_pipeline(settings)
+    for vid, name, _stage in todo:
+        status = pipeline.run(vid, run_id)
+        print(f"{status.value:12} {name}")
+    with session_scope(settings) as s:
+        row = s.get(IngestRun, run_id)
+        totals = (row.stats or {}).get("totals", {}) if row else {}
+        if row:
+            row.finished_at = datetime.now(UTC)
+    print(json.dumps(totals, indent=1, ensure_ascii=False))
     return 0
 
 
@@ -164,6 +213,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--roles", help="comma-separated visibility roles (default from settings)")
     p.add_argument("--sync", action="store_true", help="process inline instead of enqueueing")
     p.add_argument("--create-roles", action="store_true", help="create unknown roles")
+    p.add_argument("--only", nargs="*", help="only these relative paths (glob patterns)")
+    r = sub.add_parser("reprocess", help="re-run stale stages of stored versions (incremental)")
+    r.add_argument("--only", nargs="*", help="only these file names (glob patterns)")
+    r.add_argument("--dry-run", action="store_true", help="show the plan, run nothing")
     sub.add_parser("versions", help="list document versions")
     sub.add_parser("db-upgrade", help="apply database migrations")
     sub.add_parser("worker", help="run an ingestion worker")
@@ -171,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     settings = bootstrap()
     handlers = {
         "ingest": cmd_ingest,
+        "reprocess": cmd_reprocess,
         "versions": cmd_versions,
         "db-upgrade": cmd_db_upgrade,
         "worker": cmd_worker,

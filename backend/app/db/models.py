@@ -306,6 +306,23 @@ class IngestJob(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     timings_ms: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    # stage -> fingerprint of the output it produced (app/ingestion/fingerprint.py)
+    stage_fingerprints: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+
+
+class ModelOutputCache(Base):
+    """OCR / vision outputs keyed by engine + model settings + image hash.
+
+    Re-running the quality stage (code change, threshold change) does not repeat
+    30-100 s of CPU OCR or vision per image.
+    """
+
+    __tablename__ = "model_output_cache"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    engine: Mapped[str] = mapped_column(String(256))
+    output: Mapped[dict[str, Any]] = mapped_column(JSONType)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class LLMCache(Base):
