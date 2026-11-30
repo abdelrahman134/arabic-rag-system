@@ -244,7 +244,7 @@ class Chunk(Base):
     text: Mapped[str] = mapped_column(Text)
     context_header: Mapped[str] = mapped_column(Text, default="")
     description: Mapped[str | None] = mapped_column(Text)
-    description_status: Mapped[str] = mapped_column(String(16), default="pending")
+    description_status: Mapped[str] = mapped_column(String(32), default="pending")
     token_count: Mapped[int] = mapped_column(Integer, default=0)
     language: Mapped[str | None] = mapped_column(String(8))
     page: Mapped[int | None] = mapped_column(Integer)

@@ -82,3 +82,10 @@ def test_env_value_found_but_never_printed(
 )
 def test_forbidden_file_names(name: str, bad: bool) -> None:
     assert bool(_scan([], [name])) is bad
+
+
+def test_placeholder_env_values_are_not_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SOME_API_TOKEN", "proxy-injected")
+    assert _scan(['api_key="proxy-injected"']) == []
+    monkeypatch.setenv("SOME_API_TOKEN", "q" + "Zx81Lm29Vb47Pk")
+    assert _scan(["value: q" + "Zx81Lm29Vb47Pk"])  # a real-looking value is still caught

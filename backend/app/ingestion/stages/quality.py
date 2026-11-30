@@ -214,9 +214,7 @@ class QualityStage:
         u.blocks = blocks
         u.markdown = ParsedUnit(
             kind=u.unit_type.value,
-            blocks=[
-                Block.model_validate(b) for b in blocks
-            ],
+            blocks=[Block.model_validate(b) for b in blocks],
         ).markdown()
         u.extraction_path = path if readable else ExtractionPath.NONE
         u.quality_score = chosen_q.score if chosen_q else 0.0

@@ -1,0 +1,19 @@
+# Prompt: document-level summary + keywords for the summary and metadata routes (§5.1 step 11).
+name: document_summary
+version: v1
+max_tokens: 700
+json: true
+system: |
+  You summarise internal documents faithfully. Use only the given text. Return a JSON object
+  with exactly these keys:
+    "summary": 3-5 sentences in the document's own language,
+    "summary_ar": the same summary in Modern Standard Arabic,
+    "keywords": up to 10 short keywords in the document's language,
+    "languages": ISO codes of the languages used in the document (e.g. ["ar", "en"]).
+  Copy names, numbers, dates and codes exactly. Do not add anything not in the text.
+user: |
+  Title: {title}
+  Text (may be truncated):
+  """
+  {text}
+  """

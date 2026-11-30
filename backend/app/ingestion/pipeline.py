@@ -24,7 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.settings import Settings
-from app.db.models import DocumentVersion, IngestJob, VersionStatus
+from app.db.models import DocumentVersion, IngestJob, IngestRun, VersionStatus
 from app.ingestion.status import set_status
 from app.services.storage import Storage
 
@@ -110,6 +110,21 @@ class Pipeline:
         self.session_factory = session_factory
         self.throttle = throttle or Throttle(None, 0)
 
+    @staticmethod
+    def _merge_run_stats(session: Session, run_id: uuid.UUID | None, stats: Counter[str]) -> None:
+        """Add this job's counters (LLM calls/tokens, OCR pages, ...) to its ingestion run."""
+        if run_id is None or not stats:
+            return
+        run = session.get(IngestRun, run_id, with_for_update=True)
+        if run is None:
+            return
+        merged = dict(run.stats or {})
+        totals = dict(merged.get("totals", {}))
+        for key, value in stats.items():
+            totals[key] = totals.get(key, 0) + value
+        merged["totals"] = totals
+        run.stats = merged
+
     def run(self, version_id: uuid.UUID, run_id: uuid.UUID | None = None) -> VersionStatus:
         """Process (or resume) a version. Returns its final status."""
         session = self.session_factory()
@@ -150,6 +165,7 @@ class Pipeline:
                 if version.status is VersionStatus.FAILED:
                     break
             job.finished_at = datetime.now(UTC)
+            self._merge_run_stats(session, job.run_id, ctx.stats)
             session.commit()
             return version.status
         except Exception as exc:  # record and continue with the next file

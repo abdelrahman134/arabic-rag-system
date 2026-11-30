@@ -1,0 +1,13 @@
+# Prompt: section summaries for long documents (§5.1 step 11).
+name: section_summary
+version: v1
+max_tokens: 250
+system: |
+  Summarise the section in 2-3 sentences in {language}, using only the given text. Copy
+  names, numbers, dates and codes exactly.
+user: |
+  Document: {title}
+  Section: {heading_path}
+  """
+  {text}
+  """

@@ -52,6 +52,11 @@ FORBIDDEN_NAMES = re.compile(
 )
 ALLOWED_NAMES = re.compile(r"(^|/)\.env\.example$")
 MIN_ENV_VALUE_LEN = 12
+# Values that are placeholders, not secrets (some sandboxes set credential variables to
+# these while a network proxy injects the real credential).
+PLACEHOLDER_VALUES = re.compile(
+    r"^(proxy[-_]?injected|changeme|change[-_]me|dummy|placeholder|none|null|unused|redacted|"
+    r"x+|\*+)$", re.IGNORECASE)
 
 
 def shannon_entropy(s: str) -> float:
@@ -75,6 +80,7 @@ def env_secret_values() -> dict[str, str]:
         k: v
         for k, v in os.environ.items()
         if SECRET_ENV_NAME.search(k) and len(v) >= MIN_ENV_VALUE_LEN and not v.startswith("/")
+        and not PLACEHOLDER_VALUES.match(v)
     }
 
 

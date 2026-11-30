@@ -99,7 +99,7 @@ class EmbeddingSettings(_EndpointSettings):
     model_config = _base_config("EMBEDDING_")
 
     model: str = "BAAI/bge-m3"
-    local_path: Path = Path("/models/bge-m3")
+    local_path: Path = Path("./models/embedding/bge-m3")
     device: Device = Device.CPU
     batch_size: int = Field(default=16, gt=0)
     max_seq_tokens: int = Field(default=1024, gt=0)
@@ -153,6 +153,28 @@ class VLMSettings(_EndpointSettings):
     timeout_s: float = Field(default=600.0, gt=0)
 
 
+class EnrichmentSettings(_EndpointSettings):
+    """LLM used at ingestion for chunk context and document summaries (§5.1 step 11, §5.2).
+
+    Development (owner decision, synthetic data only): a hosted OpenAI-compatible API (Hugging
+    Face Inference). Production: the local vLLM. Outputs are cached by model + prompt version
+    + input hash; failures never stop ingestion (chunks are marked instead).
+    """
+
+    model_config = _base_config("ENRICH_")
+
+    enabled: bool = True
+    base_url: str = "http://vllm:8000/v1"
+    model: str = "UNSET-choose-in-phase-4"
+    max_parent_chars: int = Field(default=6000, gt=0)
+    max_document_chars: int = Field(default=24000, gt=0)
+    section_summary_min_units: int = Field(default=10, ge=1)
+    # Stop calling after this many consecutive failures (or at once on 401/402/403).
+    breaker_failures: int = Field(default=3, ge=1)
+    breaker_reset_s: int = Field(default=900, ge=0)
+    disable_thinking: bool = True  # Qwen3-style chat_template_kwargs
+
+
 class DatabaseSettings(BaseSettings):
     """PostgreSQL connection."""
 
@@ -179,6 +201,9 @@ class QdrantSettings(BaseSettings):
     url: str = "http://localhost:6333"
     api_key: SecretStr = SecretStr("")
     collection_alias: str = "chunks"
+    # Physical collection behind the alias; reembed_all creates a new one and moves the alias.
+    collection: str = "chunks_bge-m3_v1"
+    bm25_avg_len: float = Field(default=150.0, gt=0)  # avg child-chunk length in tokens
 
 
 class ChunkingSettings(BaseSettings):
@@ -291,6 +316,7 @@ class Settings(BaseSettings):
     admin_can_view_deleted_history: bool = False
 
     llm: LLMSettings = Field(default_factory=LLMSettings)
+    enrich: EnrichmentSettings = Field(default_factory=EnrichmentSettings)
     embedding: EmbeddingSettings = Field(default_factory=EmbeddingSettings)
     reranker: RerankerSettings = Field(default_factory=RerankerSettings)
     ocr: OCRSettings = Field(default_factory=OCRSettings)
@@ -313,6 +339,7 @@ class Settings(BaseSettings):
         """All model endpoint groups, keyed by a short name used in logs and errors."""
         return {
             "llm": self.llm,
+            "enrich": self.enrich,
             "embedding": self.embedding,
             "reranker": self.reranker,
             "ocr": self.ocr,

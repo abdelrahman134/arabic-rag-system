@@ -323,3 +323,50 @@ Status: **accepted** unless noted.
 | Misraj/Baseer__Nakba | candidate | **CC-BY-NC-SA-4.0 (non-commercial)** | **excluded** |
 | NAMAA-Space/Qari-OCR v0.3 / v0.4 | candidate | Apache-2.0 | not yet measured |
 | BAAI/bge-m3, BAAI/bge-reranker-v2-m3 | embeddings / rerank (Phase 2-3) | MIT / Apache-2.0 | planned |
+
+## D-022 — Chunking, embeddings, sparse search, Qdrant layout (Phase 2)
+
+- **Chunking (§5.2):**
+  - Sentence split on `. ؟ ? ! ؛` and line breaks, protecting decimals and common
+    abbreviations (`م.`, `د.`, `Eng.`, `Dr.`, …).
+  - Children of up to 400 bge-m3 tokens with 1 sentence of overlap; parents up to 1,500
+    tokens; never across units.
+  - Headings open the next chunk.
+  - Tables are atomic unless too large, then split by rows with the header repeated.
+    Typed tables (sheets/CSV) become `column: value` row groups, so every chunk carries
+    its own headers.
+- **Contextual header** (embedded with each child): `Document | Section | page/slide/sheet/
+  lines`, in the document language, plus the LLM description when available.
+- **Dense:** BAAI/bge-m3 via transformers (CLS pooling + L2 normalisation, as the model
+  authors specify), CPU by default. A sanity check on 3 sentences gave Arabic↔English
+  translation similarity 0.845 vs 0.422 for an unrelated pair.
+- **Sparse:** BM25 over §6-normalised tokens. Documents store BM25 TF weights; Qdrant
+  applies IDF (`Modifier.IDF`), so no global statistics are kept. This is the spec's
+  "BM25 on normalized text" option. bge-m3's learned sparse vectors can be compared in
+  Phase 3 by measurement.
+- **Qdrant:** physical collection `chunks_bge-m3_v1` behind alias `chunks`.
+  - Payload has every §5.2 field plus text, header and line range.
+  - Payload indexes on `allowed_role_ids`, `is_latest`, `document_id`, `version_id`, … so
+    the permission and latest-version filters run inside the query.
+  - New versions are indexed with `is_latest=false`, flipped on promotion; superseded
+    versions' points are deleted (originals kept in storage).
+
+## D-023 — Enrichment in development: Qwen3.5-9B on Hugging Face Inference — *needs owner decision*
+
+- **Owner decision was:** Hugging Face hosted API with **Qwen3-8B**. Qwen3-8B is **not
+  served** by the Hugging Face router (checked 2026-11-30: 105 models listed; Qwen
+  options include Qwen3.5-9B, Qwen3-14B, Qwen3-32B…).
+- **Configured instead (config only, flagged):** `ENRICH_MODEL=Qwen/Qwen3.5-9B`
+  (Apache-2.0, ~9.7B params). It is the closest in the size class deployable on 12 GB
+  (≈5.5 GB at 4-bit). Changing it is one setting; the cache is keyed by model, so
+  switching re-generates outputs.
+- **Current blocker:** the account has **no Inference Providers credits**. The router
+  returns HTTP 402: "Purchase pre-paid credits to continue using Inference Providers.
+  Alternatively, subscribe to PRO".
+- **Behaviour (as required):**
+  - The first 402 opens the circuit breaker.
+  - Chunks are marked `description_status=skipped_unavailable` (the triggering call is
+    `failed`), and document summaries record the error.
+  - Ingestion completes normally, and calls/failures/skips are counted per run.
+  - Once credits exist, re-running the `enrich` and `embed` stages fills the gaps;
+    nothing else needs re-processing.

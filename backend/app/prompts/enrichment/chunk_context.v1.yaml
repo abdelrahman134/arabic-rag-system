@@ -1,0 +1,21 @@
+# Prompt: one or two sentences that situate a chunk inside its document (CLAUDE.md §5.2).
+# Output is embedded together with the chunk; it must not add facts.
+name: chunk_context
+version: v1
+max_tokens: 120
+system: |
+  You write short retrieval context for document passages. Write ONE or TWO sentences in
+  {language} that say what this passage is about and where it sits in the document (topic,
+  section). Do not repeat numbers or details that are not needed, never invent facts, and
+  do not answer questions. Output only the sentences.
+user: |
+  Document: {title}
+  Section: {heading_path}
+  Surrounding section text (may be truncated):
+  """
+  {parent}
+  """
+  Passage:
+  """
+  {chunk}
+  """

@@ -102,7 +102,14 @@ def cmd_ingest(args: argparse.Namespace, settings: Settings) -> int:
         assert finished is not None
         finished.finished_at = datetime.now(UTC)
         finished.stats = {**(finished.stats or {}), "registration": dict(counts)}
-    print(json.dumps(dict(counts), indent=1))
+    with session_scope(settings) as s:
+        run_row = s.get(IngestRun, run_id)
+        totals = (run_row.stats or {}).get("totals", {}) if run_row else {}
+    print(
+        json.dumps({"registration": dict(counts), "totals": totals}, indent=1, ensure_ascii=False)
+    )
+    llm = {k: v for k, v in totals.items() if k.startswith("llm_")}
+    print(f"LLM usage this run: {llm or 'none'}")
     return 0
 
 
