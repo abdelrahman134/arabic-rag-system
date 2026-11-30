@@ -1,8 +1,8 @@
 {
- "generated": "2026-11-30T12:26:53.668261+00:00",
+ "generated": "2026-11-30T12:59:32.654024+00:00",
  "files": [
   {
-   "path": "admin/memo_it_relocation_bilingual.docx",
+   "path": "admin/jeddah_branch_announcement.docx",
    "format": "docx",
    "expected": "ready",
    "actual": "ready",
@@ -12,16 +12,16 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 7,
-    "embed": 342,
-    "parse": 601,
-    "enrich": 7,
-    "tables": 2,
-    "quality": 6,
-    "finalize": 8
+    "chunk": 13,
+    "embed": 78804,
+    "parse": 784,
+    "enrich": 678,
+    "tables": 4,
+    "quality": 16,
+    "finalize": 22
    },
    "enrichment": {
-    "summary_status": "skipped_unavailable",
+    "summary_status": "failed",
     "chunk_descriptions": {
      "skipped_unavailable": 1
     },
@@ -40,12 +40,12 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 10,
-    "embed": 698,
-    "parse": 588,
-    "enrich": 9,
-    "tables": 2,
-    "quality": 8,
-    "finalize": 10
+    "embed": 13620,
+    "parse": 789,
+    "enrich": 8,
+    "tables": 4,
+    "quality": 7,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -56,7 +56,7 @@
    }
   },
   {
-   "path": "admin/jeddah_branch_announcement.docx",
+   "path": "admin/memo_it_relocation_bilingual.docx",
    "format": "docx",
    "expected": "ready",
    "actual": "ready",
@@ -67,15 +67,15 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 11,
-    "embed": 2432,
-    "parse": 643,
-    "enrich": 572,
-    "tables": 3,
-    "quality": 9,
-    "finalize": 15
+    "embed": 3992,
+    "parse": 628,
+    "enrich": 10,
+    "tables": 2,
+    "quality": 5,
+    "finalize": 10
    },
    "enrichment": {
-    "summary_status": "failed",
+    "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
      "skipped_unavailable": 1
     },
@@ -93,72 +93,18 @@
    "chunks": 6,
    "tables": 2,
    "timings_ms": {
-    "chunk": 25,
-    "embed": 4159,
-    "parse": 28,
-    "enrich": 18,
-    "tables": 78,
-    "quality": 12,
-    "finalize": 10
+    "chunk": 21,
+    "embed": 10691,
+    "parse": 27,
+    "enrich": 19,
+    "tables": 91,
+    "quality": 10,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
      "skipped_unavailable": 6
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "finance/vendors.csv",
-   "format": "csv",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 2,
-   "tables": 1,
-   "timings_ms": {
-    "chunk": 15,
-    "embed": 1441,
-    "parse": 6,
-    "enrich": 11,
-    "tables": 55,
-    "quality": 6,
-    "finalize": 12
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 2
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "legacy/ramadan_hours_announcement.rtf",
-   "format": "rtf",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 6,
-    "embed": 205,
-    "parse": 1038,
-    "enrich": 5,
-    "tables": 2,
-    "quality": 6,
-    "finalize": 10
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -174,18 +120,288 @@
    "chunks": 5,
    "tables": 1,
    "timings_ms": {
-    "chunk": 11,
-    "embed": 891,
-    "parse": 643,
-    "enrich": 14,
-    "tables": 44,
-    "quality": 9,
-    "finalize": 9
+    "chunk": 16,
+    "embed": 5646,
+    "parse": 800,
+    "enrich": 30,
+    "tables": 47,
+    "quality": 10,
+    "finalize": 12
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
      "skipped_unavailable": 5
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "finance/vendors.csv",
+   "format": "csv",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 2,
+   "tables": 1,
+   "timings_ms": {
+    "chunk": 20,
+    "embed": 7281,
+    "parse": 9,
+    "enrich": 10,
+    "tables": 85,
+    "quality": 8,
+    "finalize": 15
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 2
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "hr/hr_newsletter_q4_2025.docx",
+   "format": "docx",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 9,
+    "embed": 2220,
+    "parse": 639,
+    "enrich": 7,
+    "tables": 3,
+    "quality": 8,
+    "finalize": 11
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "hr/salary_scale_confidential.xlsx",
+   "format": "xlsx",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 1,
+   "timings_ms": {
+    "chunk": 10,
+    "embed": 1278,
+    "parse": 18,
+    "enrich": 10,
+    "tables": 54,
+    "quality": 6,
+    "finalize": 10
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "hr/staff_directory.xlsx",
+   "format": "xlsx",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 9,
+   "tables": 1,
+   "timings_ms": {
+    "chunk": 38,
+    "embed": 12819,
+    "parse": 43,
+    "enrich": 24,
+    "tables": 102,
+    "quality": 16,
+    "finalize": 12
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 9
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "format": "docx",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 3,
+   "needs_review_units": 0,
+   "chunks": 3,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 10,
+    "embed": 5821,
+    "parse": 776,
+    "enrich": 9,
+    "tables": 2,
+    "quality": 525639,
+    "finalize": 14
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 3
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "images/email_maintenance_notice.png",
+   "format": "png",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 8,
+    "embed": 2464,
+    "parse": 9,
+    "enrich": 7,
+    "tables": 2,
+    "quality": 60506,
+    "finalize": 8
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "images/incidents_by_quarter_2025.png",
+   "format": "png",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 8,
+    "embed": 1771,
+    "parse": 5,
+    "enrich": 6,
+    "tables": 3,
+    "quality": 95768,
+    "finalize": 9
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "images/org_chart.png",
+   "format": "png",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 10,
+    "embed": 1966,
+    "parse": 4,
+    "enrich": 539,
+    "tables": 3,
+    "quality": 124816,
+    "finalize": 13
+   },
+   "enrichment": {
+    "summary_status": "failed",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "images/receipt_88123.jpg",
+   "format": "jpg",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 9,
+    "embed": 1582,
+    "parse": 10,
+    "enrich": 8,
+    "tables": 3,
+    "quality": 44509,
+    "finalize": 9
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "images/whiteboard_sprint14.tiff",
+   "format": "tiff",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 8,
+    "embed": 1595,
+    "parse": 6,
+    "enrich": 8,
+    "tables": 3,
+    "quality": 96163,
+    "finalize": 11
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -201,13 +417,13 @@
    "chunks": 6,
    "tables": 0,
    "timings_ms": {
-    "chunk": 12,
-    "embed": 1312,
-    "parse": 1070,
+    "chunk": 13,
+    "embed": 3446,
+    "parse": 1482,
     "enrich": 14,
     "tables": 2,
-    "quality": 11,
-    "finalize": 8
+    "quality": 13,
+    "finalize": 12
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -229,12 +445,12 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 7,
-    "embed": 398,
-    "parse": 1183,
-    "enrich": 7,
+    "embed": 1369,
+    "parse": 1434,
+    "enrich": 8,
     "tables": 2,
-    "quality": 7,
-    "finalize": 7
+    "quality": 8,
+    "finalize": 9
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -255,13 +471,13 @@
    "chunks": 2,
    "tables": 1,
    "timings_ms": {
-    "chunk": 11,
-    "embed": 1638,
-    "parse": 605,
-    "enrich": 9,
-    "tables": 115,
+    "chunk": 16,
+    "embed": 4251,
+    "parse": 610,
+    "enrich": 11,
+    "tables": 223,
     "quality": 5,
-    "finalize": 9
+    "finalize": 12
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -282,13 +498,67 @@
    "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 8,
-    "embed": 251,
-    "parse": 602,
-    "enrich": 10,
+    "chunk": 6,
+    "embed": 564,
+    "parse": 682,
+    "enrich": 6,
     "tables": 2,
-    "quality": 6,
-    "finalize": 8
+    "quality": 8,
+    "finalize": 7
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 2
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "legacy/ramadan_hours_announcement.rtf",
+   "format": "rtf",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 6,
+    "embed": 418,
+    "parse": 1073,
+    "enrich": 7,
+    "tables": 2,
+    "quality": 5,
+    "finalize": 10
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "legacy/vehicle_policy.odt",
+   "format": "odt",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 2,
+   "needs_review_units": 0,
+   "chunks": 2,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 7,
+    "embed": 709,
+    "parse": 1331,
+    "enrich": 9,
+    "tables": 2,
+    "quality": 8,
+    "finalize": 9
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -316,303 +586,6 @@
    }
   },
   {
-   "path": "legacy/vehicle_policy.odt",
-   "format": "odt",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 2,
-   "needs_review_units": 0,
-   "chunks": 2,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 8,
-    "embed": 251,
-    "parse": 1141,
-    "enrich": 8,
-    "tables": 2,
-    "quality": 8,
-    "finalize": 8
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 2
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "hr/hr_newsletter_q4_2025.docx",
-   "format": "docx",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 5,
-    "embed": 260,
-    "parse": 586,
-    "enrich": 6,
-    "tables": 2,
-    "quality": 4,
-    "finalize": 9
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "format": "docx",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 3,
-   "needs_review_units": 0,
-   "chunks": 3,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 16,
-    "embed": 3267,
-    "parse": 638,
-    "enrich": 9,
-    "tables": 3,
-    "quality": 81126,
-    "finalize": 9
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 3
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "hr/salary_scale_confidential.xlsx",
-   "format": "xlsx",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 1,
-   "timings_ms": {
-    "chunk": 9,
-    "embed": 336,
-    "parse": 12,
-    "enrich": 8,
-    "tables": 38,
-    "quality": 4,
-    "finalize": 8
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "images/email_maintenance_notice.png",
-   "format": "png",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 8,
-    "embed": 1115,
-    "parse": 7,
-    "enrich": 6,
-    "tables": 3,
-    "quality": 71223,
-    "finalize": 8
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "images/org_chart.png",
-   "format": "png",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 7,
-    "embed": 1276,
-    "parse": 5,
-    "enrich": 5,
-    "tables": 2,
-    "quality": 93993,
-    "finalize": 9
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "images/receipt_88123.jpg",
-   "format": "jpg",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 8,
-    "embed": 366,
-    "parse": 6,
-    "enrich": 7,
-    "tables": 3,
-    "quality": 41722,
-    "finalize": 14
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "hr/staff_directory.xlsx",
-   "format": "xlsx",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 9,
-   "tables": 1,
-   "timings_ms": {
-    "chunk": 37,
-    "embed": 6634,
-    "parse": 38,
-    "enrich": 17,
-    "tables": 97,
-    "quality": 13,
-    "finalize": 10
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 9
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "images/incidents_by_quarter_2025.png",
-   "format": "png",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 6,
-    "embed": 677,
-    "parse": 4,
-    "enrich": 6,
-    "tables": 4,
-    "quality": 84635,
-    "finalize": 8
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "images/whiteboard_sprint14.tiff",
-   "format": "tiff",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 6,
-    "embed": 1379,
-    "parse": 6,
-    "enrich": 6,
-    "tables": 2,
-    "quality": 85591,
-    "finalize": 9
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "format": "docx",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 5,
-   "needs_review_units": 0,
-   "chunks": 5,
-   "tables": 1,
-   "timings_ms": {
-    "chunk": 14,
-    "embed": 1162,
-    "parse": 722,
-    "enrich": 15,
-    "tables": 41,
-    "quality": 14,
-    "finalize": 9
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 5
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
    "path": "misc/offsite_planning.yaml",
    "format": "yaml",
    "expected": "ready",
@@ -623,13 +596,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 8,
-    "embed": 262,
+    "chunk": 6,
+    "embed": 994,
     "parse": 6,
     "enrich": 7,
     "tables": 2,
     "quality": 6,
-    "finalize": 11
+    "finalize": 12
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -640,28 +613,28 @@
    }
   },
   {
-   "path": "pdf/legacy_encoded_circular_2019.pdf",
-   "format": "pdf",
+   "path": "ops/fleet_maintenance.tsv",
+   "format": "tsv",
    "expected": "ready",
    "actual": "ready",
    "reason": null,
    "units": 1,
    "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
+   "chunks": 2,
+   "tables": 1,
    "timings_ms": {
-    "chunk": 6,
-    "embed": 215,
-    "parse": 844,
-    "enrich": 7,
-    "tables": 2,
-    "quality": 6,
-    "finalize": 9
+    "chunk": 13,
+    "embed": 5964,
+    "parse": 8,
+    "enrich": 11,
+    "tables": 79,
+    "quality": 7,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
-     "skipped_unavailable": 1
+     "skipped_unavailable": 2
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -677,13 +650,13 @@
    "chunks": 5,
    "tables": 1,
    "timings_ms": {
-    "chunk": 12,
-    "embed": 1007,
-    "parse": 8350,
-    "enrich": 14,
-    "tables": 52,
-    "quality": 12,
-    "finalize": 11
+    "chunk": 17,
+    "embed": 2751,
+    "parse": 9946,
+    "enrich": 17,
+    "tables": 78,
+    "quality": 16,
+    "finalize": 14
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -708,33 +681,6 @@
     "summary_status": null,
     "chunk_descriptions": null,
     "error": null
-   }
-  },
-  {
-   "path": "ops/fleet_maintenance.tsv",
-   "format": "tsv",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 2,
-   "tables": 1,
-   "timings_ms": {
-    "chunk": 12,
-    "embed": 1726,
-    "parse": 8,
-    "enrich": 8,
-    "tables": 55,
-    "quality": 6,
-    "finalize": 13
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 2
-    },
-    "error": "HTTP 402: Error code: 402"
    }
   },
   {
@@ -765,13 +711,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 6,
-    "embed": 236,
-    "parse": 773,
-    "enrich": 7,
-    "tables": 2,
+    "chunk": 7,
+    "embed": 519,
+    "parse": 928,
+    "enrich": 9,
+    "tables": 3,
     "quality": 5,
-    "finalize": 8
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -792,18 +738,45 @@
    "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 10,
-    "embed": 488,
-    "parse": 1639,
+    "chunk": 9,
+    "embed": 612,
+    "parse": 1829,
     "enrich": 11,
-    "tables": 2,
-    "quality": 9,
-    "finalize": 14
+    "tables": 4,
+    "quality": 8,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
      "skipped_unavailable": 2
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "pdf/legacy_encoded_circular_2019.pdf",
+   "format": "pdf",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 7,
+    "embed": 420,
+    "parse": 1228,
+    "enrich": 9,
+    "tables": 2,
+    "quality": 6,
+    "finalize": 10
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -816,21 +789,21 @@
    "reason": null,
    "units": 2,
    "needs_review_units": 0,
-   "chunks": 3,
+   "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 16,
-    "embed": 2264,
-    "parse": 1641,
+    "chunk": 14,
+    "embed": 4169,
+    "parse": 2437,
     "enrich": 12,
-    "tables": 2,
-    "quality": 12,
-    "finalize": 11
+    "tables": 3,
+    "quality": 13,
+    "finalize": 15
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
-     "skipped_unavailable": 3
+     "skipped_unavailable": 2
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -846,13 +819,13 @@
    "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 6,
-    "embed": 299,
-    "parse": 1560,
+    "chunk": 10,
+    "embed": 522,
+    "parse": 1963,
     "enrich": 10,
-    "tables": 2,
-    "quality": 7,
-    "finalize": 10
+    "tables": 3,
+    "quality": 11,
+    "finalize": 12
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -873,13 +846,13 @@
    "chunks": 2,
    "tables": 0,
    "timings_ms": {
-    "chunk": 8,
-    "embed": 405,
-    "parse": 16973,
-    "enrich": 8,
+    "chunk": 9,
+    "embed": 1239,
+    "parse": 18453,
+    "enrich": 9,
     "tables": 3,
-    "quality": 77621,
-    "finalize": 11
+    "quality": 92863,
+    "finalize": 14
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -890,28 +863,28 @@
    }
   },
   {
-   "path": "presentations/projects_status_q1_2026.pptx",
-   "format": "pptx",
+   "path": "pdf/supply_contract_C-2026-118.pdf",
+   "format": "pdf",
    "expected": "ready",
    "actual": "ready",
    "reason": null,
-   "units": 3,
+   "units": 1,
    "needs_review_units": 0,
-   "chunks": 3,
-   "tables": 1,
+   "chunks": 1,
+   "tables": 0,
    "timings_ms": {
-    "chunk": 9,
-    "embed": 1105,
-    "parse": 17,
+    "chunk": 18,
+    "embed": 2189,
+    "parse": 1631,
     "enrich": 10,
-    "tables": 95,
-    "quality": 7,
-    "finalize": 12
+    "tables": 4,
+    "quality": 69524,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
-     "skipped_unavailable": 3
+     "skipped_unavailable": 1
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -927,18 +900,45 @@
    "chunks": 4,
    "tables": 0,
    "timings_ms": {
-    "chunk": 18,
-    "embed": 1730,
-    "parse": 25,
-    "enrich": 10,
-    "tables": 2,
-    "quality": 65797,
-    "finalize": 10
+    "chunk": 12,
+    "embed": 3014,
+    "parse": 33,
+    "enrich": 18,
+    "tables": 3,
+    "quality": 69764,
+    "finalize": 11
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
      "skipped_unavailable": 4
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "presentations/projects_status_q1_2026.pptx",
+   "format": "pptx",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 3,
+   "needs_review_units": 0,
+   "chunks": 3,
+   "tables": 1,
+   "timings_ms": {
+    "chunk": 13,
+    "embed": 2179,
+    "parse": 20,
+    "enrich": 11,
+    "tables": 154,
+    "quality": 9,
+    "finalize": 9
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 3
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -955,44 +955,17 @@
    "tables": 2,
    "timings_ms": {
     "chunk": 14,
-    "embed": 2347,
-    "parse": 26,
-    "enrich": 23,
-    "tables": 64,
-    "quality": 88808,
-    "finalize": 9
+    "embed": 3603,
+    "parse": 29,
+    "enrich": 17,
+    "tables": 73,
+    "quality": 99783,
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
      "skipped_unavailable": 7
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "pdf/supply_contract_C-2026-118.pdf",
-   "format": "pdf",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 9,
-    "embed": 1746,
-    "parse": 1360,
-    "enrich": 8,
-    "tables": 3,
-    "quality": 63639,
-    "finalize": 9
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -1008,18 +981,45 @@
    "chunks": 7,
    "tables": 1,
    "timings_ms": {
-    "chunk": 11,
-    "embed": 1636,
-    "parse": 1071,
-    "enrich": 14,
-    "tables": 39,
-    "quality": 10,
-    "finalize": 11
+    "chunk": 13,
+    "embed": 1975,
+    "parse": 1157,
+    "enrich": 17,
+    "tables": 38,
+    "quality": 11,
+    "finalize": 12
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
      "skipped_unavailable": 7
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "projects/projects_register.xlsx",
+   "format": "xlsx",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 2,
+   "needs_review_units": 0,
+   "chunks": 5,
+   "tables": 2,
+   "timings_ms": {
+    "chunk": 22,
+    "embed": 4989,
+    "parse": 31,
+    "enrich": 14,
+    "tables": 81,
+    "quality": 11,
+    "finalize": 12
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 5
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -1035,13 +1035,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 11,
-    "embed": 646,
+    "chunk": 8,
+    "embed": 891,
     "parse": 5,
-    "enrich": 8,
+    "enrich": 6,
     "tables": 2,
-    "quality": 5,
-    "finalize": 10
+    "quality": 4,
+    "finalize": 8
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1062,11 +1062,11 @@
    "chunks": 2,
    "tables": 1,
    "timings_ms": {
-    "chunk": 9,
-    "embed": 1109,
-    "parse": 5,
-    "enrich": 9,
-    "tables": 49,
+    "chunk": 11,
+    "embed": 1598,
+    "parse": 6,
+    "enrich": 8,
+    "tables": 61,
     "quality": 5,
     "finalize": 8
    },
@@ -1074,33 +1074,6 @@
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
      "skipped_unavailable": 2
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "projects/projects_register.xlsx",
-   "format": "xlsx",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 2,
-   "needs_review_units": 0,
-   "chunks": 5,
-   "tables": 2,
-   "timings_ms": {
-    "chunk": 24,
-    "embed": 4313,
-    "parse": 21,
-    "enrich": 13,
-    "tables": 73,
-    "quality": 7,
-    "finalize": 12
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 5
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -1117,92 +1090,11 @@
    "tables": 0,
    "timings_ms": {
     "chunk": 5,
-    "embed": 524,
-    "parse": 5,
-    "enrich": 6,
-    "tables": 2,
-    "quality": 4,
-    "finalize": 9
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "text/mail_system_config.xml",
-   "format": "xml",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 8,
-    "embed": 299,
-    "parse": 6,
-    "enrich": 8,
-    "tables": 4,
-    "quality": 5,
-    "finalize": 12
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "text/it_helpdesk_faq.txt",
-   "format": "txt",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 7,
-    "embed": 486,
-    "parse": 5,
-    "enrich": 6,
-    "tables": 2,
-    "quality": 6,
-    "finalize": 9
-   },
-   "enrichment": {
-    "summary_status": "skipped_unavailable",
-    "chunk_descriptions": {
-     "skipped_unavailable": 1
-    },
-    "error": "HTTP 402: Error code: 402"
-   }
-  },
-  {
-   "path": "text/no_smoking_notice_iso8859-6.txt",
-   "format": "txt",
-   "expected": "ready",
-   "actual": "ready",
-   "reason": null,
-   "units": 1,
-   "needs_review_units": 0,
-   "chunks": 1,
-   "tables": 0,
-   "timings_ms": {
-    "chunk": 6,
-    "embed": 246,
-    "parse": 81,
-    "enrich": 6,
-    "tables": 2,
-    "quality": 5,
+    "embed": 499,
+    "parse": 4,
+    "enrich": 5,
+    "tables": 1,
+    "quality": 3,
     "finalize": 11
    },
    "enrichment": {
@@ -1224,18 +1116,99 @@
    "chunks": 3,
    "tables": 0,
    "timings_ms": {
-    "chunk": 8,
-    "embed": 351,
-    "parse": 8,
-    "enrich": 10,
+    "chunk": 9,
+    "embed": 728,
+    "parse": 10,
+    "enrich": 13,
     "tables": 2,
-    "quality": 7,
-    "finalize": 7
+    "quality": 8,
+    "finalize": 9
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
     "chunk_descriptions": {
      "skipped_unavailable": 3
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "text/it_helpdesk_faq.txt",
+   "format": "txt",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 11,
+    "embed": 1130,
+    "parse": 5,
+    "enrich": 9,
+    "tables": 2,
+    "quality": 4,
+    "finalize": 8
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "text/mail_system_config.xml",
+   "format": "xml",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 6,
+    "embed": 347,
+    "parse": 5,
+    "enrich": 7,
+    "tables": 2,
+    "quality": 4,
+    "finalize": 14
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
+  },
+  {
+   "path": "text/no_smoking_notice_iso8859-6.txt",
+   "format": "txt",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 1,
+   "needs_review_units": 0,
+   "chunks": 1,
+   "tables": 0,
+   "timings_ms": {
+    "chunk": 6,
+    "embed": 816,
+    "parse": 104,
+    "enrich": 8,
+    "tables": 4,
+    "quality": 5,
+    "finalize": 10
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 1
     },
     "error": "HTTP 402: Error code: 402"
    }
@@ -1251,13 +1224,13 @@
    "chunks": 4,
    "tables": 1,
    "timings_ms": {
-    "chunk": 12,
-    "embed": 452,
-    "parse": 9,
-    "enrich": 13,
-    "tables": 48,
-    "quality": 10,
-    "finalize": 13
+    "chunk": 9,
+    "embed": 546,
+    "parse": 7,
+    "enrich": 12,
+    "tables": 35,
+    "quality": 9,
+    "finalize": 9
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1278,13 +1251,13 @@
    "chunks": 1,
    "tables": 0,
    "timings_ms": {
-    "chunk": 5,
-    "embed": 208,
-    "parse": 18,
-    "enrich": 5,
-    "tables": 1,
+    "chunk": 7,
+    "embed": 357,
+    "parse": 23,
+    "enrich": 7,
+    "tables": 2,
     "quality": 4,
-    "finalize": 9
+    "finalize": 10
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1305,13 +1278,13 @@
    "chunks": 6,
    "tables": 1,
    "timings_ms": {
-    "chunk": 21,
-    "embed": 1963,
-    "parse": 750,
-    "enrich": 17,
-    "tables": 53,
-    "quality": 21,
-    "finalize": 14
+    "chunk": 14,
+    "embed": 1839,
+    "parse": 659,
+    "enrich": 15,
+    "tables": 45,
+    "quality": 16,
+    "finalize": 13
    },
    "enrichment": {
     "summary_status": "skipped_unavailable",
@@ -1320,23 +1293,50 @@
     },
     "error": "HTTP 402: Error code: 402"
    }
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "format": "docx",
+   "expected": "ready",
+   "actual": "ready",
+   "reason": null,
+   "units": 5,
+   "needs_review_units": 0,
+   "chunks": 5,
+   "tables": 1,
+   "timings_ms": {
+    "chunk": 13,
+    "embed": 8426,
+    "parse": 738,
+    "enrich": 16,
+    "tables": 40,
+    "quality": 11,
+    "finalize": 12
+   },
+   "enrichment": {
+    "summary_status": "skipped_unavailable",
+    "chunk_descriptions": {
+     "skipped_unavailable": 5
+    },
+    "error": "HTTP 402: Error code: 402"
+   }
   }
  ],
  "units": [
   {
-   "path": "admin/memo_it_relocation_bilingual.docx",
+   "path": "admin/jeddah_branch_announcement.docx",
    "ordinal": 1,
    "type": "section",
    "page": 1,
    "slide": null,
    "sheet": null,
-   "heading": "مذكرة داخلية | Internal Memo",
+   "heading": "إعلان",
    "path_used": "direct",
    "quality": 1.0,
    "needs_review": false,
    "reasons": [],
    "repairs": 0,
-   "text_sample": "مذكرة داخلية | Internal Memo\nإلى: جميع الموظفين | To: All staff\nتقرر نقل إدارة تقنية المعلومات إلى المبنى C، الطابق الرابع، اعتباراً من 1 مايو 2026.\nThe IT department will move to Building C, 4th floor, effective 1 May 2026.\nخلال فترة النقل تستخدم مواقف السيارات P3 بشكل مؤقت.\nDuring the move, parkin"
+   "text_sample": "إعلان\nيسر الشركة أن تعلن أن افتتاح فرعها الجديد في مدينة جدة سيكون في شهر أكتوبر 2026، وسيتم الإعلان عن العنوان التفصيلي لاحقاً."
   },
   {
    "path": "admin/meeting_minutes_2026_03.docx",
@@ -1354,19 +1354,19 @@
    "text_sample": "محضر اجتماع الإدارة العليا رقم 3/2026\nعقد اجتماع الإدارة العليا يوم الأحد 15 مارس 2026 في قاعة الاجتماعات الرئيسية بالمقر الرئيسي في الدمام، برئاسة م. خالد سعيد العمري الرئيس التنفيذي، وبحضور 9 أعضاء.\nافتتح الرئيس التنفيذي الاجتماع بالترحيب بالحضور، ثم استعرض المجتمعون نتائج الربع الرابع من عام 2025"
   },
   {
-   "path": "admin/jeddah_branch_announcement.docx",
+   "path": "admin/memo_it_relocation_bilingual.docx",
    "ordinal": 1,
    "type": "section",
    "page": 1,
    "slide": null,
    "sheet": null,
-   "heading": "إعلان",
+   "heading": "مذكرة داخلية | Internal Memo",
    "path_used": "direct",
    "quality": 1.0,
    "needs_review": false,
    "reasons": [],
    "repairs": 0,
-   "text_sample": "إعلان\nيسر الشركة أن تعلن أن افتتاح فرعها الجديد في مدينة جدة سيكون في شهر أكتوبر 2026، وسيتم الإعلان عن العنوان التفصيلي لاحقاً."
+   "text_sample": "مذكرة داخلية | Internal Memo\nإلى: جميع الموظفين | To: All staff\nتقرر نقل إدارة تقنية المعلومات إلى المبنى C، الطابق الرابع، اعتباراً من 1 مايو 2026.\nThe IT department will move to Building C, 4th floor, effective 1 May 2026.\nخلال فترة النقل تستخدم مواقف السيارات P3 بشكل مؤقت.\nDuring the move, parkin"
   },
   {
    "path": "finance/budget_2026.xlsx",
@@ -1412,36 +1412,6 @@
    "reasons": [],
    "repairs": 0,
    "text_sample": "All amounts are in thousands of Saudi riyals (SAR '000).\nApproved by the Finance Committee on 20 December 2025.\nAll amounts are in thousands of Saudi riyals (SAR '000).\nApproved by the Finance Committee on 20 December 2025."
-  },
-  {
-   "path": "finance/vendors.csv",
-   "ordinal": 1,
-   "type": "sheet",
-   "page": null,
-   "slide": null,
-   "sheet": "input",
-   "heading": "input",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "اسم المورد المدينة الفئة التقييم قيمة العقد (ريال)\nمؤسسة الأفق للتوريدات الرياض استشارات 4.5 1125000\nشركة النخبة للتقنية جدة مقاولات 4.7 490000\nمصنع الخليج للأنابيب الرياض معدات 3.8 860000\nشركة المدى للمقاولات الرياض استشارات 3.9 1190000\nمؤسسة الريادة للخدمات جدة مقاولات 4.6 580000\nشركة البيان للأنظ"
-  },
-  {
-   "path": "legacy/ramadan_hours_announcement.rtf",
-   "ordinal": 1,
-   "type": "section",
-   "page": 1,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "تعميم إداري\nتكون ساعات العمل خلال شهر رمضان من الساعة 10:00 صباحاً حتى الساعة 15:00.\nRamadan working hours are from 10:00 to 15:00."
   },
   {
    "path": "finance/business_travel_policy.docx",
@@ -1502,6 +1472,186 @@
    "reasons": [],
    "repairs": 0,
    "text_sample": "Expense claims\nExpense claims must be submitted within 30 days of return, with original receipts."
+  },
+  {
+   "path": "finance/vendors.csv",
+   "ordinal": 1,
+   "type": "sheet",
+   "page": null,
+   "slide": null,
+   "sheet": "input",
+   "heading": "input",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "اسم المورد المدينة الفئة التقييم قيمة العقد (ريال)\nمؤسسة الأفق للتوريدات الرياض استشارات 4.5 1125000\nشركة النخبة للتقنية جدة مقاولات 4.7 490000\nمصنع الخليج للأنابيب الرياض معدات 3.8 860000\nشركة المدى للمقاولات الرياض استشارات 3.9 1190000\nمؤسسة الريادة للخدمات جدة مقاولات 4.6 580000\nشركة البيان للأنظ"
+  },
+  {
+   "path": "hr/hr_newsletter_q4_2025.docx",
+   "ordinal": 1,
+   "type": "section",
+   "page": 1,
+   "slide": null,
+   "sheet": null,
+   "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025\nبلغ عدد موظفي الشركة 1,152 موظفاً في نهاية ديسمبر 2025، بعد انضمام دفعة جديدة من المهندسين حديثي التخرج.\nكما أطلقت الإدارة برنامج الإرشاد المهني للموظفين الجدد بالتعاون مع مكتب إدارة المشاريع."
+  },
+  {
+   "path": "hr/salary_scale_confidential.xlsx",
+   "ordinal": 1,
+   "type": "sheet",
+   "page": null,
+   "slide": null,
+   "sheet": "سلم الرواتب",
+   "heading": "سلم الرواتب",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "المرتبة الحد الأدنى للراتب (ريال) الحد الأعلى للراتب (ريال)\nA 32000 48000\nB 21000 31500\nC 13500 20500\nD 8000 13000"
+  },
+  {
+   "path": "hr/staff_directory.xlsx",
+   "ordinal": 1,
+   "type": "sheet",
+   "page": null,
+   "slide": null,
+   "sheet": "موظفو المقر الرئيسي",
+   "heading": "موظفو المقر الرئيسي",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "الرقم الوظيفي الاسم الإدارة المرتبة المدينة تاريخ التعيين\nE-1034 يوسف البقمي المشتريات D الدمام 2011-05-20\nE-1046 سارة السبيعي العمليات D الرياض 2018-05-06\nE-1010 عبدالله العتيبي المالية D جدة 2024-07-08\nE-1009 نوف الدوسري المالية B الرياض 2019-01-04\nE-1063 سارة القحطاني الصحة والسلامة والبيئة C الد"
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "ordinal": 1,
+   "type": "section",
+   "page": 1,
+   "slide": null,
+   "sheet": null,
+   "heading": "برنامج التدريب والتطوير 2026",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "برنامج التدريب والتطوير 2026\nيقدم البرنامج عبر منصة نماء الإلكترونية للتعلم، ويشمل دورات فنية وإدارية ودورات في السلامة المهنية لجميع الموظفين."
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "ordinal": 2,
+   "type": "section",
+   "page": 1,
+   "slide": null,
+   "sheet": null,
+   "heading": "برنامج التدريب والتطوير 2026 > الساعات التدريبية",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "الساعات التدريبية\nتوضح الصورة التالية متطلبات الساعات التدريبية المعتمدة:\n[نص من صورة] متطلبات التدريب الإلزامي عدد ساعات التدريب الإلزامية لكل موظف: 40 ساعة سنوياً\n[وصف الصورة] (1) هذا صورة نصية.\n(2) متطلبات التدريب الإلزامي -> يُشير إلى -> عدد ساعات التدريب الإلزامية لكل موظف: 40 ساعة سنوياً\nيتابع"
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "ordinal": 3,
+   "type": "section",
+   "page": 1,
+   "slide": null,
+   "sheet": null,
+   "heading": "برنامج التدريب والتطوير 2026 > الميزانية",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "الميزانية\nتبلغ ميزانية برنامج التدريب لعام 2026 مبلغ 1.5 مليون ريال."
+  },
+  {
+   "path": "images/email_maintenance_notice.png",
+   "ordinal": 1,
+   "type": "image",
+   "page": null,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "ocr",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "[نص من صورة] إعلان سيتم إيقاف خدمة البريد الإلكتروني للصيانة الدورية يوم الجمعة 20 فبراير 2026 من الساعة 1:00 حتى الساعة 5:00 فجراً إدارة تقنية المعلومات\n[وصف الصورة] (1) هذا صورة من وثيقة إعلانية.\n(2) لا يوجد أي عناصر تربط أو تشير في هذا الصورة."
+  },
+  {
+   "path": "images/incidents_by_quarter_2025.png",
+   "ordinal": 1,
+   "type": "image",
+   "page": null,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "ocr",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "[نص من صورة] المحوادث المسجلة حسب الربع - 2025 الربع الرابع الربع الثالث الربع الثاني الربع الأول 2 4 3 5\n[وصف الصورة] (1) هذا صورة لرسم بياني عمودي.\n(2) الربع الرابع -> يرتبط بقيمة 2.\nالربع الثالث -> يرتبط بقيمة 4.\nالربع الثاني -> يرتبط بقيمة 3.\nالربع الأول -> يرتبط بقيمة 5."
+  },
+  {
+   "path": "images/org_chart.png",
+   "ordinal": 1,
+   "type": "image",
+   "page": null,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "ocr",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "[نص من صورة] الرئيس التنفيذي خالد سعيد العمري نائب الرئيس للعمليات طارق محمد الحربي المالية الموارد البشرية تقنية المعلومات مكتب إدارة المشاريع العمليات الصحة والسلامة والبيئة\n[وصف الصورة] (1) هذا صورة تخطيطية (diagram).\n\n(2) البنية:\nالرئيس التنفيذي خالد سعيد العمري -> reports to / connects to -> مك"
+  },
+  {
+   "path": "images/receipt_88123.jpg",
+   "ordinal": 1,
+   "type": "image",
+   "page": null,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "ocr",
+   "quality": 0.9918,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "[نص من صورة] مؤسسة الأفق للتوريدات فاتورة ضريبية مبسطة رقم الإيصال: 88123 التاريخ: 2026-02-11 قفازات سلامة × 50 ................ 1,250.00 خوذات سلامة × 30 ................ 2,550.00 ضريبة القيمة المضافة 570.50 الإجمالي شامل الضريبة: 4,370.50 ريال"
+  },
+  {
+   "path": "images/whiteboard_sprint14.tiff",
+   "ordinal": 1,
+   "type": "image",
+   "page": null,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "ocr",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "[نص من صورة] Sprint 14 goals - Finish API authentication - Load test the search endpoint - Deadline: 18 June 2026\n[وصف الصورة] (1) هذا صورة من مستند.\n(2) لا يوجد عناصر تربط أو تشير في هذه الصورة."
   },
   {
    "path": "it/information_security_policy.docx",
@@ -1669,6 +1819,21 @@
    "text_sample": "أبرز النتائج\nبلغت إيرادات الربع الأول 48.6 مليون ريال\nنسبة رضا العملاء 87%"
   },
   {
+   "path": "legacy/ramadan_hours_announcement.rtf",
+   "ordinal": 1,
+   "type": "section",
+   "page": 1,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "تعميم إداري\nتكون ساعات العمل خلال شهر رمضان من الساعة 10:00 صباحاً حتى الساعة 15:00.\nRamadan working hours are from 10:00 to 15:00."
+  },
+  {
    "path": "legacy/vehicle_policy.odt",
    "ordinal": 1,
    "type": "section",
@@ -1699,246 +1864,6 @@
    "text_sample": "استبدال السيارات\nتستبدل سيارات الشركة كل 5 سنوات أو عند بلوغ عداد المسافة 200,000 كيلومتر، أيهما أسبق."
   },
   {
-   "path": "hr/hr_newsletter_q4_2025.docx",
-   "ordinal": 1,
-   "type": "section",
-   "page": 1,
-   "slide": null,
-   "sheet": null,
-   "heading": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025\nبلغ عدد موظفي الشركة 1,152 موظفاً في نهاية ديسمبر 2025، بعد انضمام دفعة جديدة من المهندسين حديثي التخرج.\nكما أطلقت الإدارة برنامج الإرشاد المهني للموظفين الجدد بالتعاون مع مكتب إدارة المشاريع."
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "ordinal": 1,
-   "type": "section",
-   "page": 1,
-   "slide": null,
-   "sheet": null,
-   "heading": "برنامج التدريب والتطوير 2026",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "برنامج التدريب والتطوير 2026\nيقدم البرنامج عبر منصة نماء الإلكترونية للتعلم، ويشمل دورات فنية وإدارية ودورات في السلامة المهنية لجميع الموظفين."
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "ordinal": 2,
-   "type": "section",
-   "page": 1,
-   "slide": null,
-   "sheet": null,
-   "heading": "برنامج التدريب والتطوير 2026 > الساعات التدريبية",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "الساعات التدريبية\nتوضح الصورة التالية متطلبات الساعات التدريبية المعتمدة:\n[نص من صورة] متطلبات التدريب الإلزامي عدد ساعات التدريب الإلزامية لكل موظف: 40 ساعة سنوياً\n[وصف الصورة] (1) هذا صورة نصية.\n(2) متطلبات التدريب الإلزامي -> يُشير إلى -> عدد ساعات التدريب الإلزامية لكل موظف: 40 ساعة سنوياً\nيتابع"
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "ordinal": 3,
-   "type": "section",
-   "page": 1,
-   "slide": null,
-   "sheet": null,
-   "heading": "برنامج التدريب والتطوير 2026 > الميزانية",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "الميزانية\nتبلغ ميزانية برنامج التدريب لعام 2026 مبلغ 1.5 مليون ريال."
-  },
-  {
-   "path": "hr/salary_scale_confidential.xlsx",
-   "ordinal": 1,
-   "type": "sheet",
-   "page": null,
-   "slide": null,
-   "sheet": "سلم الرواتب",
-   "heading": "سلم الرواتب",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "المرتبة الحد الأدنى للراتب (ريال) الحد الأعلى للراتب (ريال)\nA 32000 48000\nB 21000 31500\nC 13500 20500\nD 8000 13000"
-  },
-  {
-   "path": "images/email_maintenance_notice.png",
-   "ordinal": 1,
-   "type": "image",
-   "page": null,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "ocr",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "[نص من صورة] إعلان سيتم إيقاف خدمة البريد الإلكتروني للصيانة الدورية يوم الجمعة 20 فبراير 2026 من الساعة 1:00 حتى الساعة 5:00 فجراً إدارة تقنية المعلومات\n[وصف الصورة] (1) هذا صورة من وثيقة إعلانية.\n(2) لا يوجد أي عناصر تربط أو تشير في هذا الصورة."
-  },
-  {
-   "path": "images/org_chart.png",
-   "ordinal": 1,
-   "type": "image",
-   "page": null,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "ocr",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "[نص من صورة] الرئيس التنفيذي خالد سعيد العمري نائب الرئيس للعمليات طارق محمد الحربي المالية الموارد البشرية تقنية المعلومات مكتب إدارة المشاريع العمليات الصحة والسلامة والبيئة\n[وصف الصورة] (1) هذا صورة تخطيطية (diagram).\n\n(2) البنية:\nالرئيس التنفيذي خالد سعيد العمري -> reports to / connects to -> مك"
-  },
-  {
-   "path": "images/receipt_88123.jpg",
-   "ordinal": 1,
-   "type": "image",
-   "page": null,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "ocr",
-   "quality": 0.9918,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "[نص من صورة] مؤسسة الأفق للتوريدات فاتورة ضريبية مبسطة رقم الإيصال: 88123 التاريخ: 2026-02-11 قفازات سلامة × 50 ................ 1,250.00 خوذات سلامة × 30 ................ 2,550.00 ضريبة القيمة المضافة 570.50 الإجمالي شامل الضريبة: 4,370.50 ريال"
-  },
-  {
-   "path": "hr/staff_directory.xlsx",
-   "ordinal": 1,
-   "type": "sheet",
-   "page": null,
-   "slide": null,
-   "sheet": "موظفو المقر الرئيسي",
-   "heading": "موظفو المقر الرئيسي",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "الرقم الوظيفي الاسم الإدارة المرتبة المدينة تاريخ التعيين\nE-1034 يوسف البقمي المشتريات D الدمام 2011-05-20\nE-1046 سارة السبيعي العمليات D الرياض 2018-05-06\nE-1010 عبدالله العتيبي المالية D جدة 2024-07-08\nE-1009 نوف الدوسري المالية B الرياض 2019-01-04\nE-1063 سارة القحطاني الصحة والسلامة والبيئة C الد"
-  },
-  {
-   "path": "images/incidents_by_quarter_2025.png",
-   "ordinal": 1,
-   "type": "image",
-   "page": null,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "ocr",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "[نص من صورة] المحوادث المسجلة حسب الربع - 2025 الربع الرابع الربع الثالث الربع الثاني الربع الأول 2 4 3 5\n[وصف الصورة] (1) هذا صورة لرسم بياني عمودي.\n(2) الربع الرابع -> يرتبط بقيمة 2.\nالربع الثالث -> يرتبط بقيمة 4.\nالربع الثاني -> يرتبط بقيمة 3.\nالربع الأول -> يرتبط بقيمة 5."
-  },
-  {
-   "path": "images/whiteboard_sprint14.tiff",
-   "ordinal": 1,
-   "type": "image",
-   "page": null,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "ocr",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "[نص من صورة] Sprint 14 goals - Finish API authentication - Load test the search endpoint - Deadline: 18 June 2026\n[وصف الصورة] (1) هذا صورة من مستند.\n(2) لا يوجد عناصر تربط أو تشير في هذه الصورة."
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "ordinal": 1,
-   "type": "section",
-   "page": 1,
-   "slide": null,
-   "sheet": null,
-   "heading": "سياسة الإجازات",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "سياسة الإجازات\nالإصدار رقم 1\nتصدر هذه السياسة عن إدارة الموارد البشرية في شركة رمال الشرق للحلول الهندسية، وتسري اعتباراً من 1 مارس 2024.\nتهدف السياسة إلى تنظيم حصول الموظفين على الإجازات بما يحقق التوازن بين متطلبات العمل واحتياجات الموظف، وتطبق على جميع الموظفين السعوديين وغير السعوديين المتعاقدين"
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "ordinal": 2,
-   "type": "section",
-   "page": 1,
-   "slide": null,
-   "sheet": null,
-   "heading": "سياسة الإجازات > الإجازة السنوية",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "الإجازة السنوية\nيستحق الموظف إجازة سنوية مدتها 21 يوماً براتب كامل عن كل سنة خدمة.\nيجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل من تاريخ بدايتها.\nيجوز ترحيل ما لا يزيد على 10 يوماً من رصيد الإجازة السنوية إلى السنة التالية، ويسقط ما زاد على ذلك ما لم يوافق الرئيس التنفيذي كتابياً على خلافه.\n"
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "ordinal": 3,
-   "type": "section",
-   "page": 1,
-   "slide": null,
-   "sheet": null,
-   "heading": "سياسة الإجازات > الإجازة المرضية",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "الإجازة المرضية\nيستحق الموظف إجازة مرضية بأجر كامل عن الثلاثين يوماً الأولى، ثم بنسبة 75% من الأجر عن الستين يوماً التالية، وذلك خلال السنة الواحدة وبناءً على تقرير طبي معتمد."
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "ordinal": 4,
-   "type": "section",
-   "page": 1,
-   "slide": null,
-   "sheet": null,
-   "heading": "سياسة الإجازات > جدول أنواع الإجازات",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "جدول أنواع الإجازات\nنوع الإجازة المدة الأجر\nإجازة سنوية 21 يوماً كامل\nإجازة مرضية حتى 90 يوماً كامل ثم 75%\nإجازة أمومة 10 أسابيع كامل\nإجازة زواج 5 أيام كامل\nإجازة وفاة قريب 3 أيام كامل"
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "ordinal": 5,
-   "type": "section",
-   "page": 2,
-   "slide": null,
-   "sheet": null,
-   "heading": "سياسة الإجازات > أحكام عامة",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "أحكام عامة\nتختص إدارة الموارد البشرية بتفسير هذه السياسة، ويُرجع إليها في كل ما لم يرد فيه نص، وتُراجع السياسة مرة كل سنتين على الأقل."
-  },
-  {
    "path": "misc/offsite_planning.yaml",
    "ordinal": 1,
    "type": "text",
@@ -1954,19 +1879,19 @@
    "text_sample": "# Planning notes (unknown format for the ingestion pipeline)\nnext_offsite:\n  location: AlUla\n  month: November 2026\n  attendees: management team\nowner: Layla Al-Otaibi"
   },
   {
-   "path": "pdf/legacy_encoded_circular_2019.pdf",
+   "path": "ops/fleet_maintenance.tsv",
    "ordinal": 1,
-   "type": "page",
-   "page": 1,
+   "type": "sheet",
+   "page": null,
    "slide": null,
-   "sheet": null,
-   "heading": null,
+   "sheet": "input",
+   "heading": "input",
    "path_used": "direct",
    "quality": 1.0,
    "needs_review": false,
    "reasons": [],
    "repairs": 0,
-   "text_sample": "تعميم بشأن ساعات العمل الصيفية تبدأ ساعات العمل الصيفية في السابعة صباحا وتنتهي في الثانية ظهرا ويطبق هذا التعميم على جميع الإدارات"
+   "text_sample": "Plate Model Year Odometer (km) Last service Site\nKLX-3291 Isuzu D-Max 2018 97481 2025-11-04 Dammam\nDZD-4925 Toyota Land Cruiser 2019 152263 2025-09-21 Jeddah\nNUZ-9043 Isuzu D-Max 2019 37258 2025-01-18 Jeddah\nUBU-4250 Ford Ranger 2020 194405 2025-09-07 Riyadh\nRRX-3632 Ford Ranger 2022 129755 2025-09-"
   },
   {
    "path": "pdf/annual_report_2025.pdf",
@@ -2011,7 +1936,7 @@
    "needs_review": false,
    "reasons": [],
    "repairs": 0,
-   "text_sample": "الموارد البشرية والمشاريع\nيلخص الجدول التالي أبرز المؤشرات:\n2025 2024 المؤشر\n1,140 1,050 عدد الموظفين\n37 31 المشاريع المنجزة"
+   "text_sample": "الموارد البشرية والمشاريع\nيلخص الجدول التالي أبرز المؤشرات:\nالمؤشر 2024 2025\nعدد الموظفين 1,050 1,140\nالمشاريع المنجزة 31 37"
   },
   {
    "path": "pdf/annual_report_2025.pdf",
@@ -2027,21 +1952,6 @@
    "reasons": [],
    "repairs": 0,
    "text_sample": "كلمة الرئيس التنفيذي سنواصل في المرحلة القادمة التركيز على توطين الوظائف والتحول الرقمي في جميع أعمال الشركة. م. خالد سعيد العمري"
-  },
-  {
-   "path": "ops/fleet_maintenance.tsv",
-   "ordinal": 1,
-   "type": "sheet",
-   "page": null,
-   "slide": null,
-   "sheet": "input",
-   "heading": "input",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "Plate Model Year Odometer (km) Last service Site\nKLX-3291 Isuzu D-Max 2018 97481 2025-11-04 Dammam\nDZD-4925 Toyota Land Cruiser 2019 152263 2025-09-21 Jeddah\nNUZ-9043 Isuzu D-Max 2019 37258 2025-01-18 Jeddah\nUBU-4250 Ford Ranger 2020 194405 2025-09-07 Riyadh\nRRX-3632 Ford Ranger 2022 129755 2025-09-"
   },
   {
    "path": "pdf/finance_flash_report_q1_2026.pdf",
@@ -2089,6 +1999,21 @@
    "text_sample": "Remediation\nAll high-risk findings must be remediated by 30 June 2026, and progress is reported monthly."
   },
   {
+   "path": "pdf/legacy_encoded_circular_2019.pdf",
+   "ordinal": 1,
+   "type": "page",
+   "page": 1,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "تعميم بشأن ساعات العمل الصيفية تبدأ ساعات العمل الصيفية في السابعة صباحا وتنتهي في الثانية ظهرا ويطبق هذا التعميم على جميع الإدارات"
+  },
+  {
    "path": "pdf/research_brief_two_column.pdf",
    "ordinal": 1,
    "type": "page",
@@ -2097,10 +2022,10 @@
    "sheet": null,
    "heading": "موجز بحثي: كفاءة الطاقة في محطات التحلية",
    "path_used": "direct",
-   "quality": 0.963,
+   "quality": 1.0,
    "needs_review": false,
    "reasons": [],
-   "repairs": 1,
+   "repairs": 4,
    "text_sample": "وتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل. كما تواصل الشركة الاستثمار في تأهيل الكوادر الوطنية وتوفير بيئة عمل آمنة ومحفزة للإبداع والابتكار في جميع مواقعها. وأظهرت نتائج التجربة أن المحطة التجريبية في الجبيل خفضت است"
   },
   {
@@ -2112,11 +2037,11 @@
    "sheet": null,
    "heading": "موجز بحثي: كفاءة الطاقة في محطات التحلية",
    "path_used": "direct",
-   "quality": 0.9423,
+   "quality": 1.0,
    "needs_review": false,
    "reasons": [],
-   "repairs": 0,
-   "text_sample": "التكلفة والتوصيات بلغت تكلفة المشروع التجريبي 4.2 مليون ريال شاملة المعدات والتركيب. وتلتزم الشركة بتطبيق أعلى معايير الجودة والسلامة في جميع مراحل تنفيذ المشاريع، ا ءدب ً من التصميم وحتى التسليم النهائي للعميل. وتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل "
+   "repairs": 1,
+   "text_sample": "التكلفة والتوصيات بلغت تكلفة المشروع التجريبي 4.2 مليون ريال شاملة المعدات والتركيب. وتلتزم الشركة بتطبيق أعلى معايير الجودة والسلامة في جميع مراحل تنفيذ المشاريع، بدءاً من التصميم وحتى التسليم النهائي للعميل. وتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخ"
   },
   {
    "path": "pdf/restricted/restructuring_plan_2027.pdf",
@@ -2127,13 +2052,11 @@
    "sheet": null,
    "heading": null,
    "path_used": "direct",
-   "quality": 0.8696,
+   "quality": 1.0,
    "needs_review": false,
-   "reasons": [
-    "reversed Arabic words"
-   ],
-   "repairs": 0,
-   "text_sample": "خطة إعادة الهيكلة 2027 - سري للغاية دمج إدارتي العمليات والصحة والسلامة والبيئة في قطاع واحد باسم قطاع العمليات والسلامة ا رابتعا ً من عام .2027"
+   "reasons": [],
+   "repairs": 2,
+   "text_sample": "خطة إعادة الهيكلة 2027 - سري للغاية دمج إدارتي العمليات والصحة والسلامة والبيئة في قطاع واحد باسم قطاع العمليات والسلامة اعتباراً من عام 2027."
   },
   {
    "path": "pdf/restricted/restructuring_plan_2027.pdf",
@@ -2181,49 +2104,19 @@
    "text_sample": "مؤشرات السلامة عدد الإصابات المضيعة للوقت: 3 إصابات. إجمالي ساعات العمل: 2.4 مليون ساعة عمل. كما تواصل الشركة الاستثمار في تأهيل الكوادر الوطنية وتوفير بيئة عمل آمنة ومحفزة للإبداع والابتكار في جميع مواقعها."
   },
   {
-   "path": "presentations/projects_status_q1_2026.pptx",
+   "path": "pdf/supply_contract_C-2026-118.pdf",
    "ordinal": 1,
-   "type": "slide",
-   "page": null,
-   "slide": 1,
+   "type": "page",
+   "page": 1,
+   "slide": null,
    "sheet": null,
-   "heading": "تقرير حالة المشاريع - الربع الأول 2026",
+   "heading": "عقد رقم -2026-118C",
    "path_used": "direct",
    "quality": 1.0,
    "needs_review": false,
    "reasons": [],
-   "repairs": 0,
-   "text_sample": "تقرير حالة المشاريع - الربع الأول 2026\nمكتب إدارة المشاريع (PMO)"
-  },
-  {
-   "path": "presentations/projects_status_q1_2026.pptx",
-   "ordinal": 2,
-   "type": "slide",
-   "page": null,
-   "slide": 2,
-   "sheet": null,
-   "heading": "ملخص حالة المشاريع",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "ملخص حالة المشاريع\nرمز المشروع اسم المشروع نسبة الإنجاز الحالة\nP-101 تحديث محطة التحلية (Desalination upgrade) 65% حسب الخطة\nP-102 تحديث نظام SCADA 40% حسب الخطة\nP-103 مسح شبكة الطرق 90% متقدم\nP-104 استبدال المضخات الرئيسية 30% متأخر"
-  },
-  {
-   "path": "presentations/projects_status_q1_2026.pptx",
-   "ordinal": 3,
-   "type": "slide",
-   "page": null,
-   "slide": 3,
-   "sheet": null,
-   "heading": "المخاطر والتحديات",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "المخاطر والتحديات\nالمشروع P-104 متأخر بسبب تأخر توريد المعدات من المورد.\nخطة معالجة: تفعيل مورد بديل خلال شهر أبريل."
+   "repairs": 6,
+   "text_sample": "عقد رقم C-2026-118\nأبرم هذا العقد بين شركة رمال الشرق للحلول الهندسية الطرف الأول وشركة المدى للمقاولات الطرف الثاني لتوريد وتركيب مضخات محطة الضخ الرئيسية.\nقيمة العقد الإجمالية 3,750,000 ريال شاملة ضريبة القيمة المضافة.\n[نص من صورة] البند القيمة مدة العقد 24 شهراً بداية التنفيذ من تاريخ التوقيع\n[وص"
   },
   {
    "path": "presentations/it_roadmap_2026.pptx",
@@ -2284,6 +2177,51 @@
    "reasons": [],
    "repairs": 0,
    "text_sample": "Infrastructure\nNetwork refresh in all sites\nWi-Fi 7 pilot\nSpeaker notes: email will be migrated to the on-prem Exchange cluster in Q4."
+  },
+  {
+   "path": "presentations/projects_status_q1_2026.pptx",
+   "ordinal": 1,
+   "type": "slide",
+   "page": null,
+   "slide": 1,
+   "sheet": null,
+   "heading": "تقرير حالة المشاريع - الربع الأول 2026",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "تقرير حالة المشاريع - الربع الأول 2026\nمكتب إدارة المشاريع (PMO)"
+  },
+  {
+   "path": "presentations/projects_status_q1_2026.pptx",
+   "ordinal": 2,
+   "type": "slide",
+   "page": null,
+   "slide": 2,
+   "sheet": null,
+   "heading": "ملخص حالة المشاريع",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "ملخص حالة المشاريع\nرمز المشروع اسم المشروع نسبة الإنجاز الحالة\nP-101 تحديث محطة التحلية (Desalination upgrade) 65% حسب الخطة\nP-102 تحديث نظام SCADA 40% حسب الخطة\nP-103 مسح شبكة الطرق 90% متقدم\nP-104 استبدال المضخات الرئيسية 30% متأخر"
+  },
+  {
+   "path": "presentations/projects_status_q1_2026.pptx",
+   "ordinal": 3,
+   "type": "slide",
+   "page": null,
+   "slide": 3,
+   "sheet": null,
+   "heading": "المخاطر والتحديات",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "المخاطر والتحديات\nالمشروع P-104 متأخر بسبب تأخر توريد المعدات من المورد.\nخطة معالجة: تفعيل مورد بديل خلال شهر أبريل."
   },
   {
    "path": "presentations/strategy_2026.pptx",
@@ -2391,21 +2329,6 @@
    "text_sample": "ESES 2026\nقيمنا: النزاهة، التميز، السلامة أولاً"
   },
   {
-   "path": "pdf/supply_contract_C-2026-118.pdf",
-   "ordinal": 1,
-   "type": "page",
-   "page": 1,
-   "slide": null,
-   "sheet": null,
-   "heading": "عقد رقم -2026-118C",
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 2,
-   "text_sample": "عقد رقم C-2026-118\n) ( ) أبرم هذا العقد بين شركة رمال الشرق للحلول الهندسية الطرف الأول وشركة المدى للمقاولات الطرف ( الثاني لتوريد وتركيب مضخات محطة الضخ الرئيسية.\nقيمة العقد الإجمالية 3,750,000 ريال شاملة ضريبة القيمة المضافة.\n[نص من صورة] البند القيمة مدة العقد 24 شهراً بداية التنفيذ من تاريخ الت"
-  },
-  {
    "path": "procurement/procurement_procedure.docx",
    "ordinal": 1,
    "type": "section",
@@ -2481,36 +2404,6 @@
    "text_sample": "4. سداد مستحقات الموردين\nتسدد مستحقات الموردين خلال 45 يوماً من تاريخ استلام الفاتورة المعتمدة."
   },
   {
-   "path": "text/backup_service.log",
-   "ordinal": 1,
-   "type": "text",
-   "page": null,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "2026-02-01 01:00:27 INFO  scheduler heartbeat ok\n2026-02-01 02:15:52 INFO  backup-job nightly backup completed in 40 min\n2026-02-01 06:30:55 INFO  scheduler heartbeat ok\n2026-02-02 01:00:19 INFO  scheduler heartbeat ok\n2026-02-02 02:15:38 INFO  backup-job nightly backup completed in 39 min\n2026-02-0"
-  },
-  {
-   "path": "text/departments.json",
-   "ordinal": 1,
-   "type": "text",
-   "page": null,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "organisation: ESES\ndepartments\ncode name_ar name_en head floor extension\nHR الموارد البشرية Human Resources نورة عبدالله القحطاني 2 2210\nFIN المالية Finance فهد ناصر الدوسري 3 2310\nIT تقنية المعلومات Information Technology ريم أحمد الشهري 4 2410\nPRC المشتريات Procurement عبدالرحمن صالح الغامدي 3 235"
-  },
-  {
    "path": "projects/projects_register.xlsx",
    "ordinal": 1,
    "type": "sheet",
@@ -2541,6 +2434,36 @@
    "text_sample": "ESES Projects Register 2026\nExported from the PMO system. Budgets in SAR.\nProject Code Project Name Manager Department Start Date End Date Budget (SAR) Status\nP-2026-01 Road network survey أمل الجهني PMO 2026-03-28 2027-07-12 1175000 Planned\nP-2026-02 Cooling tower refurbishment جواهر العنزي IT 2026"
   },
   {
+   "path": "text/backup_service.log",
+   "ordinal": 1,
+   "type": "text",
+   "page": null,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "2026-02-01 01:00:27 INFO  scheduler heartbeat ok\n2026-02-01 02:15:52 INFO  backup-job nightly backup completed in 40 min\n2026-02-01 06:30:55 INFO  scheduler heartbeat ok\n2026-02-02 01:00:19 INFO  scheduler heartbeat ok\n2026-02-02 02:15:38 INFO  backup-job nightly backup completed in 39 min\n2026-02-0"
+  },
+  {
+   "path": "text/departments.json",
+   "ordinal": 1,
+   "type": "text",
+   "page": null,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "organisation: ESES\ndepartments\ncode name_ar name_en head floor extension\nHR الموارد البشرية Human Resources نورة عبدالله القحطاني 2 2210\nFIN المالية Finance فهد ناصر الدوسري 3 2310\nIT تقنية المعلومات Information Technology ريم أحمد الشهري 4 2410\nPRC المشتريات Procurement عبدالرحمن صالح الغامدي 3 235"
+  },
+  {
    "path": "text/evacuation_notes_utf16.txt",
    "ordinal": 1,
    "type": "text",
@@ -2554,51 +2477,6 @@
    "reasons": [],
    "repairs": 0,
    "text_sample": "ملاحظات خطة الإخلاء\nنقطة التجمع في حالات الطوارئ هي موقف السيارات الشمالي.\nيتولى منسقو الطوابق التأكد من خلو المكاتب."
-  },
-  {
-   "path": "text/mail_system_config.xml",
-   "ordinal": 1,
-   "type": "text",
-   "page": null,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "systemConfig@exported: 2026-01-05\nsystemConfig.mail.server@role: primary\nsystemConfig.mail.server@host: mail01.eses.internal\nsystemConfig.mail.policy.retentionDays: 365\nsystemConfig.mail.policy.maxAttachmentMB: 25\nsystemConfig.directory.syncIntervalMinutes: 30"
-  },
-  {
-   "path": "text/it_helpdesk_faq.txt",
-   "ordinal": 1,
-   "type": "text",
-   "page": null,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "الأسئلة الشائعة - الدعم الفني\nس: ما رقم تحويلة الدعم الفني؟\nج: رقم تحويلة الدعم الفني لإدارة تقنية المعلومات هو 2020، وتعمل على مدار ساعات الدوام.\nس: ما ساعات الدوام الرسمي؟\nج: ساعات الدوام من الأحد إلى الخميس، من الساعة 7:30 صباحاً حتى الساعة 3:30 مساءً.\nس: كيف أعيد تعيين كلمة المرور؟\nج: من خلال بو"
-  },
-  {
-   "path": "text/no_smoking_notice_iso8859-6.txt",
-   "ordinal": 1,
-   "type": "text",
-   "page": null,
-   "slide": null,
-   "sheet": null,
-   "heading": null,
-   "path_used": "direct",
-   "quality": 1.0,
-   "needs_review": false,
-   "reasons": [],
-   "repairs": 0,
-   "text_sample": "تنبيه\nيمنع التدخين داخل جميع مباني الشركة.\nوتفرض غرامة قدرها 500 ريال على كل مخالف."
   },
   {
    "path": "text/intranet_news.html",
@@ -2644,6 +2522,51 @@
    "reasons": [],
    "repairs": 0,
    "text_sample": "فعاليات قادمة\nيقام اليوم المفتوح للموظفين في شهر أبريل، وسيعلن عن التفاصيل لاحقاً."
+  },
+  {
+   "path": "text/it_helpdesk_faq.txt",
+   "ordinal": 1,
+   "type": "text",
+   "page": null,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "الأسئلة الشائعة - الدعم الفني\nس: ما رقم تحويلة الدعم الفني؟\nج: رقم تحويلة الدعم الفني لإدارة تقنية المعلومات هو 2020، وتعمل على مدار ساعات الدوام.\nس: ما ساعات الدوام الرسمي؟\nج: ساعات الدوام من الأحد إلى الخميس، من الساعة 7:30 صباحاً حتى الساعة 3:30 مساءً.\nس: كيف أعيد تعيين كلمة المرور؟\nج: من خلال بو"
+  },
+  {
+   "path": "text/mail_system_config.xml",
+   "ordinal": 1,
+   "type": "text",
+   "page": null,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "systemConfig@exported: 2026-01-05\nsystemConfig.mail.server@role: primary\nsystemConfig.mail.server@host: mail01.eses.internal\nsystemConfig.mail.policy.retentionDays: 365\nsystemConfig.mail.policy.maxAttachmentMB: 25\nsystemConfig.directory.syncIntervalMinutes: 30"
+  },
+  {
+   "path": "text/no_smoking_notice_iso8859-6.txt",
+   "ordinal": 1,
+   "type": "text",
+   "page": null,
+   "slide": null,
+   "sheet": null,
+   "heading": null,
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "تنبيه\nيمنع التدخين داخل جميع مباني الشركة.\nوتفرض غرامة قدرها 500 ريال على كل مخالف."
   },
   {
    "path": "text/onboarding_guide.md",
@@ -2809,12 +2732,87 @@
    "reasons": [],
    "repairs": 0,
    "text_sample": "أحكام عامة\nتختص إدارة الموارد البشرية بتفسير هذه السياسة، ويُرجع إليها في كل ما لم يرد فيه نص، وتُراجع السياسة مرة كل سنتين على الأقل."
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "ordinal": 1,
+   "type": "section",
+   "page": 1,
+   "slide": null,
+   "sheet": null,
+   "heading": "سياسة الإجازات",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "سياسة الإجازات\nالإصدار رقم 1\nتصدر هذه السياسة عن إدارة الموارد البشرية في شركة رمال الشرق للحلول الهندسية، وتسري اعتباراً من 1 مارس 2024.\nتهدف السياسة إلى تنظيم حصول الموظفين على الإجازات بما يحقق التوازن بين متطلبات العمل واحتياجات الموظف، وتطبق على جميع الموظفين السعوديين وغير السعوديين المتعاقدين"
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "ordinal": 2,
+   "type": "section",
+   "page": 1,
+   "slide": null,
+   "sheet": null,
+   "heading": "سياسة الإجازات > الإجازة السنوية",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "الإجازة السنوية\nيستحق الموظف إجازة سنوية مدتها 21 يوماً براتب كامل عن كل سنة خدمة.\nيجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل من تاريخ بدايتها.\nيجوز ترحيل ما لا يزيد على 10 يوماً من رصيد الإجازة السنوية إلى السنة التالية، ويسقط ما زاد على ذلك ما لم يوافق الرئيس التنفيذي كتابياً على خلافه.\n"
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "ordinal": 3,
+   "type": "section",
+   "page": 1,
+   "slide": null,
+   "sheet": null,
+   "heading": "سياسة الإجازات > الإجازة المرضية",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "الإجازة المرضية\nيستحق الموظف إجازة مرضية بأجر كامل عن الثلاثين يوماً الأولى، ثم بنسبة 75% من الأجر عن الستين يوماً التالية، وذلك خلال السنة الواحدة وبناءً على تقرير طبي معتمد."
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "ordinal": 4,
+   "type": "section",
+   "page": 1,
+   "slide": null,
+   "sheet": null,
+   "heading": "سياسة الإجازات > جدول أنواع الإجازات",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "جدول أنواع الإجازات\nنوع الإجازة المدة الأجر\nإجازة سنوية 21 يوماً كامل\nإجازة مرضية حتى 90 يوماً كامل ثم 75%\nإجازة أمومة 10 أسابيع كامل\nإجازة زواج 5 أيام كامل\nإجازة وفاة قريب 3 أيام كامل"
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "ordinal": 5,
+   "type": "section",
+   "page": 2,
+   "slide": null,
+   "sheet": null,
+   "heading": "سياسة الإجازات > أحكام عامة",
+   "path_used": "direct",
+   "quality": 1.0,
+   "needs_review": false,
+   "reasons": [],
+   "repairs": 0,
+   "text_sample": "أحكام عامة\nتختص إدارة الموارد البشرية بتفسير هذه السياسة، ويُرجع إليها في كل ما لم يرد فيه نص، وتُراجع السياسة مرة كل سنتين على الأقل."
   }
  ],
  "attempts": [
   {
-   "path": "admin/memo_it_relocation_bilingual.docx",
-   "ref": "admin/memo_it_relocation_bilingual.docx",
+   "path": "admin/jeddah_branch_announcement.docx",
+   "ref": "admin/jeddah_branch_announcement.docx",
    "attempt": "direct",
    "engine": "ooxml-docx",
    "chosen": true,
@@ -2828,7 +2826,7 @@
    "wer_norm": 0.0,
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
-   "ref_chars": 376
+   "ref_chars": 128
   },
   {
    "path": "admin/meeting_minutes_2026_03.docx",
@@ -2849,8 +2847,8 @@
    "ref_chars": 734
   },
   {
-   "path": "admin/jeddah_branch_announcement.docx",
-   "ref": "admin/jeddah_branch_announcement.docx",
+   "path": "admin/memo_it_relocation_bilingual.docx",
+   "ref": "admin/memo_it_relocation_bilingual.docx",
    "attempt": "direct",
    "engine": "ooxml-docx",
    "chosen": true,
@@ -2864,25 +2862,7 @@
    "wer_norm": 0.0,
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
-   "ref_chars": 128
-  },
-  {
-   "path": "legacy/ramadan_hours_announcement.rtf",
-   "ref": "legacy/ramadan_hours_announcement.rtf",
-   "attempt": "direct",
-   "engine": "ooxml-docx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 131
+   "ref_chars": 376
   },
   {
    "path": "finance/business_travel_policy.docx",
@@ -2955,6 +2935,276 @@
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 97
+  },
+  {
+   "path": "hr/hr_newsletter_q4_2025.docx",
+   "ref": "hr/hr_newsletter_q4_2025.docx",
+   "attempt": "direct",
+   "engine": "ooxml-docx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 245
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026",
+   "attempt": "direct",
+   "engine": "ooxml-docx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 143
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الساعات التدريبية",
+   "attempt": "direct",
+   "engine": "ooxml-docx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "mixed",
+   "cer_valid": true,
+   "cer": 0.3498,
+   "wer": 0.3871,
+   "cer_norm": 0.3468,
+   "wer_norm": 0.3871,
+   "word_recall_norm": 0.6129,
+   "word_precision_norm": 1.0,
+   "ref_chars": 223
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الساعات التدريبية",
+   "attempt": "ocr",
+   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
+   "chosen": false,
+   "ms": 86573,
+   "scope": "region",
+   "truth_kind": "mixed",
+   "cer_valid": false,
+   "cer": 0.6547,
+   "wer": 0.6129,
+   "cer_norm": 0.6577,
+   "wer_norm": 0.6129,
+   "word_recall_norm": 0.3871,
+   "word_precision_norm": 1.0,
+   "ref_chars": 223
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الساعات التدريبية",
+   "attempt": "vision",
+   "engine": "vlm:Qwen3-VL-4B-Instruct",
+   "chosen": false,
+   "ms": 439047,
+   "scope": "region",
+   "truth_kind": "mixed",
+   "cer_valid": false,
+   "cer": 0.5964,
+   "wer": 0.6774,
+   "cer_norm": 0.5901,
+   "wer_norm": 0.6774,
+   "word_recall_norm": 0.3871,
+   "word_precision_norm": 0.5714,
+   "ref_chars": 223
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الميزانية",
+   "attempt": "direct",
+   "engine": "ooxml-docx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 68
+  },
+  {
+   "path": "images/email_maintenance_notice.png",
+   "ref": "images/email_maintenance_notice.png",
+   "attempt": "ocr",
+   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
+   "chosen": false,
+   "ms": 37276,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 140
+  },
+  {
+   "path": "images/email_maintenance_notice.png",
+   "ref": "images/email_maintenance_notice.png",
+   "attempt": "vision",
+   "engine": "vlm:Qwen3-VL-4B-Instruct",
+   "chosen": false,
+   "ms": 23217,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": false,
+   "cer": 0.7786,
+   "wer": 1.0,
+   "cer_norm": 0.7554,
+   "wer_norm": 1.0,
+   "word_recall_norm": 0.0435,
+   "word_precision_norm": 0.0588,
+   "ref_chars": 140
+  },
+  {
+   "path": "images/incidents_by_quarter_2025.png",
+   "ref": "images/incidents_by_quarter_2025.png",
+   "attempt": "ocr",
+   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
+   "chosen": false,
+   "ms": 30657,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": true,
+   "cer": 0.2637,
+   "wer": 0.5556,
+   "cer_norm": 0.2527,
+   "wer_norm": 0.5556,
+   "word_recall_norm": 0.9444,
+   "word_precision_norm": 0.9444,
+   "ref_chars": 91
+  },
+  {
+   "path": "images/incidents_by_quarter_2025.png",
+   "ref": "images/incidents_by_quarter_2025.png",
+   "attempt": "vision",
+   "engine": "vlm:Qwen3-VL-4B-Instruct",
+   "chosen": false,
+   "ms": 65098,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": false,
+   "cer": 1.0989,
+   "wer": 1.4444,
+   "cer_norm": 1.0989,
+   "wer_norm": 1.4444,
+   "word_recall_norm": 0.4444,
+   "word_precision_norm": 0.2581,
+   "ref_chars": 91
+  },
+  {
+   "path": "images/org_chart.png",
+   "ref": "images/org_chart.png",
+   "attempt": "ocr",
+   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
+   "chosen": false,
+   "ms": 29518,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 162
+  },
+  {
+   "path": "images/org_chart.png",
+   "ref": "images/org_chart.png",
+   "attempt": "vision",
+   "engine": "vlm:Qwen3-VL-4B-Instruct",
+   "chosen": false,
+   "ms": 95281,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": false,
+   "cer": 3.0556,
+   "wer": 4.1739,
+   "cer_norm": 3.0494,
+   "wer_norm": 4.1739,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 0.2072,
+   "ref_chars": 162
+  },
+  {
+   "path": "images/receipt_88123.jpg",
+   "ref": "images/receipt_88123.jpg",
+   "attempt": "ocr",
+   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
+   "chosen": false,
+   "ms": 44495,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": true,
+   "cer": 0.0886,
+   "wer": 0.0909,
+   "cer_norm": 0.0886,
+   "wer_norm": 0.0909,
+   "word_recall_norm": 0.9091,
+   "word_precision_norm": 0.9375,
+   "ref_chars": 237
+  },
+  {
+   "path": "images/whiteboard_sprint14.tiff",
+   "ref": "images/whiteboard_sprint14.tiff",
+   "attempt": "ocr",
+   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
+   "chosen": false,
+   "ms": 31206,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": true,
+   "cer": 0.0638,
+   "wer": 0.2,
+   "cer_norm": 0.0638,
+   "wer_norm": 0.2,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 0.8333,
+   "ref_chars": 94
+  },
+  {
+   "path": "images/whiteboard_sprint14.tiff",
+   "ref": "images/whiteboard_sprint14.tiff",
+   "attempt": "vision",
+   "engine": "vlm:Qwen3-VL-4B-Instruct",
+   "chosen": false,
+   "ms": 64943,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": false,
+   "cer": 0.883,
+   "wer": 1.0,
+   "cer_norm": 0.883,
+   "wer_norm": 1.0,
+   "word_recall_norm": 0.0,
+   "word_precision_norm": 0.0,
+   "ref_chars": 94
   },
   {
    "path": "it/information_security_policy.docx",
@@ -3137,6 +3387,24 @@
    "ref_chars": 74
   },
   {
+   "path": "legacy/ramadan_hours_announcement.rtf",
+   "ref": "legacy/ramadan_hours_announcement.rtf",
+   "attempt": "direct",
+   "engine": "ooxml-docx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 131
+  },
+  {
    "path": "legacy/vehicle_policy.odt",
    "ref": "legacy/vehicle_policy.odt § سياسة استخدام سيارات الشركة",
    "attempt": "direct",
@@ -3173,366 +3441,6 @@
    "ref_chars": 102
   },
   {
-   "path": "hr/hr_newsletter_q4_2025.docx",
-   "ref": "hr/hr_newsletter_q4_2025.docx",
-   "attempt": "direct",
-   "engine": "ooxml-docx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 245
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026",
-   "attempt": "direct",
-   "engine": "ooxml-docx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 143
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الساعات التدريبية",
-   "attempt": "direct",
-   "engine": "ooxml-docx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "mixed",
-   "cer_valid": true,
-   "cer": 0.3498,
-   "wer": 0.3871,
-   "cer_norm": 0.3468,
-   "wer_norm": 0.3871,
-   "word_recall_norm": 0.6129,
-   "word_precision_norm": 1.0,
-   "ref_chars": 223
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الساعات التدريبية",
-   "attempt": "ocr",
-   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
-   "chosen": false,
-   "ms": 8513,
-   "scope": "unit",
-   "truth_kind": "mixed",
-   "cer_valid": true,
-   "cer": 0.6547,
-   "wer": 0.6129,
-   "cer_norm": 0.6577,
-   "wer_norm": 0.6129,
-   "word_recall_norm": 0.3871,
-   "word_precision_norm": 1.0,
-   "ref_chars": 223
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الساعات التدريبية",
-   "attempt": "vision",
-   "engine": "vlm:Qwen3-VL-4B-Instruct",
-   "chosen": false,
-   "ms": 72586,
-   "scope": "unit",
-   "truth_kind": "mixed",
-   "cer_valid": false,
-   "cer": 0.5964,
-   "wer": 0.6774,
-   "cer_norm": 0.5901,
-   "wer_norm": 0.6774,
-   "word_recall_norm": 0.3871,
-   "word_precision_norm": 0.5714,
-   "ref_chars": 223
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الميزانية",
-   "attempt": "direct",
-   "engine": "ooxml-docx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 68
-  },
-  {
-   "path": "images/email_maintenance_notice.png",
-   "ref": "images/email_maintenance_notice.png",
-   "attempt": "ocr",
-   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
-   "chosen": false,
-   "ms": 29258,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 140
-  },
-  {
-   "path": "images/email_maintenance_notice.png",
-   "ref": "images/email_maintenance_notice.png",
-   "attempt": "vision",
-   "engine": "vlm:Qwen3-VL-4B-Instruct",
-   "chosen": false,
-   "ms": 41950,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": false,
-   "cer": 0.7786,
-   "wer": 1.0,
-   "cer_norm": 0.7554,
-   "wer_norm": 1.0,
-   "word_recall_norm": 0.0435,
-   "word_precision_norm": 0.0588,
-   "ref_chars": 140
-  },
-  {
-   "path": "images/org_chart.png",
-   "ref": "images/org_chart.png",
-   "attempt": "ocr",
-   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
-   "chosen": false,
-   "ms": 29535,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 162
-  },
-  {
-   "path": "images/org_chart.png",
-   "ref": "images/org_chart.png",
-   "attempt": "vision",
-   "engine": "vlm:Qwen3-VL-4B-Instruct",
-   "chosen": false,
-   "ms": 64446,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": false,
-   "cer": 3.0556,
-   "wer": 4.1739,
-   "cer_norm": 3.0494,
-   "wer_norm": 4.1739,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 0.2072,
-   "ref_chars": 162
-  },
-  {
-   "path": "images/receipt_88123.jpg",
-   "ref": "images/receipt_88123.jpg",
-   "attempt": "ocr",
-   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
-   "chosen": false,
-   "ms": 41708,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": true,
-   "cer": 0.0886,
-   "wer": 0.0909,
-   "cer_norm": 0.0886,
-   "wer_norm": 0.0909,
-   "word_recall_norm": 0.9091,
-   "word_precision_norm": 0.9375,
-   "ref_chars": 237
-  },
-  {
-   "path": "images/incidents_by_quarter_2025.png",
-   "ref": "images/incidents_by_quarter_2025.png",
-   "attempt": "ocr",
-   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
-   "chosen": false,
-   "ms": 30474,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": true,
-   "cer": 0.2637,
-   "wer": 0.5556,
-   "cer_norm": 0.2527,
-   "wer_norm": 0.5556,
-   "word_recall_norm": 0.9444,
-   "word_precision_norm": 0.9444,
-   "ref_chars": 91
-  },
-  {
-   "path": "images/incidents_by_quarter_2025.png",
-   "ref": "images/incidents_by_quarter_2025.png",
-   "attempt": "vision",
-   "engine": "vlm:Qwen3-VL-4B-Instruct",
-   "chosen": false,
-   "ms": 54152,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": false,
-   "cer": 1.0989,
-   "wer": 1.4444,
-   "cer_norm": 1.0989,
-   "wer_norm": 1.4444,
-   "word_recall_norm": 0.4444,
-   "word_precision_norm": 0.2581,
-   "ref_chars": 91
-  },
-  {
-   "path": "images/whiteboard_sprint14.tiff",
-   "ref": "images/whiteboard_sprint14.tiff",
-   "attempt": "ocr",
-   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
-   "chosen": false,
-   "ms": 30715,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": true,
-   "cer": 0.0638,
-   "wer": 0.2,
-   "cer_norm": 0.0638,
-   "wer_norm": 0.2,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 0.8333,
-   "ref_chars": 94
-  },
-  {
-   "path": "images/whiteboard_sprint14.tiff",
-   "ref": "images/whiteboard_sprint14.tiff",
-   "attempt": "vision",
-   "engine": "vlm:Qwen3-VL-4B-Instruct",
-   "chosen": false,
-   "ms": 54861,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": false,
-   "cer": 0.883,
-   "wer": 1.0,
-   "cer_norm": 0.883,
-   "wer_norm": 1.0,
-   "word_recall_norm": 0.0,
-   "word_precision_norm": 0.0,
-   "ref_chars": 94
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات",
-   "attempt": "direct",
-   "engine": "ooxml-docx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 311
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > الإجازة السنوية",
-   "attempt": "direct",
-   "engine": "ooxml-docx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 427
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > الإجازة المرضية",
-   "attempt": "direct",
-   "engine": "ooxml-docx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 175
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > جدول أنواع الإجازات",
-   "attempt": "direct",
-   "engine": "ooxml-docx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 184
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > أحكام عامة",
-   "attempt": "direct",
-   "engine": "ooxml-docx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 134
-  },
-  {
    "path": "misc/offsite_planning.yaml",
    "ref": "misc/offsite_planning.yaml",
    "attempt": "direct",
@@ -3549,24 +3457,6 @@
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 159
-  },
-  {
-   "path": "pdf/legacy_encoded_circular_2019.pdf",
-   "ref": "pdf/legacy_encoded_circular_2019.pdf p.1",
-   "attempt": "direct",
-   "engine": "docling+pypdfium2",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.015,
-   "wer": 0.0909,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 133
   },
   {
    "path": "pdf/annual_report_2025.pdf",
@@ -3632,10 +3522,10 @@
    "scope": "unit",
    "truth_kind": "text",
    "cer_valid": true,
-   "cer": 0.2661,
-   "wer": 0.4211,
-   "cer_norm": 0.2661,
-   "wer_norm": 0.4211,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 124
@@ -3713,6 +3603,24 @@
    "ref_chars": 104
   },
   {
+   "path": "pdf/legacy_encoded_circular_2019.pdf",
+   "ref": "pdf/legacy_encoded_circular_2019.pdf p.1",
+   "attempt": "direct",
+   "engine": "docling+pypdfium2",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.015,
+   "wer": 0.0909,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 133
+  },
+  {
    "path": "pdf/research_brief_two_column.pdf",
    "ref": "pdf/research_brief_two_column.pdf p.1",
    "attempt": "direct",
@@ -3741,11 +3649,11 @@
    "truth_kind": "text",
    "cer_valid": true,
    "cer": 0.405,
-   "wer": 0.5714,
-   "cer_norm": 0.3979,
+   "wer": 0.563,
+   "cer_norm": 0.3966,
    "wer_norm": 0.563,
-   "word_recall_norm": 0.9874,
-   "word_precision_norm": 0.9751,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
    "ref_chars": 1516
   },
   {
@@ -3767,6 +3675,24 @@
    "ref_chars": 335
   },
   {
+   "path": "pdf/research_brief_two_column.pdf",
+   "ref": "pdf/research_brief_two_column.pdf p.2",
+   "attempt": "direct",
+   "engine": "direct+repair",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 335
+  },
+  {
    "path": "pdf/restricted/restructuring_plan_2027.pdf",
    "ref": "pdf/restricted/restructuring_plan_2027.pdf p.1",
    "attempt": "direct",
@@ -3782,6 +3708,24 @@
    "wer_norm": 0.125,
    "word_recall_norm": 0.9167,
    "word_precision_norm": 0.88,
+   "ref_chars": 142
+  },
+  {
+   "path": "pdf/restricted/restructuring_plan_2027.pdf",
+   "ref": "pdf/restricted/restructuring_plan_2027.pdf p.1",
+   "attempt": "direct",
+   "engine": "direct+repair",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
    "ref_chars": 142
   },
   {
@@ -3808,7 +3752,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": true,
-   "ms": 39827,
+   "ms": 47204,
    "scope": "unit",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -3826,7 +3770,7 @@
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": true,
-   "ms": 37782,
+   "ms": 45647,
    "scope": "unit",
    "truth_kind": "pixels",
    "cer_valid": true,
@@ -3837,6 +3781,168 @@
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 207
+  },
+  {
+   "path": "pdf/supply_contract_C-2026-118.pdf",
+   "ref": "pdf/supply_contract_C-2026-118.pdf p.1",
+   "attempt": "direct",
+   "engine": "docling+pypdfium2",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "mixed",
+   "cer_valid": true,
+   "cer": 0.227,
+   "wer": 0.375,
+   "cer_norm": 0.2248,
+   "wer_norm": 0.375,
+   "word_recall_norm": 0.6964,
+   "word_precision_norm": 0.7959,
+   "ref_chars": 348
+  },
+  {
+   "path": "pdf/supply_contract_C-2026-118.pdf",
+   "ref": "pdf/supply_contract_C-2026-118.pdf p.1",
+   "attempt": "direct",
+   "engine": "direct+repair",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "mixed",
+   "cer_valid": true,
+   "cer": 0.1925,
+   "wer": 0.2679,
+   "cer_norm": 0.1902,
+   "wer_norm": 0.2679,
+   "word_recall_norm": 0.7321,
+   "word_precision_norm": 0.9111,
+   "ref_chars": 348
+  },
+  {
+   "path": "pdf/supply_contract_C-2026-118.pdf",
+   "ref": "pdf/supply_contract_C-2026-118.pdf p.1",
+   "attempt": "ocr",
+   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
+   "chosen": false,
+   "ms": 5856,
+   "scope": "region",
+   "truth_kind": "mixed",
+   "cer_valid": false,
+   "cer": 0.8218,
+   "wer": 0.8036,
+   "cer_norm": 0.8242,
+   "wer_norm": 0.8036,
+   "word_recall_norm": 0.1964,
+   "word_precision_norm": 1.0,
+   "ref_chars": 348
+  },
+  {
+   "path": "pdf/supply_contract_C-2026-118.pdf",
+   "ref": "pdf/supply_contract_C-2026-118.pdf p.1",
+   "attempt": "vision",
+   "engine": "vlm:Qwen3-VL-4B-Instruct",
+   "chosen": false,
+   "ms": 63619,
+   "scope": "region",
+   "truth_kind": "mixed",
+   "cer_valid": false,
+   "cer": 0.8103,
+   "wer": 0.8929,
+   "cer_norm": 0.8098,
+   "wer_norm": 0.8929,
+   "word_recall_norm": 0.1786,
+   "word_precision_norm": 0.3448,
+   "ref_chars": 348
+  },
+  {
+   "path": "presentations/it_roadmap_2026.pptx",
+   "ref": "presentations/it_roadmap_2026.pptx slide 1",
+   "attempt": "direct",
+   "engine": "python-pptx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 49
+  },
+  {
+   "path": "presentations/it_roadmap_2026.pptx",
+   "ref": "presentations/it_roadmap_2026.pptx slide 2",
+   "attempt": "direct",
+   "engine": "python-pptx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 141
+  },
+  {
+   "path": "presentations/it_roadmap_2026.pptx",
+   "ref": "presentations/it_roadmap_2026.pptx slide 3",
+   "attempt": "ocr",
+   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
+   "chosen": false,
+   "ms": 10087,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": true,
+   "cer": 0.4375,
+   "wer": 0.5714,
+   "cer_norm": 0.4375,
+   "wer_norm": 0.5714,
+   "word_recall_norm": 0.9286,
+   "word_precision_norm": 1.0,
+   "ref_chars": 80
+  },
+  {
+   "path": "presentations/it_roadmap_2026.pptx",
+   "ref": "presentations/it_roadmap_2026.pptx slide 3",
+   "attempt": "vision",
+   "engine": "vlm:Qwen3-VL-4B-Instruct",
+   "chosen": false,
+   "ms": 59657,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": false,
+   "cer": 0.75,
+   "wer": 1.0,
+   "cer_norm": 0.75,
+   "wer_norm": 1.0,
+   "word_recall_norm": 0.8571,
+   "word_precision_norm": 0.4615,
+   "ref_chars": 80
+  },
+  {
+   "path": "presentations/it_roadmap_2026.pptx",
+   "ref": "presentations/it_roadmap_2026.pptx slide 4",
+   "attempt": "direct",
+   "engine": "python-pptx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 134
   },
   {
    "path": "presentations/projects_status_q1_2026.pptx",
@@ -3891,96 +3997,6 @@
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 116
-  },
-  {
-   "path": "presentations/it_roadmap_2026.pptx",
-   "ref": "presentations/it_roadmap_2026.pptx slide 1",
-   "attempt": "direct",
-   "engine": "python-pptx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 49
-  },
-  {
-   "path": "presentations/it_roadmap_2026.pptx",
-   "ref": "presentations/it_roadmap_2026.pptx slide 2",
-   "attempt": "direct",
-   "engine": "python-pptx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 141
-  },
-  {
-   "path": "presentations/it_roadmap_2026.pptx",
-   "ref": "presentations/it_roadmap_2026.pptx slide 3",
-   "attempt": "ocr",
-   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
-   "chosen": false,
-   "ms": 9867,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": true,
-   "cer": 0.4375,
-   "wer": 0.5714,
-   "cer_norm": 0.4375,
-   "wer_norm": 0.5714,
-   "word_recall_norm": 0.9286,
-   "word_precision_norm": 1.0,
-   "ref_chars": 80
-  },
-  {
-   "path": "presentations/it_roadmap_2026.pptx",
-   "ref": "presentations/it_roadmap_2026.pptx slide 3",
-   "attempt": "vision",
-   "engine": "vlm:Qwen3-VL-4B-Instruct",
-   "chosen": false,
-   "ms": 55914,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": false,
-   "cer": 0.75,
-   "wer": 1.0,
-   "cer_norm": 0.75,
-   "wer_norm": 1.0,
-   "word_recall_norm": 0.8571,
-   "word_precision_norm": 0.4615,
-   "ref_chars": 80
-  },
-  {
-   "path": "presentations/it_roadmap_2026.pptx",
-   "ref": "presentations/it_roadmap_2026.pptx slide 4",
-   "attempt": "direct",
-   "engine": "python-pptx",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 134
   },
   {
    "path": "presentations/strategy_2026.pptx",
@@ -4057,29 +4073,11 @@
   {
    "path": "presentations/strategy_2026.pptx",
    "ref": "presentations/strategy_2026.pptx slide 5",
-   "attempt": "vision",
-   "engine": "vlm:Qwen3-VL-4B-Instruct",
-   "chosen": false,
-   "ms": 55446,
-   "scope": "unit",
-   "truth_kind": "pixels",
-   "cer_valid": false,
-   "cer": 0.7625,
-   "wer": 1.0,
-   "cer_norm": 0.7625,
-   "wer_norm": 1.0,
-   "word_recall_norm": 0.0714,
-   "word_precision_norm": 0.0769,
-   "ref_chars": 80
-  },
-  {
-   "path": "presentations/strategy_2026.pptx",
-   "ref": "presentations/strategy_2026.pptx slide 5",
    "attempt": "ocr",
    "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
    "chosen": false,
-   "ms": 33343,
-   "scope": "unit",
+   "ms": 36721,
+   "scope": "region",
    "truth_kind": "pixels",
    "cer_valid": true,
    "cer": 0.0,
@@ -4088,6 +4086,24 @@
    "wer_norm": 0.0,
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
+   "ref_chars": 80
+  },
+  {
+   "path": "presentations/strategy_2026.pptx",
+   "ref": "presentations/strategy_2026.pptx slide 5",
+   "attempt": "vision",
+   "engine": "vlm:Qwen3-VL-4B-Instruct",
+   "chosen": false,
+   "ms": 63040,
+   "scope": "region",
+   "truth_kind": "pixels",
+   "cer_valid": false,
+   "cer": 0.7625,
+   "wer": 1.0,
+   "cer_norm": 0.7625,
+   "wer_norm": 1.0,
+   "word_recall_norm": 0.0714,
+   "word_precision_norm": 0.0769,
    "ref_chars": 80
   },
   {
@@ -4125,78 +4141,6 @@
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 47
-  },
-  {
-   "path": "pdf/supply_contract_C-2026-118.pdf",
-   "ref": "pdf/supply_contract_C-2026-118.pdf p.1",
-   "attempt": "direct",
-   "engine": "docling+pypdfium2",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "mixed",
-   "cer_valid": true,
-   "cer": 0.227,
-   "wer": 0.375,
-   "cer_norm": 0.2248,
-   "wer_norm": 0.375,
-   "word_recall_norm": 0.6964,
-   "word_precision_norm": 0.7959,
-   "ref_chars": 348
-  },
-  {
-   "path": "pdf/supply_contract_C-2026-118.pdf",
-   "ref": "pdf/supply_contract_C-2026-118.pdf p.1",
-   "attempt": "direct",
-   "engine": "direct+repair",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "mixed",
-   "cer_valid": true,
-   "cer": 0.2155,
-   "wer": 0.3393,
-   "cer_norm": 0.2133,
-   "wer_norm": 0.3393,
-   "word_recall_norm": 0.7321,
-   "word_precision_norm": 0.8367,
-   "ref_chars": 348
-  },
-  {
-   "path": "pdf/supply_contract_C-2026-118.pdf",
-   "ref": "pdf/supply_contract_C-2026-118.pdf p.1",
-   "attempt": "ocr",
-   "engine": "nuqta:Nuqta-Arabic-OCR-0.8B",
-   "chosen": false,
-   "ms": 5368,
-   "scope": "unit",
-   "truth_kind": "mixed",
-   "cer_valid": true,
-   "cer": 0.8218,
-   "wer": 0.8036,
-   "cer_norm": 0.8242,
-   "wer_norm": 0.8036,
-   "word_recall_norm": 0.1964,
-   "word_precision_norm": 1.0,
-   "ref_chars": 348
-  },
-  {
-   "path": "pdf/supply_contract_C-2026-118.pdf",
-   "ref": "pdf/supply_contract_C-2026-118.pdf p.1",
-   "attempt": "vision",
-   "engine": "vlm:Qwen3-VL-4B-Instruct",
-   "chosen": false,
-   "ms": 58227,
-   "scope": "unit",
-   "truth_kind": "mixed",
-   "cer_valid": false,
-   "cer": 0.8103,
-   "wer": 0.8929,
-   "cer_norm": 0.8098,
-   "wer_norm": 0.8929,
-   "word_recall_norm": 0.1786,
-   "word_precision_norm": 0.3448,
-   "ref_chars": 348
   },
   {
    "path": "text/backup_service.log",
@@ -4253,24 +4197,6 @@
    "ref_chars": 117
   },
   {
-   "path": "text/mail_system_config.xml",
-   "ref": "text/mail_system_config.xml",
-   "attempt": "direct",
-   "engine": "xml",
-   "chosen": true,
-   "ms": 0,
-   "scope": "unit",
-   "truth_kind": "text",
-   "cer_valid": true,
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 49
-  },
-  {
    "path": "text/it_helpdesk_faq.txt",
    "ref": "text/it_helpdesk_faq.txt",
    "attempt": "direct",
@@ -4287,6 +4213,24 @@
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 369
+  },
+  {
+   "path": "text/mail_system_config.xml",
+   "ref": "text/mail_system_config.xml",
+   "attempt": "direct",
+   "engine": "xml",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 49
   },
   {
    "path": "text/no_smoking_notice_iso8859-6.txt",
@@ -4431,33 +4375,102 @@
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 134
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات",
+   "attempt": "direct",
+   "engine": "ooxml-docx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 311
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > الإجازة السنوية",
+   "attempt": "direct",
+   "engine": "ooxml-docx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 427
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > الإجازة المرضية",
+   "attempt": "direct",
+   "engine": "ooxml-docx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 175
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > جدول أنواع الإجازات",
+   "attempt": "direct",
+   "engine": "ooxml-docx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 184
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > أحكام عامة",
+   "attempt": "direct",
+   "engine": "ooxml-docx",
+   "chosen": true,
+   "ms": 0,
+   "scope": "unit",
+   "truth_kind": "text",
+   "cer_valid": true,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 134
   }
  ],
  "facts": [
   {
-   "path": "admin/memo_it_relocation_bilingual.docx",
-   "fact": "memo.relocation",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "admin/memo_it_relocation_bilingual.docx",
-   "fact": "memo.relocation",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "admin/memo_it_relocation_bilingual.docx",
-   "fact": "memo.parking",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "admin/memo_it_relocation_bilingual.docx",
-   "fact": "memo.parking",
+   "path": "admin/jeddah_branch_announcement.docx",
+   "fact": "conf.jeddah_opening_announcement",
    "check": "text",
    "found": true,
    "found_anywhere": true
@@ -4498,8 +4511,29 @@
    "found_anywhere": true
   },
   {
-   "path": "admin/jeddah_branch_announcement.docx",
-   "fact": "conf.jeddah_opening_announcement",
+   "path": "admin/memo_it_relocation_bilingual.docx",
+   "fact": "memo.relocation",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "admin/memo_it_relocation_bilingual.docx",
+   "fact": "memo.relocation",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "admin/memo_it_relocation_bilingual.docx",
+   "fact": "memo.parking",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "admin/memo_it_relocation_bilingual.docx",
+   "fact": "memo.parking",
    "check": "text",
    "found": true,
    "found_anywhere": true
@@ -4514,27 +4548,6 @@
   {
    "path": "finance/budget_2026.xlsx",
    "fact": "tbl.budget_summary",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "finance/vendors.csv",
-   "fact": "tbl.vendors",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "legacy/ramadan_hours_announcement.rtf",
-   "fact": "rtf.ramadan_hours",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "legacy/ramadan_hours_announcement.rtf",
-   "fact": "rtf.ramadan_hours",
    "check": "text",
    "found": true,
    "found_anywhere": true
@@ -4571,6 +4584,90 @@
    "path": "finance/business_travel_policy.docx",
    "fact": "travel.claims",
    "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "finance/vendors.csv",
+   "fact": "tbl.vendors",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/hr_newsletter_q4_2025.docx",
+   "fact": "conf.headcount_newsletter",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/salary_scale_confidential.xlsx",
+   "fact": "tbl.salary",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/staff_directory.xlsx",
+   "fact": "tbl.staff",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "fact": "train.platform",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "fact": "train.hours",
+   "check": "ocr_only",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "fact": "conf.training_budget_program",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "images/email_maintenance_notice.png",
+   "fact": "img.email_maintenance",
+   "check": "ocr_only",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "images/incidents_by_quarter_2025.png",
+   "fact": "img.chart_q3",
+   "check": "ocr_only",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "images/org_chart.png",
+   "fact": "img.org_hse",
+   "check": "ocr_only",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "images/receipt_88123.jpg",
+   "fact": "img.receipt_total",
+   "check": "ocr_only",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "images/whiteboard_sprint14.tiff",
+   "fact": "img.sprint",
+   "check": "ocr_only",
    "found": true,
    "found_anywhere": true
   },
@@ -4666,134 +4763,22 @@
    "found_anywhere": true
   },
   {
+   "path": "legacy/ramadan_hours_announcement.rtf",
+   "fact": "rtf.ramadan_hours",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "legacy/ramadan_hours_announcement.rtf",
+   "fact": "rtf.ramadan_hours",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
    "path": "legacy/vehicle_policy.odt",
    "fact": "odt.vehicle_replace",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/hr_newsletter_q4_2025.docx",
-   "fact": "conf.headcount_newsletter",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "fact": "train.platform",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "fact": "train.hours",
-   "check": "ocr_only",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "fact": "conf.training_budget_program",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/salary_scale_confidential.xlsx",
-   "fact": "tbl.salary",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "images/email_maintenance_notice.png",
-   "fact": "img.email_maintenance",
-   "check": "ocr_only",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "images/org_chart.png",
-   "fact": "img.org_hse",
-   "check": "ocr_only",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "images/receipt_88123.jpg",
-   "fact": "img.receipt_total",
-   "check": "ocr_only",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/staff_directory.xlsx",
-   "fact": "tbl.staff",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "images/incidents_by_quarter_2025.png",
-   "fact": "img.chart_q3",
-   "check": "ocr_only",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "images/whiteboard_sprint14.tiff",
-   "fact": "img.sprint",
-   "check": "ocr_only",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "fact": "leave.annual.v1",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "fact": "leave.request_notice",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "fact": "leave.carryover.v1",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "fact": "leave.sick",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "fact": "leave.maternity",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "fact": "leave.marriage",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "fact": "leave.bereavement",
    "check": "text",
    "found": true,
    "found_anywhere": true
@@ -4806,8 +4791,8 @@
    "found_anywhere": true
   },
   {
-   "path": "pdf/legacy_encoded_circular_2019.pdf",
-   "fact": "legacy_pdf.summer_hours",
+   "path": "ops/fleet_maintenance.tsv",
+   "fact": "tbl.fleet",
    "check": "text",
    "found": true,
    "found_anywhere": true
@@ -4841,13 +4826,6 @@
    "found_anywhere": true
   },
   {
-   "path": "ops/fleet_maintenance.tsv",
-   "fact": "tbl.fleet",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
    "path": "pdf/finance_flash_report_q1_2026.pdf",
    "fact": "conf.q1_revenue_flash",
    "check": "text",
@@ -4871,6 +4849,13 @@
   {
    "path": "pdf/internal_audit_summary_2025.pdf",
    "fact": "audit.deadline",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "pdf/legacy_encoded_circular_2019.pdf",
+   "fact": "legacy_pdf.summer_hours",
    "check": "text",
    "found": true,
    "found_anywhere": true
@@ -4925,23 +4910,23 @@
    "found_anywhere": true
   },
   {
-   "path": "presentations/projects_status_q1_2026.pptx",
-   "fact": "pst.p101",
+   "path": "pdf/supply_contract_C-2026-118.pdf",
+   "fact": "contract.number",
    "check": "text",
    "found": true,
    "found_anywhere": true
   },
   {
-   "path": "presentations/projects_status_q1_2026.pptx",
-   "fact": "pst.p104_progress",
+   "path": "pdf/supply_contract_C-2026-118.pdf",
+   "fact": "contract.value",
    "check": "text",
    "found": true,
    "found_anywhere": true
   },
   {
-   "path": "presentations/projects_status_q1_2026.pptx",
-   "fact": "pst.p104",
-   "check": "text",
+   "path": "pdf/supply_contract_C-2026-118.pdf",
+   "fact": "contract.duration",
+   "check": "ocr_only",
    "found": true,
    "found_anywhere": true
   },
@@ -4969,6 +4954,27 @@
   {
    "path": "presentations/it_roadmap_2026.pptx",
    "fact": "itr.cloud_note",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "presentations/projects_status_q1_2026.pptx",
+   "fact": "pst.p101",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "presentations/projects_status_q1_2026.pptx",
+   "fact": "pst.p104_progress",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "presentations/projects_status_q1_2026.pptx",
+   "fact": "pst.p104",
    "check": "text",
    "found": true,
    "found_anywhere": true
@@ -5023,27 +5029,6 @@
    "found_anywhere": true
   },
   {
-   "path": "pdf/supply_contract_C-2026-118.pdf",
-   "fact": "contract.number",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "pdf/supply_contract_C-2026-118.pdf",
-   "fact": "contract.value",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "pdf/supply_contract_C-2026-118.pdf",
-   "fact": "contract.duration",
-   "check": "ocr_only",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
    "path": "procurement/procurement_procedure.docx",
    "fact": "prc.direct_limit",
    "check": "text",
@@ -5086,20 +5071,6 @@
    "found_anywhere": true
   },
   {
-   "path": "text/backup_service.log",
-   "fact": "log.backup_fail",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
-   "path": "text/departments.json",
-   "fact": "tbl.departments_json",
-   "check": "text",
-   "found": true,
-   "found_anywhere": true
-  },
-  {
    "path": "projects/projects_register.xlsx",
    "fact": "tbl.projects_2025",
    "check": "text",
@@ -5114,6 +5085,20 @@
    "found_anywhere": true
   },
   {
+   "path": "text/backup_service.log",
+   "fact": "log.backup_fail",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "text/departments.json",
+   "fact": "tbl.departments_json",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
    "path": "text/evacuation_notes_utf16.txt",
    "fact": "txt.assembly",
    "check": "text",
@@ -5121,8 +5106,8 @@
    "found_anywhere": true
   },
   {
-   "path": "text/mail_system_config.xml",
-   "fact": "xml.mail_retention",
+   "path": "text/intranet_news.html",
+   "fact": "html.award",
    "check": "text",
    "found": true,
    "found_anywhere": true
@@ -5142,15 +5127,15 @@
    "found_anywhere": true
   },
   {
-   "path": "text/no_smoking_notice_iso8859-6.txt",
-   "fact": "txt.no_smoking",
+   "path": "text/mail_system_config.xml",
+   "fact": "xml.mail_retention",
    "check": "text",
    "found": true,
    "found_anywhere": true
   },
   {
-   "path": "text/intranet_news.html",
-   "fact": "html.award",
+   "path": "text/no_smoking_notice_iso8859-6.txt",
+   "fact": "txt.no_smoking",
    "check": "text",
    "found": true,
    "found_anywhere": true
@@ -5245,15 +5230,64 @@
    "check": "text",
    "found": true,
    "found_anywhere": true
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "fact": "leave.annual.v1",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "fact": "leave.request_notice",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "fact": "leave.carryover.v1",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "fact": "leave.sick",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "fact": "leave.maternity",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "fact": "leave.marriage",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "fact": "leave.bereavement",
+   "check": "text",
+   "found": true,
+   "found_anywhere": true
   }
  ],
  "hardware": "dev CPU (4 cores, 15 GB RAM); see docs/GPU_REMEASURE.md",
  "units_scored": 80,
  "cer_rows": [
   {
-   "path": "admin/memo_it_relocation_bilingual.docx",
+   "path": "admin/jeddah_branch_announcement.docx",
    "format": "docx",
-   "ref": "admin/memo_it_relocation_bilingual.docx",
+   "ref": "admin/jeddah_branch_announcement.docx",
    "truth_kind": "text",
    "path_used": "direct",
    "cer": 0.0,
@@ -5262,9 +5296,9 @@
    "wer_norm": 0.0,
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
-   "ref_chars": 376,
-   "truth_sample": "مذكرة داخلية | Internal Memo\nإلى: جميع الموظفين | To: All staff\nتقرر نقل إدارة تقنية المعلومات إلى المبنى C، الطابق الرابع، اعتباراً من 1 مايو 2026.\nThe IT department will move to Building C, 4th floo",
-   "extracted_sample": "مذكرة داخلية | Internal Memo\nإلى: جميع الموظفين | To: All staff\nتقرر نقل إدارة تقنية المعلومات إلى المبنى C، الطابق الرابع، اعتباراً من 1 مايو 2026.\nThe IT department will move to Building C, 4th floo"
+   "ref_chars": 128,
+   "truth_sample": "إعلان\nيسر الشركة أن تعلن أن افتتاح فرعها الجديد في مدينة جدة سيكون في شهر أكتوبر 2026، وسيتم الإعلان عن العنوان التفصيلي لاحقاً.",
+   "extracted_sample": "إعلان\nيسر الشركة أن تعلن أن افتتاح فرعها الجديد في مدينة جدة سيكون في شهر أكتوبر 2026، وسيتم الإعلان عن العنوان التفصيلي لاحقاً."
   },
   {
    "path": "admin/meeting_minutes_2026_03.docx",
@@ -5283,9 +5317,9 @@
    "extracted_sample": "محضر اجتماع الإدارة العليا رقم 3/2026\nعقد اجتماع الإدارة العليا يوم الأحد 15 مارس 2026 في قاعة الاجتماعات الرئيسية بالمقر الرئيسي في الدمام، برئاسة م. خالد سعيد العمري الرئيس التنفيذي، وبحضور 9 أعضاء."
   },
   {
-   "path": "admin/jeddah_branch_announcement.docx",
+   "path": "admin/memo_it_relocation_bilingual.docx",
    "format": "docx",
-   "ref": "admin/jeddah_branch_announcement.docx",
+   "ref": "admin/memo_it_relocation_bilingual.docx",
    "truth_kind": "text",
    "path_used": "direct",
    "cer": 0.0,
@@ -5294,25 +5328,9 @@
    "wer_norm": 0.0,
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
-   "ref_chars": 128,
-   "truth_sample": "إعلان\nيسر الشركة أن تعلن أن افتتاح فرعها الجديد في مدينة جدة سيكون في شهر أكتوبر 2026، وسيتم الإعلان عن العنوان التفصيلي لاحقاً.",
-   "extracted_sample": "إعلان\nيسر الشركة أن تعلن أن افتتاح فرعها الجديد في مدينة جدة سيكون في شهر أكتوبر 2026، وسيتم الإعلان عن العنوان التفصيلي لاحقاً."
-  },
-  {
-   "path": "legacy/ramadan_hours_announcement.rtf",
-   "format": "rtf",
-   "ref": "legacy/ramadan_hours_announcement.rtf",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 131,
-   "truth_sample": "تعميم إداري\nتكون ساعات العمل خلال شهر رمضان من الساعة 10:00 صباحاً حتى الساعة 15:00.\nRamadan working hours are from 10:00 to 15:00.",
-   "extracted_sample": "تعميم إداري\nتكون ساعات العمل خلال شهر رمضان من الساعة 10:00 صباحاً حتى الساعة 15:00.\nRamadan working hours are from 10:00 to 15:00."
+   "ref_chars": 376,
+   "truth_sample": "مذكرة داخلية | Internal Memo\nإلى: جميع الموظفين | To: All staff\nتقرر نقل إدارة تقنية المعلومات إلى المبنى C، الطابق الرابع، اعتباراً من 1 مايو 2026.\nThe IT department will move to Building C, 4th floo",
+   "extracted_sample": "مذكرة داخلية | Internal Memo\nإلى: جميع الموظفين | To: All staff\nتقرر نقل إدارة تقنية المعلومات إلى المبنى C، الطابق الرابع، اعتباراً من 1 مايو 2026.\nThe IT department will move to Building C, 4th floo"
   },
   {
    "path": "finance/business_travel_policy.docx",
@@ -5377,6 +5395,150 @@
    "ref_chars": 97,
    "truth_sample": "Expense claims\nExpense claims must be submitted within 30 days of return, with original receipts.",
    "extracted_sample": "Expense claims\nExpense claims must be submitted within 30 days of return, with original receipts."
+  },
+  {
+   "path": "hr/hr_newsletter_q4_2025.docx",
+   "format": "docx",
+   "ref": "hr/hr_newsletter_q4_2025.docx",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 245,
+   "truth_sample": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025\nبلغ عدد موظفي الشركة 1,152 موظفاً في نهاية ديسمبر 2025، بعد انضمام دفعة جديدة من المهندسين حديثي التخرج.\nكما أطلقت الإدارة برنامج الإرشاد المهني لل",
+   "extracted_sample": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025\nبلغ عدد موظفي الشركة 1,152 موظفاً في نهاية ديسمبر 2025، بعد انضمام دفعة جديدة من المهندسين حديثي التخرج.\nكما أطلقت الإدارة برنامج الإرشاد المهني لل"
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "format": "docx",
+   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 143,
+   "truth_sample": "برنامج التدريب والتطوير 2026\nيقدم البرنامج عبر منصة نماء الإلكترونية للتعلم، ويشمل دورات فنية وإدارية ودورات في السلامة المهنية لجميع الموظفين.",
+   "extracted_sample": "برنامج التدريب والتطوير 2026\nيقدم البرنامج عبر منصة نماء الإلكترونية للتعلم، ويشمل دورات فنية وإدارية ودورات في السلامة المهنية لجميع الموظفين."
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "format": "docx",
+   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الساعات التدريبية",
+   "truth_kind": "mixed",
+   "path_used": "direct",
+   "cer": 0.4305,
+   "wer": 0.6452,
+   "cer_norm": 0.4144,
+   "wer_norm": 0.6452,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 223,
+   "truth_sample": "الساعات التدريبية\nتوضح الصورة التالية متطلبات الساعات التدريبية المعتمدة:\n\nيتابع المدير المباشر استكمال الساعات التدريبية ضمن تقييم الأداء السنوي.\nمتطلبات التدريب الإلزامي\nعدد ساعات التدريب الإلزامية ",
+   "extracted_sample": "الساعات التدريبية\nتوضح الصورة التالية متطلبات الساعات التدريبية المعتمدة:\nمتطلبات التدريب الإلزامي عدد ساعات التدريب الإلزامية لكل موظف: 40 ساعة سنوياً\nيتابع المدير المباشر استكمال الساعات التدريبية ض"
+  },
+  {
+   "path": "hr/training_program_2026.docx",
+   "format": "docx",
+   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الميزانية",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 68,
+   "truth_sample": "الميزانية\nتبلغ ميزانية برنامج التدريب لعام 2026 مبلغ 1.5 مليون ريال.",
+   "extracted_sample": "الميزانية\nتبلغ ميزانية برنامج التدريب لعام 2026 مبلغ 1.5 مليون ريال."
+  },
+  {
+   "path": "images/email_maintenance_notice.png",
+   "format": "png",
+   "ref": "images/email_maintenance_notice.png",
+   "truth_kind": "pixels",
+   "path_used": "ocr",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 140,
+   "truth_sample": "إعلان\nسيتم إيقاف خدمة البريد الإلكتروني للصيانة الدورية\nيوم الجمعة 20 فبراير 2026\nمن الساعة 1:00 حتى الساعة 5:00 فجراً\nإدارة تقنية المعلومات",
+   "extracted_sample": "إعلان سيتم إيقاف خدمة البريد الإلكتروني للصيانة الدورية يوم الجمعة 20 فبراير 2026 من الساعة 1:00 حتى الساعة 5:00 فجراً إدارة تقنية المعلومات"
+  },
+  {
+   "path": "images/incidents_by_quarter_2025.png",
+   "format": "png",
+   "ref": "images/incidents_by_quarter_2025.png",
+   "truth_kind": "pixels",
+   "path_used": "ocr",
+   "cer": 0.2637,
+   "wer": 0.5556,
+   "cer_norm": 0.2527,
+   "wer_norm": 0.5556,
+   "word_recall_norm": 0.9444,
+   "word_precision_norm": 0.9444,
+   "ref_chars": 91,
+   "truth_sample": "الحوادث المسجلة حسب الربع - 2025\nالربع الأول 5\nالربع الثاني 3\nالربع الثالث 4\nالربع الرابع 2",
+   "extracted_sample": "المحوادث المسجلة حسب الربع - 2025 الربع الرابع الربع الثالث الربع الثاني الربع الأول 2 4 3 5"
+  },
+  {
+   "path": "images/org_chart.png",
+   "format": "png",
+   "ref": "images/org_chart.png",
+   "truth_kind": "pixels",
+   "path_used": "ocr",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 162,
+   "truth_sample": "الرئيس التنفيذي\nخالد سعيد العمري\nنائب الرئيس للعمليات\nطارق محمد الحربي\nالمالية\nالموارد البشرية\nتقنية المعلومات\nمكتب إدارة المشاريع\nالعمليات\nالصحة والسلامة\nوالبيئة",
+   "extracted_sample": "الرئيس التنفيذي خالد سعيد العمري نائب الرئيس للعمليات طارق محمد الحربي المالية الموارد البشرية تقنية المعلومات مكتب إدارة المشاريع العمليات الصحة والسلامة والبيئة"
+  },
+  {
+   "path": "images/receipt_88123.jpg",
+   "format": "jpg",
+   "ref": "images/receipt_88123.jpg",
+   "truth_kind": "pixels",
+   "path_used": "ocr",
+   "cer": 0.0886,
+   "wer": 0.0909,
+   "cer_norm": 0.0886,
+   "wer_norm": 0.0909,
+   "word_recall_norm": 0.9091,
+   "word_precision_norm": 0.9375,
+   "ref_chars": 237,
+   "truth_sample": "مؤسسة الأفق للتوريدات\nفاتورة ضريبية مبسطة\nرقم الإيصال: 88123\nالتاريخ: 2026-02-11\nقفازات سلامة × 50 ............ 1,250.00\nخوذات سلامة × 30 ............ 2,550.00\nضريبة القيمة المضافة ............ 570.50",
+   "extracted_sample": "مؤسسة الأفق للتوريدات فاتورة ضريبية مبسطة رقم الإيصال: 88123 التاريخ: 2026-02-11 قفازات سلامة × 50 ................ 1,250.00 خوذات سلامة × 30 ................ 2,550.00 ضريبة القيمة المضافة 570.50 الإج"
+  },
+  {
+   "path": "images/whiteboard_sprint14.tiff",
+   "format": "tiff",
+   "ref": "images/whiteboard_sprint14.tiff",
+   "truth_kind": "pixels",
+   "path_used": "ocr",
+   "cer": 0.0638,
+   "wer": 0.2,
+   "cer_norm": 0.0638,
+   "wer_norm": 0.2,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 0.8333,
+   "ref_chars": 94,
+   "truth_sample": "Sprint 14 goals\n- Finish API authentication\n- Load test the search endpoint\n- Deadline: 18 June 2026",
+   "extracted_sample": "Sprint 14 goals - Finish API authentication - Load test the search endpoint - Deadline: 18 June 2026"
   },
   {
    "path": "it/information_security_policy.docx",
@@ -5539,6 +5701,22 @@
    "extracted_sample": "أبرز النتائج\nبلغت إيرادات الربع الأول 48.6 مليون ريال\nنسبة رضا العملاء 87%"
   },
   {
+   "path": "legacy/ramadan_hours_announcement.rtf",
+   "format": "rtf",
+   "ref": "legacy/ramadan_hours_announcement.rtf",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 131,
+   "truth_sample": "تعميم إداري\nتكون ساعات العمل خلال شهر رمضان من الساعة 10:00 صباحاً حتى الساعة 15:00.\nRamadan working hours are from 10:00 to 15:00.",
+   "extracted_sample": "تعميم إداري\nتكون ساعات العمل خلال شهر رمضان من الساعة 10:00 صباحاً حتى الساعة 15:00.\nRamadan working hours are from 10:00 to 15:00."
+  },
+  {
    "path": "legacy/vehicle_policy.odt",
    "format": "odt",
    "ref": "legacy/vehicle_policy.odt § سياسة استخدام سيارات الشركة",
@@ -5571,230 +5749,6 @@
    "extracted_sample": "استبدال السيارات\nتستبدل سيارات الشركة كل 5 سنوات أو عند بلوغ عداد المسافة 200,000 كيلومتر، أيهما أسبق."
   },
   {
-   "path": "hr/hr_newsletter_q4_2025.docx",
-   "format": "docx",
-   "ref": "hr/hr_newsletter_q4_2025.docx",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 245,
-   "truth_sample": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025\nبلغ عدد موظفي الشركة 1,152 موظفاً في نهاية ديسمبر 2025، بعد انضمام دفعة جديدة من المهندسين حديثي التخرج.\nكما أطلقت الإدارة برنامج الإرشاد المهني لل",
-   "extracted_sample": "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025\nبلغ عدد موظفي الشركة 1,152 موظفاً في نهاية ديسمبر 2025، بعد انضمام دفعة جديدة من المهندسين حديثي التخرج.\nكما أطلقت الإدارة برنامج الإرشاد المهني لل"
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "format": "docx",
-   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 143,
-   "truth_sample": "برنامج التدريب والتطوير 2026\nيقدم البرنامج عبر منصة نماء الإلكترونية للتعلم، ويشمل دورات فنية وإدارية ودورات في السلامة المهنية لجميع الموظفين.",
-   "extracted_sample": "برنامج التدريب والتطوير 2026\nيقدم البرنامج عبر منصة نماء الإلكترونية للتعلم، ويشمل دورات فنية وإدارية ودورات في السلامة المهنية لجميع الموظفين."
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "format": "docx",
-   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الساعات التدريبية",
-   "truth_kind": "mixed",
-   "path_used": "direct",
-   "cer": 0.4305,
-   "wer": 0.6452,
-   "cer_norm": 0.4144,
-   "wer_norm": 0.6452,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 223,
-   "truth_sample": "الساعات التدريبية\nتوضح الصورة التالية متطلبات الساعات التدريبية المعتمدة:\n\nيتابع المدير المباشر استكمال الساعات التدريبية ضمن تقييم الأداء السنوي.\nمتطلبات التدريب الإلزامي\nعدد ساعات التدريب الإلزامية ",
-   "extracted_sample": "الساعات التدريبية\nتوضح الصورة التالية متطلبات الساعات التدريبية المعتمدة:\nمتطلبات التدريب الإلزامي عدد ساعات التدريب الإلزامية لكل موظف: 40 ساعة سنوياً\nيتابع المدير المباشر استكمال الساعات التدريبية ض"
-  },
-  {
-   "path": "hr/training_program_2026.docx",
-   "format": "docx",
-   "ref": "hr/training_program_2026.docx § برنامج التدريب والتطوير 2026 > الميزانية",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 68,
-   "truth_sample": "الميزانية\nتبلغ ميزانية برنامج التدريب لعام 2026 مبلغ 1.5 مليون ريال.",
-   "extracted_sample": "الميزانية\nتبلغ ميزانية برنامج التدريب لعام 2026 مبلغ 1.5 مليون ريال."
-  },
-  {
-   "path": "images/email_maintenance_notice.png",
-   "format": "png",
-   "ref": "images/email_maintenance_notice.png",
-   "truth_kind": "pixels",
-   "path_used": "ocr",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 140,
-   "truth_sample": "إعلان\nسيتم إيقاف خدمة البريد الإلكتروني للصيانة الدورية\nيوم الجمعة 20 فبراير 2026\nمن الساعة 1:00 حتى الساعة 5:00 فجراً\nإدارة تقنية المعلومات",
-   "extracted_sample": "إعلان سيتم إيقاف خدمة البريد الإلكتروني للصيانة الدورية يوم الجمعة 20 فبراير 2026 من الساعة 1:00 حتى الساعة 5:00 فجراً إدارة تقنية المعلومات"
-  },
-  {
-   "path": "images/org_chart.png",
-   "format": "png",
-   "ref": "images/org_chart.png",
-   "truth_kind": "pixels",
-   "path_used": "ocr",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 162,
-   "truth_sample": "الرئيس التنفيذي\nخالد سعيد العمري\nنائب الرئيس للعمليات\nطارق محمد الحربي\nالمالية\nالموارد البشرية\nتقنية المعلومات\nمكتب إدارة المشاريع\nالعمليات\nالصحة والسلامة\nوالبيئة",
-   "extracted_sample": "الرئيس التنفيذي خالد سعيد العمري نائب الرئيس للعمليات طارق محمد الحربي المالية الموارد البشرية تقنية المعلومات مكتب إدارة المشاريع العمليات الصحة والسلامة والبيئة"
-  },
-  {
-   "path": "images/receipt_88123.jpg",
-   "format": "jpg",
-   "ref": "images/receipt_88123.jpg",
-   "truth_kind": "pixels",
-   "path_used": "ocr",
-   "cer": 0.0886,
-   "wer": 0.0909,
-   "cer_norm": 0.0886,
-   "wer_norm": 0.0909,
-   "word_recall_norm": 0.9091,
-   "word_precision_norm": 0.9375,
-   "ref_chars": 237,
-   "truth_sample": "مؤسسة الأفق للتوريدات\nفاتورة ضريبية مبسطة\nرقم الإيصال: 88123\nالتاريخ: 2026-02-11\nقفازات سلامة × 50 ............ 1,250.00\nخوذات سلامة × 30 ............ 2,550.00\nضريبة القيمة المضافة ............ 570.50",
-   "extracted_sample": "مؤسسة الأفق للتوريدات فاتورة ضريبية مبسطة رقم الإيصال: 88123 التاريخ: 2026-02-11 قفازات سلامة × 50 ................ 1,250.00 خوذات سلامة × 30 ................ 2,550.00 ضريبة القيمة المضافة 570.50 الإج"
-  },
-  {
-   "path": "images/incidents_by_quarter_2025.png",
-   "format": "png",
-   "ref": "images/incidents_by_quarter_2025.png",
-   "truth_kind": "pixels",
-   "path_used": "ocr",
-   "cer": 0.2637,
-   "wer": 0.5556,
-   "cer_norm": 0.2527,
-   "wer_norm": 0.5556,
-   "word_recall_norm": 0.9444,
-   "word_precision_norm": 0.9444,
-   "ref_chars": 91,
-   "truth_sample": "الحوادث المسجلة حسب الربع - 2025\nالربع الأول 5\nالربع الثاني 3\nالربع الثالث 4\nالربع الرابع 2",
-   "extracted_sample": "المحوادث المسجلة حسب الربع - 2025 الربع الرابع الربع الثالث الربع الثاني الربع الأول 2 4 3 5"
-  },
-  {
-   "path": "images/whiteboard_sprint14.tiff",
-   "format": "tiff",
-   "ref": "images/whiteboard_sprint14.tiff",
-   "truth_kind": "pixels",
-   "path_used": "ocr",
-   "cer": 0.0638,
-   "wer": 0.2,
-   "cer_norm": 0.0638,
-   "wer_norm": 0.2,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 0.8333,
-   "ref_chars": 94,
-   "truth_sample": "Sprint 14 goals\n- Finish API authentication\n- Load test the search endpoint\n- Deadline: 18 June 2026",
-   "extracted_sample": "Sprint 14 goals - Finish API authentication - Load test the search endpoint - Deadline: 18 June 2026"
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "format": "docx",
-   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 311,
-   "truth_sample": "سياسة الإجازات\nالإصدار رقم 1\nتصدر هذه السياسة عن إدارة الموارد البشرية في شركة رمال الشرق للحلول الهندسية، وتسري اعتباراً من 1 مارس 2024.\nتهدف السياسة إلى تنظيم حصول الموظفين على الإجازات بما يحقق الت",
-   "extracted_sample": "سياسة الإجازات\nالإصدار رقم 1\nتصدر هذه السياسة عن إدارة الموارد البشرية في شركة رمال الشرق للحلول الهندسية، وتسري اعتباراً من 1 مارس 2024.\nتهدف السياسة إلى تنظيم حصول الموظفين على الإجازات بما يحقق الت"
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "format": "docx",
-   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > الإجازة السنوية",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 427,
-   "truth_sample": "الإجازة السنوية\nيستحق الموظف إجازة سنوية مدتها 21 يوماً براتب كامل عن كل سنة خدمة.  يجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل من تاريخ بدايتها.\nيجوز ترحيل ما لا يزيد على 10 يوماً من رصيد ال",
-   "extracted_sample": "الإجازة السنوية\nيستحق الموظف إجازة سنوية مدتها 21 يوماً براتب كامل عن كل سنة خدمة.\nيجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل من تاريخ بدايتها.\nيجوز ترحيل ما لا يزيد على 10 يوماً من رصيد الإ"
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "format": "docx",
-   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > الإجازة المرضية",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 175,
-   "truth_sample": "الإجازة المرضية\nيستحق الموظف إجازة مرضية بأجر كامل عن الثلاثين يوماً الأولى، ثم بنسبة 75% من الأجر عن الستين يوماً التالية، وذلك خلال السنة الواحدة وبناءً على تقرير طبي معتمد.",
-   "extracted_sample": "الإجازة المرضية\nيستحق الموظف إجازة مرضية بأجر كامل عن الثلاثين يوماً الأولى، ثم بنسبة 75% من الأجر عن الستين يوماً التالية، وذلك خلال السنة الواحدة وبناءً على تقرير طبي معتمد."
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "format": "docx",
-   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > جدول أنواع الإجازات",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 184,
-   "truth_sample": "جدول أنواع الإجازات\nنوع الإجازة\nالمدة\nالأجر\nإجازة سنوية\n21 يوماً\nكامل\nإجازة مرضية\nحتى 90 يوماً\nكامل ثم 75%\nإجازة أمومة\n10 أسابيع\nكامل\nإجازة زواج\n5 أيام\nكامل\nإجازة وفاة قريب\n3 أيام\nكامل",
-   "extracted_sample": "جدول أنواع الإجازات\nنوع الإجازة المدة الأجر\nإجازة سنوية 21 يوماً كامل\nإجازة مرضية حتى 90 يوماً كامل ثم 75%\nإجازة أمومة 10 أسابيع كامل\nإجازة زواج 5 أيام كامل\nإجازة وفاة قريب 3 أيام كامل"
-  },
-  {
-   "path": "hr/leave_policy_v1.docx",
-   "format": "docx",
-   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > أحكام عامة",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 134,
-   "truth_sample": "أحكام عامة\nتختص إدارة الموارد البشرية بتفسير هذه السياسة، ويُرجع إليها في كل ما لم يرد فيه نص، وتُراجع السياسة مرة كل سنتين على الأقل.",
-   "extracted_sample": "أحكام عامة\nتختص إدارة الموارد البشرية بتفسير هذه السياسة، ويُرجع إليها في كل ما لم يرد فيه نص، وتُراجع السياسة مرة كل سنتين على الأقل."
-  },
-  {
    "path": "misc/offsite_planning.yaml",
    "format": "yaml",
    "ref": "misc/offsite_planning.yaml",
@@ -5809,22 +5763,6 @@
    "ref_chars": 159,
    "truth_sample": "# Planning notes (unknown format for the ingestion pipeline)\nnext_offsite:\n  location: AlUla\n  month: November 2026\n  attendees: management team\nowner: Layla Al-Otaibi\n",
    "extracted_sample": "# Planning notes (unknown format for the ingestion pipeline)\nnext_offsite:\n  location: AlUla\n  month: November 2026\n  attendees: management team\nowner: Layla Al-Otaibi"
-  },
-  {
-   "path": "pdf/legacy_encoded_circular_2019.pdf",
-   "format": "pdf",
-   "ref": "pdf/legacy_encoded_circular_2019.pdf p.1",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.015,
-   "wer": 0.0909,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 133,
-   "truth_sample": "تعميم بشأن ساعات العمل الصيفية\nتبدأ ساعات العمل الصيفية في السابعة صباحاً\nوتنتهي في الثانية ظهراً\nويطبق هذا التعميم على جميع الإدارات",
-   "extracted_sample": "تعميم بشأن ساعات العمل الصيفية تبدأ ساعات العمل الصيفية في السابعة صباحا وتنتهي في الثانية ظهرا ويطبق هذا التعميم على جميع الإدارات"
   },
   {
    "path": "pdf/annual_report_2025.pdf",
@@ -5864,15 +5802,15 @@
    "ref": "pdf/annual_report_2025.pdf p.3",
    "truth_kind": "text",
    "path_used": "direct",
-   "cer": 0.2661,
-   "wer": 0.4211,
-   "cer_norm": 0.2661,
-   "wer_norm": 0.4211,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
    "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
    "ref_chars": 124,
    "truth_sample": "الموارد البشرية والمشاريع\nيلخص الجدول التالي أبرز المؤشرات:\nالمؤشر 2024 2025\nعدد الموظفين 1,050 1,140\nالمشاريع المنجزة 31 37",
-   "extracted_sample": "الموارد البشرية والمشاريع\nيلخص الجدول التالي أبرز المؤشرات:\n2025 2024 المؤشر\n1,140 1,050 عدد الموظفين\n37 31 المشاريع المنجزة"
+   "extracted_sample": "الموارد البشرية والمشاريع\nيلخص الجدول التالي أبرز المؤشرات:\nالمؤشر 2024 2025\nعدد الموظفين 1,050 1,140\nالمشاريع المنجزة 31 37"
   },
   {
    "path": "pdf/annual_report_2025.pdf",
@@ -5939,17 +5877,33 @@
    "extracted_sample": "Remediation\nAll high-risk findings must be remediated by 30 June 2026, and progress is reported monthly."
   },
   {
+   "path": "pdf/legacy_encoded_circular_2019.pdf",
+   "format": "pdf",
+   "ref": "pdf/legacy_encoded_circular_2019.pdf p.1",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.015,
+   "wer": 0.0909,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 133,
+   "truth_sample": "تعميم بشأن ساعات العمل الصيفية\nتبدأ ساعات العمل الصيفية في السابعة صباحاً\nوتنتهي في الثانية ظهراً\nويطبق هذا التعميم على جميع الإدارات",
+   "extracted_sample": "تعميم بشأن ساعات العمل الصيفية تبدأ ساعات العمل الصيفية في السابعة صباحا وتنتهي في الثانية ظهرا ويطبق هذا التعميم على جميع الإدارات"
+  },
+  {
    "path": "pdf/research_brief_two_column.pdf",
    "format": "pdf",
    "ref": "pdf/research_brief_two_column.pdf p.1",
    "truth_kind": "text",
    "path_used": "direct",
    "cer": 0.405,
-   "wer": 0.5714,
-   "cer_norm": 0.3979,
+   "wer": 0.563,
+   "cer_norm": 0.3966,
    "wer_norm": 0.563,
-   "word_recall_norm": 0.9874,
-   "word_precision_norm": 0.9751,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
    "ref_chars": 1516,
    "truth_sample": "موجز بحثي: كفاءة الطاقة في محطات التحلية\nوتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل.\nكما تواصل الشركة الاستثمار في تأه",
    "extracted_sample": "وتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل. كما تواصل الشركة الاستثمار في تأهيل الكوادر الوطنية وتوفير بيئة عمل آمنة و"
@@ -5960,15 +5914,15 @@
    "ref": "pdf/research_brief_two_column.pdf p.2",
    "truth_kind": "text",
    "path_used": "direct",
-   "cer": 0.0149,
-   "wer": 0.0588,
-   "cer_norm": 0.012,
-   "wer_norm": 0.0392,
-   "word_recall_norm": 0.9804,
-   "word_precision_norm": 0.9615,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
    "ref_chars": 335,
    "truth_sample": "التكلفة والتوصيات\nبلغت تكلفة المشروع التجريبي 4.2 مليون ريال شاملة المعدات والتركيب.\nوتلتزم الشركة بتطبيق أعلى معايير الجودة والسلامة في جميع مراحل تنفيذ المشاريع، بدءاً من التصميم وحتى التسليم النهائ",
-   "extracted_sample": "التكلفة والتوصيات بلغت تكلفة المشروع التجريبي 4.2 مليون ريال شاملة المعدات والتركيب. وتلتزم الشركة بتطبيق أعلى معايير الجودة والسلامة في جميع مراحل تنفيذ المشاريع، ا ءدب ً من التصميم وحتى التسليم النه"
+   "extracted_sample": "التكلفة والتوصيات بلغت تكلفة المشروع التجريبي 4.2 مليون ريال شاملة المعدات والتركيب. وتلتزم الشركة بتطبيق أعلى معايير الجودة والسلامة في جميع مراحل تنفيذ المشاريع، بدءاً من التصميم وحتى التسليم النهائ"
   },
   {
    "path": "pdf/restricted/restructuring_plan_2027.pdf",
@@ -5976,15 +5930,15 @@
    "ref": "pdf/restricted/restructuring_plan_2027.pdf p.1",
    "truth_kind": "text",
    "path_used": "direct",
-   "cer": 0.0563,
-   "wer": 0.1667,
-   "cer_norm": 0.0496,
-   "wer_norm": 0.125,
-   "word_recall_norm": 0.9167,
-   "word_precision_norm": 0.88,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
    "ref_chars": 142,
    "truth_sample": "خطة إعادة الهيكلة 2027 - سري للغاية\nدمج إدارتي العمليات والصحة والسلامة والبيئة في قطاع واحد باسم قطاع العمليات والسلامة اعتباراً من عام 2027.",
-   "extracted_sample": "خطة إعادة الهيكلة 2027 - سري للغاية دمج إدارتي العمليات والصحة والسلامة والبيئة في قطاع واحد باسم قطاع العمليات والسلامة ا رابتعا ً من عام .2027"
+   "extracted_sample": "خطة إعادة الهيكلة 2027 - سري للغاية دمج إدارتي العمليات والصحة والسلامة والبيئة في قطاع واحد باسم قطاع العمليات والسلامة اعتباراً من عام 2027."
   },
   {
    "path": "pdf/restricted/restructuring_plan_2027.pdf",
@@ -6035,52 +5989,20 @@
    "extracted_sample": "مؤشرات السلامة عدد الإصابات المضيعة للوقت: 3 إصابات. إجمالي ساعات العمل: 2.4 مليون ساعة عمل. كما تواصل الشركة الاستثمار في تأهيل الكوادر الوطنية وتوفير بيئة عمل آمنة ومحفزة للإبداع والابتكار في جميع م"
   },
   {
-   "path": "presentations/projects_status_q1_2026.pptx",
-   "format": "pptx",
-   "ref": "presentations/projects_status_q1_2026.pptx slide 1",
-   "truth_kind": "text",
+   "path": "pdf/supply_contract_C-2026-118.pdf",
+   "format": "pdf",
+   "ref": "pdf/supply_contract_C-2026-118.pdf p.1",
+   "truth_kind": "mixed",
    "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 64,
-   "truth_sample": "تقرير حالة المشاريع - الربع الأول 2026\nمكتب إدارة المشاريع (PMO)",
-   "extracted_sample": "تقرير حالة المشاريع - الربع الأول 2026\nمكتب إدارة المشاريع (PMO)"
-  },
-  {
-   "path": "presentations/projects_status_q1_2026.pptx",
-   "format": "pptx",
-   "ref": "presentations/projects_status_q1_2026.pptx slide 2",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 233,
-   "truth_sample": "ملخص حالة المشاريع\nرمز المشروع\nاسم المشروع\nنسبة الإنجاز\nالحالة\nP-101\nتحديث محطة التحلية (Desalination upgrade)\n65%\nحسب الخطة\nP-102\nتحديث نظام SCADA\n40%\nحسب الخطة\nP-103\nمسح شبكة الطرق\n90%\nمتقدم\nP-104\nا",
-   "extracted_sample": "ملخص حالة المشاريع\nرمز المشروع اسم المشروع نسبة الإنجاز الحالة\nP-101 تحديث محطة التحلية (Desalination upgrade) 65% حسب الخطة\nP-102 تحديث نظام SCADA 40% حسب الخطة\nP-103 مسح شبكة الطرق 90% متقدم\nP-104 ا"
-  },
-  {
-   "path": "presentations/projects_status_q1_2026.pptx",
-   "format": "pptx",
-   "ref": "presentations/projects_status_q1_2026.pptx slide 3",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
-   "word_precision_norm": 1.0,
-   "ref_chars": 116,
-   "truth_sample": "المخاطر والتحديات\nالمشروع P-104 متأخر بسبب تأخر توريد المعدات من المورد.\nخطة معالجة: تفعيل مورد بديل خلال شهر أبريل.",
-   "extracted_sample": "المخاطر والتحديات\nالمشروع P-104 متأخر بسبب تأخر توريد المعدات من المورد.\nخطة معالجة: تفعيل مورد بديل خلال شهر أبريل."
+   "cer": 0.0115,
+   "wer": 0.0714,
+   "cer_norm": 0.0115,
+   "wer_norm": 0.0714,
+   "word_recall_norm": 0.9286,
+   "word_precision_norm": 0.9286,
+   "ref_chars": 348,
+   "truth_sample": "عقد رقم C-2026-118\nأبرم هذا العقد بين شركة رمال الشرق للحلول الهندسية (الطرف الأول) وشركة المدى للمقاولات (الطرف الثاني) لتوريد وتركيب مضخات محطة الضخ الرئيسية.\nقيمة العقد الإجمالية 3,750,000 ريال شام",
+   "extracted_sample": "عقد رقم C-2026-118\nأبرم هذا العقد بين شركة رمال الشرق للحلول الهندسية الطرف الأول وشركة المدى للمقاولات الطرف الثاني لتوريد وتركيب مضخات محطة الضخ الرئيسية.\nقيمة العقد الإجمالية 3,750,000 ريال شاملة ض"
   },
   {
    "path": "presentations/it_roadmap_2026.pptx",
@@ -6145,6 +6067,54 @@
    "ref_chars": 134,
    "truth_sample": "Infrastructure\nNetwork refresh in all sites\nWi-Fi 7 pilot\nSpeaker notes: email will be migrated to the on-prem Exchange cluster in Q4.",
    "extracted_sample": "Infrastructure\nNetwork refresh in all sites\nWi-Fi 7 pilot\nSpeaker notes: email will be migrated to the on-prem Exchange cluster in Q4."
+  },
+  {
+   "path": "presentations/projects_status_q1_2026.pptx",
+   "format": "pptx",
+   "ref": "presentations/projects_status_q1_2026.pptx slide 1",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 64,
+   "truth_sample": "تقرير حالة المشاريع - الربع الأول 2026\nمكتب إدارة المشاريع (PMO)",
+   "extracted_sample": "تقرير حالة المشاريع - الربع الأول 2026\nمكتب إدارة المشاريع (PMO)"
+  },
+  {
+   "path": "presentations/projects_status_q1_2026.pptx",
+   "format": "pptx",
+   "ref": "presentations/projects_status_q1_2026.pptx slide 2",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 233,
+   "truth_sample": "ملخص حالة المشاريع\nرمز المشروع\nاسم المشروع\nنسبة الإنجاز\nالحالة\nP-101\nتحديث محطة التحلية (Desalination upgrade)\n65%\nحسب الخطة\nP-102\nتحديث نظام SCADA\n40%\nحسب الخطة\nP-103\nمسح شبكة الطرق\n90%\nمتقدم\nP-104\nا",
+   "extracted_sample": "ملخص حالة المشاريع\nرمز المشروع اسم المشروع نسبة الإنجاز الحالة\nP-101 تحديث محطة التحلية (Desalination upgrade) 65% حسب الخطة\nP-102 تحديث نظام SCADA 40% حسب الخطة\nP-103 مسح شبكة الطرق 90% متقدم\nP-104 ا"
+  },
+  {
+   "path": "presentations/projects_status_q1_2026.pptx",
+   "format": "pptx",
+   "ref": "presentations/projects_status_q1_2026.pptx slide 3",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 116,
+   "truth_sample": "المخاطر والتحديات\nالمشروع P-104 متأخر بسبب تأخر توريد المعدات من المورد.\nخطة معالجة: تفعيل مورد بديل خلال شهر أبريل.",
+   "extracted_sample": "المخاطر والتحديات\nالمشروع P-104 متأخر بسبب تأخر توريد المعدات من المورد.\nخطة معالجة: تفعيل مورد بديل خلال شهر أبريل."
   },
   {
    "path": "presentations/strategy_2026.pptx",
@@ -6259,34 +6229,18 @@
    "extracted_sample": "ESES 2026\nقيمنا: النزاهة، التميز، السلامة أولاً"
   },
   {
-   "path": "pdf/supply_contract_C-2026-118.pdf",
-   "format": "pdf",
-   "ref": "pdf/supply_contract_C-2026-118.pdf p.1",
-   "truth_kind": "mixed",
-   "path_used": "direct",
-   "cer": 0.0345,
-   "wer": 0.1429,
-   "cer_norm": 0.0346,
-   "wer_norm": 0.1429,
-   "word_recall_norm": 0.9286,
-   "word_precision_norm": 0.8667,
-   "ref_chars": 348,
-   "truth_sample": "عقد رقم C-2026-118\nأبرم هذا العقد بين شركة رمال الشرق للحلول الهندسية (الطرف الأول) وشركة المدى للمقاولات (الطرف الثاني) لتوريد وتركيب مضخات محطة الضخ الرئيسية.\nقيمة العقد الإجمالية 3,750,000 ريال شام",
-   "extracted_sample": "عقد رقم C-2026-118\n) ( ) أبرم هذا العقد بين شركة رمال الشرق للحلول الهندسية الطرف الأول وشركة المدى للمقاولات الطرف ( الثاني لتوريد وتركيب مضخات محطة الضخ الرئيسية.\nقيمة العقد الإجمالية 3,750,000 ريال"
-  },
-  {
    "path": "procurement/procurement_procedure.docx",
    "format": "docx",
    "ref": "procurement/procurement_procedure.docx",
    "truth_kind": "text",
    "path_used": "direct",
-   "cer": 0.0951,
-   "wer": 0.1111,
-   "cer_norm": 0.0952,
-   "wer_norm": 0.1111,
-   "word_recall_norm": 0.8889,
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
    "word_precision_norm": 1.0,
-   "ref_chars": 810,
+   "ref_chars": 733,
    "truth_sample": "إجراءات الشراء والتعاقد\n1. نطاق التطبيق\nتطبق هذه الإجراءات على جميع عمليات شراء السلع والخدمات والأعمال في الشركة وفروعها، ويلتزم بها جميع الموظفين المعنيين بطلب الشراء أو اعتماده أو تنفيذه.\n2. حدود ا",
    "extracted_sample": "إجراءات الشراء والتعاقد\n1. نطاق التطبيق\nتطبق هذه الإجراءات على جميع عمليات شراء السلع والخدمات والأعمال في الشركة وفروعها، ويلتزم بها جميع الموظفين المعنيين بطلب الشراء أو اعتماده أو تنفيذه.\n2. حدود ا"
   },
@@ -6339,20 +6293,20 @@
    "extracted_sample": "ملاحظات خطة الإخلاء\nنقطة التجمع في حالات الطوارئ هي موقف السيارات الشمالي.\nيتولى منسقو الطوابق التأكد من خلو المكاتب."
   },
   {
-   "path": "text/mail_system_config.xml",
-   "format": "xml",
-   "ref": "text/mail_system_config.xml",
+   "path": "text/intranet_news.html",
+   "format": "html",
+   "ref": "text/intranet_news.html",
    "truth_kind": "text",
    "path_used": "direct",
-   "cer": 0.0,
-   "wer": 0.0,
-   "cer_norm": 0.0,
-   "wer_norm": 0.0,
-   "word_recall_norm": 1.0,
+   "cer": 0.0762,
+   "wer": 0.0571,
+   "cer_norm": 0.0766,
+   "wer_norm": 0.0571,
+   "word_recall_norm": 0.9429,
    "word_precision_norm": 1.0,
-   "ref_chars": 49,
-   "truth_sample": "2026-01-05\nprimary\nmail01.eses.internal\n365\n25\n30",
-   "extracted_sample": "2026-01-05\nprimary\nmail01.eses.internal\n365\n25\n30"
+   "ref_chars": 223,
+   "truth_sample": "\n \n \n \n \n \n \n \n \n الرئيسية  |  الأخبار \n أخبار الشركة \n جائزة التميز \n فازت شركة رمال الشرق للحلول الهندسية بجائزة التميز الهندسي لعام 2025\nعن مشروع تحديث محطة التحلية. \n فعاليات قادمة \n يقام اليوم ال",
+   "extracted_sample": "أخبار الشركة\nجائزة التميز\nفازت شركة رمال الشرق للحلول الهندسية بجائزة التميز الهندسي لعام 2025\nعن مشروع تحديث محطة التحلية.\nفعاليات قادمة\nيقام اليوم المفتوح للموظفين في شهر أبريل، وسيعلن عن التفاصيل ل"
   },
   {
    "path": "text/it_helpdesk_faq.txt",
@@ -6371,6 +6325,22 @@
    "extracted_sample": "الأسئلة الشائعة - الدعم الفني\nس: ما رقم تحويلة الدعم الفني؟\nج: رقم تحويلة الدعم الفني لإدارة تقنية المعلومات هو 2020، وتعمل على مدار ساعات الدوام.\nس: ما ساعات الدوام الرسمي؟\nج: ساعات الدوام من الأحد إ"
   },
   {
+   "path": "text/mail_system_config.xml",
+   "format": "xml",
+   "ref": "text/mail_system_config.xml",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 49,
+   "truth_sample": "2026-01-05\nprimary\nmail01.eses.internal\n365\n25\n30",
+   "extracted_sample": "2026-01-05\nprimary\nmail01.eses.internal\n365\n25\n30"
+  },
+  {
    "path": "text/no_smoking_notice_iso8859-6.txt",
    "format": "txt",
    "ref": "text/no_smoking_notice_iso8859-6.txt",
@@ -6385,22 +6355,6 @@
    "ref_chars": 83,
    "truth_sample": "تنبيه\nيمنع التدخين داخل جميع مباني الشركة.\nوتفرض غرامة قدرها 500 ريال على كل مخالف.\n",
    "extracted_sample": "تنبيه\nيمنع التدخين داخل جميع مباني الشركة.\nوتفرض غرامة قدرها 500 ريال على كل مخالف."
-  },
-  {
-   "path": "text/intranet_news.html",
-   "format": "html",
-   "ref": "text/intranet_news.html",
-   "truth_kind": "text",
-   "path_used": "direct",
-   "cer": 0.1271,
-   "wer": 0.1081,
-   "cer_norm": 0.1277,
-   "wer_norm": 0.1081,
-   "word_recall_norm": 0.8919,
-   "word_precision_norm": 1.0,
-   "ref_chars": 236,
-   "truth_sample": "\n \n \n \n أخبار الشركة \n \n \n \n \n الرئيسية  |  الأخبار \n أخبار الشركة \n جائزة التميز \n فازت شركة رمال الشرق للحلول الهندسية بجائزة التميز الهندسي لعام 2025\nعن مشروع تحديث محطة التحلية. \n فعاليات قادمة \n ",
-   "extracted_sample": "أخبار الشركة\nجائزة التميز\nفازت شركة رمال الشرق للحلول الهندسية بجائزة التميز الهندسي لعام 2025\nعن مشروع تحديث محطة التحلية.\nفعاليات قادمة\nيقام اليوم المفتوح للموظفين في شهر أبريل، وسيعلن عن التفاصيل ل"
   },
   {
    "path": "text/onboarding_guide.md",
@@ -6529,20 +6483,100 @@
    "ref_chars": 134,
    "truth_sample": "أحكام عامة\nتختص إدارة الموارد البشرية بتفسير هذه السياسة، ويُرجع إليها في كل ما لم يرد فيه نص، وتُراجع السياسة مرة كل سنتين على الأقل.",
    "extracted_sample": "أحكام عامة\nتختص إدارة الموارد البشرية بتفسير هذه السياسة، ويُرجع إليها في كل ما لم يرد فيه نص، وتُراجع السياسة مرة كل سنتين على الأقل."
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "format": "docx",
+   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 311,
+   "truth_sample": "سياسة الإجازات\nالإصدار رقم 1\nتصدر هذه السياسة عن إدارة الموارد البشرية في شركة رمال الشرق للحلول الهندسية، وتسري اعتباراً من 1 مارس 2024.\nتهدف السياسة إلى تنظيم حصول الموظفين على الإجازات بما يحقق الت",
+   "extracted_sample": "سياسة الإجازات\nالإصدار رقم 1\nتصدر هذه السياسة عن إدارة الموارد البشرية في شركة رمال الشرق للحلول الهندسية، وتسري اعتباراً من 1 مارس 2024.\nتهدف السياسة إلى تنظيم حصول الموظفين على الإجازات بما يحقق الت"
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "format": "docx",
+   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > الإجازة السنوية",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 427,
+   "truth_sample": "الإجازة السنوية\nيستحق الموظف إجازة سنوية مدتها 21 يوماً براتب كامل عن كل سنة خدمة.  يجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل من تاريخ بدايتها.\nيجوز ترحيل ما لا يزيد على 10 يوماً من رصيد ال",
+   "extracted_sample": "الإجازة السنوية\nيستحق الموظف إجازة سنوية مدتها 21 يوماً براتب كامل عن كل سنة خدمة.\nيجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل من تاريخ بدايتها.\nيجوز ترحيل ما لا يزيد على 10 يوماً من رصيد الإ"
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "format": "docx",
+   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > الإجازة المرضية",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 175,
+   "truth_sample": "الإجازة المرضية\nيستحق الموظف إجازة مرضية بأجر كامل عن الثلاثين يوماً الأولى، ثم بنسبة 75% من الأجر عن الستين يوماً التالية، وذلك خلال السنة الواحدة وبناءً على تقرير طبي معتمد.",
+   "extracted_sample": "الإجازة المرضية\nيستحق الموظف إجازة مرضية بأجر كامل عن الثلاثين يوماً الأولى، ثم بنسبة 75% من الأجر عن الستين يوماً التالية، وذلك خلال السنة الواحدة وبناءً على تقرير طبي معتمد."
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "format": "docx",
+   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > جدول أنواع الإجازات",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 184,
+   "truth_sample": "جدول أنواع الإجازات\nنوع الإجازة\nالمدة\nالأجر\nإجازة سنوية\n21 يوماً\nكامل\nإجازة مرضية\nحتى 90 يوماً\nكامل ثم 75%\nإجازة أمومة\n10 أسابيع\nكامل\nإجازة زواج\n5 أيام\nكامل\nإجازة وفاة قريب\n3 أيام\nكامل",
+   "extracted_sample": "جدول أنواع الإجازات\nنوع الإجازة المدة الأجر\nإجازة سنوية 21 يوماً كامل\nإجازة مرضية حتى 90 يوماً كامل ثم 75%\nإجازة أمومة 10 أسابيع كامل\nإجازة زواج 5 أيام كامل\nإجازة وفاة قريب 3 أيام كامل"
+  },
+  {
+   "path": "hr/leave_policy_v1.docx",
+   "format": "docx",
+   "ref": "hr/leave_policy_v1.docx § سياسة الإجازات > أحكام عامة",
+   "truth_kind": "text",
+   "path_used": "direct",
+   "cer": 0.0,
+   "wer": 0.0,
+   "cer_norm": 0.0,
+   "wer_norm": 0.0,
+   "word_recall_norm": 1.0,
+   "word_precision_norm": 1.0,
+   "ref_chars": 134,
+   "truth_sample": "أحكام عامة\nتختص إدارة الموارد البشرية بتفسير هذه السياسة، ويُرجع إليها في كل ما لم يرد فيه نص، وتُراجع السياسة مرة كل سنتين على الأقل.",
+   "extracted_sample": "أحكام عامة\nتختص إدارة الموارد البشرية بتفسير هذه السياسة، ويُرجع إليها في كل ما لم يرد فيه نص، وتُراجع السياسة مرة كل سنتين على الأقل."
   }
  ],
  "run_totals": {
   "units": 99,
-  "chunks": 223,
-  "points": 122,
+  "chunks": 222,
+  "points": 121,
   "tables": 19,
   "path:ocr": 9,
-  "llm_calls": 1,
+  "llm_calls": 2,
   "ocr_pages": 2,
   "ocr_images": 9,
   "path:direct": 90,
-  "llm_failures": 1,
+  "llm_failures": 2,
   "vision_images": 8,
-  "llm_skipped_breaker_open": 168
+  "llm_skipped_breaker_open": 166
  }
 }
