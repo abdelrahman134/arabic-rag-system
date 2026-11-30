@@ -21,7 +21,7 @@ from docx.text.paragraph import Paragraph
 
 from eval.generate_corpus.context import FAMILY_AR, FAMILY_LATIN
 
-_AR = re.compile("[\u0600-\u06FF]")
+_AR = re.compile("[\u0600-\u06ff]")
 FIXED_DATE = datetime(2026, 1, 15, 9, 0, 0)
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 

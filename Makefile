@@ -5,7 +5,7 @@ UV_RUN := cd backend && uv run --frozen
 CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
-.PHONY: help install hooks secret-scan lint format typecheck test license-check check up down ps logs \
+.PHONY: help install hooks secret-scan db-upgrade worker lint format typecheck test license-check check up down ps logs \
         corpus verify-corpus dataset validate-dataset
 
 help:  ## List targets
@@ -48,6 +48,12 @@ ps:  ## Service status
 
 logs:  ## Follow service logs
 	docker compose logs -f --tail=100
+
+db-upgrade:  ## Apply database migrations
+	cd backend && uv run --frozen python -m app.cli db-upgrade
+
+worker:  ## Run an ingestion worker (RQ, queue 'ingest')
+	cd backend && uv run --frozen python -m app.cli worker
 
 corpus:  ## Generate the synthetic evaluation corpus (deterministic for a given SEED)
 	PYTHONPATH=backend:. $(PY) -m eval.generate_corpus --out $(CORPUS_DIR) --seed $(SEED) --force

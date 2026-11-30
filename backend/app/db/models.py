@@ -1,0 +1,322 @@
+"""SQLAlchemy models for ingestion (Phase 2).
+
+Users, permissions and chat tables arrive in Phase 5 (owner approval required for schema
+changes after Phase 3). Everything here is keyed so that re-running a stage is idempotent:
+a stage deletes its own previous outputs for a version before writing new ones.
+"""
+
+from __future__ import annotations
+
+import enum
+import uuid
+from datetime import UTC, datetime
+from typing import Any
+
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Boolean,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+JSONType = JSON().with_variant(JSONB(), "postgresql")
+
+
+class Base(DeclarativeBase):
+    """Declarative base."""
+
+
+class VersionStatus(enum.StrEnum):
+    """Document-version lifecycle (CLAUDE.md §5.1)."""
+
+    UPLOADED = "uploaded"
+    PARSING = "parsing"
+    OCR = "ocr"
+    CHUNKING = "chunking"
+    EMBEDDING = "embedding"
+    READY = "ready"
+    FAILED = "failed"
+    NEEDS_REVIEW = "needs_review"
+
+
+class UnitType(enum.StrEnum):
+    """Format-level structural unit."""
+
+    PAGE = "page"
+    SLIDE = "slide"
+    SHEET = "sheet"
+    SECTION = "section"
+    IMAGE = "image"
+    TEXT = "text"
+
+
+class ExtractionPath(enum.StrEnum):
+    """How a unit's text was obtained."""
+
+    DIRECT = "direct"  # primary parser (Docling / native reader)
+    SECOND = "second"  # second extractor (pypdfium2)
+    OCR = "ocr"
+    VISION = "vision"
+    NONE = "none"
+
+
+class ChunkKind(enum.StrEnum):
+    """Parent sections go to the LLM; children are indexed for retrieval."""
+
+    PARENT = "parent"
+    CHILD = "child"
+
+
+class Role(Base):
+    """A role; documents are visible to a set of roles."""
+
+    __tablename__ = "roles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(64), unique=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class Document(Base):
+    """A logical document; has one or more versions, exactly one latest."""
+
+    __tablename__ = "documents"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    document_key: Mapped[str] = mapped_column(String(512), unique=True)
+    title: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    versions: Mapped[list[DocumentVersion]] = relationship(
+        back_populates="document", order_by="DocumentVersion.version_no"
+    )
+    roles: Mapped[list[Role]] = relationship(secondary="document_roles")
+
+
+class DocumentRole(Base):
+    """Visibility: which roles may see a document (copied to every chunk payload)."""
+
+    __tablename__ = "document_roles"
+
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    role_id: Mapped[int] = mapped_column(
+        ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True
+    )
+
+
+class DocumentVersion(Base):
+    """One uploaded file. Unique by SHA-256 (duplicates are rejected)."""
+
+    __tablename__ = "document_versions"
+    __table_args__ = (
+        UniqueConstraint("document_id", "version_no"),
+        Index("ix_versions_latest", "document_id", "is_latest"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    version_no: Mapped[int] = mapped_column(Integer)
+    file_name: Mapped[str] = mapped_column(Text)
+    file_type: Mapped[str] = mapped_column(String(16))
+    sha256: Mapped[str] = mapped_column(String(64), unique=True)
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
+    storage_key: Mapped[str] = mapped_column(Text)
+    status: Mapped[VersionStatus] = mapped_column(
+        Enum(VersionStatus, name="version_status", values_callable=lambda e: [x.value for x in e]),
+        default=VersionStatus.UPLOADED,
+    )
+    status_reason: Mapped[str | None] = mapped_column(Text)
+    is_latest: Mapped[bool] = mapped_column(Boolean, default=False)
+    languages: Mapped[list[str]] = mapped_column(JSONType, default=list)
+    unit_count: Mapped[int | None] = mapped_column(Integer)
+    file_metadata: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    enrichment: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    document: Mapped[Document] = relationship(back_populates="versions")
+    units: Mapped[list[Unit]] = relationship(
+        back_populates="version", order_by="Unit.ordinal", cascade="all, delete-orphan"
+    )
+
+
+class Unit(Base):
+    """A page / slide / sheet / section / image / text file: the unit of quality control."""
+
+    __tablename__ = "units"
+    __table_args__ = (UniqueConstraint("version_id", "ordinal"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE")
+    )
+    ordinal: Mapped[int] = mapped_column(Integer)
+    unit_type: Mapped[UnitType] = mapped_column(
+        Enum(UnitType, name="unit_type", values_callable=lambda e: [x.value for x in e])
+    )
+    page: Mapped[int | None] = mapped_column(Integer)
+    slide: Mapped[int | None] = mapped_column(Integer)
+    sheet: Mapped[str | None] = mapped_column(Text)
+    heading_path: Mapped[str | None] = mapped_column(Text)
+    line_start: Mapped[int | None] = mapped_column(Integer)
+    line_end: Mapped[int | None] = mapped_column(Integer)
+    markdown: Mapped[str] = mapped_column(Text, default="")
+    extraction_path: Mapped[ExtractionPath] = mapped_column(
+        Enum(
+            ExtractionPath, name="extraction_path", values_callable=lambda e: [x.value for x in e]
+        ),
+        default=ExtractionPath.NONE,
+    )
+    quality_score: Mapped[float | None] = mapped_column(Float)
+    quality_flags: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    needs_review: Mapped[bool] = mapped_column(Boolean, default=False)
+    image_key: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    version: Mapped[DocumentVersion] = relationship(back_populates="units")
+    attempts: Mapped[list[ExtractionAttempt]] = relationship(
+        back_populates="unit", cascade="all, delete-orphan"
+    )
+
+
+class ExtractionAttempt(Base):
+    """Every extractor tried on a unit, with its score (kept for audit and tuning)."""
+
+    __tablename__ = "extraction_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    unit_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("units.id", ondelete="CASCADE"))
+    path: Mapped[ExtractionPath] = mapped_column(
+        Enum(ExtractionPath, name="extraction_path", values_callable=lambda e: [x.value for x in e])
+    )
+    engine: Mapped[str] = mapped_column(String(128))
+    quality_score: Mapped[float | None] = mapped_column(Float)
+    quality_flags: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    text: Mapped[str] = mapped_column(Text, default="")
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    chosen: Mapped[bool] = mapped_column(Boolean, default=False)
+    error: Mapped[str | None] = mapped_column(Text)
+
+    unit: Mapped[Unit] = relationship(back_populates="attempts")
+
+
+class Chunk(Base):
+    """Parent sections and child retrieval chunks."""
+
+    __tablename__ = "chunks"
+    __table_args__ = (Index("ix_chunks_version", "version_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE")
+    )
+    unit_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("units.id", ondelete="CASCADE"))
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("chunks.id", ondelete="CASCADE"))
+    kind: Mapped[ChunkKind] = mapped_column(
+        Enum(ChunkKind, name="chunk_kind", values_callable=lambda e: [x.value for x in e])
+    )
+    ordinal: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(Text)
+    context_header: Mapped[str] = mapped_column(Text, default="")
+    description: Mapped[str | None] = mapped_column(Text)
+    description_status: Mapped[str] = mapped_column(String(16), default="pending")
+    token_count: Mapped[int] = mapped_column(Integer, default=0)
+    language: Mapped[str | None] = mapped_column(String(8))
+    page: Mapped[int | None] = mapped_column(Integer)
+    slide: Mapped[int | None] = mapped_column(Integer)
+    sheet: Mapped[str | None] = mapped_column(Text)
+    heading_path: Mapped[str | None] = mapped_column(Text)
+    line_start: Mapped[int | None] = mapped_column(Integer)
+    line_end: Mapped[int | None] = mapped_column(Integer)
+    is_table: Mapped[bool] = mapped_column(Boolean, default=False)
+    quality_score: Mapped[float | None] = mapped_column(Float)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class TableRecord(Base):
+    """A table stored in DuckDB, with the schema description used for text-to-SQL."""
+
+    __tablename__ = "tables"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE")
+    )
+    unit_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("units.id", ondelete="CASCADE"))
+    duckdb_table: Mapped[str] = mapped_column(String(128), unique=True)
+    sheet: Mapped[str | None] = mapped_column(Text)
+    page: Mapped[int | None] = mapped_column(Integer)
+    header_rows: Mapped[int] = mapped_column(Integer, default=1)
+    columns: Mapped[list[dict[str, Any]]] = mapped_column(JSONType, default=list)
+    schema_description: Mapped[str] = mapped_column(Text, default="")
+    row_count: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class IngestRun(Base):
+    """One CLI/worker ingestion run: counts and LLM cost tracking."""
+
+    __tablename__ = "ingest_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    source: Mapped[str] = mapped_column(Text, default="")
+    stats: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+
+
+class IngestJob(Base):
+    """Processing of one version; resumable (stage records the last completed stage)."""
+
+    __tablename__ = "ingest_jobs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE"), unique=True
+    )
+    run_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("ingest_runs.id"))
+    rq_job_id: Mapped[str | None] = mapped_column(String(64))
+    completed_stage: Mapped[str | None] = mapped_column(String(32))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str | None] = mapped_column(Text)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    timings_ms: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+
+
+class LLMCache(Base):
+    """Cached LLM outputs keyed by model + prompt version + input hash (owner decision)."""
+
+    __tablename__ = "llm_cache"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    model: Mapped[str] = mapped_column(String(256))
+    prompt_name: Mapped[str] = mapped_column(String(128))
+    prompt_version: Mapped[str] = mapped_column(String(32))
+    input_hash: Mapped[str] = mapped_column(String(64))
+    output: Mapped[str] = mapped_column(Text)
+    prompt_tokens: Mapped[int | None] = mapped_column(Integer)
+    completion_tokens: Mapped[int | None] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

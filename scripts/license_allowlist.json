@@ -1,1 +1,4 @@
-{}
+{
+  "psycopg": "LGPL-3.0. Imported unmodified as a separately installed Python package (dynamic linking); LGPL permits use in proprietary software without licensing the application. Owner review requested (D-013). Permissive alternative: pg8000 (BSD-3).",
+  "psycopg-binary": "LGPL-3.0, same as psycopg (bundled libpq is under the PostgreSQL licence). See D-013."
+}

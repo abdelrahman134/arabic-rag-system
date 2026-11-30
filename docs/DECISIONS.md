@@ -164,3 +164,39 @@ Status: **accepted** unless noted.
 - **Known limitation:** inside Word sections, image text is appended at the end of the
   section rather than at the image's position. Reports therefore show both
   order-sensitive CER and order-insensitive word recall.
+
+## D-013 — PostgreSQL driver: psycopg 3 (LGPL-3.0), allowlisted — *flagged for owner review*
+
+- **What:** SQLAlchemy uses `psycopg[binary]==3.3.9`. It is listed in
+  `scripts/license_allowlist.json` with a justification.
+- **Why:** it is the standard, best-supported driver. It is imported unmodified as a
+  separate package, which LGPL permits in proprietary software. The bundled libpq is under
+  the PostgreSQL licence.
+- **Alternatives:** pg8000 (BSD-3, pure Python: slower, less common); asyncpg (Apache-2.0,
+  async-only, so it would need a second driver for Alembic and the workers).
+
+## D-014 — Ingestion jobs: RQ, resumable stages, chat-load throttling (Phase 2, owner-approved)
+
+- **What:**
+  - RQ (BSD) on Valkey, queue `ingest`. The job id is `ingest-<version_id>`, so a version
+    is never queued twice.
+  - The pipeline is an ordered list of stages. Each stage clears its own previous output
+    before writing (idempotent).
+  - `ingest_jobs.completed_stage` lets a killed worker resume after its last completed
+    stage. An exception marks the version `failed` with a reason, and a retry starts over.
+  - Between stages the worker waits while Redis key `chat:inflight` is above
+    `CONCURRENCY_INGEST_PAUSE_WHEN_CHAT_INFLIGHT_OVER` (bounded wait).
+  - A new version becomes `is_latest` only when it finishes successfully, and only if it is
+    the newest successful version, so answers never come from a half-indexed version.
+- **Alternatives:** Celery (more features than needed by a solo team).
+
+## D-015 — Ingestion schema (Phase 2)
+
+- **Tables:** `roles`, `documents`, `document_roles` (visibility), `document_versions`
+  (unique SHA-256, status, `is_latest`), `units` (page/slide/sheet/section/image/text with
+  extraction path, quality score and flags, `needs_review`), `extraction_attempts` (every
+  extractor tried, with score: for audit and tuning), `chunks` (parent/child),
+  `tables` (DuckDB registry), `ingest_runs` (run-level stats, including LLM calls/tokens),
+  `ingest_jobs`, `llm_cache`.
+- Users, permissions and chat tables come in Phase 5.
+- After Phase 3, schema changes need owner approval (CLAUDE.md §0).

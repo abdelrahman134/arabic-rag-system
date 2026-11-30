@@ -17,8 +17,7 @@ Language = Literal["ar", "en"]
 
 # Arabic letters incl. supplement/extended blocks and presentation forms.
 _AR_LETTER = (
-    "\u0620-\u064A\u066E-\u06D3\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF"
-    "\uFB50-\uFDFF\uFE70-\uFEFF"
+    "\u0620-\u064a\u066e-\u06d3\u06fa-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff"
 )
 _AR_LETTER_RE = re.compile(f"[{_AR_LETTER}]")
 _LATIN_LETTER_RE = re.compile(r"[A-Za-zÀ-ɏ]")

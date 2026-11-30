@@ -1,0 +1,175 @@
+"""Command-line interface.
+
+    python -m app.cli db-upgrade
+    python -m app.cli ingest <folder> [--metadata meta.json] [--roles a,b] [--sync] [--create-roles]
+    python -m app.cli worker
+    python -m app.cli versions
+
+``--metadata`` (JSON) maps files to document identity, title, visibility and order::
+
+    {"files": [{"path": "hr/policy_v1.docx", "document_key": "hr_policy",
+                "title": "...", "roles": ["chat_user"], "order": 1}, ...]}
+
+Files with the same ``document_key`` become versions of one document, processed in
+``order``. Without metadata the document key is the relative path, the title is the file
+name and visibility is ``DEFAULT_DOCUMENT_ROLES``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import select
+
+from app.core.bootstrap import bootstrap
+from app.core.settings import Settings
+from app.db.models import Document, DocumentVersion, IngestRun
+from app.db.session import session_scope
+from app.services.documents import RegisterOutcome, register_file
+from app.services.storage import LocalStorage
+
+logger = logging.getLogger("app.cli")
+SKIP_NAMES = {".DS_Store", "Thumbs.db"}
+
+
+def _plan(folder: Path, metadata: Path | None, default_roles: list[str]) -> list[dict[str, Any]]:
+    if metadata is not None:
+        items = json.loads(metadata.read_text("utf-8"))["files"]
+        return sorted(items, key=lambda x: (x.get("order", 1), x["path"]))
+    return [
+        {
+            "path": p.relative_to(folder).as_posix(),
+            "document_key": p.relative_to(folder).as_posix(),
+            "title": p.name,
+            "roles": default_roles,
+            "order": 1,
+        }
+        for p in sorted(folder.rglob("*"))
+        if p.is_file() and p.name not in SKIP_NAMES and not p.name.startswith(".")
+    ]
+
+
+def cmd_ingest(args: argparse.Namespace, settings: Settings) -> int:
+    """Register every file in a folder, then process (inline with --sync, else enqueue)."""
+    folder: Path = args.folder.resolve()
+    roles = args.roles.split(",") if args.roles else settings.default_document_roles
+    plan = _plan(folder, args.metadata, roles)
+    storage = LocalStorage(settings.storage_root)
+    counts: Counter[str] = Counter()
+    with session_scope(settings) as s:
+        run = IngestRun(source=str(folder), stats={})
+        s.add(run)
+        s.flush()
+        run_id = run.id
+    pipeline = None
+    if args.sync:
+        from app.ingestion.factory import build_pipeline
+
+        pipeline = build_pipeline(settings)
+    for item in plan:
+        with session_scope(settings) as s:
+            res = register_file(
+                s,
+                storage,
+                folder / item["path"],
+                document_key=item["document_key"],
+                title=item.get("title") or Path(item["path"]).name,
+                role_names=item.get("roles") or roles,
+                create_roles=args.create_roles,
+            )
+        counts[res.outcome.value] += 1
+        if res.outcome is RegisterOutcome.DUPLICATE:
+            print(f"duplicate  {item['path']} (same content as version {res.version_id})")
+            continue
+        if pipeline is not None:
+            status = pipeline.run(res.version_id, run_id)
+            counts[f"status:{status.value}"] += 1
+            print(f"{status.value:12} {item['path']}")
+        else:
+            from app.workers.jobs import enqueue_version
+
+            enqueue_version(res.version_id, run_id, settings)
+            print(f"enqueued     {item['path']}")
+    with session_scope(settings) as s:
+        finished = s.get(IngestRun, run_id)
+        assert finished is not None
+        finished.finished_at = datetime.now(UTC)
+        finished.stats = {**(finished.stats or {}), "registration": dict(counts)}
+    print(json.dumps(dict(counts), indent=1))
+    return 0
+
+
+def cmd_versions(args: argparse.Namespace, settings: Settings) -> int:
+    """List document versions and statuses."""
+    with session_scope(settings) as s:
+        rows = s.execute(
+            select(
+                Document.document_key,
+                DocumentVersion.version_no,
+                DocumentVersion.status,
+                DocumentVersion.is_latest,
+                DocumentVersion.status_reason,
+            )
+            .join(DocumentVersion)
+            .order_by(Document.document_key, DocumentVersion.version_no)
+        )
+        for key, no, status, latest, reason in rows:
+            print(f"{status.value:12} v{no}{'*' if latest else ' '} {key}  {reason or ''}")
+    return 0
+
+
+def cmd_db_upgrade(args: argparse.Namespace, settings: Settings) -> int:
+    """Apply Alembic migrations."""
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    cfg.set_main_option("script_location", str(Path(__file__).parent / "db" / "migrations"))
+    command.upgrade(cfg, "head")
+    return 0
+
+
+def cmd_worker(args: argparse.Namespace, settings: Settings) -> int:
+    """Run an RQ worker on the ingest queue."""
+    from rq import Worker
+
+    from app.workers.jobs import ingest_queue
+
+    queue = ingest_queue(settings)
+    Worker([queue], connection=queue.connection).work(with_scheduler=False)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Entry point."""
+    ap = argparse.ArgumentParser(prog="python -m app.cli")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("ingest", help="register and process every file in a folder")
+    p.add_argument("folder", type=Path)
+    p.add_argument("--metadata", type=Path)
+    p.add_argument("--roles", help="comma-separated visibility roles (default from settings)")
+    p.add_argument("--sync", action="store_true", help="process inline instead of enqueueing")
+    p.add_argument("--create-roles", action="store_true", help="create unknown roles")
+    sub.add_parser("versions", help="list document versions")
+    sub.add_parser("db-upgrade", help="apply database migrations")
+    sub.add_parser("worker", help="run an ingestion worker")
+    args = ap.parse_args(argv)
+    settings = bootstrap()
+    handlers = {
+        "ingest": cmd_ingest,
+        "versions": cmd_versions,
+        "db-upgrade": cmd_db_upgrade,
+        "worker": cmd_worker,
+    }
+    return handlers[args.cmd](args, settings)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
