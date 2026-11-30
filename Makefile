@@ -5,7 +5,7 @@ UV_RUN := cd backend && uv run --frozen
 CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
-.PHONY: help install lint format typecheck test license-check check up down ps logs \
+.PHONY: help install hooks secret-scan lint format typecheck test license-check check up down ps logs \
         corpus verify-corpus dataset validate-dataset
 
 help:  ## List targets
@@ -29,7 +29,13 @@ test:  ## Run all tests (backend + eval)
 license-check:  ## Fail on GPL/AGPL/NC/SSPL/unknown licences in shipped backend deps
 	$(PY) scripts/check_licenses.py
 
-check: lint typecheck license-check test  ## Everything CI would run
+secret-scan:  ## Scan tracked files and full git history for credentials
+	$(PY) scripts/secret_scan.py --all && $(PY) scripts/secret_scan.py --history
+
+hooks:  ## Install the pre-commit secret scan for this clone
+	git config core.hooksPath .githooks
+
+check: lint typecheck license-check secret-scan test  ## Everything CI would run
 
 up:  ## Start data services and wait until healthy
 	docker compose up -d --wait

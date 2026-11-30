@@ -1,0 +1,5 @@
+#!/bin/sh
+# Blocks commits containing credentials. Enable once per clone with: make hooks
+PY=python3
+[ -x backend/.venv/bin/python ] && PY=backend/.venv/bin/python
+exec "$PY" scripts/secret_scan.py --staged

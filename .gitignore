@@ -8,11 +8,24 @@ __pycache__/
 
 # Local config and data (never commit secrets or data)
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.netrc
+.hf_token
+credentials*.json
+secrets/
+.claude/settings.local.json
 data/
 models/
 
 # Generated corpus (reproducible from the seed via `make corpus`)
 eval/corpus/
+# Downloaded public files (third-party copyright; only URLs + hashes are committed)
+eval/real_world/files/
 eval/reports/*
 !eval/reports/.gitkeep
 
