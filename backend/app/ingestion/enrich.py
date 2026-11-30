@@ -95,31 +95,40 @@ class EnrichResult:
 
 @dataclass
 class EnrichmentClient:
-    """Calls the enrichment LLM through the OpenAI-compatible API."""
+    """Cached, paced, failure-tolerant chat calls through the OpenAI-compatible API.
+
+    ``section`` selects the endpoint settings: ``enrich`` (ingestion enrichment) or ``llm``
+    (query-time helpers such as query translation, and evaluation runs).
+    """
 
     settings: Settings
+    section: str = "enrich"
     breaker: Breaker = field(init=False)
     _client: Any = field(default=None, init=False)
 
     def __post_init__(self) -> None:
         """Create the breaker from settings."""
-        cfg = self.settings.enrich
+        cfg = self.cfg
         self.breaker = Breaker(cfg.breaker_failures, cfg.breaker_reset_s)
+
+    @property
+    def cfg(self) -> Any:
+        """The endpoint settings section in use."""
+        return getattr(self.settings, self.section)
 
     @property
     def model(self) -> str:
         """Configured model id."""
-        return self.settings.enrich.model
+        return str(self.cfg.model)
 
     @property
     def model_label(self) -> str:
         """``provider-host:model`` as recorded in caches and reports."""
-        cfg = self.settings.enrich
-        return endpoint_label(cfg.base_url, cfg.model)
+        return endpoint_label(self.cfg.base_url, self.cfg.model)
 
     def _client_or_create(self) -> Any:
-        cfg = self.settings.enrich
-        assert_endpoint_allowed("enrich", cfg.provider, cfg.base_url, self.settings)
+        cfg = self.cfg
+        assert_endpoint_allowed(self.section, cfg.provider, cfg.base_url, self.settings)
         if self._client is None:
             # For hosted APIs whose key is injected by a network proxy, any placeholder works.
             self._client = OpenAI(
@@ -134,8 +143,8 @@ class EnrichmentClient:
         self, session: Session, prompt: PromptTemplate, values: dict[str, str], stats: Counter[str]
     ) -> EnrichResult:
         """Render ``prompt`` with ``values`` and return the (cached) completion."""
-        cfg = self.settings.enrich
-        if not cfg.enabled:
+        cfg = self.cfg
+        if not getattr(cfg, "enabled", True):
             return EnrichResult(None, "disabled")
         input_hash = sha256(json.dumps(values, ensure_ascii=False, sort_keys=True))
         # provider host + model: the same model id on two providers is two cache entries

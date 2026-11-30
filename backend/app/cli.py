@@ -3,6 +3,7 @@
     python -m app.cli db-upgrade
     python -m app.cli ingest <folder> [--metadata meta.json] [--roles a,b] [--sync] [--create-roles]
     python -m app.cli reprocess [--only GLOB ...] [--dry-run]
+    python -m app.cli search "question" [--roles chat_user,hr] [--k 6]
     python -m app.cli worker
     python -m app.cli versions
 
@@ -162,6 +163,25 @@ def cmd_reprocess(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_search(args: argparse.Namespace, settings: Settings) -> int:
+    """Retrieve for one question as a user with the given roles (Phase 3 CLI)."""
+    from app.retrieval.build import build_retriever, role_ids_for
+
+    roles = role_ids_for(settings, args.roles.split(","))
+    r = build_retriever(settings, translate=not args.no_translate)
+    res = r.search(args.question, roles, top_k=args.k)
+    print(f"language={res.language} translation={res.translation!r} not_found={res.not_found}")
+    for n in res.notes:
+        print(f"note: {n}")
+    for i, h in enumerate(res.hits, 1):
+        loc = (f"p.{h.page}" if h.page else f"slide {h.slide}" if h.slide
+               else f"sheet {h.sheet}" if h.sheet else (h.heading_path or ""))
+        print(f"[{i}] {h.rerank_score or 0:.3f}  {h.file_name}  {loc}")
+        print("    " + h.text[:200].replace("\n", " "))
+    print("timings_ms: " + json.dumps({k: round(v, 1) for k, v in res.timings_ms.items()}))
+    return 0
+
+
 def cmd_versions(args: argparse.Namespace, settings: Settings) -> int:
     """List document versions and statuses."""
     with session_scope(settings) as s:
@@ -217,6 +237,11 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("reprocess", help="re-run stale stages of stored versions (incremental)")
     r.add_argument("--only", nargs="*", help="only these file names (glob patterns)")
     r.add_argument("--dry-run", action="store_true", help="show the plan, run nothing")
+    q = sub.add_parser("search", help="retrieve for a question as a user (roles)")
+    q.add_argument("question")
+    q.add_argument("--roles", default="chat_user", help="comma-separated role names")
+    q.add_argument("--k", type=int, default=None)
+    q.add_argument("--no-translate", action="store_true")
     sub.add_parser("versions", help="list document versions")
     sub.add_parser("db-upgrade", help="apply database migrations")
     sub.add_parser("worker", help="run an ingestion worker")
@@ -225,6 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     handlers = {
         "ingest": cmd_ingest,
         "reprocess": cmd_reprocess,
+        "search": cmd_search,
         "versions": cmd_versions,
         "db-upgrade": cmd_db_upgrade,
         "worker": cmd_worker,

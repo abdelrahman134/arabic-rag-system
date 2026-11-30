@@ -35,3 +35,4 @@ eval/reports/tmp/
 .idea/
 .vscode/
 *.bundle
+eval/reports/*.partial.jsonl

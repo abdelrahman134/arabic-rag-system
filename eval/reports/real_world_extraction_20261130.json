@@ -1,0 +1,2148 @@
+{
+ "generated": "2026-11-30T18:02:12.094517+00:00",
+ "files": [
+  {
+   "id": "arab_sdr_2015_ar",
+   "file": "arab_sdr_2015_ar.pdf",
+   "kind": "report",
+   "publisher": "UN ESCWA et al. (via UN CC:Learn)",
+   "licence": "UN public document",
+   "url": "https://www.uncclearn.org/wp-content/uploads/library/arab-sustainable-development-report-1st-arabic_1.pdf",
+   "sha256": "59e205df5f6eecfed8f7b2cd1bd72089200242909871d0199e3b5173dad64026",
+   "pages_total": 212,
+   "pages_used": 12,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar",
+    "en"
+   ],
+   "units": 12,
+   "paths": {
+    "direct": 11,
+    "second": 1
+   },
+   "review": [],
+   "quality_mean": 0.917,
+   "repairs": 4,
+   "chunks": 27,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0278,
+    "arabic_words": 2807,
+    "signals": {
+     "chars": 16325,
+     "plausibility": 1.0,
+     "letter_share": 0.864,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.028,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.366,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.003
+    }
+   },
+   "timings_s": {
+    "chunk": 0.3,
+    "embed": 35.1,
+    "parse": 72.3,
+    "enrich": 0.7,
+    "tables": 0.0,
+    "quality": 63.9,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "[نص من صورة] People الإنسان Peace السلام Partnership الشراكة Prosperity الأرزقة\nالتقرير العربي للتنمية المستدامة العدد األول، 2015\n[نص من صورة] برنامج الأمم المتحدة للبيئة\n[نص من صورة] الأمم المتحدة الاسوا ESAWA"
+    },
+    {
+     "where": "p.2 (direct)",
+     "text": "اللجنة االقتصادية واالجتماعية لغربي آسيا\r\nاللجنة االقتصادية واالجتماعية لغربي آسيا اللجنة االقتصادية واالجتماعية لغربي آسيا\r\nاللجنة االقتصادية واالجتماعية لغربي آسيا\nالتقرير العربي للتنمية المستدامة\nّ ّ العدد األول، 2015\n[نص من صورة] الأمم المتحدة بيروت"
+    }
+   ],
+   "table_sample": null
+  },
+  {
+   "id": "escwa_oes_2018_ar",
+   "file": "escwa_oes_2018_ar.pdf",
+   "kind": "report",
+   "publisher": "UN ESCWA",
+   "licence": "UN public document",
+   "url": "https://digitallibrary.un.org/record/4037370/files/E_ESCWA_OES_2018_1-AR.pdf",
+   "sha256": "141962696753bd55e1352a80a2025463d083ab025c045672d402c8f32d70a1f2",
+   "pages_total": 41,
+   "pages_used": 10,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar",
+    "en"
+   ],
+   "units": 10,
+   "paths": {
+    "second": 1,
+    "direct": 8,
+    "ocr": 1
+   },
+   "review": [],
+   "quality_mean": 0.93,
+   "repairs": 5,
+   "chunks": 23,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0378,
+    "arabic_words": 1535,
+    "signals": {
+     "chars": 10323,
+     "plausibility": 0.999,
+     "letter_share": 0.95,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.038,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.267,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.007
+    }
+   },
+   "timings_s": {
+    "chunk": 0.1,
+    "embed": 45.2,
+    "parse": 14.6,
+    "enrich": 0.0,
+    "tables": 0.0,
+    "quality": 210.3,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, second)",
+     "text": "تقرير اإلسكوا السنوي 2017\r\nاللجنة االقتصادية واالجتماعية لغربي آسيا )اإلسكوا("
+    },
+    {
+     "where": "p.2 (direct)",
+     "text": "اللجنة االقتصادية واالجتماعية لغربي آسيا )اإلسكوا(\nتقرير اإلسكوا السنوي 2017\n[نص من صورة] UNITED NATIONS الاسوا ESAWA"
+    },
+    {
+     "where": "p.4 (direct)",
+     "text": "تصدير\nفــي أيار/مايــو 2017، تشــرفت بطلــب مــن األميــن العــام لألمــم المتحــدة أنطونيــو غوتيريــش بتولــي رئاســة اللجنــة االقتصاديــة ً ً واالجتماعيـة لغربـي آسـيا )اإلسـكوا(، خلفـا للمتميـزة ريمـا خلـف التــي قــادت اإلســكوا خــال مرحلــة حافلــة بالتحديــات. وال يــزال ً بعيــدا عــن الحــل كل مــن النزاعــات التــي انتكبــت بهــا منطقتنــا فـي السـنوات األخيـرة وانعـدام االسـتقرار فيهـا؛ ولذا قبلـت هذه ً ً الواليـة بتواضـع وأنـا أعـي تمامـا حجـم العقبـات الماثلـة أمامنـا.\nوعلــى جســ"
+    }
+   ],
+   "table_sample": null
+  },
+  {
+   "id": "expro_procedure_guide_template_ar",
+   "file": "expro_procedure_guide_template_ar.docx",
+   "kind": "word",
+   "publisher": "Saudi Expenditure & Projects Efficiency Authority (EXPRO)",
+   "licence": "published template (expro.gov.sa terms)",
+   "url": "https://expro.gov.sa/api/uploads/%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%AA%D9%88%D8%AC%D9%8A%D9%87%D9%8A%20%D9%84%D9%88%D8%A7%D8%B6%D8%B9%D9%8A%20%D8%A7%D9%84%D8%A5%D8%AC%D8%B1%D8%A7%D8%A1%D8%A7%D8%AA.docx",
+   "sha256": "ae45b1b58a04a70ba31457e33e01c8790ed11f276cfb1d70b0218f566296e27b",
+   "pages_total": null,
+   "pages_used": null,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar"
+   ],
+   "units": 7,
+   "paths": {
+    "direct": 7
+   },
+   "review": [],
+   "quality_mean": 1.0,
+   "repairs": 0,
+   "chunks": 7,
+   "tables": [
+    {
+     "name": "64cb0a0bbbcf_u3_t1",
+     "rows": 1,
+     "columns": [
+      "المصطلحات",
+      "الوصف",
+      "is_total_row"
+     ]
+    }
+   ],
+   "residual": {
+    "reversed_word_share": 0.0,
+    "arabic_words": 173,
+    "signals": {
+     "chars": 946,
+     "plausibility": 1.0,
+     "letter_share": 0.958,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.0,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.337,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.0
+    }
+   },
+   "timings_s": {
+    "chunk": 0.0,
+    "embed": 10.4,
+    "parse": 1.0,
+    "enrich": 0.0,
+    "tables": 0.1,
+    "quality": 0.0,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "الغرض\nعلى الجهة تحديد الغرض من إعداد الإجراء ووقت استخدامه والأشخاص المعنيين بتطبيقه"
+    }
+   ],
+   "table_sample": {
+    "where": "p.1",
+    "rows": [
+     [
+      "المصطلحات",
+      "الوصف"
+     ],
+     [
+      "إضافة أي مصطلح يتطلب تعريف وتوضيح في هذا الجدول للمحافظة على اتساق المحتوى.",
+      "إضافة تعريف المصطلح في هذا الجزء من الجدول."
+     ],
+     [
+      "",
+      ""
+     ]
+    ],
+    "shape": "3 rows x 2 cols"
+   }
+  },
+  {
+   "id": "hdx_syria_airports",
+   "file": "hdx_syria_airports.xlsx",
+   "kind": "excel",
+   "publisher": "OCHA (HDX)",
+   "licence": "CC BY-IGO",
+   "url": "https://data.humdata.org/dataset/635679c8-e193-418b-b0f1-5446fb980fb8/resource/c2286685-20a2-48bd-8ebf-09329bb78dde/download/syria_airports_20231126.xlsx",
+   "sha256": "5084a1e6342de5a83597de508cbeefe8409921080202e629f8a8bbbd652ca8ff",
+   "pages_total": null,
+   "pages_used": null,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "en"
+   ],
+   "units": 1,
+   "paths": {
+    "direct": 1
+   },
+   "review": [],
+   "quality_mean": 1.0,
+   "repairs": 0,
+   "chunks": 1,
+   "tables": [
+    {
+     "name": "4d87a160f56e_u1_t1",
+     "rows": 5,
+     "columns": [
+      "Country",
+      "Admin1",
+      "Admin1_cod",
+      "Admin2",
+      "Admin2_cod",
+      "Admin3",
+      "Admin3_cod",
+      "District",
+      "Name",
+      "Lat"
+     ]
+    }
+   ],
+   "residual": {
+    "reversed_word_share": 0.0,
+    "arabic_words": 0,
+    "signals": {
+     "chars": 502,
+     "plausibility": 1.0,
+     "letter_share": 0.789,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.0,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.0,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.0
+    }
+   },
+   "timings_s": {
+    "chunk": 0.0,
+    "embed": 1.2,
+    "parse": 0.0,
+    "enrich": 0.0,
+    "tables": 0.1,
+    "quality": 0.0,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (sheet Sheet1, direct)",
+     "text": "Country Admin1 Admin1_cod Admin2 Admin2_cod Admin3 Admin3_cod District Name Lat Long\nSyria Damascus SY01 Damascus Syrian Arab Republic Damascus International Airport 33.41064 36.51427\nSyria Aleppo SY02 Aleppo Syrian Arab Republic Aleppo International Airport 36.18056 37.22444\nSyria Lattakia SY06 Latakia Syrian Arab Republic Latakia International Airport 35.40111 35.94861\nSyria Deir-ez-Zor SY09 Deir-ez-zor Syrian Arab Republic Deir-ez-zor National Airport 35.28528 40.17583\nSyria Al-Hasakeh SY08 K"
+    }
+   ],
+   "table_sample": {
+    "where": "sheet Sheet1",
+    "rows": [
+     [
+      "Country",
+      "Admin1",
+      "Admin1_cod",
+      "Admin2",
+      "Admin2_cod",
+      "Admin3",
+      "Admin3_cod",
+      "District"
+     ],
+     [
+      "Syria",
+      "Damascus",
+      "SY01",
+      "",
+      "",
+      "",
+      "",
+      "Damascus"
+     ],
+     [
+      "Syria",
+      "Aleppo",
+      "SY02",
+      "",
+      "",
+      "",
+      "",
+      "Aleppo"
+     ],
+     [
+      "Syria",
+      "Lattakia",
+      "SY06",
+      "",
+      "",
+      "",
+      "",
+      "Latakia"
+     ],
+     [
+      "Syria",
+      "Deir-ez-Zor",
+      "SY09",
+      "",
+      "",
+      "",
+      "",
+      "Deir-ez-zor"
+     ],
+     [
+      "Syria",
+      "Al-Hasakeh",
+      "SY08",
+      "",
+      "",
+      "",
+      "",
+      "Kamishly"
+     ]
+    ],
+    "shape": "6 rows x 11 cols"
+   }
+  },
+  {
+   "id": "hdx_syria_hpc_needs_2025",
+   "file": "hdx_syria_hpc_needs_2025.xlsx",
+   "kind": "excel",
+   "publisher": "OCHA (HDX)",
+   "licence": "CC BY-IGO",
+   "url": "https://data.humdata.org/dataset/cfd515f3-e45c-4c6b-a0f4-1a517f0b726f/resource/64b4ace4-f4bd-44ab-ad1e-fe6243a357e9/download/syria_hpc_needs_2025.xlsx",
+   "sha256": "11459842f971f8b84d935bc889eea6b11b72811d175920f57e502b49e037fde9",
+   "pages_total": null,
+   "pages_used": null,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "en"
+   ],
+   "units": 1,
+   "paths": {
+    "direct": 1
+   },
+   "review": [],
+   "quality_mean": 1.0,
+   "repairs": 0,
+   "chunks": 275,
+   "tables": [
+    {
+     "name": "96cf19e0c863_u1_t1",
+     "rows": 273,
+     "columns": [
+      "column_1",
+      "column_2",
+      "column_3",
+      "column_4",
+      "column_5",
+      "column_6",
+      "column_7",
+      "column_8",
+      "column_9",
+      "column_10"
+     ]
+    }
+   ],
+   "residual": {
+    "reversed_word_share": 0.0,
+    "arabic_words": 0,
+    "signals": {
+     "chars": 33981,
+     "plausibility": 1.0,
+     "letter_share": 0.253,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.0,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.0,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.0
+    }
+   },
+   "timings_s": {
+    "chunk": 0.7,
+    "embed": 264.7,
+    "parse": 0.4,
+    "enrich": 0.4,
+    "tables": 1.0,
+    "quality": 0.1,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (sheet JIAF PiN and Severity, direct)",
+     "text": "16471143.478920301 2461947 7814564 15870988 6394685 6565121 7026395.011031 14565154.083499104 14434848 14310573 16259898 6740593 8454729 15387311\nadmin1Name_en admin1Pcode admin2Name_en admin2Pcode admin3Name_en admin3Pcode Inter-sector Severity_HNO_2025 Inter-sector PiN_HNO_2025 CCCM_severity CCCM_pin Education_severity Education_pin Health_severity Health_pin Nutrition_severity Nutrition_pin NFI_severity NFI_pin Shelter_severity Shelter_pin Food_severity Food_pin WASH_severity WASH_pin ERL_sev"
+    }
+   ],
+   "table_sample": {
+    "where": "sheet JIAF PiN and Severity",
+    "rows": [
+     [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "16471143.478920301"
+     ],
+     [
+      "admin1Name_en",
+      "admin1Pcode",
+      "admin2Name_en",
+      "admin2Pcode",
+      "admin3Name_en",
+      "admin3Pcode",
+      "Inter-sector Severity_HNO_2025",
+      "Inter-sector PiN_HNO_2025"
+     ],
+     [
+      "#adm1 +name",
+      "#adm1 +code",
+      "#adm2 +name",
+      "#adm2 +code",
+      "#adm3 +name",
+      "#adm3 +code",
+      "#severity + code",
+      "#inneed +ind +total"
+     ],
+     [
+      "Deir-ez-Zor",
+      "SY09",
+      "Abu Kamal",
+      "SY0902",
+      "Abu Kamal",
+      "SY090200",
+      "4",
+      "57190"
+     ],
+     [
+      "Aleppo",
+      "SY02",
+      "Menbij",
+      "SY0205",
+      "Abu Qalqal",
+      "SY020501",
+      "4",
+      "46924"
+     ],
+     [
+      "Idleb",
+      "SY07",
+      "Idleb",
+      "SY0700",
+      "Abul Thohur",
+      "SY070001",
+      "4",
+      "2200"
+     ]
+    ],
+    "shape": "273 rows x 34 cols"
+   }
+  },
+  {
+   "id": "hdx_syria_market_price_index_2024_09",
+   "file": "hdx_syria_market_price_index_2024_09.xlsx",
+   "kind": "excel",
+   "publisher": "OCHA (HDX)",
+   "licence": "CC BY-IGO",
+   "url": "https://data.humdata.org/dataset/0446a0dc-fad2-4756-9e76-cf8a22392628/resource/e64752fb-b841-46c6-a0b3-1847e40eb58a/download/market-price-index-syria-september-2024.xlsx",
+   "sha256": "94178e6e7d4193e5cf48e325c3ac3a8c6d1ff7733cfc8c3006ab3dedf395f992",
+   "pages_total": null,
+   "pages_used": null,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "en"
+   ],
+   "units": 2,
+   "paths": {
+    "direct": 2
+   },
+   "review": [],
+   "quality_mean": 1.0,
+   "repairs": 0,
+   "chunks": 1126,
+   "tables": [
+    {
+     "name": "7dfbd9680cba_u1_t1",
+     "rows": 4,
+     "columns": [
+      "Type",
+      "Cleaned",
+      "Timeline",
+      "Date of Data",
+      "2024 - September",
+      "column_6",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "7dfbd9680cba_u1_t2",
+     "rows": 1,
+     "columns": [
+      "column_1",
+      "column_2",
+      "column_3",
+      "column_4",
+      "column_5",
+      "column_6",
+      "column_7",
+      "column_8",
+      "column_9",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "7dfbd9680cba_u2_t1",
+     "rows": 4452,
+     "columns": [
+      "#",
+      "Year",
+      "Month",
+      "Admin1Pcode",
+      "Admin3Pcode",
+      "Governorate - Admin1",
+      "Sub-district - Admin3",
+      "Category",
+      "Commodity",
+      "Price"
+     ]
+    }
+   ],
+   "residual": {
+    "reversed_word_share": 0.0,
+    "arabic_words": 0,
+    "signals": {
+     "chars": 457358,
+     "plausibility": 1.0,
+     "letter_share": 0.794,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.0,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.0,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.0
+    }
+   },
+   "timings_s": {
+    "chunk": 22.9,
+    "embed": 2582.9,
+    "parse": 2.2,
+    "enrich": 1.8,
+    "tables": 9.8,
+    "quality": 0.7,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (sheet info, direct)",
+     "text": "Assistance Coordination Unit - ACU Syria\nInformation Management Unit - IMU\nMarket Price Index in Syria\nAbout the data:\nType Cleaned Timeline Date of Data 2024 - September\nData Collection Level Local Market Timeline Sharing date 2024-10-24\nData Collection Level Local Market Timeline\nTimeline\nDatabase\nAbout\nThis study includes information on the population of all cities and communities outside the control of the Regime in Syria. The study is updated monthly, in that IMU enumerators of ACU track th"
+    }
+   ],
+   "table_sample": {
+    "where": "sheet info",
+    "rows": [
+     [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Assistance Coordination Unit - ACU Syria",
+      "",
+      ""
+     ],
+     [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Information Management Unit - IMU",
+      "",
+      ""
+     ],
+     [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Market Price Index in Syria",
+      "",
+      ""
+     ],
+     [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "shape": "22 rows x 14 cols"
+   }
+  },
+  {
+   "id": "hdx_uae_admin_boundaries",
+   "file": "hdx_uae_admin_boundaries.xlsx",
+   "kind": "excel",
+   "publisher": "OCHA (HDX)",
+   "licence": "CC BY-IGO",
+   "url": "https://data.humdata.org/dataset/23d41c1f-41ef-4957-a47e-b8c08c984d83/resource/5bdc25ec-57d5-4c54-824e-06d96f9f7fda/download/are_admin_boundaries.xlsx",
+   "sha256": "67a14c9141acc8e65f342da5be0d9a831e1eb1f2a2bde73ac2cfbe24d682b6d1",
+   "pages_total": null,
+   "pages_used": null,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "en"
+   ],
+   "units": 7,
+   "paths": {
+    "direct": 7
+   },
+   "review": [],
+   "quality_mean": 0.943,
+   "repairs": 0,
+   "chunks": 55,
+   "tables": [
+    {
+     "name": "5fee025bf46f_u1_t1",
+     "rows": 1,
+     "columns": [
+      "iso2",
+      "iso3",
+      "adm0_name",
+      "adm0_name1",
+      "adm0_name2",
+      "adm0_name3",
+      "adm0_pcode",
+      "valid_on",
+      "valid_to",
+      "version"
+     ]
+    },
+    {
+     "name": "5fee025bf46f_u2_t1",
+     "rows": 1,
+     "columns": [
+      "iso2",
+      "iso3",
+      "adm0_name",
+      "adm0_name1",
+      "adm0_name2",
+      "adm0_name3",
+      "adm0_pcode",
+      "valid_on",
+      "valid_to",
+      "area_sqkm"
+     ]
+    },
+    {
+     "name": "5fee025bf46f_u3_t1",
+     "rows": 7,
+     "columns": [
+      "adm1_name",
+      "adm1_name1",
+      "adm1_name2",
+      "adm1_name3",
+      "adm1_pcode",
+      "adm0_name",
+      "adm0_name1",
+      "adm0_name2",
+      "adm0_name3",
+      "adm0_pcode"
+     ]
+    },
+    {
+     "name": "5fee025bf46f_u4_t1",
+     "rows": 7,
+     "columns": [
+      "adm1_name",
+      "adm1_name1",
+      "adm1_name2",
+      "adm1_name3",
+      "adm1_pcode",
+      "adm0_name",
+      "adm0_name1",
+      "adm0_name2",
+      "adm0_name3",
+      "adm0_pcode"
+     ]
+    },
+    {
+     "name": "5fee025bf46f_u5_t1",
+     "rows": 416,
+     "columns": [
+      "adm_level",
+      "name",
+      "valid_on",
+      "valid_to",
+      "version",
+      "right_pcod",
+      "left_pcod",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "5fee025bf46f_u6_t1",
+     "rows": 416,
+     "columns": [
+      "adm_level",
+      "name",
+      "valid_on",
+      "valid_to",
+      "version",
+      "right_pcod",
+      "left_pcod",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "5fee025bf46f_u7_t1",
+     "rows": 8,
+     "columns": [
+      "admin_level",
+      "name",
+      "name1",
+      "name2",
+      "name3",
+      "x_coord",
+      "y_coord",
+      "adm4_name",
+      "adm4_name1",
+      "adm4_name2"
+     ]
+    }
+   ],
+   "residual": {
+    "reversed_word_share": 0.0,
+    "arabic_words": 87,
+    "signals": {
+     "chars": 15946,
+     "plausibility": 1.0,
+     "letter_share": 0.196,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.0,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.77,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.0
+    }
+   },
+   "timings_s": {
+    "chunk": 0.2,
+    "embed": 40.1,
+    "parse": 0.2,
+    "enrich": 0.4,
+    "tables": 2.2,
+    "quality": 0.1,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (sheet are_admin0, direct)",
+     "text": "iso2 iso3 adm0_name adm0_name1 adm0_name2 adm0_name3 adm0_pcode valid_on valid_to version area_sqkm lang lang1 lang2 lang3 center_lat center_lon\nAE ARE United Arab Emirates الإمارات العربية المتحدة AE 2023-05-15 v01 70926.93597631 en ar 24.35065817 55.1468601"
+    }
+   ],
+   "table_sample": {
+    "where": "sheet are_admin0",
+    "rows": [
+     [
+      "iso2",
+      "iso3",
+      "adm0_name",
+      "adm0_name1",
+      "adm0_name2",
+      "adm0_name3",
+      "adm0_pcode",
+      "valid_on"
+     ],
+     [
+      "AE",
+      "ARE",
+      "United Arab Emirates",
+      "الإمارات العربية المتحدة",
+      "",
+      "",
+      "AE",
+      "2023-05-15"
+     ]
+    ],
+    "shape": "2 rows x 17 cols"
+   }
+  },
+  {
+   "id": "kitab_al_muwashsha_1886_scan",
+   "file": "kitab_al_muwashsha_1886_scan.pdf",
+   "kind": "scan",
+   "publisher": "Wellcome Library (Internet Archive)",
+   "licence": "Public Domain Mark 1.0",
+   "url": "https://www.archive.org/download/b30095852/b30095852.pdf",
+   "sha256": "3d71bd7941fa15b977d61552b0cd666616fe8371666fc40e1d86388f67d8e73f",
+   "pages_total": 248,
+   "pages_used": 8,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "en"
+   ],
+   "units": 8,
+   "paths": {
+    "direct": 3,
+    "ocr": 5
+   },
+   "review": [],
+   "quality_mean": 0.956,
+   "repairs": 2,
+   "chunks": 12,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0104,
+    "arabic_words": 96,
+    "signals": {
+     "chars": 5529,
+     "plausibility": 0.991,
+     "letter_share": 0.852,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.01,
+     "mojibake": 0.0,
+     "valid_words": 0.998,
+     "article_share": 0.289,
+     "reversed_article": 0.04,
+     "noisy_tokens": 0.008
+    }
+   },
+   "timings_s": {
+    "chunk": 0.0,
+    "embed": 8.8,
+    "parse": 61.2,
+    "enrich": 0.0,
+    "tables": 0.0,
+    "quality": 6.9,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "KITAB AL-MUWASSA\nOF\nABU 'T-TAYYIB MUHAMMED IBN ISHAQ AL-WASSA\nEDITED FROM THE MANUSCRIPT OF LEYDEN\nBY\nRUDOLPH E. BRUNNOW 28.10.\n[text from image] إسحاق\nae 476\nLeven E. J. BRILL 1886"
+    },
+    {
+     "where": "p.2 (ocr)",
+     "text": "22501405235"
+    }
+   ],
+   "table_sample": null
+  },
+  {
+   "id": "ksu_powerpoint_training_ar",
+   "file": "ksu_powerpoint_training_ar.pdf",
+   "kind": "slides_pdf",
+   "publisher": "King Saud University (faculty page)",
+   "licence": "published university material",
+   "url": "https://faculty.ksu.edu.sa/sites/default/files/tdryb_powerpoint.pdf",
+   "sha256": "79d83bf87f4688c82fc9095a2224714789e8c5e87133e94b7c92b0e9e465fe7d",
+   "pages_total": 2,
+   "pages_used": 2,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar",
+    "en"
+   ],
+   "units": 2,
+   "paths": {
+    "direct": 1,
+    "ocr": 1
+   },
+   "review": [],
+   "quality_mean": 0.975,
+   "repairs": 0,
+   "chunks": 4,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0169,
+    "arabic_words": 414,
+    "signals": {
+     "chars": 1917,
+     "plausibility": 1.0,
+     "letter_share": 0.968,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.017,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.251,
+     "reversed_article": 0.06,
+     "noisy_tokens": 0.0
+    }
+   },
+   "timings_s": {
+    "chunk": 0.0,
+    "embed": 2.9,
+    "parse": 3.5,
+    "enrich": 0.0,
+    "tables": 0.0,
+    "quality": 0.1,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "1 قم بإنشاء عرض تقديمي للموضوع التالي: - 2 أنشئ عدد مناسب من الشرائح. - 3 قم بإدراج صور)قصاصة فنية( مناسبة على كل شريحة حسب تصورك. - 4 اختر تصميم مناسب لكل شريحة - 5 قم بعمل حركة مخصصة لكل كائن على الشرائح. - 6 أضف أزرار إجراءات في كل شريحة لإلنتقال إلى الشريحة التالية والسابقة.\n7 اضف رقم الشريحة والتأريخ والتذييل باسمك.\nإنها ال نسانية بعينها أعلن وزير الصحة الدكتور توفيق بن فوزان الربيعة عن صدور أمر خادم الحرمين الشريفين الملك ل جميع ال م و اطن ين والمقيمين ومخالف ي ً سلمان بن عبدالعزيز آل سعود"
+    },
+    {
+     "where": "p.2 (ocr)",
+     "text": "madam@ksu.edu.sa"
+    }
+   ],
+   "table_sample": null
+  },
+  {
+   "id": "moh_policies_guide_offices_ar",
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "kind": "government",
+   "publisher": "Saudi Ministry of Health",
+   "licence": "published government document (moh.gov.sa terms)",
+   "url": "https://www.moh.gov.sa/Documents/Policies-procedures-guide-offices-MOH.pdf",
+   "sha256": "985e751881c056d695cd27aea0ed2ac3606902e62fe6708625fc7ef46c96e675",
+   "pages_total": 27,
+   "pages_used": 10,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar"
+   ],
+   "units": 10,
+   "paths": {
+    "direct": 10
+   },
+   "review": [],
+   "quality_mean": 0.987,
+   "repairs": 0,
+   "chunks": 19,
+   "tables": [
+    {
+     "name": "3be35091368a_u4_t1",
+     "rows": 7,
+     "columns": [
+      "عنوان السياسة",
+      "رقم السياسة",
+      "صفحات السياسة",
+      "بديل للسياسة رقم",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "3be35091368a_u6_t1",
+     "rows": 6,
+     "columns": [
+      "عنوان السياسة",
+      "رقم السياسة",
+      "صفحات السياسة",
+      "بديل للسياسة رقم",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "3be35091368a_u8_t1",
+     "rows": 5,
+     "columns": [
+      "عنوان السياسة",
+      "رقم السياسة",
+      "صفحات السياسة",
+      "بديل للسياسة رقم",
+      "is_total_row"
+     ]
+    }
+   ],
+   "residual": {
+    "reversed_word_share": 0.0011,
+    "arabic_words": 1882,
+    "signals": {
+     "chars": 10582,
+     "plausibility": 0.991,
+     "letter_share": 0.969,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.001,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.379,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.002
+    }
+   },
+   "timings_s": {
+    "chunk": 0.1,
+    "embed": 15.3,
+    "parse": 21.5,
+    "enrich": 0.0,
+    "tables": 0.1,
+    "quality": 4.3,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "[نص من صورة] وزارة الصحة Ministry of Health\nدلـيـــــــــــــل\nسياسات وإجراءات تنظيم العمل لمكاتب وزارة الصحة"
+    },
+    {
+     "where": "p.2 (direct)",
+     "text": "[نص من صورة] وزارة الصحة Ministry of Health\nالهدف من الدليل\nيهدف هذا الدليل إلى حوكمة و توحيد إجراءات العمل بين مكاتب فروع الوزارة، والتقليل من اختلافات في أداء ادوار لدارات التابعة لفروع وزارة الصحة في المناطق / المحافظات .\nكما ننوه أن الدليل يتم التحديث عليه بشكل دوري بما يتواكب مع المرحلة التحولية.\n[نص من صورة] وزارة الصحة Ministry of Health"
+    }
+   ],
+   "table_sample": {
+    "where": "p.4",
+    "rows": [
+     [
+      "عنوان السياسة",
+      "رقم السياسة",
+      "صفحات السياسة",
+      "بديل للسياسة رقم"
+     ],
+     [
+      "سياسة إيضاح مهام فرق مكتب المدير",
+      "\u001b\u001a\u0019",
+      "\u001a\u0018\u001f\u001b\u001f\u001a\u0017",
+      "NA"
+     ],
+     [
+      "مستوى السياسة (نوع السياسة)",
+      "تاريخ الاعتماد",
+      "تاريخ التطبيق",
+      "تاريخ المراجعة القادمة"
+     ],
+     [
+      "سياسة مشتركة",
+      "",
+      "",
+      ""
+     ],
+     [
+      "الغرض",
+      "",
+      "",
+      "نطاق التطبيق"
+     ],
+     [
+      "حوكمة وتوضيح المهام والمسؤوليات الخاصة بمكتب وزارة الصحة والمهام المرتبطة مع فرع الوزارة.",
+      "حوكمة وتوضيح المهام والمسؤوليات الخاصة بمكتب وزارة الصحة والمهام المرتبطة مع فرع الوزارة.",
+      "حوكمة وتوضيح المهام والمسؤوليات الخاصة بمكتب وزارة الصحة والمهام المرتبطة مع فرع الوزارة.",
+      "مكتب وزارة الصحة."
+     ]
+    ],
+    "shape": "8 rows x 4 cols"
+   }
+  },
+  {
+   "id": "moh_services_model_ar",
+   "file": "moh_services_model_ar.pdf",
+   "kind": "government",
+   "publisher": "Saudi Ministry of Health",
+   "licence": "published government document (moh.gov.sa terms)",
+   "url": "https://www.moh.gov.sa/Ministry/About/Health%20Policies/033.pdf",
+   "sha256": "d487405ef53d8c0a50455694f9147e45ce6b770f8b26815443478805c2237659",
+   "pages_total": 18,
+   "pages_used": 10,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar",
+    "en"
+   ],
+   "units": 10,
+   "paths": {
+    "direct": 8,
+    "ocr": 2
+   },
+   "review": [],
+   "quality_mean": 0.97,
+   "repairs": 12,
+   "chunks": 16,
+   "tables": [
+    {
+     "name": "0db66d53877a_u9_t1",
+     "rows": 17,
+     "columns": [
+      "المنشأة",
+      "الجهة المشغلة",
+      "حزمة الخدمات الصحية",
+      "مقدم الخدمة",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "0db66d53877a_u10_t1",
+     "rows": 12,
+     "columns": [
+      "column_1",
+      "column_2",
+      "R",
+      "وزارة الصحة )إدارة الطوارئ بمديرية الشئون الصحية بالمنطقة(",
+      "is_total_row"
+     ]
+    }
+   ],
+   "residual": {
+    "reversed_word_share": 0.0033,
+    "arabic_words": 1534,
+    "signals": {
+     "chars": 7051,
+     "plausibility": 0.998,
+     "letter_share": 0.952,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.003,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.401,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.002
+    }
+   },
+   "timings_s": {
+    "chunk": 0.1,
+    "embed": 15.7,
+    "parse": 17.0,
+    "enrich": 0.0,
+    "tables": 0.1,
+    "quality": 116.3,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "[نص من صورة] برنامج التحول الوطني\n[نص من صورة] رؤية VISION 2030 المملكة العربية السعودية KINGDOM OF SAUDI ARABIA\n[نص من صورة] وزارة الصحة Ministry of Health\nح مقت ر ر ر رتية ئ نموذج الخدمات الصحية والمنافذ ال ئ \r\n \r\nبالمطارات والموان ومحطات القطار\nV.1"
+    },
+    {
+     "where": "p.2 (ocr)",
+     "text": "©GCMGM"
+    }
+   ],
+   "table_sample": {
+    "where": "p.9",
+    "rows": [
+     [
+      "المنشأة",
+      "الجهة المشغلة",
+      "حزمة الخدمات  الصحية",
+      "مقدم الخدمة"
+     ],
+     [
+      "مطارات مناطق  الحج",
+      "الهيئة العامة  ي للط   تان المدن  ر ش  مطارات كة",
+      "P",
+      "وزارة الصحة )الصحة العامة بمديرية الشئون الصحية  بالمنطقة("
+     ],
+     [
+      "مطارات مناطق  الحج",
+      "الهيئة العامة  ي للط   تان المدن  ر ش  مطارات كة",
+      "C",
+      "  وزارة الصحة )عيادات ضيوف الرحمن( *   الجهة المشغلة أو جهة متعاقدة"
+     ],
+     [
+      "مطارات مناطق  الحج",
+      "الهيئة العامة  ي للط   تان المدن  ر ش  مطارات كة",
+      "R",
+      "وزارة الصحة )إدارة الطوارئ بمديرية الشئون الصحية  بالمنطقة("
+     ],
+     [
+      "مطارات مناطق  الحج",
+      "الهيئة العامة  ي للط   تان المدن  ر ش  مطارات كة",
+      "E",
+      "الجهات ذات االختصاص )هيئة الغذاء والدواء – الشؤون البلدية("
+     ],
+     [
+      "مطارات مناطق  الحج",
+      "الهيئة العامة  ي للط   تان المدن  ر ش  مطارات كة",
+      "O",
+      "الجهة المشغلة أو جهة متعاقدة"
+     ]
+    ],
+    "shape": "18 rows x 4 cols"
+   }
+  },
+  {
+   "id": "moh_strategic_plan_faolex_ar",
+   "file": "moh_strategic_plan_faolex_ar.pdf",
+   "kind": "government",
+   "publisher": "Saudi Ministry of Health (via FAOLEX)",
+   "licence": "published government document",
+   "url": "https://faolex.fao.org/docs/pdf/sau216363.pdf",
+   "sha256": "e4d78875e89bc34be21e49924cdca3400410c25f15fa50b366a1272c8dd73237",
+   "pages_total": 62,
+   "pages_used": 10,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar",
+    "en"
+   ],
+   "units": 10,
+   "paths": {
+    "ocr": 4,
+    "second": 3,
+    "direct": 3
+   },
+   "review": [],
+   "quality_mean": 0.96,
+   "repairs": 18,
+   "chunks": 24,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0241,
+    "arabic_words": 2156,
+    "signals": {
+     "chars": 15317,
+     "plausibility": 1.0,
+     "letter_share": 0.83,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.024,
+     "mojibake": 0.0,
+     "valid_words": 0.985,
+     "article_share": 0.263,
+     "reversed_article": 0.002,
+     "noisy_tokens": 0.014
+    }
+   },
+   "timings_s": {
+    "chunk": 0.1,
+    "embed": 22.1,
+    "parse": 17.3,
+    "enrich": 0.0,
+    "tables": 0.0,
+    "quality": 222.4,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, ocr)",
+     "text": "وزارة الصحة Ministry of Health وزارة الصحة Ministry of Health الخطة الاستراتيجية 1441 – 1445ه 1"
+    },
+    {
+     "where": "p.2 (ocr)",
+     "text": "بسم الله الرحمن الرحيم وزارة الصحة Ministry of Health 2"
+    }
+   ],
+   "table_sample": null
+  },
+  {
+   "id": "momah_comm_plan_slides_ar",
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "kind": "slides_pdf",
+   "publisher": "Saudi Ministry of Municipalities and Housing",
+   "licence": "published government document (momah.gov.sa terms)",
+   "url": "https://momah.gov.sa/sites/default/files/2026-03/dlyl%20bna%20alkhtt%20alatsalyt_1.pptx_.pdf",
+   "sha256": "d69ee557294424394bf71a075d26cebbb220fa3cf372a1764631bccc94ab7985",
+   "pages_total": 25,
+   "pages_used": 12,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar",
+    "en"
+   ],
+   "units": 12,
+   "paths": {
+    "ocr": 5,
+    "second": 2,
+    "direct": 5
+   },
+   "review": [],
+   "quality_mean": 0.957,
+   "repairs": 0,
+   "chunks": 12,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0184,
+    "arabic_words": 599,
+    "signals": {
+     "chars": 3107,
+     "plausibility": 1.0,
+     "letter_share": 0.939,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.018,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.326,
+     "reversed_article": 0.006,
+     "noisy_tokens": 0.002
+    }
+   },
+   "timings_s": {
+    "chunk": 0.0,
+    "embed": 7.8,
+    "parse": 45.7,
+    "enrich": 0.0,
+    "tables": 0.0,
+    "quality": 343.2,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, ocr)",
+     "text": "دليل بناء الخطة الاتصالية حملة إعلامية، تسويقية، علاقات عامة وزارة البلديات والإسكان Ministry of Municipalities and Housing إعداد الإدارة العامة للإعلام والاتصال المؤسسى الدليل بناء الخطة الاتصالية حملة إتاحة تسويقية، علاقات عامة نسخة العاشرة | 25 أغسطس 2025 م"
+    },
+    {
+     "where": "p.2 (ocr)",
+     "text": "وزارة البلديات والإسكان Ministry of Municipalities and Housing"
+    }
+   ],
+   "table_sample": null
+  },
+  {
+   "id": "nca_corporate_policy_template_ar",
+   "file": "nca_corporate_policy_template_ar.docx",
+   "kind": "word",
+   "publisher": "Saudi National Cybersecurity Authority",
+   "licence": "published template (NCA terms; illustrative example)",
+   "url": "https://cdn.nca.gov.sa/ar/corporate_cybersecurity_policy_template_v1.0-ar.docx",
+   "sha256": "a48c875f7aa9440c3b6a7d8d171b6201b91b7660b63b7550e417c60e9311e590",
+   "pages_total": null,
+   "pages_used": null,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar"
+   ],
+   "units": 7,
+   "paths": {
+    "direct": 7
+   },
+   "review": [],
+   "quality_mean": 1.0,
+   "repairs": 0,
+   "chunks": 21,
+   "tables": [
+    {
+     "name": "20a700cf93a3_u1_t1",
+     "rows": 1,
+     "columns": [
+      "التوقيع",
+      "التاريخ",
+      "الاسم",
+      "الدور",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "20a700cf93a3_u1_t2",
+     "rows": 1,
+     "columns": [
+      "النسخة",
+      "التاريخ",
+      "عُدلَ بواسطة",
+      "أسباب التعديل",
+      "is_total_row"
+     ]
+    }
+   ],
+   "residual": {
+    "reversed_word_share": 0.0,
+    "arabic_words": 1631,
+    "signals": {
+     "chars": 10805,
+     "plausibility": 1.0,
+     "letter_share": 0.952,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.0,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.378,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.103
+    }
+   },
+   "timings_s": {
+    "chunk": 0.1,
+    "embed": 15.1,
+    "parse": 1.6,
+    "enrich": 0.0,
+    "tables": 0.1,
+    "quality": 0.9,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "هذا المربع مخصّص لأغراض توجيهية. احذف جميع المربعات التوجيهية بعد تعبئة النموذج. يجب تحرير البنود الملوّنة باللون الأزرق بصورة مناسبة. ويجب إزالة التظليل الملون بعد إجراء التعديلات.\nأدخل شعار الجهة بالضغط على الصورة الموضحة.\n.\nنموذج السياسة العامة للأمن السيبراني\nاستبدل <اسم الجهة> باسم الجهة في مجمل صفحات الوثيقة. وللقيام بذلك، اتبع الخطوات التالية:\nاضغط على مفتاحي \"Ctrl\" و\"H\" في الوقت نفسه.\nأضف \"<اسم الجهة>\" في مربع البحث عن النص.\nأدخل الاسم الكامل لجهتك في مربع \"استبدال\" النص.\nاضغط على \"المزي"
+    }
+   ],
+   "table_sample": {
+    "where": "p.1",
+    "rows": [
+     [
+      ""
+     ],
+     [
+      "التاريخ:",
+      ""
+     ],
+     [
+      "الإصدار:",
+      ""
+     ],
+     [
+      "المرجع:",
+      ""
+     ]
+    ],
+    "shape": "4 rows x 2 cols"
+   }
+  },
+  {
+   "id": "nca_procedure_template_ar",
+   "file": "nca_procedure_template_ar.docx",
+   "kind": "word",
+   "publisher": "Saudi National Cybersecurity Authority",
+   "licence": "published template (NCA terms; illustrative example)",
+   "url": "https://backend.nca.gov.sa/api/public/cms/files/d327f09e-78c1-4b8a-8dbe-95d96e767769_PROCEDURE_Cybersecurity-Document-Development-Procedure_Template_ar_v0.4.docx",
+   "sha256": "55945d29904bdae86cf34b6fae1d383a0994ca5e23e2db79d350ee6acfb7c9b2",
+   "pages_total": null,
+   "pages_used": null,
+   "status": "needs_review",
+   "reason": "1 of 15 unit(s) unreadable after all fallbacks; readable units are indexed, flagged units are not",
+   "languages": [
+    "ar"
+   ],
+   "units": 15,
+   "paths": {
+    "direct": 14,
+    "none": 1
+   },
+   "review": [
+    {
+     "where": "p.22",
+     "reasons": [
+      "symbols inside words (random characters / broken font mapping)"
+     ]
+    }
+   ],
+   "quality_mean": 0.97,
+   "repairs": 0,
+   "chunks": 26,
+   "tables": [
+    {
+     "name": "41378f954ff3_u1_t1",
+     "rows": 1,
+     "columns": [
+      "الدور",
+      "المسمى الوظيفي",
+      "الاسم",
+      "التاريخ",
+      "التوقيع",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "41378f954ff3_u1_t2",
+     "rows": 1,
+     "columns": [
+      "النسخة",
+      "التاريخ",
+      "عٌدلَ بواسطة",
+      "أسباب التعديل",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "41378f954ff3_u1_t3",
+     "rows": 1,
+     "columns": [
+      "معدل المراجعة",
+      "التاريخ لأخر مراجعة",
+      "تاريخ المراجعة القادمة",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "41378f954ff3_u4_t1",
+     "rows": 4,
+     "columns": [
+      "رقم التعريف",
+      "نوع الوثيقة",
+      "الوصف",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "41378f954ff3_u7_t1",
+     "rows": 2,
+     "columns": [
+      "رقم التعريف",
+      "الخطوة",
+      "الوصف",
+      "المالك/المسؤول",
+      "المدخلات",
+      "المخرجات",
+      "الأطراف المعنية",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "41378f954ff3_u8_t1",
+     "rows": 2,
+     "columns": [
+      "رقم التعريف",
+      "الخطوة",
+      "الوصف",
+      "المالك/المسؤول",
+      "المدخلات",
+      "المخرجات",
+      "الأطراف المعنية",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "41378f954ff3_u9_t1",
+     "rows": 11,
+     "columns": [
+      "رقم التعريف",
+      "الخطوة",
+      "الوصف",
+      "المالك/المسؤول",
+      "المدخلات",
+      "المخرجات",
+      "الأطراف المعنية",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "41378f954ff3_u10_t1",
+     "rows": 7,
+     "columns": [
+      "رقم التعريف",
+      "الخطوة",
+      "الوصف",
+      "المالك/المسؤول",
+      "المدخلات",
+      "المخرجات",
+      "الأطراف المعنية",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "41378f954ff3_u11_t1",
+     "rows": 2,
+     "columns": [
+      "رقم التعريف",
+      "الخطوة",
+      "الوصف",
+      "المالك/المسؤول",
+      "المدخلات",
+      "المخرجات",
+      "الأطراف المعنية",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "41378f954ff3_u12_t1",
+     "rows": 4,
+     "columns": [
+      "رقم التعريف",
+      "الخطوة",
+      "الوصف",
+      "المالك/المسؤول",
+      "المدخلات",
+      "المخرجات",
+      "الأطراف المعنية",
+      "is_total_row"
+     ]
+    }
+   ],
+   "residual": {
+    "reversed_word_share": 0.0,
+    "arabic_words": 1743,
+    "signals": {
+     "chars": 9981,
+     "plausibility": 1.0,
+     "letter_share": 0.971,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.0,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.419,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.04
+    }
+   },
+   "timings_s": {
+    "chunk": 0.1,
+    "embed": 15.1,
+    "parse": 1.6,
+    "enrich": 0.5,
+    "tables": 0.1,
+    "quality": 0.1,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "هذا المربع مخصّص لأغراض توجيهية. احذف جميع المربعات التوجيهية بعد تعبئة النموذج. يجب تحرير البنود الملوّنة باللون الأزرق بصورة مناسبة. والبنود الملوّنة باللون الأخضر هي أمثلة يجب حذفها. ‏ ويجب إزالة التظليل الملوّن بعد إجراء التعديلات.\nأدخل شعار الجهة بالضغط على الصورة الموضحة.\nنموذج إجراء تطوير وثائق الأمن السيبراني\nاختر التصنيف اختر التصنيف\nالتاريخ:\nالإصدار:\nالمرجع: استبدل <اسم الجهة> باسم الجهة في مجمل صفحات الوثيقة. وللقيام بذلك، اتبع الخطوات التالية: اضغط على مفتاحي \"Ctrl\" و\"H\" في الوقت نفس"
+    }
+   ],
+   "table_sample": {
+    "where": "p.1",
+    "rows": [
+     [
+      "اختر التصنيف",
+      "اختر التصنيف",
+      ""
+     ],
+     [
+      "التاريخ:",
+      ""
+     ],
+     [
+      "الإصدار:",
+      ""
+     ],
+     [
+      "المرجع:",
+      "استبدل <اسم الجهة> باسم الجهة في مجمل صفحات الوثيقة. وللقيام بذلك، اتبع الخطوات التالية: اضغط على مفتاحي \"Ctrl\" و\"H\" في الوقت نفسه. أضف \"<اسم الجهة>\" في مربع البحث عن النص. أدخل الاسم الكامل لجهتك في مربع \"استبدال\" النص. اضغط على \"المزيد\" وتأكّد من اختيار \"Match case\". اضغط على \"استبدل الكل\". أغلق مربع الحوار.  استبدل <اسم الجهة> باسم الجهة في مجمل صفحات الوثيقة. وللقيام بذلك، اتبع الخطوات التالية: اضغط على مفتاحي \"Ctrl\" و\"H\" في الوقت نفسه. أضف \"<اسم الجهة>\" في مربع البحث عن النص. أدخل الاسم الكامل لجهتك في مربع \"استبدال\" النص. اضغط على \"المزيد\" وتأكّد من اختيار \"Match case\". اضغط على \"استبدل الكل\". أغلق مربع الحوار."
+     ]
+    ],
+    "shape": "4 rows x 3 cols"
+   }
+  },
+  {
+   "id": "nca_risk_management_template_ar",
+   "file": "nca_risk_management_template_ar.docx",
+   "kind": "word",
+   "publisher": "Saudi National Cybersecurity Authority",
+   "licence": "published template (NCA terms; illustrative example)",
+   "url": "https://cdn.nca.gov.sa/ar/cybersecurity_risk_management_policy_template_v1.0.docx",
+   "sha256": "71937108b3a0a03318d7987a2b9c9e426e2dfa242f1a682148d13c4a20880857",
+   "pages_total": null,
+   "pages_used": null,
+   "status": "needs_review",
+   "reason": "2 of 6 unit(s) unreadable after all fallbacks; readable units are indexed, flagged units are not",
+   "languages": [
+    "ar"
+   ],
+   "units": 6,
+   "paths": {
+    "direct": 4,
+    "none": 2
+   },
+   "review": [
+    {
+     "where": "p.5",
+     "reasons": [
+      "symbols inside words (random characters / broken font mapping)"
+     ]
+    },
+    {
+     "where": "p.8",
+     "reasons": [
+      "symbols inside words (random characters / broken font mapping)"
+     ]
+    }
+   ],
+   "quality_mean": 0.851,
+   "repairs": 0,
+   "chunks": 14,
+   "tables": [
+    {
+     "name": "569203049ee7_u1_t1",
+     "rows": 1,
+     "columns": [
+      "التوقيع",
+      "التاريخ",
+      "الاسم",
+      "الدور",
+      "is_total_row"
+     ]
+    },
+    {
+     "name": "569203049ee7_u1_t2",
+     "rows": 1,
+     "columns": [
+      "أسباب التعديل",
+      "عُدّل بواسطة",
+      "التاريخ",
+      "النسخة",
+      "is_total_row"
+     ]
+    }
+   ],
+   "residual": {
+    "reversed_word_share": 0.0,
+    "arabic_words": 1075,
+    "signals": {
+     "chars": 6502,
+     "plausibility": 1.0,
+     "letter_share": 0.946,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.0,
+     "mojibake": 0.0,
+     "valid_words": 0.998,
+     "article_share": 0.353,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.062
+    }
+   },
+   "timings_s": {
+    "chunk": 0.0,
+    "embed": 9.6,
+    "parse": 1.5,
+    "enrich": 0.0,
+    "tables": 0.0,
+    "quality": 0.0,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "هذا المربع مخصّص لأغراض توجيهية. احذف جميع المربعات التوجيهية بعد تعبئة النموذج. يجب تحرير البنود الملوّنة باللون الأزرق بصورة مناسبة. ويجب إزالة التظليل الملون بعد إجراء التعديلات.\nأدخل شعار الجهة بالضغط على الصورة الموضحة.\nنموذج سياسة إدارة مخاطر الأمن السيبراني\nالتاريخ:\nالإصدار:\nالمرجع: استبدل <اسم الجهة> باسم الجهة في مجمل صفحات الوثيقة. وللقيام بذلك، اتبع الخطوات التالية: اضغط على مفتاحي \"Ctrl\" و\"H\" في الوقت نفسه. أضف \"<اسم الجهة>\" في مربع البحث عن النص. أدخل الاسم الكامل لجهتك في مربع \"است"
+    }
+   ],
+   "table_sample": {
+    "where": "p.1",
+    "rows": [
+     [
+      ""
+     ],
+     [
+      "التاريخ:",
+      ""
+     ],
+     [
+      "الإصدار:",
+      ""
+     ],
+     [
+      "المرجع:",
+      "استبدل <اسم الجهة> باسم الجهة في مجمل صفحات الوثيقة. وللقيام بذلك، اتبع الخطوات التالية: اضغط على مفتاحي \"Ctrl\" و\"H\" في الوقت نفسه. أضف \"<اسم الجهة>\" في مربع البحث عن النص. أدخل الاسم الكامل لجهتك في مربع \"استبدال\" النص. اضغط على \"المزيد\" وتأكّد من اختيار \"Match case\". اضغط على \"استبدل الكل\". أغلق مربع الحوار. استبدل <اسم الجهة> باسم الجهة في مجمل صفحات الوثيقة. وللقيام بذلك، اتبع الخطوات التالية: اضغط على مفتاحي \"Ctrl\" و\"H\" في الوقت نفسه. أضف \"<اسم الجهة>\" في مربع البحث عن النص. أدخل الاسم الكامل لجهتك في مربع \"استبدال\" النص. اضغط على \"المزيد\" وتأكّد من اختيار \"Match case\". اضغط على \"استبدل الكل\". أغلق مربع الحوار."
+     ]
+    ],
+    "shape": "4 rows x 2 cols"
+   }
+  },
+  {
+   "id": "un_1398124_ar",
+   "file": "un_1398124_ar.pdf",
+   "kind": "report",
+   "publisher": "United Nations",
+   "licence": "UN public document",
+   "url": "https://digitallibrary.un.org/record/4038335/files/1398124_AR.pdf",
+   "sha256": "ec1a7716a69aaddd3246287742e8c7de1dd6409c59a319f2a9cf9155dc5d5905",
+   "pages_total": 45,
+   "pages_used": 10,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar",
+    "en"
+   ],
+   "units": 10,
+   "paths": {
+    "direct": 6,
+    "ocr": 1,
+    "second": 3
+   },
+   "review": [],
+   "quality_mean": 0.904,
+   "repairs": 6,
+   "chunks": 25,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0486,
+    "arabic_words": 1934,
+    "signals": {
+     "chars": 12725,
+     "plausibility": 0.998,
+     "letter_share": 0.946,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.049,
+     "mojibake": 0.0,
+     "valid_words": 0.998,
+     "article_share": 0.246,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.009
+    }
+   },
+   "timings_s": {
+    "chunk": 0.1,
+    "embed": 19.3,
+    "parse": 16.7,
+    "enrich": 0.1,
+    "tables": 0.0,
+    "quality": 217.2,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "[نص من صورة] التقرير السنوي 2016\n[نص من صورة] UNITED NATIONS الاسكوا ESCWA\nالتنمية المستدامة من الرؤية إلى التنفيذ"
+    },
+    {
+     "where": "p.2 (direct)",
+     "text": "اللجنة االقتصادية واالجتماعية لغربي آسيا )اإلسكوا(\n[نص من صورة] التقرير السنوي 2016\nالتنمية المستدامة من الرؤية إلى التنفيذ\n[نص من صورة] UNITED NATIONS الاسوا ESCWA"
+    }
+   ],
+   "table_sample": null
+  },
+  {
+   "id": "un_a_ac96_917_1999_ar",
+   "file": "un_a_ac96_917_1999_ar.pdf",
+   "kind": "scan",
+   "publisher": "United Nations (UNHCR Executive Committee)",
+   "licence": "UN public document",
+   "url": "https://digitallibrary.un.org/record/277551/files/A_AC.96_917-AR.pdf",
+   "sha256": "2a87830a1f2b223c8dfb4f3d1e3f736c95848f82c3074a8ca472b935c6b2b50a",
+   "pages_total": 41,
+   "pages_used": 8,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar"
+   ],
+   "units": 8,
+   "paths": {
+    "ocr": 8
+   },
+   "review": [],
+   "quality_mean": 1.0,
+   "repairs": 0,
+   "chunks": 13,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0,
+    "arabic_words": 1730,
+    "signals": {
+     "chars": 9792,
+     "plausibility": 1.0,
+     "letter_share": 0.928,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.0,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.341,
+     "reversed_article": 0.007,
+     "noisy_tokens": 0.003
+    }
+   },
+   "timings_s": {
+    "chunk": 0.1,
+    "embed": 11.5,
+    "parse": 11.4,
+    "enrich": 0.5,
+    "tables": 0.0,
+    "quality": 951.2,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, ocr)",
+     "text": "الأمم المتحدة A Distr. GENERAL A/AC.96/917* 27 July 1999 ARABIC Original: ENGLISH اللجنة التنفيذية لبرنامج المفوض السامي الدورة الخمسون تقرير مجلس مراجعي الحسابات إلى الجمعية العامة عن حسابات صناديق التبرعات التي يديرها مفوض الأمم المتحدة السامي لشؤون اللاجئين عن السنة المنتهية في ٣١ كانون الأول/ديسمبر ١٩٩٨* * أُعيد إصدارها لأسباب فنية. ** ثمة مرفق يتضمن إجراءات المتابعة التي اتخذتها الإدارة لتنفيذ التوصيات التي قدمها المجلس في تقريره عن عام ١٩٩٧، فضلاً عن تعليقات المجلس. (A) GE.99-03772"
+    },
+    {
+     "where": "p.2 (ocr)",
+     "text": "A/AC.96/917 Page 2 المحتويات الفصل الصفحة الأول - تقرير مجلس مراجعي الحسابات ٣ - ٣٢ موجز ٣ - ٤ ألف - مقدمة ٥ - ٨ باء - المسائل المالية ٨ - ١٤ جيم - المسائل الإدارية ١٤ - ٣٢ دال - شكر وتقدير ٣٢ مرفق متابعة الإجراءات المتخذة لتنفيذ التوصيات التي قدمها مجلس مراجعي الحسابات في تقريره عن السنة المنتهية في ٣١ كانون الأول/ديسمبر ١٩٩٧ ٣٣ - ٣٨ الثاني - رأي مراجعي الحسابات ٣٩ الثالث - بيان بمسؤوليات المفوض السامي والموافقة على البيانات المالية ٤٠ الرابع - البيانات المالية للسنة المنتهية في ٣١ كانون الأول/"
+    }
+   ],
+   "table_sample": null
+  },
+  {
+   "id": "wb_development_committee_ar",
+   "file": "wb_development_committee_ar.pdf",
+   "kind": "report",
+   "publisher": "World Bank",
+   "licence": "public consultation document (World Bank terms of use)",
+   "url": "https://consultations.worldbank.org/content/dam/sites/consultations/doc/migration/DevelopmentCommitteePaper-AR.pdf",
+   "sha256": "de9b53288db51797629ba826a81a1c2e6a679af07f9431b2514301caef83c2f2",
+   "pages_total": 48,
+   "pages_used": 10,
+   "status": "ready",
+   "reason": null,
+   "languages": [
+    "ar"
+   ],
+   "units": 10,
+   "paths": {
+    "second": 1,
+    "direct": 9
+   },
+   "review": [],
+   "quality_mean": 0.936,
+   "repairs": 18,
+   "chunks": 23,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0247,
+    "arabic_words": 3516,
+    "signals": {
+     "chars": 17415,
+     "plausibility": 1.0,
+     "letter_share": 0.965,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.025,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.338,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.0
+    }
+   },
+   "timings_s": {
+    "chunk": 0.2,
+    "embed": 25.3,
+    "parse": 13.6,
+    "enrich": 0.1,
+    "tables": 0.0,
+    "quality": 96.0,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, second)",
+     "text": "[نص من صورة] مجموعة البنك الدولي\nتطور مجموعة البنك الدولي: تقرير إلى المحافظين\nلجنة التنمية\nمارس/آذار 2023\nنُشِ رت هذه الوثيقة في الأصل باللغة الإنجليزية. وفي حالة وجود أي اختلافات بين النسخة المترجمة والأصل، لا ي ُ عتد إلا بالوثيقة الأصلية التي صدرت باللغة الإنجليزية ."
+    },
+    {
+     "where": "p.7 (direct)",
+     "text": "[نص من صورة] الرؤية والرسالة رؤيتنا هي إيجاد عالم خالٍ من الفقر. رسالتنا المقترحة المؤقتة المعززة هي القضاء على الفقر المدقع وتعزيز الرخاء المشترك من خلال تعزيز التنمية المستدامة والقادرة على الصمود والشاملة للجميع. نموذج العمل اللبنات الأساسية نهج مجموعة البنك الدولي الواحد والتعاقبي المعارف النموذج الفُطري الشراكات من أجل تحقيق أهداف التنمية المستدامة الأهداف توسيع نطاق الأثر وتعظيم الاستفادة منه مساندة النواتج الفُطرية الجيدة مع التصدي في الوقت نفسه للتحديات العالمية المشاركة على المستويين ال"
+    }
+   ],
+   "table_sample": null
+  },
+  {
+   "id": "wb_mena_update_2025_ar",
+   "file": "wb_mena_update_2025_ar.pdf",
+   "kind": "report",
+   "publisher": "World Bank",
+   "licence": "CC BY 3.0 IGO",
+   "url": "https://documents1.worldbank.org/curated/en/099727204232525914/pdf/IDU-2caa361a-cb96-4c47-8246-ec493aa50397.pdf",
+   "sha256": "8774bd4d17f4a70ce12920622111d439f388dd6095d43c206ef630ba88c468df",
+   "pages_total": 10,
+   "pages_used": 10,
+   "status": "needs_review",
+   "reason": "1 of 10 unit(s) unreadable after all fallbacks; readable units are indexed, flagged units are not",
+   "languages": [
+    "ar"
+   ],
+   "units": 10,
+   "paths": {
+    "direct": 9,
+    "none": 1
+   },
+   "review": [
+    {
+     "where": "p.2",
+     "reasons": [
+      "no text"
+     ]
+    }
+   ],
+   "quality_mean": 0.821,
+   "repairs": 77,
+   "chunks": 23,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0485,
+    "arabic_words": 3462,
+    "signals": {
+     "chars": 15808,
+     "plausibility": 1.0,
+     "letter_share": 0.942,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.049,
+     "mojibake": 0.0,
+     "valid_words": 1.0,
+     "article_share": 0.263,
+     "reversed_article": 0.0,
+     "noisy_tokens": 0.001
+    }
+   },
+   "timings_s": {
+    "chunk": 0.4,
+    "embed": 31.8,
+    "parse": 14.2,
+    "enrich": 0.1,
+    "tables": 0.0,
+    "quality": 119.0,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, direct)",
+     "text": "كيف يمكن للقطاع الخاص تعزيز النمو أ أوسط وشمال أفريقيا\r\nفي منطقة الشرق األ\n[نص من صورة] أبريل/نيسان 2025\n[نص من صورة] روبرتا غاتي، هارون أوندر، عاصف م. إسلام، جيسيكا توريس، جيانلوكا ميلي، فيديريكو بينيت، سومين تشون، رنا لطفي، إلياس سوفانوف Public Disclosure Authorized\n[نص من صورة] مجموعة البنك الدولي"
+    },
+    {
+     "where": "p.3 (direct)",
+     "text": "أ وسط وشمال أفريقيا تقرير أحدث المستجدات الا ر أ\r\nر قتصادية لمنطقة الرشق األ أبريل/نيسان 2025\nأ وسط كيف يمكن للقطاع الخاص تعزيز النمو في منطقة الشرق األ وشمال أفريقيا\n[نص من صورة] مجموعة البنك الدولي"
+    }
+   ],
+   "table_sample": null
+  },
+  {
+   "id": "wb_wdr2019_overview_ar",
+   "file": "wb_wdr2019_overview_ar.pdf",
+   "kind": "report",
+   "publisher": "World Bank",
+   "licence": "CC BY 3.0 IGO (World Bank Open Knowledge Repository)",
+   "url": "https://documents1.worldbank.org/curated/en/183231543324703827/pdf/WDR2019-Overview-Arabic.pdf",
+   "sha256": "3b995555f7410af2a8c446b98d52f38b3ada08eb6cda42869f3e4a26858b357b",
+   "pages_total": 32,
+   "pages_used": 10,
+   "status": "needs_review",
+   "reason": "4 of 10 unit(s) unreadable after all fallbacks; readable units are indexed, flagged units are not",
+   "languages": [
+    "ar"
+   ],
+   "units": 10,
+   "paths": {
+    "ocr": 1,
+    "none": 4,
+    "second": 4,
+    "direct": 1
+   },
+   "review": [
+    {
+     "where": "p.2",
+     "reasons": [
+      "no text"
+     ]
+    },
+    {
+     "where": "p.4",
+     "reasons": [
+      "no text"
+     ]
+    },
+    {
+     "where": "p.5",
+     "reasons": [
+      "no text"
+     ]
+    },
+    {
+     "where": "p.9",
+     "reasons": [
+      "no text"
+     ]
+    }
+   ],
+   "quality_mean": 0.526,
+   "repairs": 6,
+   "chunks": 13,
+   "tables": [],
+   "residual": {
+    "reversed_word_share": 0.0226,
+    "arabic_words": 1285,
+    "signals": {
+     "chars": 5793,
+     "plausibility": 0.999,
+     "letter_share": 0.884,
+     "presentation_forms": 0.0,
+     "reversed_words": 0.023,
+     "mojibake": 0.0003,
+     "valid_words": 1.0,
+     "article_share": 0.305,
+     "reversed_article": 0.003,
+     "noisy_tokens": 0.003
+    }
+   },
+   "timings_s": {
+    "chunk": 0.1,
+    "embed": 25.0,
+    "parse": 27.4,
+    "enrich": 0.0,
+    "tables": 0.0,
+    "quality": 179.5,
+    "finalize": 0.0
+   },
+   "samples": [
+    {
+     "where": "start (p.1, ocr)",
+     "text": "تقرير رئيسي لمجموعة البنك الدولي 2019 تقرير عن التنمية في العالم الطبيعة المتغيرة للعمل عرض عام مجموعة البنك الدولي يمكن تحميل التقرير كاملاً من على الموقع الآتي: http://www.worldbank.org/en/publication/wdr2019"
+    },
+    {
+     "where": "p.3 (second)",
+     "text": "[نص من صورة] تقرير عن التنمية في العالم 2019\nتقرير عن التنمية في العالم 2019\nالطبيعة\nالمتغى\nي ة للعمل\nعرض عام"
+    }
+   ],
+   "table_sample": null
+  }
+ ],
+ "missing": []
+}

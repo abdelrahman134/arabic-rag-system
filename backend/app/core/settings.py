@@ -78,6 +78,10 @@ class _EndpointSettings(BaseSettings):
     thinking_tokens: int = Field(default=0, ge=0)
     # Qwen-style chat_template_kwargs; vLLM accepts them, Google's endpoint returns 400.
     send_template_kwargs: bool = True
+    disable_thinking: bool = False  # send enable_thinking=false (Qwen3-style models)
+    # Stop calling after this many consecutive failures (or at once on 401/402/403/quota).
+    breaker_failures: int = Field(default=3, ge=1)
+    breaker_reset_s: int = Field(default=900, ge=0)
 
     @model_validator(mode="after")
     def _remote_needs_url(self) -> _EndpointSettings:
@@ -119,7 +123,7 @@ class RerankerSettings(_EndpointSettings):
     model_config = _base_config("RERANKER_")
 
     model: str = "BAAI/bge-reranker-v2-m3"
-    local_path: Path = Path("/models/bge-reranker-v2-m3")
+    local_path: Path = Path("./models/reranker/bge-reranker-v2-m3")
     device: Device = Device.CPU
     batch_size: int = Field(default=16, gt=0)
     use_onnx_int8: bool = False
@@ -177,9 +181,6 @@ class EnrichmentSettings(_EndpointSettings):
     max_parent_chars: int = Field(default=6000, gt=0)
     max_document_chars: int = Field(default=24000, gt=0)
     section_summary_min_units: int = Field(default=10, ge=1)
-    # Stop calling after this many consecutive failures (or at once on 401/402/403).
-    breaker_failures: int = Field(default=3, ge=1)
-    breaker_reset_s: int = Field(default=900, ge=0)
     disable_thinking: bool = True  # Qwen3-style chat_template_kwargs
 
 

@@ -1,0 +1,4721 @@
+{
+ "generated": "2026-11-30T18:02:26.041203+00:00",
+ "label": "real_world",
+ "min_score": 0.75,
+ "pages": [
+  {
+   "file": "moh_services_model_ar.pdf",
+   "page": 8,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 148,
+   "score_raw": 0.9964,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 669,
+    "plausibility": 0.996,
+    "letter_share": 0.96,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.39,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9964,
+   "rules": {},
+   "sample": "نموذج الخدمات الصحية\nمن منطلق هذه اللوائح واألنظمة، فإن الخدمات الصحية الواجب توافرها بالمطارات ومحطات القطارات تشمل اآل : ي ن\n الخدمات الصحية الوقائية وخدمات الصحة العامة )P):\n1( المراقبة الصحية بالمنافذ اطات الصحية الدولية ي حس ب ااالشت \r\nر تقديم ومتابعة وتسجيل ر ال ع ي \r\nالج الوقان ئ ئ ال م خالط"
+  },
+  {
+   "file": "moh_services_model_ar.pdf",
+   "page": 9,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 395,
+   "score_raw": 0.9975,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1823,
+    "plausibility": 0.997,
+    "letter_share": 0.97,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.488,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9975,
+   "rules": {},
+   "sample": "جدول :1 توزي ع الخدمات الصحية بالمرافق:\nتوزي ع الخدمات الصحية بالمرافق\nالمنشأة الجهة المشغلة حزمة الخدمات  الصحية مقدم الخدمة\nمطارات مناطق  الحج الهيئة العامة  ي للط   تان المدن  ر ش  مطارات كة P وزارة الصحة )الصحة العامة بمديرية الشئون الصحية  بالمنطقة(\nمطارات مناطق  الحج الهيئة العامة  ي للط   تان"
+  },
+  {
+   "file": "moh_services_model_ar.pdf",
+   "page": 10,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 166,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1000,
+    "plausibility": 1.0,
+    "letter_share": 0.955,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.576,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "R وزارة الصحة )إدارة الطوارئ بمديرية الشئون الصحية  بالمنطقة(\nE الجهات ذات االختصاص )هيئة الغذاء والدواء – الشؤون البلدية(\nO الجهة المشغلة أو جهة متعاقدة\nمحطات القطار  الفرعية** المؤسسة العامة  للخطوط  الحديدية 2,3 P وزارة الصحة )الصحة العامة بمديرية الشئون الصحية  بالمنطقة(\nمحطات القطار  الفرعية** "
+  },
+  {
+   "file": "moh_strategic_plan_faolex_ar.pdf",
+   "page": 1,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 3,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 28,
+    "plausibility": 1.0,
+    "letter_share": 0.679,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.333,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "الخطة االستراتيجية\n1441 – 1445هـ"
+  },
+  {
+   "file": "moh_strategic_plan_faolex_ar.pdf",
+   "page": 2,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 4,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 19,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.5,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "بسم هللا الرحمن الرحيم"
+  },
+  {
+   "file": "kitab_al_muwashsha_1886_scan.pdf",
+   "page": 3,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 0.9939,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 140,
+    "plausibility": 0.994,
+    "letter_share": 0.793,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.08
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9939,
+   "rules": {},
+   "sample": "KITAB AL-MUWASSA\nABU °T-TAYYIB MUHAMMED IBN ISHAQ AL-WASSA\nEDITED FROM THE MANUSCRIPT OF LEYDEN\nBY\nRUDOLPH E. BRUNNOW\nPH. D.\n>8>103<8=——_—--\nLEYDEN, EJ, BRILL 1886."
+  },
+  {
+   "file": "kitab_al_muwashsha_1886_scan.pdf",
+   "page": 5,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 14,
+   "score_raw": 0.3534,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1252,
+    "plausibility": 0.99,
+    "letter_share": 0.864,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.214,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.004
+   },
+   "marker_reversed_share": 0.2143,
+   "repair_trustworthy": false,
+   "final_score": 0.9812,
+   "rules": {
+    "reversed_word": [
+     [
+      " also usually styled ⏎ »the Grammarian\" .(ىيحنلا(‎ ⏎ 2) For لمح‎ نب Xo\" read of course كمح",
+      " also usually styled ⏎ »the Grammarian\" .(النحيى(‎ ⏎ 2) For لمح‎ نب Xo\" read of course كمح"
+     ],
+     [
+      "se and on .م‎ ,\"ا 1. 5 falsely written .ىشوملا‎ ofr. p. ai. ⏎ 5) Cfr. Dozy, Suppl. voce ",
+      "se and on .م‎ ,\"ا 1. 5 falsely written .الموشى‎ ofr. p. ai. ⏎ 5) Cfr. Dozy, Suppl. voce "
+     ],
+     [
+      " ofr. p. ai. ⏎ 5) Cfr. Dozy, Suppl. voce .ىو‎ ⏎ 6) Fligel, Grammat. Schulen p. 129.",
+      " ofr. p. ai. ⏎ 5) Cfr. Dozy, Suppl. voce .وى‎ ⏎ 6) Fligel, Grammat. Schulen p. 129."
+     ]
+    ]
+   },
+   "sample": "PREFACE.\nThe text published for the first time in this volume is a work of a comparatively little-known grammarian, who lived in the latter half of the third and beginning of the fourth century A. H. ع(‎ circa A. D. 860—936). His name is given by different authors with slight variations. The Fihrist"
+  },
+  {
+   "file": "kitab_al_muwashsha_1886_scan.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 131,
+    "plausibility": 1.0,
+    "letter_share": 0.847,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "KITAB AL-MUWASSA\nOF\nABU 'T-TAYYIB MUHAMMED IBN ISHAQ AL-WASSA\nEDITED FROM THE MANUSCRIPT OF LEYDEN\nBY\nRUDOLPH E. BRUNNOW 28.10.\nae 476\nLeven E. J. BRILL 1886"
+  },
+  {
+   "file": "kitab_al_muwashsha_1886_scan.pdf",
+   "page": 6,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 30,
+   "score_raw": 0.1341,
+   "reasons_raw": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)"
+   ],
+   "signals": {
+    "chars": 1384,
+    "plausibility": 0.992,
+    "letter_share": 0.885,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.167,
+    "mojibake": 0.0,
+    "valid_words": 0.983,
+    "article_share": 0.115,
+    "reversed_article": 0.727,
+    "noisy_tokens": 0.01
+   },
+   "marker_reversed_share": 0.1667,
+   "repair_trustworthy": false,
+   "final_score": 0.9916,
+   "rules": {
+    "reversed_word": [
+     [
+      "ks mentioned in the Fihrist (1) Lis gS) ىف‎ مختصر. —2 (gull ىف‎ جامعS. 8(المقصور‎ ",
+      "ks mentioned in the Fihrist (1) Lis gS) فى‎ مختصر. —2 (gull فى‎ جامعS. 8(المقصور‎ "
+     ],
+     [
+      "Fihrist (1) Lis gS) ىف‎ مختصر. —2 (gull ىف‎ جامعS. 8(المقصور‎ Ss ⏎ .دودهملاو‎ — )4 ث",
+      "Fihrist (1) Lis gS) فى‎ مختصر. —2 (gull فى‎ جامعS. 8(المقصور‎ Ss ⏎ .دودهملاو‎ — )4 ث"
+     ],
+     [
+      " — ,(works grammatical Ply راونالا‎ )4 .ىف -( 11 نانطوالا ىلا yd J — 12) دودح‎ J —",
+      " — ,(works grammatical Ply راونالا‎ )4 .فى -( 11 نانطوالا ىلا yd J — 12) دودح‎ J —"
+     ],
+     [
+      "ical Ply راونالا‎ )4 .ىف -( 11 نانطوالا ىلا yd J — 12) دودح‎ J — .Listsالمنظرفات 14",
+      "ical Ply راونالا‎ )4 .ىف -( 11 نانطوالا الى yd J — 12) دودح‎ J — .Listsالمنظرفات 14"
+     ],
+     [
+      " 12) دودح‎ J — .Listsالمنظرفات 14( — ك. ىشوملا 18( — فرادلا. ‎ريبكلا ⏎ 1) Suytiti and Fl",
+      " 12) دودح‎ J — .Listsالمنظرفات 14( — ك. الموشى 18( — فرادلا. ‎ريبكلا ⏎ 1) Suytiti and Fl"
+     ]
+    ]
+   },
+   "sample": "form of the name given on the title-pages of the Manuscript.\nThe information we have respecting the author is very meagre. Nothing is known of his origin, except that the name al-A'Trabi proves him to have been of Bedouin extraction. He was a pupil of some of the most distinguished grammarians of hi"
+  },
+  {
+   "file": "kitab_al_muwashsha_1886_scan.pdf",
+   "page": 7,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 16,
+   "score_raw": 0.0,
+   "reasons_raw": [
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)"
+   ],
+   "signals": {
+    "chars": 1668,
+    "plausibility": 0.993,
+    "letter_share": 0.861,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.25,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.0,
+    "reversed_article": 1.0,
+    "noisy_tokens": 0.016
+   },
+   "marker_reversed_share": 0.25,
+   "repair_trustworthy": false,
+   "final_score": 1.0,
+   "rules": {
+    "reversed_word": [
+     [
+      " ‎بهذملا (16 — .S ‎ناولسلا (15 بهعذلا ,)ةلسلس: Qifti gives the title of a large work ",
+      " ‎بهذملا (16 — .S ‎ناولسلا (15 بهعذلا ,)سلسلة: Qifti gives the title of a large work "
+     ],
+     [
+      " (p. Pf, |. 9,‏ title not given). — 21) ىفتقملا‎ S (p. of, 1. 21, vid. note). — 22) ناي",
+      " (p. Pf, |. 9,‏ title not given). — 21) المقتفى‎ S (p. of, 1. 21, vid. note). — 22) ناي"
+     ],
+     [
+      "s of the Crown', .م‎ Ii), 1. 12). — 24) ىقعلا‎ S on the rose (p. ths, 1.14). — 25) ةح",
+      "s of the Crown', .م‎ Ii), 1. 12). — 24) العقى‎ S on the rose (p. ths, 1.14). — 25) ةح"
+     ],
+     [
+      "لا‎ S on the rose (p. ths, 1.14). — 25) ةحافتلا‎ S on the apple (p. is, 1. 17). None of",
+      "لا‎ S on the rose (p. ths, 1.14). — 25) التفاحة‎ S on the apple (p. is, 1. 17). None of"
+     ]
+    ]
+   },
+   "sample": "v\nS) 18 — ك. مشوملا 17( — ك. ‎بهذملا (16 — .S ‎ناولسلا (15 بهعذلا ,)ةلسلس: Qifti gives the title of a large work 19) S‏ ضايرلا رز\") Book of the Flowers of the Gardens\"); and the‏ author himself quotes several others in this book: 20) a dis-‏ quisition on the superiority of truth to falsehood (p. Pf,"
+  },
+  {
+   "file": "kitab_al_muwashsha_1886_scan.pdf",
+   "page": 8,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 29,
+   "score_raw": 0.7815,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1195,
+    "plausibility": 0.989,
+    "letter_share": 0.902,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.069,
+    "mojibake": 0.0,
+    "valid_words": 0.992,
+    "article_share": 0.08,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.014
+   },
+   "marker_reversed_share": 0.069,
+   "repair_trustworthy": true,
+   "final_score": 0.8834,
+   "rules": {
+    "reversed_word": [
+     [
+      " hand: ⏎ اذه‎ ⏎ الكتاب الموشنى تاليف ‎ئيشلا ىنرلا‎ \"ياكيىop Gish نب\"‎ Os\" a هبحري‎ ⏎ abt ol",
+      " hand: ⏎ اذه‎ ⏎ الكتاب الموشنى تاليف ‎ئيشلا الرنى‎ \"ياكيىop Gish نب\"‎ Os\" a هبحري‎ ⏎ abt ol"
+     ]
+    ],
+    "stray_brackets": [
+     [
+      "The Index to the chapters is also a later addition. The principal orthographical peculiarities are: 1) the } of verbal forms ending in le is constantly omitted;",
+      "The Index to the chapters is also a later addition. The principal orthographical peculiarities are: 1) the } of verbal forms ending in le is constantly omitted;"
+     ]
+    ]
+   },
+   "sample": ".م‎ 205), and is the only one in Europe; in the Kast this work appears to be quite unknown, as Haggi Khalfa does not mention it. The Manuscript measures 9 inches <> 6 and contains 191 leaves; the writing is a distinct Naskhi, in most cases vocalised. There is unfortunately no date on it; but judging"
+  },
+  {
+   "file": "ksu_powerpoint_training_ar.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 414,
+   "score_raw": 0.9493,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1901,
+    "plausibility": 1.0,
+    "letter_share": 0.969,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.017,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.251,
+    "reversed_article": 0.06,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0169,
+   "repair_trustworthy": true,
+   "final_score": 0.9493,
+   "rules": {},
+   "sample": "1 قم بإنشاء عرض تقديمي للموضوع التالي: - 2 أنشئ عدد مناسب من الشرائح. - 3 قم بإدراج صور)قصاصة فنية( مناسبة على كل شريحة حسب تصورك. - 4 اختر تصميم مناسب لكل شريحة - 5 قم بعمل حركة مخصصة لكل كائن على الشرائح. - 6 أضف أزرار إجراءات في كل شريحة لإلنتقال إلى الشريحة التالية والسابقة.\n7 اضف رقم الشريحة وا"
+  },
+  {
+   "file": "moh_services_model_ar.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 17,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 72,
+    "plausibility": 1.0,
+    "letter_share": 0.972,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.364,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "ح مقت ر ر ر رتية ئ نموذج الخدمات الصحية والمنافذ ال ئ \r\n \r\nبالمطارات والموان ومحطات القطار\nV.1"
+  },
+  {
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 8,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 58,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.25,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "دلـيـــــــــــــل\nسياسات وإجراءات تنظيم العمل لمكاتب وزارة الصحة"
+  },
+  {
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "page": 2,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 47,
+   "score_raw": 0.9885,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 216,
+    "plausibility": 0.989,
+    "letter_share": 0.968,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.302,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9885,
+   "rules": {},
+   "sample": "الهدف من الدليل\nيهدف هذا الدليل إلى حوكمة و توحيد إجراءات العمل بين مكاتب فروع الوزارة، والتقليل من اختلافات في أداء ادوار لدارات التابعة لفروع وزارة الصحة في المناطق / المحافظات .\nكما ننوه أن الدليل يتم التحديث عليه بشكل دوري بما يتواكب مع المرحلة التحولية."
+  },
+  {
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "page": 3,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 7,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 41,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.333,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "سياســـات و إجـــراءات تنظيم العمل لمدير المكتب"
+  },
+  {
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "page": 4,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 328,
+   "score_raw": 0.9914,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1873,
+    "plausibility": 0.991,
+    "letter_share": 0.97,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.434,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9914,
+   "rules": {},
+   "sample": "عنوان السياسة رقم السياسة صفحات السياسة بديل للسياسة رقم\nسياسة إيضاح مهام فرق مكتب المدير \u001b\u001a\u0019 \u001a\u0018\u001f\u001b\u001f\u001a\u0017 NA\nمستوى السياسة (نوع السياسة) تاريخ الاعتماد تاريخ التطبيق تاريخ المراجعة القادمة\nسياسة مشتركة\nالغرض نطاق التطبيق\nحوكمة وتوضيح المهام والمسؤوليات الخاصة بمكتب وزارة الصحة والمهام المرتبطة مع فرع ال"
+  },
+  {
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "page": 5,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 365,
+   "score_raw": 0.9915,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 2001,
+    "plausibility": 0.991,
+    "letter_share": 0.978,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.401,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9915,
+   "rules": {},
+   "sample": "اجراء\nيتولى مكتب المدير العمل على اجراءات حسب اÂتي:\nتمثيل فرع الوزارة فيما يخص شؤون الرعاية الصحية على مستوى نطاق المكتب وذلك بعد التنسيق مع فرع الوزارة.\nاشراف على الوثائق والمحفوظات وتسهيل الوصول لها عند الحاجة، ويتولى المكتب متابعة المعاملات الواردة من الجهات الخارجية مع جميع ادارات لضمان اتخا"
+  },
+  {
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "page": 6,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 185,
+   "score_raw": 0.9918,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1144,
+    "plausibility": 0.992,
+    "letter_share": 0.967,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.433,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9918,
+   "rules": {},
+   "sample": "عنوان السياسة رقم السياسة صفحات السياسة بديل للسياسة رقم\nسياسة إدارة المشاريع و البيانات \u001b\u001a\u0019\u001e\u0015\u0014 \u001a\u0013\u001b\u001a\u0016 NA\nمستوى السياسة (نوع السياسة) تاريخ الاعتماد تاريخ التطبيق تاريخ المراجعة القادمة\nسياسة تنظيمية\nالغرض نطاق التطبيق\nحوكمة وتوضيح المهام المناطة بوحدة إدارة المشاريع و البيانات. حوكمة وتوضيح المهام ا"
+  },
+  {
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "page": 7,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 167,
+   "score_raw": 0.9597,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 933,
+    "plausibility": 0.995,
+    "letter_share": 0.974,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.012,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.404,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.012,
+   "repair_trustworthy": true,
+   "final_score": 0.9597,
+   "rules": {},
+   "sample": "الاجراء\nتتولى إدارة المشاريع العمل على اجراءات حسب اÂتي:\nوحدة البيانات :\nتحديد احتياج المحافظة من حيث المرافق الصحية والكوادر والخدمات الصحية وتقديم المعلومات لفرع الوزارة.\nحصر جميع البيانات الصحية والبيانات المتعلقة بالصحة السكانية والرفع بها لفرع الوزارة.\nعمل قاعدة بيانات تظم جميع المعلومات و الخ"
+  },
+  {
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "page": 8,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 213,
+   "score_raw": 0.9884,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1251,
+    "plausibility": 0.988,
+    "letter_share": 0.964,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.452,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.005
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9884,
+   "rules": {},
+   "sample": "عنوان السياسة رقم السياسة صفحات السياسة بديل للسياسة رقم\nسياسة وحدة الدعم المساند \u0011\u0011\u0010\u001b\u001a\u0019 \u001a\u0012\u001b\u001a\u000f\u001b\u0019\u001a NA\nمستوى السياسة (نوع السياسة) تاريخ الاعتماد تاريخ التطبيق تاريخ المراجعة القادمة\nسياسة تنظيمية\nالغرض نطاق التطبيق\nحوكمة وتوضيح المهام المنوطة بوحدة الدعم المساند. حوكمة وتوضيح المهام المنوطة بوحدة الد"
+  },
+  {
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "page": 9,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 446,
+   "score_raw": 0.9895,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 2415,
+    "plausibility": 0.989,
+    "letter_share": 0.967,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.29,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.002
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9895,
+   "rules": {},
+   "sample": "الاجراء\nتتولى وحدة الدعم المساند العمل على اجراءات حسب اÂتي:\nا£صول والممتلكات :\nإنشاء قاعدة بيانات شاملة لجميع ممتلكات وزارة الصحة على مستوى المكتب ومتابعتها والتحديث عليها بشكل دوري.\nالتنسيق مع فرع الوزارة للمشاركة ضمن اللجان المختصة بإستلام أو تسليم العقارات المملوكة للوزارة أو المستأجرة وفق انظ"
+  },
+  {
+   "file": "moh_policies_guide_offices_ar.pdf",
+   "page": 10,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 81,
+   "score_raw": 0.9722,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 398,
+    "plausibility": 0.972,
+    "letter_share": 0.95,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.288,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.014
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9722,
+   "rules": {},
+   "sample": "ا£من والسلامة :\nاشراف على موظفي امن والسلامة بالفروع وضمان التزامهم بإجراءات امن والسلامة والتعامل مع احداث حسب انظمة.\nالمتابعة في تفعيل أنشطة وبرامج امن والسلامة والرفع بالتقارير الدورية لفرع الوزارة.\nالشؤون الهندسية :\nمتابعة اجراءات التشغيلية المتعلقة بعقود الشؤون الهندسية.\nالتجهيز عداد جد"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 6,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 44,
+    "plausibility": 1.0,
+    "letter_share": 0.886,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.667,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "التقرير العربي للتنمية المستدامة العدد األول، 2015"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 2,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 28,
+   "score_raw": 0.7857,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 190,
+    "plausibility": 1.0,
+    "letter_share": 0.963,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.071,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.308,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0714,
+   "repair_trustworthy": true,
+   "final_score": 0.7857,
+   "rules": {},
+   "sample": "اللجنة االقتصادية واالجتماعية لغربي آسيا\r\nاللجنة االقتصادية واالجتماعية لغربي آسيا اللجنة االقتصادية واالجتماعية لغربي آسيا\r\nاللجنة االقتصادية واالجتماعية لغربي آسيا\nالتقرير العربي للتنمية المستدامة\nّ ّ العدد األول، 2015"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 3,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 181,
+   "score_raw": 0.895,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1076,
+    "plausibility": 0.994,
+    "letter_share": 0.905,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.033,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.241,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.038
+   },
+   "marker_reversed_share": 0.0331,
+   "repair_trustworthy": true,
+   "final_score": 0.895,
+   "rules": {
+    "arabic_comma_before_number": [
+     [
+      "نة األمم المتحدة االقتصادية واالجتماعية ،11-8575 بيروت، لبنان. ⏎ لغربي آسيا )اإلسكوا(",
+      "نة األمم المتحدة االقتصادية واالجتماعية 11،-8575 بيروت، لبنان. ⏎ لغربي آسيا )اإلسكوا("
+     ]
+    ]
+   },
+   "sample": "© 2015 األمم المتحدة ً جميع الحقوق محفوظة عالميا\nَّ َّ طلبات )إعادة( طبع مقتطفات من المطبوعة أو تصويرها توجه إلى لجنة األمم المتحدة االقتصادية واالجتماعية ،11-8575 بيروت، لبنان.\nلغربي آسيا )اإلسكوا(، بيت األمم المتحدة، ساحة رياض الصلح، صندوق بريد: ً إلى اإلسكوا. َّ َّ جميع الطلبات األخرى المتعلقة با"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 4,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 210,
+   "score_raw": 0.9,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1174,
+    "plausibility": 1.0,
+    "letter_share": 0.951,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.033,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.233,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0333,
+   "repair_trustworthy": true,
+   "final_score": 0.9,
+   "rules": {},
+   "sample": "شكر وتقدير\nهذا التقرير هو ثمرة جهود متضافرة قامت بها اللجنة االقتصادية واالجتماعية لغربي آسيا )اإلسكوا( وبرنامج األمم المتحدة للبيئة، وساهمت فيها وكاالت األمم المتحدة المشاركة في آلية التنسيق اإلقليمي، وجامعة الدول العربية، وخبراء وعاملون في مجال التنمية ّ ّ المستدامة. والشكر موجه إلى األشخاص المذكو"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 5,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 251,
+   "score_raw": 0.9283,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1378,
+    "plausibility": 1.0,
+    "letter_share": 0.954,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.024,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.247,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0239,
+   "repair_trustworthy": true,
+   "final_score": 0.9283,
+   "rules": {},
+   "sample": "الدعم اإلحصائي: كميل حاماتي علي السماوي ريتا األشقر ليونور لكركركر مسؤولو التنسيق والمؤلفون من آلية التنسيق اإلقليمي التابعة لألمم المتحدة: محمد عبد األحد )صندوق األمم المتحدة للسكان( لونا أبو سويرح )مكتب األمم المتحدة للحد من مخاطر الكوارث( وليد علي )برنامج األمم المتحدة اإلنمائي( محمد الشمالن )برن"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 6,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 1,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 9,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 1.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9774,
+   "rules": {},
+   "sample": "المحتويات"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 7,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 242,
+   "score_raw": 0.9628,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1520,
+    "plausibility": 1.0,
+    "letter_share": 0.827,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.012,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.507,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0124,
+   "repair_trustworthy": true,
+   "final_score": 0.9628,
+   "rules": {},
+   "sample": "ص. 187 المرافق\nص. 187 المرفق األول. العملية التحضيرية\nص. 190 ص. 196 ص. 198 المرفق الثاني. المنهجية اإلحصائية المرفق الثالث. األطر البديلة\nالمرفق الرابع. مجموعة من التقييمات والمطبوعات وقواعد البيانات العالمية واإلقليمية العربية المتصلة بالتنمية المستدامة\nص. 203 ص. 187 ص. 27 ص. 29 ص. 83 ص. 102 ص. 108"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 8,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 372,
+   "score_raw": 0.9516,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 2059,
+    "plausibility": 1.0,
+    "letter_share": 0.815,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.016,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.447,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0161,
+   "repair_trustworthy": true,
+   "final_score": 0.9516,
+   "rules": {
+    "stray_brackets": [
+     [
+      "ص. 73 ً لصفع زوجته أو ضربها )الفئة العمرية 49-15 ( ً شرعيا الشكل 39-3 نسبة النساء اللواتي يعطين الرجل مبررا",
+      "ص. 73 ً لصفع زوجته أو ضربها )الفئة العمرية 49-15 ً شرعيا الشكل 39-3 نسبة النساء اللواتي يعطين الرجل مبررا"
+     ]
+    ]
+   },
+   "sample": "ص. 56 الشكل 14-3 التشغيل في الزراعة\nص. 57 الشكل 15-3 نسبة التشغيل إلى عدد السكان )من الفئة العمرية 15 سنة وأكثر(\nص. 58 الشكل 16-3 نسبة التشغيل إلى عدد السكان للشباب )من الفئة العمرية 24-15 سنة(\nص. 58 الشكل 17-3 معدل البطالة\nص. 59 الشكل 18-3 معدل بطالة الشباب\nص. 60 الشكل 19-3 دخل العمل كنسبة مئوية من"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 9,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 333,
+   "score_raw": 0.9009,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 2028,
+    "plausibility": 1.0,
+    "letter_share": 0.773,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.033,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.514,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.033,
+   "repair_trustworthy": true,
+   "final_score": 0.9009,
+   "rules": {
+    "arabic_comma_before_number": [
+     [
+      "ُّ ُّ التغير في درجات الحرارة في الفترة ،2100-2081 نسبة إلى ما هي عليه في الفترة المر",
+      "ُّ ُّ التغير في درجات الحرارة في الفترة 2100،-2081 نسبة إلى ما هي عليه في الفترة المر"
+     ],
+     [
+      " ّ رات في معدالت هطول األمطار في الفترة ،2100-2081 نسبة إلى الفترة المرجعية -1986 200",
+      " ّ رات في معدالت هطول األمطار في الفترة 2100،-2081 نسبة إلى الفترة المرجعية -1986 200"
+     ]
+    ]
+   },
+   "sample": "ً 1-4\nص. 90 ص. 91 ص. 91 ص. 92 ص. 93 ص. 95 ص. 96 ص. 97 ص. 98 ص. 99 ص. 100 ص. 101 ص. 101 ص. 102 ص. 102 ص. 103 ص. 103 ص. 104 ص. 104 ص. 106 ص. 107 ص. 107 ص. 109 ص. 110 ص. 111 ص. 112 ص. 113 ص. 113 ص. 114 ص. 115 ص. 116 ص. 116 ص. 118 ص. 119 ص. 126 ص. 127 ص. 127 ص. 128 ص. 128 الشكل المياه المسحوبة سنويا الش"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 10,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 342,
+   "score_raw": 0.9649,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 2188,
+    "plausibility": 1.0,
+    "letter_share": 0.821,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.012,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.474,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0117,
+   "repair_trustworthy": true,
+   "final_score": 0.9649,
+   "rules": {},
+   "sample": "ص. 129 ً حسب بلد المنشأ، 2014 الشكل 6-5 الالجئون والنازحون داخليا\nص. 130 الشكل 7-5 الالجئون\nص. 131 ً الشكل 8-5 النازحون داخليا\nص. 134 الشكل 9-5 مؤشر سيادة القانون: العدالة المدنية\nص. 134 الشكل 10-5 مؤشر سيادة القانون: العدالة الجنائية\nص. 136 الشكل 11-5 مجموعة مؤشرات الحكم في العالم، 2014\nص. 137 الشك"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 11,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 296,
+   "score_raw": 0.9392,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1833,
+    "plausibility": 1.0,
+    "letter_share": 0.861,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.02,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.357,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0203,
+   "repair_trustworthy": true,
+   "final_score": 0.9392,
+   "rules": {},
+   "sample": "ص. 176 الشكل 25-6 الصادرات العربية )نسبة النمو بالمقارنة مع عام 1995(\nً\nص. 177 للتنمية المستدامة وضعتها جامعة الدول العربية الشكل 26-6 تحليل النقص في البيانات بالنسبة إلى 44 مؤشرا\nص. 178 الشكل 27-6 مستوى القدرة اإلحصائية، 2015\nص. 179 الشكل 28-6 مؤشر برتلسمان للتحول االقتصادي والسياسي: مستوى االبتكار"
+  },
+  {
+   "file": "arab_sdr_2015_ar.pdf",
+   "page": 12,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 383,
+   "score_raw": 0.7963,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1887,
+    "plausibility": 1.0,
+    "letter_share": 0.951,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.068,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.245,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0679,
+   "repair_trustworthy": true,
+   "final_score": 0.7963,
+   "rules": {},
+   "sample": "تمهيد\nاعتمد قادة العالم في أيلول/سبتمبر 2015 خطة التنمية المستدامة لعام 2030 ّ وفي لبها األهداف السبعة عشر، لحظة تاريخية يرى ً لألمل. لكنه العديد من الناس فيها مصدرا أمل يترنح أمام تناقض صارخ بين ما تحمل الخطة من رؤية وتطلعات للتغيير، وما يحفل به واقع المنطقة العربية. فالصورة التي ينقلها التقرير الع"
+  },
+  {
+   "file": "escwa_oes_2018_ar.pdf",
+   "page": 1,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 3,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 22,
+    "plausibility": 1.0,
+    "letter_share": 0.818,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.333,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "تقرير اإلسكوا السنوي 2017"
+  },
+  {
+   "file": "escwa_oes_2018_ar.pdf",
+   "page": 2,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 9,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 67,
+    "plausibility": 1.0,
+    "letter_share": 0.91,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.222,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "اللجنة االقتصادية واالجتماعية لغربي آسيا )اإلسكوا(\nتقرير اإلسكوا السنوي 2017"
+  },
+  {
+   "file": "escwa_oes_2018_ar.pdf",
+   "page": 3,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 178,
+   "score_raw": 0.9116,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1297,
+    "plausibility": 0.995,
+    "letter_share": 0.892,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.028,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.233,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.028
+   },
+   "marker_reversed_share": 0.0281,
+   "repair_trustworthy": true,
+   "final_score": 0.9116,
+   "rules": {},
+   "sample": "© 2018 األمم المتحدة ً جميع الحقوق محفوظة عالميا\nتقتضي إعادة طبع أو تصوير مقتطفات من هذه المطبوعة اإلشارة الكاملة إلى المصدر.\nّ ّ توجه جميع الطلبات المتعلقة بالحقوق واألذون إلى اللجنة االقتصادية واالجتماعية لغربي آسيا )اإلسكوا(، البريد اإللكتروني: . publications-escwa@un.org\nليس في النتائج والتفسيرا"
+  },
+  {
+   "file": "escwa_oes_2018_ar.pdf",
+   "page": 4,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 365,
+   "score_raw": 0.8274,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 2437,
+    "plausibility": 1.0,
+    "letter_share": 0.966,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.058,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.224,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0575,
+   "repair_trustworthy": true,
+   "final_score": 0.8274,
+   "rules": {
+    "arabic_comma_before_number": [
+     [
+      "تصدير ⏎ فــي أيار/مايــو ،2017 تشــرفت بطلــب مــن األميــن العــام لأ",
+      "تصدير ⏎ فــي أيار/مايــو 2017، تشــرفت بطلــب مــن األميــن العــام لأ"
+     ],
+     [
+      "ــة بخطــة التنميــة المســتدامة لعــام ،2030 وبمــا يتوخــاه األميــن العــام لألمــ",
+      "ةــ بخطــة التنميــة المســتدامة لعــام 2030، وبمــا يتوخــاه األميــن العــام لألمــ"
+     ],
+     [
+      "ذ أهـداف التنميـة المسـتدامة وخطـة عـام ،2030 فـي حيـن نســتمر فــي الدفــاع عــن قيـ",
+      "ذ أهـداف التنميـة المسـتدامة وخطـة عـام 2030، فـي حيـن نســتمر فــي الدفــاع عــن قيـ"
+     ]
+    ]
+   },
+   "sample": "تصدير\nفــي أيار/مايــو ،2017 تشــرفت بطلــب مــن األميــن العــام لألمــم المتحــدة أنطونيــو غوتيريــش بتولــي رئاســة اللجنــة االقتصاديــة ً ً واالجتماعيـة لغربـي آسـيا )اإلسـكوا(، خلفـا للمتميـزة ريمـا خلـف التــي قــادت اإلســكوا خــال مرحلــة حافلــة بالتحديــات. وال يــزال ً بعيــدا عــن الحـ"
+  },
+  {
+   "file": "escwa_oes_2018_ar.pdf",
+   "page": 6,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 36,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 277,
+    "plausibility": 1.0,
+    "letter_share": 0.906,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.5,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "المحتويات\nتصدير\nاإلسكوا في سطور\nالتنمية الشاملة العدالة االجتماعية التشغيل واقتصاد المعرفة استدامة الموارد الطبيعية\nالتكامل اإلقليمي\nاتـســاق السياسات العامة االتفاقات واالستراتيجيات\nالحكم الرشيد والمنعة\nتطوير المؤسسات\nالمشاركة والمواطنة\nالصمود في وجه األزمات واالحتال\nالمنشورات المميزة\n3\n6\n21\n22\n24\n"
+  },
+  {
+   "file": "escwa_oes_2018_ar.pdf",
+   "page": 7,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 95,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 642,
+    "plausibility": 1.0,
+    "letter_share": 0.978,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.295,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "اإلسكوا في سطور\nاللجنـة االقتصاديـة واالجتماعيـة لغربـي آسـيا )اإلسـكوا( هـي واحـدة من خمـس لجـان إقليمية تمثـل المجلـس االقتصادي واالجتماعــي فــي المنطقــة العربيــة، وتنقــل صــوت البلــدان العربيــة إلــى الســاحة العالميــة. وتســاعد علــى تنفيــذ أطــر السياسـة العالميـة، وال سـيما خطـة التنمي"
+  },
+  {
+   "file": "escwa_oes_2018_ar.pdf",
+   "page": 8,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 190,
+   "score_raw": 0.8737,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1273,
+    "plausibility": 1.0,
+    "letter_share": 0.976,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.042,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.268,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0421,
+   "repair_trustworthy": true,
+   "final_score": 0.8737,
+   "rules": {},
+   "sample": "صـرح األميـن العـام، فـي مراسـم أداء اليمين ، بـأن تحقيـق التكافؤ بيـن الجنسـين فـي منظومـة األمـم المتحـدة مـن أعلـى أولوياتـه. وتشـمل منهجيتـه الجديـدة الشـاملة للمنظومـة بأسـرها المجاالت التاليــة: القيــادة والتعيينــات فــي المناصــب العليــا؛ واســتقدام الموظفيــن واالحتفــاظ بهــم؛ والتطــور "
+  },
+  {
+   "file": "escwa_oes_2018_ar.pdf",
+   "page": 9,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 280,
+   "score_raw": 0.85,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1924,
+    "plausibility": 1.0,
+    "letter_share": 0.978,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.05,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.271,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.05,
+   "repair_trustworthy": true,
+   "final_score": 0.8607,
+   "rules": {
+    "reversed_word": [
+     [
+      "ق الخبـراء، سـعيا ّ إلـى الحـوار البن ً ـاء والعمـل المتضافـر. كمـا توفـر تعاونـا ً",
+      "ق الخبـراء، سـعيا ّ إلـى الحـوار البن ً ءاـ والعمـل المتضافـر. كمـا توفـر تعاونـا ً"
+     ]
+    ]
+   },
+   "sample": "اإلسكوا في سطور\nماذا نفعل\nتتولــى اإلســكوا دعــم التنميــة الشــاملة والمســتدامة للــدول األعضــاء، وتعزيــز التكامــل اإلقليمــي بينهــا، وتوفيــر التأييــد الحتياجــات المنطقــة وشــواغلها علــى الصعيــد العالمــي. ومــن خــال البحــث والتحليــل تربــط اإلســكوا المعرفــة حــول القضايــا االقتصا"
+  },
+  {
+   "file": "moh_strategic_plan_faolex_ar.pdf",
+   "page": 3,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 2,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 14,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.9907,
+   "rules": {},
+   "sample": "قائمة املحتويات"
+  },
+  {
+   "file": "escwa_oes_2018_ar.pdf",
+   "page": 10,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 194,
+   "score_raw": 0.8144,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1233,
+    "plausibility": 1.0,
+    "letter_share": 0.969,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.062,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.23,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0619,
+   "repair_trustworthy": true,
+   "final_score": 0.8299,
+   "rules": {
+    "reversed_word": [
+     [
+      "توسـيع نطـاق التدخـات اإلنمائيـة: ّ تحس ـن الشـراكات قـدرة جميـع المعنييـن علـى تح",
+      "توسـيع نطـاق التدخـات اإلنمائيـة: ّ تحس نـ الشـراكات قـدرة جميـع المعنيينـ علـى تح"
+     ]
+    ]
+   },
+   "sample": "تقيم اإلسكوا شراكات لعدة أهداف:\nالتأثيـر علـى السياسـة اإلنمائيـة: ّ يتطلـب تحويـل التوصيـات القائمـة علـى أدلـة إلـى سياسـات عامـة وبرامـج وضـع خطـط، بمـا فـي ذلـك مـن خـال مجموعـات الضغـط، والقـوة المعنويـة لشـخصيات مرموقـة ومؤسسـات عريقـة، ووسـائل اإلعـام التقليديـة ووسـائل اإلعـام االجتماعـي.\nّ "
+  },
+  {
+   "file": "moh_services_model_ar.pdf",
+   "page": 4,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 262,
+   "score_raw": 0.9186,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1155,
+    "plausibility": 0.999,
+    "letter_share": 0.902,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.027,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.332,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0267,
+   "repair_trustworthy": true,
+   "final_score": 0.9643,
+   "rules": {
+    "arabic_comma_before_number": [
+     [
+      " مجلس الوزراء رقم ً وتماشيا 219 بتاري خ ،142/8/22 والذي ينص \"عىل صاحب العمل أن يوفر ",
+      " مجلس الوزراء رقم ً وتماشيا 219 بتاري خ 142،/8/22 والذي ينص \"عىل صاحب العمل أن يوفر "
+     ]
+    ],
+    "reversed_word": [
+     [
+      "وم المل 8697/11/5 بتاري خ ض ي 1370/8/26 ـه1951/ بإنشاء وزارة الصحة ر ش م والقا و ف",
+      "وم المل 8697/11/5 بتاري خ ض ي 1370/8/26 هـ1951/ بإنشاء وزارة الصحة ر ش م والقا و ف"
+     ],
+     [
+      "النقل من أجل تسهيل الوصول إ والمشاعر ال ىل الحرم ي ضيوف الرحم المقدسة وتمك ي ن من ",
+      "النقل من أجل تسهيل الوصول إ والمشاعر ال لى الحرم ي ضيوف الرحم المقدسة وتمك ي ن من "
+     ],
+     [
+      " )م/ المرسوم المل 44( بتاري خ 1426/7/18 ـه، الباب الثالث: المطارات والمنشآت المالح",
+      " )م/ المرسوم المل 44( بتاري خ 1426/7/18 هـ، الباب الثالث: المطارات والمنشآت المالح"
+     ],
+     [
+      " دراسة أفضل ، تم الخروج بعدة توصيات ً ي ىل محليا الممارسات لعدة دول ومراجعة الوضع ",
+      " دراسة أفضل ، تم الخروج بعدة توصيات ً ي لى محليا الممارسات لعدة دول ومراجعة الوضع "
+     ]
+    ]
+   },
+   "sample": "لمحة عن اللوائح واألنظمة المحلية والدولية ذات الصلة\nي ك  من منطلق مسؤولية وزارة الصحة وذلك بم رقم وجب المرسوم المل 8697/11/5 بتاري خ ض ي 1370/8/26 ـه1951/ بإنشاء وزارة الصحة ر ش م والقا و ف عىل جميع الشؤون الصحية تكون الم ي ك بالمملكة، رقم )م/ النظام الص ي يح للمملكة بموجب المرسوم المل ي وبحسب ما ج"
+  },
+  {
+   "file": "moh_services_model_ar.pdf",
+   "page": 5,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 91,
+   "score_raw": 0.8976,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 423,
+    "plausibility": 0.996,
+    "letter_share": 0.976,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.033,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.347,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.033,
+   "repair_trustworthy": true,
+   "final_score": 0.9633,
+   "rules": {
+    "reversed_word": [
+     [
+      "ا ، هولندا، بريطانيا، الهند وكذلك احد ي ىل الجهات الدولية كاتحاد النقل الجوي الدو ",
+      "ا ، هولندا، بريطانيا، الهند وكذلك احد ي لى الجهات الدولية كاتحاد النقل الجوي الدو "
+     ],
+     [
+      "لدلي لمنظمة الط تان الدولية ل الط ت ي ⏎ ي ىل  كما تم مراجعة ت حيث يتطلب توف ت الخدم",
+      "لدلي لمنظمة الط تان الدولية ل الط ت ي ⏎ ي لى  كما تم مراجعة ت حيث يتطلب توف ت الخدم"
+     ]
+    ]
+   },
+   "sample": "أفضل الممارسات للدول/الجهات الدولية\nي  تم مراجعة أفضل الممارسات من عدة دول كال من الماني ف ا ، هولندا، بريطانيا، الهند وكذلك احد ي ىل الجهات الدولية كاتحاد النقل الجوي الدو - اإلياتا )IATA )فيما يخص تقديم الخدمات الصحية بالمطارات والدلي لمنظمة الط تان الدولية ل الط ت ي\nي ىل  كما تم مراجعة ت حيث يت"
+  },
+  {
+   "file": "moh_services_model_ar.pdf",
+   "page": 6,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 218,
+   "score_raw": 0.9725,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 860,
+    "plausibility": 1.0,
+    "letter_share": 0.965,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.009,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.318,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0092,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {
+    "reversed_word": [
+     [
+      "ل من كة السعودية للخطوط ال الحديدية ⏎ o ي ىل ممارس ص ي ح ممارس ص ي ح أصل 26 ألف الف ",
+      "ل من كة السعودية للخطوط ال الحديدية ⏎ o ي لى ممارس ص ي ح ممارس ص ي ح أصل 26 ألف الف "
+     ],
+     [
+      "اون مع هيئة الهالل األحمر السعودي ⏎ : o ي ىل يقوم الفريق الص ي ح بالمنافذ بالتا ⏎ 1 ال",
+      "اون مع هيئة الهالل األحمر السعودي ⏎ : o ي لى يقوم الفريق الص ي ح بالمنافذ بالتا ⏎ 1 ال"
+     ]
+    ],
+    "stray_brackets": [
+     [
+      "وان )تعمل تحت إ ( ئ ر شا (\r",
+      "وان )تعمل تحت إ ئ ر شا \r"
+     ]
+    ]
+   },
+   "sample": "الوضع الراهن للخدمات الصحية بالمنافذ\nر ش ا o يتو اجد داخل المملكة 28 منفذا، منها 7 مطارات دولية )تعمل اف تحت إ الهيئة العامة ي للط تان المدن(، 8 بحرية ئ م ئ\r\n \r\nوان )تعمل تحت إ ( ئ ر شا (\r\nئ\r\n \r\nاف الهيئة العامة للموان، و13 منفذا بريا ر ش ا )تعمل تحت إ اف الجمارك(\r\n. مناطق م ي ك م ا يود محطات قطارات"
+  },
+  {
+   "file": "moh_services_model_ar.pdf",
+   "page": 7,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 174,
+   "score_raw": 0.9655,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 729,
+    "plausibility": 1.0,
+    "letter_share": 0.984,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.011,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.313,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0115,
+   "repair_trustworthy": true,
+   "final_score": 0.9828,
+   "rules": {
+    "reversed_word": [
+     [
+      " االحتياج والطلبات اعداد الحجاج ضمن ي ي ىل والمتوقع مستقبال ف من خدمات صحية بالمنا",
+      " االحتياج والطلبات اعداد الحجاج ضمن ي ي لى والمتوقع مستقبال ف من خدمات صحية بالمنا"
+     ]
+    ]
+   },
+   "sample": "م الحظة: من خالل ك\r\n \r\nت ك\r\n \r\nتقييم القدرات وتطبيق اللوائح الدولية الصحية المشت ة عام 2017 أوض بالتأكد من إضافة اإل ومكافحة النواقل ي قدرات ئ ت ي صح ا ح ال بي إىل مهام الفريق الص ي ح بالمنافذ الصحية وتحس ر ش كا ء لالستعداد واالستجابة للطوارئ التنسيق مع الهيئات المشغلة وال\nت o اآل ح ن ال يوجد مرافق "
+  },
+  {
+   "file": "moh_strategic_plan_faolex_ar.pdf",
+   "page": 6,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 409,
+   "score_raw": 0.5951,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1615,
+    "plausibility": 1.0,
+    "letter_share": 0.948,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.134,
+    "mojibake": 0.0,
+    "valid_words": 0.995,
+    "article_share": 0.182,
+    "reversed_article": 0.019,
+    "noisy_tokens": 0.007
+   },
+   "marker_reversed_share": 0.1345,
+   "repair_trustworthy": false,
+   "final_score": 0.9548,
+   "rules": {
+    "arabic_comma_before_number": [
+     [
+      " ً ال صحي ة عا م ة ً قا ل ر ؤية اململكة ،2030 والتي ستساهم بشكل كبير في تحقيق مستهدفا",
+      " ً ال صحي ة عا م ة ً قا ل ر ؤية اململكة 2030، والتي ستساهم بشكل كبير في تحقيق مستهدفا"
+     ]
+    ],
+    "reversed_word": [
+     [
+      "مقدمة ⏎ ف ي لفت ٍ ٍةإنسانيةوحكيمةمن والة أم ر هذه البالد \"حفظهم هللا\"،كفل ا",
+      "مقدمة ⏎ ف ي لفت ٍ نمةميكحوةيناسنإةٍ والة أم ر هذه البالد \"حفظهم هللا\"،كفل ا"
+     ],
+     [
+      "ظام األساس ي للحك م ب امل م لكةال ع ربي ةال سع وديةالعالج ُ والرعاية الصحية املجاني",
+      "ظام األساس ي للحك م ب امل م لكلاة ع ربي لاة سع وديلاةعالج ُ والرعاية الصحية املجاني"
+     ],
+     [
+      " في اململكة وتعزيز قدراته ومكانته كقطاع ّفعال ومتكامل يضع صحة كافة أفراد املجتمع )موا",
+      " في اململكة وتعزيز قدراته ومكانته كقطاع لاعفّ ومتكامل يضع صحة كافة أفراد املجتمع )موا"
+     ],
+     [
+      "ققتخالل رحلةالتحول الوطن ي . ⏎ تجدون بي ـ ـن أ يديك ـ م و ث ي ق ـ ـةالخط ـ ـةاال س ـ",
+      "ققتخالل رحلةالتحول الوطن ي . ⏎ تجدون بي ـ نـ أ يديك ـ م و ث ي ق ـ ـةالخط ـ ـةاال س ـ"
+     ],
+     [
+      " ي . ⏎ تجدون بي ـ ـن أ يديك ـ م و ث ي ق ـ ـةالخط ـ ـةاال س ـ ـت ر ات يجي ةل وزارةالصحة 1",
+      " ي . ⏎ تجدون بي ـ ـن أ يديك ـ م و ث ي ق ـ طخلاةـ ـ ـةاال س ـ ـت ر ات يجي ةل وزارةالصحة 1"
+     ],
+     [
+      "ن بي ـ ـن أ يديك ـ م و ث ي ق ـ ـةالخط ـ ـةاال س ـ ـت ر ات يجي ةل وزارةالصحة 1445-1441",
+      "ن بي ـ ـن أ يديك ـ م و ث ي ق ـ ـةالخط ـ لااةـ س ـ ـت ر ات يجي ةل وزارةالصحة 1445-1441"
+     ],
+     [
+      "أ يديك ـ م و ث ي ق ـ ـةالخط ـ ـةاال س ـ ـت ر ات يجي ةل وزارةالصحة 1445-1441 هـ وال",
+      "أ يديك ـ م و ث ي ق ـ ـةالخط ـ ـةاال س ـ تـ ر ات يجي ةل وزارةالصحة 1445-1441 هـ وال"
+     ],
+     [
+      " ث ي ق ـ ـةالخط ـ ـةاال س ـ ـت ر ات يجي ةل وزارةالصحة 1445-1441 هـ والتـي تم تحديث",
+      " ث ي ق ـ ـةالخط ـ ـةاال س ـ ـت ر ات يجي لة وزارةالصحة 1445-1441 هـ والتـي تم تحديث"
+     ],
+     [
+      " الجهود في الت ح و ل ال صح ي ك م ا نش ـ ـا ر ك ف يه ـ ـا جميـع م ر ا ح ـ ل بن ـ ـا",
+      " الجهود في الت ح و ل ال صح ي ك م ا نش ـ اـ ر ك ف يه ـ اـ جميـع م ر ا ح ـ ل بن ـ اـ"
+     ],
+     [
+      " ح و ل ال صح ي ك م ا نش ـ ـا ر ك ف يه ـ ـا جميـع م ر ا ح ـ ل بن ـ ـا ء الخط ـ ـة ا",
+      " ح و ل ال صح ي ك م ا نش ـ اـ ر ك ف يه ـ اـ جميـع م ر ا ح ـ ل بن ـ اـ ء الخط ـ ـة ا"
+     ],
+     [
+      "ـا ر ك ف يه ـ ـا جميـع م ر ا ح ـ ل بن ـ ـا ء الخط ـ ـة اال س ت ر ات يجي ة م ـ ن تح",
+      "اـ ر ك ف يه ـ اـ جميـع م ر ا ح ـ ل بن ـ اـ ء الخط ـ ـة اال س ت ر ات يجي ة م ـ ن تح"
+     ],
+     [
+      "ـ ـا جميـع م ر ا ح ـ ل بن ـ ـا ء الخط ـ ـة اال س ت ر ات يجي ة م ـ ن تحلي ـ ل الوض ",
+      "ـ ـا جميـع م ر ا ح ـ ل بن ـ ـا ء الخط ـ ةـ اال س ت ر ات يجي ة م ـ ن تحلي ـ ل الوض "
+     ],
+     [
+      "ال س ت ر ات يجي ة م ـ ن تحلي ـ ل الوض ـ ـع الداخل ـ ـي و الخا رجـي، و التخط يـ ـط ",
+      "ال س ت ر ات يجي ة م ـ ن تحلي ـ ل الوض ـ عـ الداخل ـ ـي و الخا رجـي، و التخط يـ ـط "
+     ],
+     [
+      "يجي ة م ـ ن تحلي ـ ل الوض ـ ـع الداخل ـ ـي و الخا رجـي، و التخط يـ ـط االستراتيجي ",
+      "يجي ة م ـ ن تحلي ـ ل الوض ـ ـع الداخل ـ يـ و الخا رجيـ، و التخط يـ ـط االستراتيجي "
+     ],
+     [
+      " ـع الداخل ـ ـي و الخا رجـي، و التخط يـ ـط االستراتيجي للتوجهـات و املحاورواألهداف",
+      " ـع الداخل ـ ـي و الخا رجـي، و التخط يـ طـ االستراتيجي للتوجهـات و املحاورواألهداف"
+     ],
+     [
+      "جهـات و املحاورواألهدافاالستراتيجيةإل ـ ـى تط وي ـ ـر وب ن ـ ـا ء امل بـ ـاد ر اتل",
+      "جهـات و املحاورواألهدافاالستراتيجيةإل ـ ىـ تط وي ـ ـر وب ن ـ ـا ء امل بـ ـاد ر اتل"
+     ],
+     [
+      "حاورواألهدافاالستراتيجيةإل ـ ـى تط وي ـ ـر وب ن ـ ـا ء امل بـ ـاد ر اتللخط ـ ـةاال",
+      "حاورواألهدافاالستراتيجيةإل ـ ـى تط وي ـ رـ وب ن ـ ـا ء امل بـ ـاد ر اتللخط ـ ـةاال"
+     ],
+     [
+      "افاالستراتيجيةإل ـ ـى تط وي ـ ـر وب ن ـ ـا ء امل بـ ـاد ر اتللخط ـ ـةاال س ت ر ات ",
+      "افاالستراتيجيةإل ـ ـى تط وي ـ ـر وب ن ـ اـ ء امل بـ اـد ر اتللخط ـ ـةاال س ت ر ات "
+     ],
+     [
+      "يةإل ـ ـى تط وي ـ ـر وب ن ـ ـا ء امل بـ ـاد ر اتللخط ـ ـةاال س ت ر ات يجي ةوقياسها.",
+      "يةإل ـ ـى تط وي ـ ـر وب ن ـ ـا ء امل بـ داـ ر اتللخط ـ ـةاال س ت ر ات يجي ةوقياسها."
+     ],
+     [
+      " ـ ـر وب ن ـ ـا ء امل بـ ـاد ر اتللخط ـ ـةاال س ت ر ات يجي ةوقياسها.",
+      " ـ ـر وب ن ـ ـا ء امل بـ ـاد ر اتللخط ـ لااةـ س ت ر ات يجي ةوقياسها."
+     ],
+     [
+      "مل بـ ـاد ر اتللخط ـ ـةاال س ت ر ات يجي ةوقياسها.",
+      "مل بـ ـاد ر اتللخط ـ ـةاال س ت ر ات يجي اهسايقوة."
+     ]
+    ],
+    "stray_brackets": [
+     [
+      "أن \"ت وتوفر الرعاية الصحية لكل مواطن وأ س ر ته ف ي ح الة الط و ا رئ وامل ر ض والعجز والشيخوخة\". كما صدر النظام الصحي باملرسوم امللك ي ر ق م م 11/ وتاريخ 1423/3/",
+      "أن \"ت وتوفر الرعاية الصحية لكل مواطن وأ س ر ته ف ي ح الة الط و ا رئ وامل ر ض والعجز والشيخوخة\". كما صدر النظام الصحي باملرسوم امللك ي ر ق م م 11/ وتاريخ 1423/3/"
+     ]
+    ]
+   },
+   "sample": "مقدمة\nف ي لفت ٍ ٍةإنسانيةوحكيمةمن والة أم ر هذه البالد \"حفظهم هللا\"،كفل النظام األساس ي للحك م ب امل م لكةال ع ربي ةال سع وديةالعالج ُ والرعاية الصحية املجانية للمواطنين، حيث نصت املادة )31( من النظام األس عن ى الدولةبالصحةالعامة، اس ي للحك م ع ل ى ُ \r\nأن \"ت وتوفر الرعاية الصحية لكل مواطن وأ س ر ته "
+  },
+  {
+   "file": "moh_strategic_plan_faolex_ar.pdf",
+   "page": 7,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 482,
+   "score_raw": 0.847,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 2792,
+    "plausibility": 1.0,
+    "letter_share": 0.95,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.048,
+    "mojibake": 0.0,
+    "valid_words": 0.977,
+    "article_share": 0.258,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.019
+   },
+   "marker_reversed_share": 0.0477,
+   "repair_trustworthy": true,
+   "final_score": 0.8901,
+   "rules": {
+    "reversed_word": [
+     [
+      "يلية، والتعزيزية، و املحافظة عل ى ال صح ةال ع ا م ة بم ا يتماش ى م ع م ب ادئ الشريع",
+      "يلية، والتعزيزية، و املحافظة عل ى ال صح لاة ع ا م ة بم ا يتماش ى م ع م ب ادئ الشريع"
+     ],
+     [
+      "ماتاإلقليميةوالعامليةف ي م ج االت ال صح ةال ع ا م ةوال ر ع ا ي ةال صحي ة . ⏎ يرتكز ال",
+      "ماتاإلقليميةوالعامليةف ي م ج االت ال صح لاة ع ا م ةوال ر ع ا ي لاة صحي ة . ⏎ يرتكز ال"
+     ],
+     [
+      "يةوالعامليةف ي م ج االت ال صح ةال ع ا م ةوال ر ع ا ي ةال صحي ة . ⏎ يرتكز البناء التنظي",
+      "يلاوةعامليةف ي م ج االت ال صح ةال ع ا م لاوة ر ع ا ي ةال صحي ة . ⏎ يرتكز البناء التنظي"
+     ],
+     [
+      "ي م ج االت ال صح ةال ع ا م ةوال ر ع ا ي ةال صحي ة . ⏎ يرتكز البناء التنظيمي لوزارةالص",
+      "ي م ج االت ال صح لاة ع ا م ةوال ر ع ا ي لاة صحي ة . ⏎ يرتكز البناء التنظيمي لوزارلاةص"
+     ],
+     [
+      "العامة، والتخصصية، و املدنالطبية،وأهل ي ةال ع ال ج املفت وح ةلكلمواطن ي امل م لكةال",
+      "العامة، والتخصصية، و املدنالطبية،وأهل ي لاة ع ال ج املفت وح ةلكلمواطن ي امل م لكلاة"
+     ],
+     [
+      " املدنالطبية،وأهل ي ةال ع ال ج املفت وح ةلكلمواطن ي امل م لكةال ع ربي ةال سع وديةواملقيمي",
+      " املدنالطبية،وأهل ي ةال ع ال ج املفت وح نطاوملكلة ي امل م لكةال ع ربي ةال سع وديةواملقيمي"
+     ],
+     [
+      " املفت وح ةلكلمواطن ي امل م لكةال ع ربي ةال سع وديةواملقيمينالعاملينف ي القطا ع الح",
+      " املفت وح ةلكلمواطن ي امل م لكلاة ع ربي لاة سع وديةواملقيمينالعاملينف ي القطا ع الح"
+     ]
+    ],
+    "stray_brackets": [
+     [
+      "كانت البدايات الفعلية لتقديم خدمات الرعاية الصحية في اململكة عقب انشاء املديرية العامة للصحة واالسعاف في عام (1344هـ ومن ثم تحويل مسماها الى وزارة الصحة في عام ",
+      "كانت البدايات الفعلية لتقديم خدمات الرعاية الصحية في اململكة عقب انشاء املديرية العامة للصحة واالسعاف في عام (1344هـ ومن ثم تحويل مسماها الى وزارة الصحة في عام "
+     ],
+     [
+      "ومنذ البدء بتنفيذ الخطة الخمسية األولى للتنمية ) -1390 1395هـ( وحتى نهاية الخطة الخمسية الثامنة ) 1430-1425 هـ( شهد القطاع الصحي ً ع ل ى مستوى اململكةتطوراكبيرا",
+      "ومنذ البدء بتنفيذ الخطة الخمسية األولى للتنمية -1390 1395هـ( وحتى نهاية الخطة الخمسية الثامنة 1430-1425 هـ( شهد القطاع الصحي ً ع ل ى مستوى اململكةتطوراكبيرا عل "
+     ]
+    ]
+   },
+   "sample": "النشأة والبناء التنظيمي\nكانت البدايات الفعلية لتقديم خدمات الرعاية الصحية في اململكة عقب انشاء املديرية العامة للصحة واالسعاف في عام (1344هـ ومن ثم تحويل مسماها الى وزارة الصحة في عام (1370ه ـ ) بموجب امل ر س وم امللك ي ر ق م ( 8697/11/5 (لك ي تت و ل ى مس ؤولية تقديم الخدمات الصحية لسكان اململكة الع"
+  },
+  {
+   "file": "moh_strategic_plan_faolex_ar.pdf",
+   "page": 8,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 190,
+   "score_raw": 0.9005,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1004,
+    "plausibility": 1.0,
+    "letter_share": 0.928,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.032,
+    "mojibake": 0.0,
+    "valid_words": 0.989,
+    "article_share": 0.166,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.039
+   },
+   "marker_reversed_share": 0.0316,
+   "repair_trustworthy": true,
+   "final_score": 0.9476,
+   "rules": {
+    "reversed_word": [
+     [
+      "ل مجاالت أمراض القلب والسكتة الد م اغ ي ةوالسك ري وأم ر اضالجهازالتنفس يو ال صح ةال ع ",
+      "ل مجاالت أمراض القلب والسكتة الد م اغ ي كسلاوة ري وأم ر اضالجهازالتنفس يو ال صح ةال ع "
+     ],
+     [
+      "ةوالسك ري وأم ر اضالجهازالتنفس يو ال صح ةال ع قل ي ةوحوادثاملرورواألم ر اضالخلقية. ⏎ ",
+      "ةوالسك ري وأم ر اضالجهازالتنفس يو ال صح لاة ع قل ي ةوحوادثاملرورواألم ر اضالخلقية. ⏎ "
+     ],
+     [
+      "أم ر اضالجهازالتنفس يو ال صح ةال ع قل ي ةوحوادثاملرورواألم ر اضالخلقية. ⏎ . 2 في عام ٢٠١٦ وصل عدداأل",
+      "أم ر اضالجهازالتنفس يو ال صح ةال ع قل ي ملأاورورلماثداوحوة ر اضالخلقية. ⏎ . 2 في عام ٢٠١٦ وصل عدداأل"
+     ]
+    ]
+   },
+   "sample": "مركزا و 244 مستشفى تضم أكثر من 33000 سرير بحلول 1443 هـ وقد صاحب هذا التوسع في البنية األساسية تحسن كبير في خ دمات الرعاية الصحية ، ظهر ذلك جليا تحسن العديد من املؤشرات الصحية الهامة مثل انخفاض معدالت اإلصابة باألمراض ال س ا ري ة ، ومعدل وفياتاألطفال،وزيادةالعمر املأمول عند امليالد،والعديد من املؤشر"
+  },
+  {
+   "file": "moh_strategic_plan_faolex_ar.pdf",
+   "page": 9,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 555,
+   "score_raw": 0.8409,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 2746,
+    "plausibility": 1.0,
+    "letter_share": 0.977,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.052,
+    "mojibake": 0.0,
+    "valid_words": 0.995,
+    "article_share": 0.259,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.004
+   },
+   "marker_reversed_share": 0.0523,
+   "repair_trustworthy": true,
+   "final_score": 0.8625,
+   "rules": {
+    "reversed_word": [
+     [
+      "حاالتالطوارئ. إضافةإل ى ذلك، هناك ح ا ج ةلت ع زيز نظم الحوكمةبما يساهم ف ي الحد م ن",
+      "حاالتالطوارئ. إضافةإل ى ذلك، هناك ح ا ج تلة ع زيز نظم الحوكمةبما يساهم ف ي الحد م ن"
+     ],
+     [
+      "تفيدين. ⏎ ضعفف ي التكا م ل بين ال ر ع ا ي ةاأل و ل ي ةوالثانويةوالتخصصيةوف ي الت وزيعا",
+      "تفيدين. ⏎ ضعفف ي التكا م ل بين ال ر ع ا ي لأاة و ل ي ةوالثانويةوالتخصصيةوف ي الت وزيعا"
+     ],
+     [
+      "ف ي التكا م ل بين ال ر ع ا ي ةاأل و ل ي ةوالثانويةوالتخصصيةوف ي الت وزيعاملتوازن لها علىمستوى اململكة",
+      "ف ي التكا م ل بين ال ر ع ا ي ةاأل و ل ي فوةيصصختلاوةيوناثلاوة ي الت وزيعاملتوازن لها علىمستوى اململكة"
+     ],
+     [
+      "ات الرعاية الصحية املختلفة. ⏎ ظ م ح و ك م ةالقطا ع الصحي ُ ك ون وزارةالصحة ه ي امل م و ل",
+      "ات الرعاية الصحية املختلفة. ⏎ ظ م ح و ك م اطقلاة ع الصحي ُ ك ون وزارةالصحة ه ي امل م و ل"
+     ]
+    ]
+   },
+   "sample": ". 4 تط وير امل رونةلالستجابةلحاالتالطوارئ. إضافةإل ى ذلك، هناك ح ا ج ةلت ع زيز نظم الحوكمةبما يساهم ف ي الحد م ن التحديات الصحية التي تؤثر على صحة السكان ونوعية ّ الخدمات الصحية املقدمة.\n. 5 يؤدي تداخل األدواربين الجهةاملنظمةوالجهةالت ي تقد م أ وتمول الخدمةالصحية، إل ى إفساح املجال لتضارب امل ص ال ل"
+  },
+  {
+   "file": "moh_strategic_plan_faolex_ar.pdf",
+   "page": 10,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 1415,
+   "score_raw": 0.0,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 3771,
+    "plausibility": 1.0,
+    "letter_share": 0.941,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.415,
+    "mojibake": 0.0,
+    "valid_words": 0.999,
+    "article_share": 0.184,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.001
+   },
+   "marker_reversed_share": 0.4148,
+   "repair_trustworthy": false,
+   "final_score": 0.9519,
+   "rules": {
+    "arabic_comma_before_number": [
+     [
+      " رؤي ـ ـة الـمملكة الـعربـية الـسعوديـة ،2030 واألمـر ال ـ س ا م ـ ـي ر ق ـ م 44643 ب",
+      " رؤي ـ ةـ الـمملكة الـعربـية الـسعوديـة 2030، واألمـر ال ـ س ا م ـ يـ ر ق ـ م 44643 ب"
+     ]
+    ],
+    "reversed_word": [
+     [
+      "الت ح و ل ال صح ي ⏎ ع ـ ـم ل مجـ ـ ل س الـ ـ شؤون االق ـ ـتصادي ـ ",
+      "الت ح و ل ال صح ي ⏎ ع ـ مـ ل مجـ ـ ل س الـ ـ شؤون االق ـ ـتصادي ـ "
+     ],
+     [
+      " ي ⏎ ع ـ ـم ل مجـ ـ ل س الـ ـ شؤون االق ـ ـتصادي ـ ـةوال ـ ـتنميةم ـ ـنذ ا جـتماع ـ ـهاأ",
+      " ي ⏎ ع ـ ـم ل مجـ ـ ل س الـ ـ شؤون االق ـ يداصتـ ـ ـةوال ـ ـتنميةم ـ ـنذ ا جـتماع ـ ـهاأ"
+     ],
+     [
+      " ل مجـ ـ ل س الـ ـ شؤون االق ـ ـتصادي ـ ـةوال ـ ـتنميةم ـ ـنذ ا جـتماع ـ ـهاأل و ل ال",
+      " ل مجـ ـ ل س الـ ـ شؤون االق ـ ـتصادي ـ لاوةـ ـ ـتنميةم ـ ـنذ ا جـتماع ـ ـهاأل و ل ال"
+     ],
+     [
+      " ل س الـ ـ شؤون االق ـ ـتصادي ـ ـةوال ـ ـتنميةم ـ ـنذ ا جـتماع ـ ـهاأل و ل ال ـ ـم نعقد",
+      " ل س الـ ـ شؤون االق ـ ـتصادي ـ ـةوال ـ مةيمنتـ ـ ـنذ ا جـتماع ـ ـهاأل و ل ال ـ ـم نعقد"
+     ],
+     [
+      " شؤون االق ـ ـتصادي ـ ـةوال ـ ـتنميةم ـ ـنذ ا جـتماع ـ ـهاأل و ل ال ـ ـم نعقد ي ـ ـ",
+      " شؤون االق ـ ـتصادي ـ ـةوال ـ ـتنميةم ـ ذنـ ا جـتماع ـ ـهاأل و ل ال ـ ـم نعقد ي ـ ـ"
+     ],
+     [
+      "صادي ـ ـةوال ـ ـتنميةم ـ ـنذ ا جـتماع ـ ـهاأل و ل ال ـ ـم نعقد ي ـ ـوم األ ربـعاء 143",
+      "صادي ـ ـةوال ـ ـتنميةم ـ ـنذ ا جـتماع ـ لأاهـ و ل ال ـ ـم نعقد ي ـ ـوم األ ربـعاء 143"
+     ],
+     [
+      "ـتنميةم ـ ـنذ ا جـتماع ـ ـهاأل و ل ال ـ ـم نعقد ي ـ ـوم األ ربـعاء 1436/4/22 هـ عـ",
+      "ـتنميةم ـ ـنذ ا جـتماع ـ ـهاأل و ل ال ـ مـ نعقد ي ـ ـوم األ ربـعاء 1436/4/22 هـ عـ"
+     ],
+     [
+      "ذ ا جـتماع ـ ـهاأل و ل ال ـ ـم نعقد ي ـ ـوم األ ربـعاء 1436/4/22 هـ عـلى تحـديـد تـ",
+      "ذ ا جـتماع ـ ـهاأل و ل ال ـ ـم نعقد ي ـ موـ األ ربـعاء 1436/4/22 هـ عـلى تحـديـد تـ"
+     ],
+     [
+      "لـخامـسة عشـرة الـتي نـصت ع ـ ل ى \" خ ـ ـص خصة ال ـ ـم ؤس ـ س ات ال ـ ـصحي ة ، و ا",
+      "لـخامـسة عشـرة الـتي نصـت ع ـ ل ى \" خ ـ صـ خصة ال ـ ـم ؤس ـ س ات ال ـ صـحي ة ، و ا"
+     ],
+     [
+      "رة الـتي نـصت ع ـ ل ى \" خ ـ ـص خصة ال ـ ـم ؤس ـ س ات ال ـ ـصحي ة ، و ال ـ عم ل ب ـ",
+      "رة الـتي نـصت ع ـ ل ى \" خ ـ ـص خصة ال ـ مـ ؤس ـ س ات ال ـ ـصحي ة ، و ال ـ عم ل ب ـ"
+     ],
+     [
+      "ل ى \" خ ـ ـص خصة ال ـ ـم ؤس ـ س ات ال ـ ـصحي ة ، و ال ـ عم ل ب ـ ـبرن ـ ـا م ـ ـج ش ",
+      "ل ى \" خ ـ ـص خصة ال ـ ـم ؤس ـ س ات ال ـ يحصـ ة ، و ال ـ عم ل ب ـ ـبرن ـ ـا م ـ ـج ش "
+     ],
+     [
+      "ؤس ـ س ات ال ـ ـصحي ة ، و ال ـ عم ل ب ـ ـبرن ـ ـا م ـ ـج ش ـ ـا م ـ ـل لـ ـ لتأ م ـ ",
+      "ؤس ـ س ات ال ـ ـصحي ة ، و ال ـ عم ل ب ـ نربـ ـ ـا م ـ ـج ش ـ ـا م ـ ـل لـ ـ لتأ م ـ "
+     ],
+     [
+      "ات ال ـ ـصحي ة ، و ال ـ عم ل ب ـ ـبرن ـ ـا م ـ ـج ش ـ ـا م ـ ـل لـ ـ لتأ م ـ ـين ع",
+      "ات ال ـ ـصحي ة ، و ال ـ عم ل ب ـ ـبرن ـ اـ م ـ ـج ش ـ اـ م ـ ـل لـ ـ لتأ م ـ ـين ع"
+     ],
+     [
+      " ـصحي ة ، و ال ـ عم ل ب ـ ـبرن ـ ـا م ـ ـج ش ـ ـا م ـ ـل لـ ـ لتأ م ـ ـين ع ـ ل ى ",
+      " ـصحي ة ، و ال ـ عم ل ب ـ ـبرن ـ ـا م ـ جـ ش ـ ـا م ـ ـل لـ ـ لتأ م ـ ـين ع ـ ل ى "
+     ],
+     [
+      " ، و ال ـ عم ل ب ـ ـبرن ـ ـا م ـ ـج ش ـ ـا م ـ ـل لـ ـ لتأ م ـ ـين ع ـ ل ى ال ـ ـم",
+      " ، و ال ـ عم ل ب ـ ـبرن ـ اـ م ـ ـج ش ـ اـ م ـ ـل لـ ـ لتأ م ـ ـين ع ـ ل ى ال ـ ـم"
+     ],
+     [
+      " ـ عم ل ب ـ ـبرن ـ ـا م ـ ـج ش ـ ـا م ـ ـل لـ ـ لتأ م ـ ـين ع ـ ل ى ال ـ ـم و اط ـ",
+      " ـ عم ل ب ـ ـبرن ـ ـا م ـ ـج ش ـ ـا م ـ لـ لـ ـ لتأ م ـ ـين ع ـ ل ى ال ـ ـم و اط ـ"
+     ],
+     [
+      " ـ ـا م ـ ـج ش ـ ـا م ـ ـل لـ ـ لتأ م ـ ـين ع ـ ل ى ال ـ ـم و اط ـ ـنين \" . ف ـ قد ",
+      " ـ ـا م ـ ـج ش ـ ـا م ـ ـل لـ ـ لتأ م ـ نيـ ع ـ ل ى ال ـ ـم و اط ـ ـنين \" . ف ـ قد "
+     ],
+     [
+      "ـا م ـ ـل لـ ـ لتأ م ـ ـين ع ـ ل ى ال ـ ـم و اط ـ ـنين \" . ف ـ قد ص ـ ـدر األم ـ ر",
+      "ـا م ـ ـل لـ ـ لتأ م ـ ـين ع ـ ل ى ال ـ مـ و اط ـ ـنين \" . ف ـ قد ص ـ ـدر األم ـ ر"
+     ],
+     [
+      "لـ ـ لتأ م ـ ـين ع ـ ل ى ال ـ ـم و اط ـ ـنين \" . ف ـ قد ص ـ ـدر األم ـ ر ال ـ ـس ا م",
+      "لـ ـ لتأ م ـ ـين ع ـ ل ى ال ـ ـم و اط ـ نينـ \" . ف ـ قد ص ـ ـدر األم ـ ر ال ـ ـس ا م"
+     ],
+     [
+      " ل ى ال ـ ـم و اط ـ ـنين \" . ف ـ قد ص ـ ـدر األم ـ ر ال ـ ـس ا م ـ ـي ر ق ـ م 17726",
+      " ل ى ال ـ ـم و اط ـ ـنين \" . ف ـ قد ص ـ ردـ األم ـ ر ال ـ ـس ا م ـ ـي ر ق ـ م 17726"
+     ],
+     [
+      "ـ ـنين \" . ف ـ قد ص ـ ـدر األم ـ ر ال ـ ـس ا م ـ ـي ر ق ـ م 17726 بـتاري ـ ـخ 29/0",
+      "ـ ـنين \" . ف ـ قد ص ـ ـدر األم ـ ر ال ـ سـ ا م ـ ـي ر ق ـ م 17726 بـتاري ـ ـخ 29/0"
+     ],
+     [
+      ". ف ـ قد ص ـ ـدر األم ـ ر ال ـ ـس ا م ـ ـي ر ق ـ م 17726 بـتاري ـ ـخ 29/04/1436ه ـ",
+      ". ف ـ قد ص ـ ـدر األم ـ ر ال ـ ـس ا م ـ يـ ر ق ـ م 17726 بـتاري ـ ـخ 29/04/1436ه ـ"
+     ],
+     [
+      "ال ـ ـس ا م ـ ـي ر ق ـ م 17726 بـتاري ـ ـخ 29/04/1436ه ـ ، الـ ـ قاض ـ ـي ب ـ ـالـ",
+      "ال ـ ـس ا م ـ ـي ر ق ـ م 17726 بـتاري ـ خـ 29/04/1436ه ـ ، الـ ـ قاض ـ ـي ب ـ ـالـ"
+     ],
+     [
+      "بـتاري ـ ـخ 29/04/1436ه ـ ، الـ ـ قاض ـ ـي ب ـ ـالـ ـ ـم و اف ـ قة ع ـ ل ى ت ـ وصـ",
+      "بـتاري ـ ـخ 29/04/1436ه ـ ، الـ ـ قاض ـ يـ ب ـ ـالـ ـ ـم و اف ـ قة ع ـ ل ى ت ـ وصـ"
+     ],
+     [
+      "ـ ـخ 29/04/1436ه ـ ، الـ ـ قاض ـ ـي ب ـ ـالـ ـ ـم و اف ـ قة ع ـ ل ى ت ـ وصـي ات م جـ",
+      "ـ ـخ 29/04/1436ه ـ ، الـ ـ قاض ـ ـي ب ـ ـلاـ ـ ـم و اف ـ قة ع ـ ل ى ت ـ وصـي ات م جـ"
+     ],
+     [
+      "/04/1436ه ـ ، الـ ـ قاض ـ ـي ب ـ ـالـ ـ ـم و اف ـ قة ع ـ ل ى ت ـ وصـي ات م جـ ل س ",
+      "/04/1436ه ـ ، الـ ـ قاض ـ ـي ب ـ ـالـ ـ مـ و اف ـ قة ع ـ ل ى ت ـ وصـي ات م جـ ل س "
+     ],
+     [
+      "ى ت ـ وصـي ات م جـ ل س ال ـ شؤون االق ـ ـتصادي ـ ةوال ـ ـتنميةب ـ شأن تح ـ ديـ ـ د ت ـ",
+      "ى ت ـ وصـي ات م جـ ل س ال ـ شؤون االق ـ يداصتـ ـ ةوال ـ ـتنميةب ـ شأن تح ـ ديـ ـ د ت ـ"
+     ],
+     [
+      "ي ات م جـ ل س ال ـ شؤون االق ـ ـتصادي ـ ةوال ـ ـتنميةب ـ شأن تح ـ ديـ ـ د ت ـ لك الـ",
+      "ي ات م جـ ل س ال ـ شؤون االق ـ ـتصادي ـ لاوة ـ ـتنميةب ـ شأن تح ـ ديـ ـ د ت ـ لك الـ"
+     ],
+     [
+      "جـ ل س ال ـ شؤون االق ـ ـتصادي ـ ةوال ـ ـتنميةب ـ شأن تح ـ ديـ ـ د ت ـ لك الـتوجـهات، ب",
+      "جـ ل س ال ـ شؤون االق ـ ـتصادي ـ ةوال ـ بةيمنتـ ـ شأن تح ـ ديـ ـ د ت ـ لك الـتوجـهات، ب"
+     ],
+     [
+      "ت ـ لك الـتوجـهات، بـم ا فـ ـ يه ا ال ـ ـفق ر ة ال ـ خا م ـ س ة عش ـ ـر ة ال ـ ـم ش",
+      "ت ـ لك الـتوجـهات، بـم ا فـ ـ يه ا ال ـ قفـ ر ة ال ـ خا م ـ س ة عش ـ ـر ة ال ـ ـم ش"
+     ],
+     [
+      " يه ا ال ـ ـفق ر ة ال ـ خا م ـ س ة عش ـ ـر ة ال ـ ـم شا ر إل ـ يه ا أ ع ـ اله. بـ ",
+      " يه ا ال ـ ـفق ر ة ال ـ خا م ـ س ة عش ـ رـ ة ال ـ ـم شا ر إل ـ يه ا أ ع ـ اله. بـ "
+     ],
+     [
+      " ـفق ر ة ال ـ خا م ـ س ة عش ـ ـر ة ال ـ ـم شا ر إل ـ يه ا أ ع ـ اله. بـ ـاإلض ـ ـا",
+      " ـفق ر ة ال ـ خا م ـ س ة عش ـ ـر ة ال ـ مـ شا ر إل ـ يه ا أ ع ـ اله. بـ ـاإلض ـ ـا"
+     ],
+     [
+      " ة ال ـ ـم شا ر إل ـ يه ا أ ع ـ اله. بـ ـاإلض ـ ـاف ـ ـة إل ـ ـى األ م ـ ـر ال ـ س ا ",
+      " ة ال ـ ـم شا ر إل ـ يه ا أ ع ـ اله. بـ ضلإاـ ـ ـاف ـ ـة إل ـ ـى األ م ـ ـر ال ـ س ا "
+     ],
+     [
+      "ـم شا ر إل ـ يه ا أ ع ـ اله. بـ ـاإلض ـ ـاف ـ ـة إل ـ ـى األ م ـ ـر ال ـ س ا م ـ ـي",
+      "ـم شا ر إل ـ يه ا أ ع ـ اله. بـ ـاإلض ـ فاـ ـ ـة إل ـ ـى األ م ـ ـر ال ـ س ا م ـ ـي"
+     ],
+     [
+      "ر إل ـ يه ا أ ع ـ اله. بـ ـاإلض ـ ـاف ـ ـة إل ـ ـى األ م ـ ـر ال ـ س ا م ـ ـي ر ق ",
+      "ر إل ـ يه ا أ ع ـ اله. بـ ـاإلض ـ ـاف ـ ةـ إل ـ ـى األ م ـ ـر ال ـ س ا م ـ ـي ر ق "
+     ],
+     [
+      "ه ا أ ع ـ اله. بـ ـاإلض ـ ـاف ـ ـة إل ـ ـى األ م ـ ـر ال ـ س ا م ـ ـي ر ق ـ ـم 168",
+      "ه ا أ ع ـ اله. بـ ـاإلض ـ ـاف ـ ـة إل ـ ىـ األ م ـ ـر ال ـ س ا م ـ ـي ر ق ـ ـم 168"
+     ],
+     [
+      "له. بـ ـاإلض ـ ـاف ـ ـة إل ـ ـى األ م ـ ـر ال ـ س ا م ـ ـي ر ق ـ ـم 16875 بـتاري ـ",
+      "له. بـ ـاإلض ـ ـاف ـ ـة إل ـ ـى األ م ـ رـ ال ـ س ا م ـ ـي ر ق ـ ـم 16875 بـتاري ـ"
+     ],
+     [
+      "اف ـ ـة إل ـ ـى األ م ـ ـر ال ـ س ا م ـ ـي ر ق ـ ـم 16875 بـتاري ـ ـخ 1436/04/24 ه",
+      "اف ـ ـة إل ـ ـى األ م ـ ـر ال ـ س ا م ـ يـ ر ق ـ ـم 16875 بـتاري ـ ـخ 1436/04/24 ه"
+     ],
+     [
+      "ل ـ ـى األ م ـ ـر ال ـ س ا م ـ ـي ر ق ـ ـم 16875 بـتاري ـ ـخ 1436/04/24 هـ الـقاضـ",
+      "ل ـ ـى األ م ـ ـر ال ـ س ا م ـ ـي ر ق ـ مـ 16875 بـتاري ـ ـخ 1436/04/24 هـ الـقاضـ"
+     ],
+     [
+      "ال ـ س ا م ـ ـي ر ق ـ ـم 16875 بـتاري ـ ـخ 1436/04/24 هـ الـقاضـي بـتوج ـ ـي هوزار",
+      "ال ـ س ا م ـ ـي ر ق ـ ـم 16875 بـتاري ـ خـ 1436/04/24 هـ الـقاضـي بـتوج ـ ـي هوزار"
+     ],
+     [
+      "اري ـ ـخ 1436/04/24 هـ الـقاضـي بـتوج ـ ـي هوزارةال ـ ـصح ة بـر ف ـ ـع تـ ـ ق ري ـ",
+      "اري ـ ـخ 1436/04/24 هـ الـقاضيـ بـتوج ـ يـ هوزارةال ـ ـصح ة بـر ف ـ ـع تـ ـ ق ري ـ"
+     ],
+     [
+      "04/24 هـ الـقاضـي بـتوج ـ ـي هوزارةال ـ ـصح ة بـر ف ـ ـع تـ ـ ق ري ـ ـر تحـ ـ ـددف ",
+      "04/24 هـ الـقاضـي بـتوج ـ ـي هوزارةال ـ حصـ ة بـر ف ـ ـع تـ ـ ق ري ـ ـر تحـ ـ ـددف "
+     ],
+     [
+      "ضـي بـتوج ـ ـي هوزارةال ـ ـصح ة بـر ف ـ ـع تـ ـ ق ري ـ ـر تحـ ـ ـددف ـ ـي هال ـ ـت",
+      "ضـي بـتوج ـ ـي هوزارةال ـ ـصح ة بـر ف ـ عـ تـ ـ ق ري ـ ـر تحـ ـ ـددف ـ ـي هال ـ ـت"
+     ],
+     [
+      "هوزارةال ـ ـصح ة بـر ف ـ ـع تـ ـ ق ري ـ ـر تحـ ـ ـددف ـ ـي هال ـ ـت وجـه اتوال ـ ـ",
+      "هوزارةال ـ ـصح ة برـ ف ـ ـع تـ ـ ق ري ـ رـ تحـ ـ ـددف ـ ـي هال ـ ـت وجـه اتوال ـ ـ"
+     ],
+     [
+      "ـ ـصح ة بـر ف ـ ـع تـ ـ ق ري ـ ـر تحـ ـ ـددف ـ ـي هال ـ ـت وجـه اتوال ـ ـر ؤى واأله ",
+      "ـ ـصح ة بـر ف ـ ـع تـ ـ ق ري ـ ـر تحـ ـ فددـ ـ ـي هال ـ ـت وجـه اتوال ـ ـر ؤى واأله "
+     ],
+     [
+      " بـر ف ـ ـع تـ ـ ق ري ـ ـر تحـ ـ ـددف ـ ـي هال ـ ـت وجـه اتوال ـ ـر ؤى واأله ـ داف",
+      " بـر ف ـ ـع تـ ـ ق ري ـ ـر تحـ ـ ـددف ـ يـ هال ـ ـت وجـه اتوال ـ ـر ؤى واأله ـ داف"
+     ],
+     [
+      "ـع تـ ـ ق ري ـ ـر تحـ ـ ـددف ـ ـي هال ـ ـت وجـه اتوال ـ ـر ؤى واأله ـ دافالـ ـ ـر ",
+      "ـع تـ ـ ق ري ـ ـر تحـ ـ ـددف ـ ـي هال ـ تـ وجـه اتوال ـ ـر ؤى واأله ـ دافالـ ـ ـر "
+     ],
+     [
+      "ر تحـ ـ ـددف ـ ـي هال ـ ـت وجـه اتوال ـ ـر ؤى واأله ـ دافالـ ـ ـر ئ ـ يسةال ـ خا ص",
+      "ر تحـ ـ ـددف ـ ـي هال ـ ـت وجـه اتوال ـ رـ ؤى واأله ـ دافالـ ـ رـ ئ ـ يسةال ـ خا ص"
+     ],
+     [
+      " ـت وجـه اتوال ـ ـر ؤى واأله ـ دافالـ ـ ـر ئ ـ يسةال ـ خا صـ ـة بـه ا . ت ـ ـال ذل",
+      " ـت وجـه اتوال ـ رـ ؤى واأله ـ دافالـ ـ رـ ئ ـ يسةال ـ خا صـ ـة بـه ا . ت ـ ـال ذل"
+     ],
+     [
+      "ى واأله ـ دافالـ ـ ـر ئ ـ يسةال ـ خا صـ ـة بـه ا . ت ـ ـال ذل ـ ـك صـدوراألم ـ ر ا",
+      "ى واأله ـ دافالـ ـ ـر ئ ـ يسةال ـ خا صـ ةـ بـه ا . ت ـ ـال ذل ـ ـك صـدوراألم ـ ر ا"
+     ],
+     [
+      "ـ ـ ـر ئ ـ يسةال ـ خا صـ ـة بـه ا . ت ـ ـال ذل ـ ـك صـدوراألم ـ ر ال ـ س ا م ـ ـي ر",
+      "ـ ـ ـر ئ ـ يسةال ـ خا صـ ـة بـه ا . ت ـ لاـ ذل ـ ـك صـدوراألم ـ ر ال ـ س ا م ـ ـي ر"
+     ],
+     [
+      "ـ يسةال ـ خا صـ ـة بـه ا . ت ـ ـال ذل ـ ـك صـدوراألم ـ ر ال ـ س ا م ـ ـي ر ق ـ ـم ",
+      "ـ يسةال ـ خا صـ ـة بـه ا . ت ـ ـال ذل ـ كـ صـدوراألم ـ ر ال ـ س ا م ـ ـي ر ق ـ ـم "
+     ],
+     [
+      " ـال ذل ـ ـك صـدوراألم ـ ر ال ـ س ا م ـ ـي ر ق ـ ـم 19186 بـتاري ـ ـخ 1436/05/06 ه",
+      " ـال ذل ـ ـك صـدوراألم ـ ر ال ـ س ا م ـ يـ ر ق ـ ـم 19186 بـتاري ـ ـخ 1436/05/06 ه"
+     ],
+     [
+      " ـك صـدوراألم ـ ر ال ـ س ا م ـ ـي ر ق ـ ـم 19186 بـتاري ـ ـخ 1436/05/06 ه ـ ال ـ ق",
+      " ـك صـدوراألم ـ ر ال ـ س ا م ـ ـي ر ق ـ مـ 19186 بـتاري ـ ـخ 1436/05/06 ه ـ ال ـ ق"
+     ],
+     [
+      "ال ـ س ا م ـ ـي ر ق ـ ـم 19186 بـتاري ـ ـخ 1436/05/06 ه ـ ال ـ قاض ـ ـي ب ـ ـت كل ",
+      "ال ـ س ا م ـ ـي ر ق ـ ـم 19186 بـتاري ـ خـ 1436/05/06 ه ـ ال ـ قاض ـ ـي ب ـ ـت كل "
+     ],
+     [
+      "6 بـتاري ـ ـخ 1436/05/06 ه ـ ال ـ قاض ـ ـي ب ـ ـت كل ي ف وزارة ال ـ ـصح ة بـمتاب ـ",
+      "6 بـتاري ـ ـخ 1436/05/06 ه ـ ال ـ قاض ـ يـ ب ـ ـت كل ي ف وزارة ال ـ ـصح ة بـمتاب ـ"
+     ],
+     [
+      "ي ـ ـخ 1436/05/06 ه ـ ال ـ قاض ـ ـي ب ـ ـت كل ي ف وزارة ال ـ ـصح ة بـمتاب ـ ع ةت ـ",
+      "ي ـ ـخ 1436/05/06 ه ـ ال ـ قاض ـ ـي ب ـ تـ كل ي ف وزارة ال ـ ـصح ة بـمتاب ـ ع ةت ـ"
+     ],
+     [
+      " ال ـ قاض ـ ـي ب ـ ـت كل ي ف وزارة ال ـ ـصح ة بـمتاب ـ ع ةت ـ ـنفيذ م ـ ا جـ ا ء ف ",
+      " ال ـ قاض ـ ـي ب ـ ـت كل ي ف وزارة ال ـ حصـ ة بـمتاب ـ ع ةت ـ ـنفيذ م ـ ا جـ ا ء ف "
+     ],
+     [
+      "ـ ـت كل ي ف وزارة ال ـ ـصح ة بـمتاب ـ ع ةت ـ ـنفيذ م ـ ا جـ ا ء ف ـ ـي ال ـ فق ر ة",
+      "ـ ـت كل ي ف وزارة ال ـ ـصح ة بـمتاب ـ ع تة ـ ـنفيذ م ـ ا جـ ا ء ف ـ ـي ال ـ فق ر ة"
+     ],
+     [
+      "كل ي ف وزارة ال ـ ـصح ة بـمتاب ـ ع ةت ـ ـنفيذ م ـ ا جـ ا ء ف ـ ـي ال ـ فق ر ة ال ـ خا",
+      "كل ي ف وزارة ال ـ ـصح ة بـمتاب ـ ع ةت ـ ذيفنـ م ـ ا جـ ا ء ف ـ ـي ال ـ فق ر ة ال ـ خا"
+     ],
+     [
+      " بـمتاب ـ ع ةت ـ ـنفيذ م ـ ا جـ ا ء ف ـ ـي ال ـ فق ر ة ال ـ خا م ـ س ة عش ـ ر ة ال",
+      " بـمتاب ـ ع ةت ـ ـنفيذ م ـ ا جـ ا ء ف ـ يـ ال ـ فق ر ة ال ـ خا م ـ س ة عش ـ ر ة ال"
+     ],
+     [
+      " ـ فق ر ة ال ـ خا م ـ س ة عش ـ ر ة ال ـ ـم شا ر إل ـ يه اف ـ ـي األ م ـ ـر ال ـ س ",
+      " ـ فق ر ة ال ـ خا م ـ س ة عش ـ ر ة ال ـ مـ شا ر إل ـ يه اف ـ ـي األ م ـ ـر ال ـ س "
+     ],
+     [
+      " س ة عش ـ ر ة ال ـ ـم شا ر إل ـ يه اف ـ ـي األ م ـ ـر ال ـ س ا م ـ ـي ر ق ـ م 1772",
+      " س ة عش ـ ر ة ال ـ ـم شا ر إل ـ يه اف ـ يـ األ م ـ ـر ال ـ س ا م ـ يـ ر ق ـ م 1772"
+     ],
+     [
+      " ة ال ـ ـم شا ر إل ـ يه اف ـ ـي األ م ـ ـر ال ـ س ا م ـ ـي ر ق ـ م 17726 بـتاري ـ ",
+      " ة ال ـ ـم شا ر إل ـ يه اف ـ ـي األ م ـ رـ ال ـ س ا م ـ ـي ر ق ـ م 17726 بـتاري ـ "
+     ],
+     [
+      "إل ـ يه اف ـ ـي األ م ـ ـر ال ـ س ا م ـ ـي ر ق ـ م 17726 بـتاري ـ ـخ 1436/04/29 ه ",
+      "إل ـ يه اف ـ يـ األ م ـ ـر ال ـ س ا م ـ يـ ر ق ـ م 17726 بـتاري ـ ـخ 1436/04/29 ه "
+     ],
+     [
+      " ال ـ س ا م ـ ـي ر ق ـ م 17726 بـتاري ـ ـخ 1436/04/29 ه ـ ، وت ـ وصـي ة م جـ ـل س ",
+      " ال ـ س ا م ـ ـي ر ق ـ م 17726 بـتاري ـ خـ 1436/04/29 ه ـ ، وت ـ وصـي ة م جـ ـل س "
+     ],
+     [
+      " ـ ـخ 1436/04/29 ه ـ ، وت ـ وصـي ة م جـ ـل س ال ـ شؤون االق ـ ـتصادي ـ ـة والـتنمي",
+      " ـ ـخ 1436/04/29 ه ـ ، وت ـ وصـي ة م جـ لـ س ال ـ شؤون االق ـ ـتصادي ـ ـة والـتنمي"
+     ],
+     [
+      " وت ـ وصـي ة م جـ ـل س ال ـ شؤون االق ـ ـتصادي ـ ـة والـتنمية فـي اجـتماعـه فـي ّ 1436",
+      " وت ـ وصـي ة م جـ ـل س ال ـ شؤون االق ـ يداصتـ ـ ـة والـتنمية فـي اجـتماعـه فـي ّ 1436"
+     ],
+     [
+      "ي ة م جـ ـل س ال ـ شؤون االق ـ ـتصادي ـ ـة والـتنمية فـي اجـتماعـه فـي ّ 1436/05/1",
+      "ي ة م جـ ـل س ال ـ شؤون االق ـ ـتصادي ـ ةـ والـتنمية فـي اجـتماعـه فـي ّ 1436/05/1"
+     ],
+     [
+      "اعـه فـي ّ 1436/05/13 ه ـ حـ ـ و ل ال ـ ـم و افـ ـ قة ع ـ ل ى ال ـ ـت وجـه ات وال ",
+      "اعـه فـي ّ 1436/05/13 ه ـ حـ ـ و ل ال ـ مـ و افـ ـ قة ع ـ ل ى ال ـ ـت وجـه ات وال "
+     ],
+     [
+      "ـ ـ و ل ال ـ ـم و افـ ـ قة ع ـ ل ى ال ـ ـت وجـه ات وال ـ ـر ؤى واأله ـ دافال ـ ت ت",
+      "ـ ـ و ل ال ـ ـم و افـ ـ قة ع ـ ل ى ال ـ تـ وجـه ات وال ـ ـر ؤى واأله ـ دافال ـ ت ت"
+     ],
+     [
+      " افـ ـ قة ع ـ ل ى ال ـ ـت وجـه ات وال ـ ـر ؤى واأله ـ دافال ـ ت تير فـ ـ ـعتها ال ",
+      " افـ ـ قة ع ـ ل ى ال ـ ـت وجـه ات وال ـ رـ ؤى واأله ـ دافال ـ ت تير فـ ـ ـعتها ال "
+     ],
+     [
+      " وال ـ ـر ؤى واأله ـ دافال ـ ت تير فـ ـ ـعتها ال ـ وزارة . األم ـ ـر الـ ـ س ا م ـ ـي",
+      " وال ـ ـر ؤى واأله ـ دافال ـ ت تير فـ ـ اهتعـ ال ـ وزارة . األم ـ ـر الـ ـ س ا م ـ ـي"
+     ],
+     [
+      " ـ ت تير فـ ـ ـعتها ال ـ وزارة . األم ـ ـر الـ ـ س ا م ـ ـي ر قـ ـ م ف ـ ـيم ا أك ",
+      " ـ ت تير فـ ـ ـعتها ال ـ وزارة . األم ـ رـ الـ ـ س ا م ـ ـي ر قـ ـ م ف ـ ـيم ا أك "
+     ],
+     [
+      "ها ال ـ وزارة . األم ـ ـر الـ ـ س ا م ـ ـي ر قـ ـ م ف ـ ـيم ا أك ـ د 29055 بـتاري ",
+      "ها ال ـ وزارة . األم ـ ـر الـ ـ س ا م ـ يـ ر قـ ـ م ف ـ يـم ا أك ـ د 29055 بـتاري "
+     ],
+     [
+      "األم ـ ـر الـ ـ س ا م ـ ـي ر قـ ـ م ف ـ ـيم ا أك ـ د 29055 بـتاري ـ ـخ 1436/06/28 ه",
+      "األم ـ ـر الـ ـ س ا م ـ ـي ر قـ ـ م ف ـ ميـ ا أك ـ د 29055 بـتاري ـ ـخ 1436/06/28 ه"
+     ],
+     [
+      " قـ ـ م ف ـ ـيم ا أك ـ د 29055 بـتاري ـ ـخ 1436/06/28 ه ـ ال ـ ـم و افـ ـ قة ع ـ ل",
+      " قـ ـ م ف ـ ـيم ا أك ـ د 29055 بـتاري ـ خـ 1436/06/28 ه ـ ال ـ ـم و افـ ـ قة ع ـ ل"
+     ],
+     [
+      "د 29055 بـتاري ـ ـخ 1436/06/28 ه ـ ال ـ ـم و افـ ـ قة ع ـ ل ى ت ـ وصـي ة م جـ ل س ",
+      "د 29055 بـتاري ـ ـخ 1436/06/28 ه ـ ال ـ مـ و افـ ـ قة ع ـ ل ى ت ـ وصـي ة م جـ ل س "
+     ],
+     [
+      " ى ت ـ وصـي ة م جـ ل س ال ـ شؤون االق ـ ـتصادي ـ ة وال ـ ـتنمية، ال ـ ـم تضمنة ال ـ ـم",
+      " ى ت ـ وصـي ة م جـ ل س ال ـ شؤون االق ـ يداصتـ ـ ة وال ـ ـتنمية، ال ـ ـم تضمنة ال ـ ـم"
+     ],
+     [
+      "ـ ل س ال ـ شؤون االق ـ ـتصادي ـ ة وال ـ ـتنمية، ال ـ ـم تضمنة ال ـ ـم و اف ـ قة ع ـ ل ",
+      "ـ ل س ال ـ شؤون االق ـ ـتصادي ـ ة وال ـ ةيمنتـ، ال ـ ـم تضمنة ال ـ ـم و اف ـ قة ع ـ ل "
+     ],
+     [
+      "ون االق ـ ـتصادي ـ ة وال ـ ـتنمية، ال ـ ـم تضمنة ال ـ ـم و اف ـ قة ع ـ ل ى ال ـ ت ",
+      "ون االق ـ ـتصادي ـ ة وال ـ ـتنمية، ال ـ مـ تضمنة ال ـ مـ و اف ـ قة ع ـ ل ى ال ـ ت "
+     ],
+     [
+      "دي ـ ة وال ـ ـتنمية، ال ـ ـم تضمنة ال ـ ـم و اف ـ قة ع ـ ل ى ال ـ ت وجـه ات وال ـ ",
+      "دي ـ ة وال ـ ـتنمية، ال ـ مـ تضمنة ال ـ مـ و اف ـ قة ع ـ ل ى ال ـ ت وجـه ات وال ـ "
+     ],
+     [
+      " و اف ـ قة ع ـ ل ى ال ـ ت وجـه ات وال ـ ـر ؤى و األه ـ دافال ـ ـر ئ ـ ـيسةال ـ ت ي",
+      " و اف ـ قة ع ـ ل ى ال ـ ت وجـه ات وال ـ رـ ؤى و األه ـ دافال ـ رـ ئ ـ ـيسةال ـ ت ي"
+     ],
+     [
+      " ت وجـه ات وال ـ ـر ؤى و األه ـ دافال ـ ـر ئ ـ ـيسةال ـ ت ي قـ ـ دم ـ تهاوزارةالصح",
+      " ت وجـه ات وال ـ رـ ؤى و األه ـ دافال ـ رـ ئ ـ ـيسةال ـ ت ي قـ ـ دم ـ تهاوزارةالصح"
+     ],
+     [
+      " ات وال ـ ـر ؤى و األه ـ دافال ـ ـر ئ ـ ـيسةال ـ ت ي قـ ـ دم ـ تهاوزارةالصحةمعمراعاةام",
+      " ات وال ـ ـر ؤى و األه ـ دافال ـ ـر ئ ـ لاةسيـ ـ ت ي قـ ـ دم ـ تهاوزارةالصحةمعمراعاةام"
+     ],
+     [
+      "كـة قـابـضة، و أن ـ رىم ُ ت ـ ح و ل م ـ ـيزان ـ ـي ةت ـ شغيل املسـ ـ تشفياتإلـ ـ ـى ت",
+      "كـة قـابـضة، و أن ـ رىم ُ ت ـ ح و ل م ـ نازيـ ـ ـي ةت ـ شغيل املسـ ـ تشفياتإلـ ـ ـى ت"
+     ],
+     [
+      "ـضة، و أن ـ رىم ُ ت ـ ح و ل م ـ ـيزان ـ ـي ةت ـ شغيل املسـ ـ تشفياتإلـ ـ ـى ت ـ لك",
+      "ـضة، و أن ـ رىم ُ ت ـ ح و ل م ـ يـزان ـ يـ ةت ـ شغيل املسـ ـ تشفياتإلـ ـ ـى ت ـ لك"
+     ],
+     [
+      "، و أن ـ رىم ُ ت ـ ح و ل م ـ ـيزان ـ ـي ةت ـ شغيل املسـ ـ تشفياتإلـ ـ ـى ت ـ لكالش",
+      "، و أن ـ رىم ُ ت ـ ح و ل م ـ ـيزان ـ ـي تة ـ شغيل املسـ ـ تشفياتإلـ ـ ـى ت ـ لكالش"
+     ],
+     [
+      "يزان ـ ـي ةت ـ شغيل املسـ ـ تشفياتإلـ ـ ـى ت ـ لكالش ـ ـر ك ـ ـة بـ ـال ـ شكل ال ـ",
+      "يزان ـ ـي ةت ـ شغيل املسـ ـ تشفياتإلـ ـ ىـ ت ـ لكالش ـ ـر ك ـ ـة بـ ـال ـ شكل ال ـ"
+     ],
+     [
+      "شغيل املسـ ـ تشفياتإلـ ـ ـى ت ـ لكالش ـ ـر ك ـ ـة بـ ـال ـ شكل ال ـ ذ يي ـناسـبته ",
+      "شغيل املسـ ـ تشفياتإلـ ـ ـى ت ـ لكالش ـ رـ ك ـ ـة بـ ـال ـ شكل ال ـ ذ يي ـناسـبته "
+     ],
+     [
+      "لسـ ـ تشفياتإلـ ـ ـى ت ـ لكالش ـ ـر ك ـ ـة بـ ـال ـ شكل ال ـ ذ يي ـناسـبته سـواء ك",
+      "لسـ ـ تشفياتإلـ ـ ـى ت ـ لكالش ـ ـر ك ـ ةـ بـ ـال ـ شكل ال ـ ذ يي ـناسـبته سـواء ك"
+     ],
+     [
+      "تشفياتإلـ ـ ـى ت ـ لكالش ـ ـر ك ـ ـة بـ ـال ـ شكل ال ـ ذ يي ـناسـبته سـواء كـان ذلـ",
+      "تشفياتإلـ ـ ـى ت ـ لكالش ـ ـر ك ـ ـة بـ لاـ ـ شكل ال ـ ذ يي ـناسـبته سـواء كـان ذلـ"
+     ],
+     [
+      "كالش ـ ـر ك ـ ـة بـ ـال ـ شكل ال ـ ذ يي ـناسـبته سـواء كـان ذلـك مـن خـالل الـتأمـين عـل",
+      "كالش ـ ـر ك ـ ـة بـ ـال ـ شكل ال ـ ذ يي هتبـسانـ سـواء كـان ذلـك مـن خـالل الـتأمـين عـل"
+     ],
+     [
+      "رار مجـل س ال ـ وزراء رق ـ م )362( وت ـ ـا ري ـ ـخ ١٤٣٧/٠٩/٠١ ه ـ ، ع ـ ل ى الـ ـ ",
+      "رار مجـل س ال ـ وزراء رق ـ م )362( وت ـ اـ ري ـ ـخ ١٤٣٧/٠٩/٠١ ه ـ ، ع ـ ل ى الـ ـ "
+     ],
+     [
+      " س ال ـ وزراء رق ـ م )362( وت ـ ـا ري ـ ـخ ١٤٣٧/٠٩/٠١ ه ـ ، ع ـ ل ى الـ ـ ـم و اف ",
+      " س ال ـ وزراء رق ـ م )362( وت ـ ـا ري ـ خـ ١٤٣٧/٠٩/٠١ ه ـ ، ع ـ ل ى الـ ـ ـم و اف "
+     ],
+     [
+      " ري ـ ـخ ١٤٣٧/٠٩/٠١ ه ـ ، ع ـ ل ى الـ ـ ـم و اف ـ قة ع ـ ل لى بـرن ـ ـا م ـ ـج ال ",
+      " ري ـ ـخ ١٤٣٧/٠٩/٠١ ه ـ ، ع ـ ل ى الـ ـ مـ و اف ـ قة ع ـ ل لى بـرن ـ ـا م ـ ـج ال "
+     ],
+     [
+      " ل ى الـ ـ ـم و اف ـ قة ع ـ ل لى بـرن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ و ط ـ ن ي ال ـ",
+      " ل ى الـ ـ ـم و اف ـ قة ع ـ ل لى بـرن ـ اـ م ـ ـج ال ـ ـتح و ل ال ـ و ط ـ ن ي ال ـ"
+     ],
+     [
+      "ـ ـ ـم و اف ـ قة ع ـ ل لى بـرن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ و ط ـ ن ي ال ـ ـم ن ب",
+      "ـ ـ ـم و اف ـ قة ع ـ ل لى بـرن ـ ـا م ـ جـ ال ـ ـتح و ل ال ـ و ط ـ ن ي ال ـ ـم ن ب"
+     ],
+     [
+      " اف ـ قة ع ـ ل لى بـرن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ و ط ـ ن ي ال ـ ـم ن بثق م ـ ن ",
+      " اف ـ قة ع ـ ل لى بـرن ـ ـا م ـ ـج ال ـ حتـ و ل ال ـ و ط ـ ن ي ال ـ ـم ن بثق م ـ ن "
+     ],
+     [
+      "م ـ ـج ال ـ ـتح و ل ال ـ و ط ـ ن ي ال ـ ـم ن بثق م ـ ن رؤي ـ ـة الـمملكة الـعربـية",
+      "م ـ ـج ال ـ ـتح و ل ال ـ و ط ـ ن ي ال ـ مـ ن بثق م ـ ن رؤي ـ ـة المـملكة الـعربـية"
+     ],
+     [
+      "ل ـ و ط ـ ن ي ال ـ ـم ن بثق م ـ ن رؤي ـ ـة الـمملكة الـعربـية الـسعوديـة ،2030 واأ",
+      "ل ـ و ط ـ ن ي ال ـ ـم ن بثق م ـ ن رؤي ـ ةـ الـمملكة الـعربـية الـسعوديةـ ،2030 واأ"
+     ],
+     [
+      "ة الـسعوديـة ،2030 واألمـر ال ـ س ا م ـ ـي ر ق ـ م 44643 بـتاري ـ ـخ 1 ١٤٣٧/٠٩/٠٥ ",
+      "ة الـسعوديـة ،2030 واألمـر ال ـ س ا م ـ يـ ر ق ـ م 44643 بـتاري ـ ـخ 1 ١٤٣٧/٠٩/٠٥ "
+     ],
+     [
+      " ال ـ س ا م ـ ـي ر ق ـ م 44643 بـتاري ـ ـخ 1 ١٤٣٧/٠٩/٠٥ ه ـ و الـ ـ قاض ـ ـي ب ـ إ",
+      " ال ـ س ا م ـ ـي ر ق ـ م 44643 بـتاري ـ خـ 1 ١٤٣٧/٠٩/٠٥ ه ـ و الـ ـ قاض ـ ـي ب ـ إ"
+     ],
+     [
+      "اري ـ ـخ 1 ١٤٣٧/٠٩/٠٥ ه ـ و الـ ـ قاض ـ ـي ب ـ إن ـ شا ءمـ ـ كاتـ ـ ب ت ـ ـح قيق ا",
+      "اري ـ ـخ 1 ١٤٣٧/٠٩/٠٥ ه ـ و الـ ـ قاض ـ يـ ب ـ إن ـ شا ءمـ ـ كاتـ ـ ب ت ـ ـح قيق ا"
+     ],
+     [
+      "قاض ـ ـي ب ـ إن ـ شا ءمـ ـ كاتـ ـ ب ت ـ ـح قيق ال ـ ر ؤيـ ـ ـة فـي الـوزارات.ف ـ ـ",
+      "قاض ـ ـي ب ـ إن ـ شا ءمـ ـ كاتـ ـ ب ت ـ حـ قيق ال ـ ر ؤيـ ـ ـة فـي الـوزارات.ف ـ ـ"
+     ],
+     [
+      " ءمـ ـ كاتـ ـ ب ت ـ ـح قيق ال ـ ر ؤيـ ـ ـة فـي الـوزارات.ف ـ ـيم ا ت ـ ـناول األم ",
+      " ءمـ ـ كاتـ ـ ب ت ـ ـح قيق ال ـ ر ؤيـ ـ ةـ فـي الـوزارات.ف ـ ـيم ا ت ـ ـناول األم "
+     ],
+     [
+      "ح قيق ال ـ ر ؤيـ ـ ـة فـي الـوزارات.ف ـ ـيم ا ت ـ ـناول األم ـ ـر الـ ـ س ا م ـ ـي ",
+      "ح قيق ال ـ ر ؤيـ ـ ـة فـي الـوزارات.ف ـ ميـ ا ت ـ ـناول األم ـ ـر الـ ـ س ا م ـ ـي "
+     ],
+     [
+      " ر ؤيـ ـ ـة فـي الـوزارات.ف ـ ـيم ا ت ـ ـناول األم ـ ـر الـ ـ س ا م ـ ـي ر ق ـ م ) 12",
+      " ر ؤيـ ـ ـة فـي الـوزارات.ف ـ ـيم ا ت ـ لوانـ األم ـ ـر الـ ـ س ا م ـ ـي ر ق ـ م ) 12"
+     ],
+     [
+      "ـي الـوزارات.ف ـ ـيم ا ت ـ ـناول األم ـ ـر الـ ـ س ا م ـ ـي ر ق ـ م ) 12067)وت ـ ـ",
+      "ـي الـوزارات.ف ـ ـيم ا ت ـ ـناول األم ـ رـ الـ ـ س ا م ـ ـي ر ق ـ م ) 12067)وت ـ ـ"
+     ],
+     [
+      "ـيم ا ت ـ ـناول األم ـ ـر الـ ـ س ا م ـ ـي ر ق ـ م ) 12067)وت ـ ـا ري ـ ـخ ١٤٣٨/٠٣",
+      "يـم ا ت ـ ـناول األم ـ ـر الـ ـ س ا م ـ يـ ر ق ـ م ) 12067)وت ـ ـا ري ـ ـخ ١٤٣٨/٠٣"
+     ],
+     [
+      "ر الـ ـ س ا م ـ ـي ر ق ـ م ) 12067)وت ـ ـا ري ـ ـخ ١٤٣٨/٠٣/١١ ه ـ اع ـ ـتمادال ـ ق",
+      "ر الـ ـ س ا م ـ ـي ر ق ـ م ) 12067)وت ـ اـ ري ـ ـخ ١٤٣٨/٠٣/١١ ه ـ اع ـ ـتمادال ـ ق"
+     ],
+     [
+      "س ا م ـ ـي ر ق ـ م ) 12067)وت ـ ـا ري ـ ـخ ١٤٣٨/٠٣/١١ ه ـ اع ـ ـتمادال ـ قائ ـ ـم ",
+      "س ا م ـ ـي ر ق ـ م ) 12067)وت ـ ـا ري ـ خـ ١٤٣٨/٠٣/١١ ه ـ اع ـ ـتمادال ـ قائ ـ ـم "
+     ],
+     [
+      "067)وت ـ ـا ري ـ ـخ ١٤٣٨/٠٣/١١ ه ـ اع ـ ـتمادال ـ قائ ـ ـم ةالـ ـ نهائ ـ ـي ةل ـ \" م ـ ",
+      "067)وت ـ ـا ري ـ ـخ ١٤٣٨/٠٣/١١ ه ـ اع ـ لادامتـ ـ قائ ـ ـم ةالـ ـ نهائ ـ ـي ةل ـ \" م ـ "
+     ],
+     [
+      " ـخ ١٤٣٨/٠٣/١١ ه ـ اع ـ ـتمادال ـ قائ ـ ـم ةالـ ـ نهائ ـ ـي ةل ـ \" م ـ ـب اد ر اتا",
+      " ـخ ١٤٣٨/٠٣/١١ ه ـ اع ـ ـتمادال ـ قائ ـ مـ ةالـ ـ نهائ ـ ـي ةل ـ \" م ـ ـب اد ر اتا"
+     ],
+     [
+      " ١٤٣٨/٠٣/١١ ه ـ اع ـ ـتمادال ـ قائ ـ ـم ةالـ ـ نهائ ـ ـي ةل ـ \" م ـ ـب اد ر اتال ـ ـ",
+      " ١٤٣٨/٠٣/١١ ه ـ اع ـ ـتمادال ـ قائ ـ ـم ـلاة ـ نهائ ـ ـي ةل ـ \" م ـ ـب اد ر اتال ـ ـ"
+     ],
+     [
+      "ـ اع ـ ـتمادال ـ قائ ـ ـم ةالـ ـ نهائ ـ ـي ةل ـ \" م ـ ـب اد ر اتال ـ ـتح و ل ال ـ ",
+      "ـ اع ـ ـتمادال ـ قائ ـ ـم ةالـ ـ نهائ ـ يـ ةل ـ \" م ـ ـب اد ر اتال ـ ـتح و ل ال ـ "
+     ],
+     [
+      "ع ـ ـتمادال ـ قائ ـ ـم ةالـ ـ نهائ ـ ـي ةل ـ \" م ـ ـب اد ر اتال ـ ـتح و ل ال ـ و ط",
+      "ع ـ ـتمادال ـ قائ ـ ـم ةالـ ـ نهائ ـ ـي لة ـ \" م ـ ـب اد ر اتال ـ ـتح و ل ال ـ و ط"
+     ],
+     [
+      " ـ قائ ـ ـم ةالـ ـ نهائ ـ ـي ةل ـ \" م ـ ـب اد ر اتال ـ ـتح و ل ال ـ و طـ ـ ن ي \" ،",
+      " ـ قائ ـ ـم ةالـ ـ نهائ ـ ـي ةل ـ \" م ـ بـ اد ر اتال ـ ـتح و ل ال ـ و طـ ـ ن ي \" ،"
+     ],
+     [
+      "ـ ـ نهائ ـ ـي ةل ـ \" م ـ ـب اد ر اتال ـ ـتح و ل ال ـ و طـ ـ ن ي \" ، ومـنض ـ ـمنها ب",
+      "ـ ـ نهائ ـ ـي ةل ـ \" م ـ ـب اد ر اتال ـ حتـ و ل ال ـ و طـ ـ ن ي \" ، ومـنض ـ ـمنها ب"
+     ],
+     [
+      "ل ـ ـتح و ل ال ـ و طـ ـ ن ي \" ، ومـنض ـ ـمنها ب ـ ـر ن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ ",
+      "ل ـ ـتح و ل ال ـ و طـ ـ ن ي \" ، ومـنض ـ اهنمـ ب ـ ـر ن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ "
+     ],
+     [
+      "ل ال ـ و طـ ـ ن ي \" ، ومـنض ـ ـمنها ب ـ ـر ن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ ـم ؤسسـ",
+      "ل ال ـ و طـ ـ ن ي \" ، ومـنض ـ ـمنها ب ـ رـ ن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ ـم ؤسسـ"
+     ],
+     [
+      "و طـ ـ ن ي \" ، ومـنض ـ ـمنها ب ـ ـر ن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ ـم ؤسسـ ـ ـي ل",
+      "و طـ ـ ن ي \" ، ومـنض ـ ـمنها ب ـ ـر ن ـ اـ م ـ ـج ال ـ ـتح و ل ال ـ ـم ؤسسـ ـ ـي ل"
+     ],
+     [
+      "ن ي \" ، ومـنض ـ ـمنها ب ـ ـر ن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ ـم ؤسسـ ـ ـي ل ـ ـم ر",
+      "ن ي \" ، ومـنض ـ ـمنها ب ـ ـر ن ـ ـا م ـ جـ ال ـ ـتح و ل ال ـ ـم ؤسسـ ـ ـي ل ـ ـم ر"
+     ],
+     [
+      "ومـنض ـ ـمنها ب ـ ـر ن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ ـم ؤسسـ ـ ـي ل ـ ـم ر اف ـ ق ا",
+      "ومـنض ـ ـمنها ب ـ ـر ن ـ ـا م ـ ـج ال ـ حتـ و ل ال ـ ـم ؤسسـ ـ ـي ل ـ ـم ر اف ـ ق ا"
+     ],
+     [
+      " ب ـ ـر ن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ ـم ؤسسـ ـ ـي ل ـ ـم ر اف ـ ق ال ـ ـر ع ـ ـ",
+      " ب ـ ـر ن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ مـ ؤسسـ ـ ـي ل ـ مـ ر اف ـ ق ال ـ ـر ع ـ ـ"
+     ],
+     [
+      "ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ ـم ؤسسـ ـ ـي ل ـ ـم ر اف ـ ق ال ـ ـر ع ـ ـا يـ ـةال ",
+      "ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ ـم ؤسسـ ـ يـ ل ـ ـم ر اف ـ ق ال ـ ـر ع ـ ـا يـ ـةال "
+     ],
+     [
+      "ـ ـج ال ـ ـتح و ل ال ـ ـم ؤسسـ ـ ـي ل ـ ـم ر اف ـ ق ال ـ ـر ع ـ ـا يـ ـةال ـ ـصحي ",
+      "ـ ـج ال ـ ـتح و ل ال ـ مـ ؤسسـ ـ ـي ل ـ مـ ر اف ـ ق ال ـ ـر ع ـ ـا يـ ـةال ـ ـصحي "
+     ],
+     [
+      " ال ـ ـم ؤسسـ ـ ـي ل ـ ـم ر اف ـ ق ال ـ ـر ع ـ ـا يـ ـةال ـ ـصحي ة ، وب ـ ـر ن ـ ـ",
+      " ال ـ ـم ؤسسـ ـ ـي ل ـ ـم ر اف ـ ق ال ـ رـ ع ـ ـا يـ ـةال ـ ـصحي ة ، وب ـ رـ ن ـ ـ"
+     ],
+     [
+      "م ؤسسـ ـ ـي ل ـ ـم ر اف ـ ق ال ـ ـر ع ـ ـا يـ ـةال ـ ـصحي ة ، وب ـ ـر ن ـ ـا م ـ ـ",
+      "م ؤسسـ ـ ـي ل ـ ـم ر اف ـ ق ال ـ ـر ع ـ اـ يـ ـةال ـ ـصحي ة ، وب ـ ـر ن ـ اـ م ـ ـ"
+     ],
+     [
+      " ـ ـي ل ـ ـم ر اف ـ ق ال ـ ـر ع ـ ـا يـ ـةال ـ ـصحي ة ، وب ـ ـر ن ـ ـا م ـ ـج ال ـ ـ",
+      " ـ ـي ل ـ ـم ر اف ـ ق ال ـ ـر ع ـ ـا يـ لاةـ ـ ـصحي ة ، وب ـ ـر ن ـ ـا م ـ ـج ال ـ ـ"
+     ],
+     [
+      " ـ ـم ر اف ـ ق ال ـ ـر ع ـ ـا يـ ـةال ـ ـصحي ة ، وب ـ ـر ن ـ ـا م ـ ـج ال ـ ـضمان ال",
+      " ـ ـم ر اف ـ ق ال ـ ـر ع ـ ـا يـ ـةال ـ يحصـ ة ، وب ـ ـر ن ـ ـا م ـ ـج ال ـ ـضمان ال"
+     ],
+     [
+      " ال ـ ـر ع ـ ـا يـ ـةال ـ ـصحي ة ، وب ـ ـر ن ـ ـا م ـ ـج ال ـ ـضمان ال ـ ـصح يو ش ",
+      " ال ـ رـ ع ـ ـا يـ ـةال ـ ـصحي ة ، وب ـ رـ ن ـ ـا م ـ ـج ال ـ ـضمان ال ـ ـصح يو ش "
+     ],
+     [
+      "ر ع ـ ـا يـ ـةال ـ ـصحي ة ، وب ـ ـر ن ـ ـا م ـ ـج ال ـ ـضمان ال ـ ـصح يو ش ـ ر ا ء",
+      "ر ع ـ اـ يـ ـةال ـ ـصحي ة ، وب ـ ـر ن ـ اـ م ـ ـج ال ـ ـضمان ال ـ ـصح يو ش ـ ر ا ء"
+     ],
+     [
+      "ا يـ ـةال ـ ـصحي ة ، وب ـ ـر ن ـ ـا م ـ ـج ال ـ ـضمان ال ـ ـصح يو ش ـ ر ا ء الخ ـ ",
+      "ا يـ ـةال ـ ـصحي ة ، وب ـ ـر ن ـ ـا م ـ جـ ال ـ ـضمان ال ـ ـصح يو ش ـ ر ا ء الخ ـ "
+     ],
+     [
+      "ل ـ ـصحي ة ، وب ـ ـر ن ـ ـا م ـ ـج ال ـ ـضمان ال ـ ـصح يو ش ـ ر ا ء الخ ـ دم ـ ات الـ",
+      "ل ـ ـصحي ة ، وب ـ ـر ن ـ ـا م ـ ـج ال ـ نامضـ ال ـ ـصح يو ش ـ ر ا ء الخ ـ دم ـ ات الـ"
+     ],
+     [
+      "، وب ـ ـر ن ـ ـا م ـ ـج ال ـ ـضمان ال ـ ـصح يو ش ـ ر ا ء الخ ـ دم ـ ات الـ ـ ـصحي ة",
+      "، وب ـ ـر ن ـ ـا م ـ ـج ال ـ ـضمان ال ـ حصـ يو ش ـ ر ا ء الخ ـ دم ـ ات الـ ـ حصـي ة"
+     ],
+     [
+      " ـ ـصح يو ش ـ ر ا ء الخ ـ دم ـ ات الـ ـ ـصحي ة ، و الشـراكـة بـين الـقطاع الـعام وال",
+      " ـ ـصح يو ش ـ ر ا ء الخ ـ دم ـ ات الـ ـ يحصـ ة ، و الشـراكـة بـين الـقطاع الـعام وال"
+     ],
+     [
+      "االلـكترونـية، وتحسـين ال ـ وصـو ل إل ـ ـى ال ـ ـم ر اف ـ ق ال ـ ـصحي ةال ـ ح ك وم",
+      "االلـكترونـية، وتحسـين ال ـ وصـو ل إل ـ ىـ ال ـ ـم ر اف ـ ق ال ـ ـصحي ةال ـ ح ك وم"
+     ],
+     [
+      "ونـية، وتحسـين ال ـ وصـو ل إل ـ ـى ال ـ ـم ر اف ـ ق ال ـ ـصحي ةال ـ ح ك ومـي ةال ـ",
+      "ونـية، وتحسـين ال ـ وصـو ل إل ـ ـى ال ـ مـ ر اف ـ ق ال ـ ـصحي ةال ـ ح ك ومـي ةال ـ"
+     ],
+     [
+      " ـ وصـو ل إل ـ ـى ال ـ ـم ر اف ـ ق ال ـ ـصحي ةال ـ ح ك ومـي ةال ـ قائ ـ ـم ةوالتخ ـ ",
+      " ـ وصـو ل إل ـ ـى ال ـ ـم ر اف ـ ق ال ـ يحصـ ةال ـ ح ك ومـي ةال ـ قائ ـ ـم ةوالتخ ـ "
+     ],
+     [
+      "ـو ل إل ـ ـى ال ـ ـم ر اف ـ ق ال ـ ـصحي ةال ـ ح ك ومـي ةال ـ قائ ـ ـم ةوالتخ ـ ـط ي",
+      "ـو ل إل ـ ـى ال ـ ـم ر اف ـ ق ال ـ ـصحي لاة ـ ح ك ومـي لاة ـ قائ ـ ـم ةوالتخ ـ ـط ي"
+     ],
+     [
+      " ـ ـم ر اف ـ ق ال ـ ـصحي ةال ـ ح ك ومـي ةال ـ قائ ـ ـم ةوالتخ ـ ـط ي ط ال ـ ـم ت كا",
+      " ـ ـم ر اف ـ ق ال ـ ـصحي لاة ـ ح ك ومـي لاة ـ قائ ـ ـم ةوالتخ ـ ـط ي ط ال ـ ـم ت كا"
+     ],
+     [
+      " ق ال ـ ـصحي ةال ـ ح ك ومـي ةال ـ قائ ـ ـم ةوالتخ ـ ـط ي ط ال ـ ـم ت كا م ـ ل لـ ـ",
+      " ق ال ـ ـصحي ةال ـ ح ك ومـي ةال ـ قائ ـ مـ ةوالتخ ـ ـط ي ط ال ـ مـ ت كا م ـ ل لـ ـ"
+     ],
+     [
+      "ال ـ ـصحي ةال ـ ح ك ومـي ةال ـ قائ ـ ـم ةوالتخ ـ ـط ي ط ال ـ ـم ت كا م ـ ل لـ ـ لطاق ـ",
+      "ال ـ ـصحي ةال ـ ح ك ومـي ةال ـ قائ ـ ـم ختلاوة ـ ـط ي ط ال ـ ـم ت كا م ـ ل لـ ـ لطاق ـ"
+     ],
+     [
+      " ةال ـ ح ك ومـي ةال ـ قائ ـ ـم ةوالتخ ـ ـط ي ط ال ـ ـم ت كا م ـ ل لـ ـ لطاق ـ ـةاا",
+      " ةال ـ ح ك ومـي ةال ـ قائ ـ ـم ةوالتخ ـ طـ ي ط ال ـ ـم ت كا م ـ ل لـ ـ لطاق ـ ـةاا"
+     ],
+     [
+      "مـي ةال ـ قائ ـ ـم ةوالتخ ـ ـط ي ط ال ـ ـم ت كا م ـ ل لـ ـ لطاق ـ ـةاال س ـ ت يع ا",
+      "مـي ةال ـ قائ ـ مـ ةوالتخ ـ ـط ي ط ال ـ مـ ت كا م ـ ل لـ ـ لطاق ـ ـةاال س ـ ت يع ا"
+     ],
+     [
+      "ـ ـط ي ط ال ـ ـم ت كا م ـ ل لـ ـ لطاق ـ ـةاال س ـ ت يع ا بـي ةال ـ الزم ـ ـة . أخ ـ ـ",
+      "ـ ـط ي ط ال ـ ـم ت كا م ـ ل لـ ـ لطاق ـ لااةـ س ـ ت يع ا بـي ةال ـ الزم ـ ـة . أخ ـ ـ"
+     ],
+     [
+      " م ـ ل لـ ـ لطاق ـ ـةاال س ـ ت يع ا بـي ةال ـ الزم ـ ـة . أخ ـ ـي ، ت ـ ـناول األم ",
+      " م ـ ل لـ ـ لطاق ـ ـةاال س ـ ت يع ا بـي لاة ـ الزم ـ ـة . أخ ـ ـي ، ت ـ ـناول األم "
+     ],
+     [
+      "طاق ـ ـةاال س ـ ت يع ا بـي ةال ـ الزم ـ ـة . أخ ـ ـي ، ت ـ ـناول األم ـ ر ال ـ س ا",
+      "طاق ـ ةـاال س ـ ت يع ا بـي ةال ـ الزم ـ ةـ . أخ ـ ـي ، ت ـ ـناول األم ـ ر ال ـ س ا"
+     ],
+     [
+      "ل س ـ ت يع ا بـي ةال ـ الزم ـ ـة . أخ ـ ـي ، ت ـ ـناول األم ـ ر ال ـ س ا مـ ـ ـي ً",
+      "ل س ـ ت يع ا بيـ ةال ـ الزم ـ ـة . أخ ـ يـ ، ت ـ ـناول األم ـ ر ال ـ س ا مـ ـ يـ ً"
+     ],
+     [
+      "ع ا بـي ةال ـ الزم ـ ـة . أخ ـ ـي ، ت ـ ـناول األم ـ ر ال ـ س ا مـ ـ ـي ً ر ا ر ق ـ م",
+      "ع ا بـي ةال ـ الزم ـ ـة . أخ ـ ـي ، ت ـ لوانـ األم ـ ر ال ـ س ا مـ ـ ـي ً ر ا ر ق ـ م"
+     ],
+     [
+      "ـ ـي ، ت ـ ـناول األم ـ ر ال ـ س ا مـ ـ ـي ً ر ا ر ق ـ م )46708 )وت ـ ـا ري ـ ـخ ١",
+      "ـ يـ ، ت ـ ـناول األم ـ ر ال ـ س ا مـ ـ يـ ً ر ا ر ق ـ م )46708 )وت ـ ـا ري ـ ـخ ١"
+     ],
+     [
+      " س ا مـ ـ ـي ً ر ا ر ق ـ م )46708 )وت ـ ـا ري ـ ـخ ١٤٣٨/١٠/١٢ ه ـ ، ت ـ ـأ س ـ يس ",
+      " س ا مـ ـ ـي ً ر ا ر ق ـ م )46708 )وت ـ اـ ري ـ ـخ ١٤٣٨/١٠/١٢ ه ـ ، ت ـ ـأ س ـ يس "
+     ],
+     [
+      "ـ ـي ً ر ا ر ق ـ م )46708 )وت ـ ـا ري ـ ـخ ١٤٣٨/١٠/١٢ ه ـ ، ت ـ ـأ س ـ يس ش ـ ـر ك",
+      "ـ ـي ً ر ا ر ق ـ م )46708 )وت ـ ـا ري ـ خـ ١٤٣٨/١٠/١٢ ه ـ ، ت ـ ـأ س ـ يس ش ـ ـر ك"
+     ],
+     [
+      "8 )وت ـ ـا ري ـ ـخ ١٤٣٨/١٠/١٢ ه ـ ، ت ـ ـأ س ـ يس ش ـ ـر ك ـ ـة ح ـ ك ومـي ة ق ـ ـ",
+      "8 )وت ـ ـا ري ـ ـخ ١٤٣٨/١٠/١٢ ه ـ ، ت ـ أـ س ـ يس ش ـ ـر ك ـ ـة ح ـ ك ومـي ة ق ـ ـ"
+     ],
+     [
+      "ـ ـخ ١٤٣٨/١٠/١٢ ه ـ ، ت ـ ـأ س ـ يس ش ـ ـر ك ـ ـة ح ـ ك ومـي ة ق ـ ـا بـضة ومج ـ ـ",
+      "ـ ـخ ١٤٣٨/١٠/١٢ ه ـ ، ت ـ ـأ س ـ يس ش ـ رـ ك ـ ـة ح ـ ك ومـي ة ق ـ ـا بـضة ومج ـ ـ"
+     ],
+     [
+      "٣٨/١٠/١٢ ه ـ ، ت ـ ـأ س ـ يس ش ـ ـر ك ـ ـة ح ـ ك ومـي ة ق ـ ـا بـضة ومج ـ ـم وعـة ",
+      "٣٨/١٠/١٢ ه ـ ، ت ـ ـأ س ـ يس ش ـ ـر ك ـ ةـ ح ـ ك ومـي ة ق ـ ـا بـضة ومج ـ ـم وعةـ "
+     ],
+     [
+      "أ س ـ يس ش ـ ـر ك ـ ـة ح ـ ك ومـي ة ق ـ ـا بـضة ومج ـ ـم وعـة ش ـ ـر ك ـ ات ت ـ اب",
+      "أ س ـ يس ش ـ ـر ك ـ ـة ح ـ ك ومـي ة ق ـ اـ بـضة ومج ـ ـم وعـة ش ـ ـر ك ـ ات ت ـ اب"
+     ],
+     [
+      "ر ك ـ ـة ح ـ ك ومـي ة ق ـ ـا بـضة ومج ـ ـم وعـة ش ـ ـر ك ـ ات ت ـ اب ـ ع ة ل ـ ه ا",
+      "ر ك ـ ـة ح ـ ك ومـي ة ق ـ ـا بـضة ومج ـ مـ وعـة ش ـ ـر ك ـ ات ت ـ اب ـ ع ة ل ـ ه ا"
+     ],
+     [
+      " ك ومـي ة ق ـ ـا بـضة ومج ـ ـم وعـة ش ـ ـر ك ـ ات ت ـ اب ـ ع ة ل ـ ه ا م ـ ـم ل و ",
+      " ك ومـي ة ق ـ ـا بـضة ومج ـ ـم وعـة ش ـ رـ ك ـ ات ت ـ اب ـ ع ة ل ـ ه ا م ـ ـم ل و "
+     ],
+     [
+      " ش ـ ـر ك ـ ات ت ـ اب ـ ع ة ل ـ ه ا م ـ ـم ل و كـ ـ ـة ل ـ وزارة ال ـ ـصح ة ، وتـأ",
+      " ش ـ ـر ك ـ ات ت ـ اب ـ ع ة ل ـ ه ا م ـ مـ ل و كـ ـ ـة ل ـ وزارة ال ـ ـصح ة ، وتـأ"
+     ],
+     [
+      "ات ت ـ اب ـ ع ة ل ـ ه ا م ـ ـم ل و كـ ـ ـة ل ـ وزارة ال ـ ـصح ة ، وتـأسـيس بـرنـام",
+      "ات ت ـ اب ـ ع ة ل ـ ه ا م ـ ـم ل و كـ ـ ةـ ل ـ وزارة ال ـ ـصح ة ، وتـأسـيس بـرنـام"
+     ],
+     [
+      "ـ ه ا م ـ ـم ل و كـ ـ ـة ل ـ وزارة ال ـ ـصح ة ، وتـأسـيس بـرنـامـج الـضمان الـصحي و",
+      "ـ ه ا م ـ ـم ل و كـ ـ ـة ل ـ وزارة ال ـ حصـ ة ، وتـأسـيس بـرنـامـج الـضمان الحصـي و"
+     ],
+     [
+      "ـريـعات لـمكافـحة األمـراض و ال ـ و ق ـ ـا يـ ـة م ـ نها \" ال ـ ـصح ةف ـ ـي كـ ـ ل",
+      "ـريـعات لـمكافـحة األمـراض و ال ـ و ق ـ اـ يـ ـة م ـ نها \" ال ـ ـصح ةف ـ ـي كـ ـ ل"
+     ],
+     [
+      "ت لـمكافـحة األمـراض و ال ـ و ق ـ ـا يـ ـة م ـ نها \" ال ـ ـصح ةف ـ ـي كـ ـ ل الس ـ",
+      "ت لـمكافـحة األمـراض و ال ـ و ق ـ ـا يـ ةـ م ـ نها \" ال ـ ـصح ةف ـ ـي كـ ـ ل الس ـ"
+     ],
+     [
+      "اض و ال ـ و ق ـ ـا يـ ـة م ـ نها \" ال ـ ـصح ةف ـ ـي كـ ـ ل الس ـ ـي ا س ـ ـات \" ووض",
+      "اض و ال ـ و ق ـ ـا يـ ـة م ـ نها \" ال ـ حصـ ةف ـ ـي كـ ـ ل الس ـ ـي ا س ـ ـات \" ووض"
+     ],
+     [
+      " ال ـ و ق ـ ـا يـ ـة م ـ نها \" ال ـ ـصح ةف ـ ـي كـ ـ ل الس ـ ـي ا س ـ ـات \" ووض ـ ",
+      " ال ـ و ق ـ ـا يـ ـة م ـ نها \" ال ـ ـصح فة ـ ـي كـ ـ ل الس ـ ـي ا س ـ ـات \" ووض ـ "
+     ],
+     [
+      " و ق ـ ـا يـ ـة م ـ نها \" ال ـ ـصح ةف ـ ـي كـ ـ ل الس ـ ـي ا س ـ ـات \" ووض ـ ـع اآ",
+      " و ق ـ ـا يـ ـة م ـ نها \" ال ـ ـصح ةف ـ يـ كـ ـ ل الس ـ يـ ا س ـ ـات \" ووض ـ ـع اآ"
+     ],
+     [
+      "م ـ نها \" ال ـ ـصح ةف ـ ـي كـ ـ ل الس ـ ـي ا س ـ ـات \" ووض ـ ـع اآلل ـ ـي ةل ـ ـت ",
+      "م ـ نها \" ال ـ ـصح ةف ـ يـ كـ ـ ل الس ـ يـ ا س ـ ـات \" ووض ـ ـع اآلل ـ يـ ةل ـ ـت "
+     ],
+     [
+      " ال ـ ـصح ةف ـ ـي كـ ـ ل الس ـ ـي ا س ـ ـات \" ووض ـ ـع اآلل ـ ـي ةل ـ ـت ط بيق ذل ـ",
+      " ال ـ ـصح ةف ـ ـي كـ ـ ل الس ـ ـي ا س ـ تاـ \" ووض ـ ـع اآلل ـ ـي ةل ـ ـت ط بيق ذل ـ"
+     ],
+     [
+      " ـ ـي كـ ـ ل الس ـ ـي ا س ـ ـات \" ووض ـ ـع اآلل ـ ـي ةل ـ ـت ط بيق ذل ـ ـك ، و ال ",
+      " ـ ـي كـ ـ ل الس ـ ـي ا س ـ ـات \" ووض ـ عـ اآلل ـ ـي ةل ـ ـت ط بيق ذل ـ ـك ، و ال "
+     ],
+     [
+      " ل الس ـ ـي ا س ـ ـات \" ووض ـ ـع اآلل ـ ـي ةل ـ ـت ط بيق ذل ـ ـك ، و ال ـ قاض ـ ـي",
+      " ل الس ـ يـ ا س ـ ـات \" ووض ـ ـع اآلل ـ يـ ةل ـ ـت ط بيق ذل ـ ـك ، و ال ـ قاض ـ يـ"
+     ],
+     [
+      "الس ـ ـي ا س ـ ـات \" ووض ـ ـع اآلل ـ ـي ةل ـ ـت ط بيق ذل ـ ـك ، و ال ـ قاض ـ ـي ب ",
+      "الس ـ ـي ا س ـ ـات \" ووض ـ ـع اآلل ـ ـي لة ـ ـت ط بيق ذل ـ ـك ، و ال ـ قاض ـ ـي ب "
+     ],
+     [
+      " ـي ا س ـ ـات \" ووض ـ ـع اآلل ـ ـي ةل ـ ـت ط بيق ذل ـ ـك ، و ال ـ قاض ـ ـي ب ـ ال ",
+      " ـي ا س ـ ـات \" ووض ـ ـع اآلل ـ ـي ةل ـ تـ ط بيق ذل ـ ـك ، و ال ـ قاض ـ ـي ب ـ ال "
+     ],
+     [
+      "\" ووض ـ ـع اآلل ـ ـي ةل ـ ـت ط بيق ذل ـ ـك ، و ال ـ قاض ـ ـي ب ـ ال ـ ـم و اف ـ قة",
+      "\" ووض ـ ـع اآلل ـ ـي ةل ـ ـت ط بيق ذل ـ كـ ، و ال ـ قاض ـ ـي ب ـ ال ـ ـم و اف ـ قة"
+     ],
+     [
+      "ـي ةل ـ ـت ط بيق ذل ـ ـك ، و ال ـ قاض ـ ـي ب ـ ال ـ ـم و اف ـ قة م ـ ن حـيثال ـ ـم",
+      "يـ ةل ـ ـت ط بيق ذل ـ ـك ، و ال ـ قاض ـ يـ ب ـ ال ـ ـم و اف ـ قة م ـ ن حيـثال ـ ـم"
+     ],
+     [
+      " بيق ذل ـ ـك ، و ال ـ قاض ـ ـي ب ـ ال ـ ـم و اف ـ قة م ـ ن حـيثال ـ ـمبد أ ع ـ ـل ",
+      " بيق ذل ـ ـك ، و ال ـ قاض ـ ـي ب ـ ال ـ مـ و اف ـ قة م ـ ن حـيثال ـ مـبد أ ع ـ ـل "
+     ],
+     [
+      "ـي ب ـ ال ـ ـم و اف ـ قة م ـ ن حـيثال ـ ـمبد أ ع ـ ـل ى ال ـ ع ر ضالـمقدم م ـ ـن ق ـ",
+      "ـي ب ـ ال ـ ـم و اف ـ قة م ـ ن حـيثال ـ دبمـ أ ع ـ ـل ى ال ـ ع ر ضالـمقدم م ـ ـن ق ـ"
+     ],
+     [
+      " ـم و اف ـ قة م ـ ن حـيثال ـ ـمبد أ ع ـ ـل ى ال ـ ع ر ضالـمقدم م ـ ـن ق ـ ـب ل م ـ",
+      " ـم و اف ـ قة م ـ ن حـيثال ـ ـمبد أ ع ـ لـ ى ال ـ ع ر ضالـمقدم م ـ ـن ق ـ ـب ل م ـ"
+     ],
+     [
+      "ـ ـمبد أ ع ـ ـل ى ال ـ ع ر ضالـمقدم م ـ ـن ق ـ ـب ل م ـ ـكت بت ـ ـح قيق ال ـ ـر ؤي",
+      "ـ ـمبد أ ع ـ ـل ى ال ـ ع ر ضالـمقدم م ـ نـ ق ـ ـب ل م ـ ـكت بت ـ ـح قيق ال ـ ـر ؤي"
+     ],
+     [
+      "أ ع ـ ـل ى ال ـ ع ر ضالـمقدم م ـ ـن ق ـ ـب ل م ـ ـكت بت ـ ـح قيق ال ـ ـر ؤي ـ ـة ،",
+      "أ ع ـ ـل ى ال ـ ع ر ضالـمقدم م ـ ـن ق ـ بـ ل م ـ ـكت بت ـ ـح قيق ال ـ ـر ؤي ـ ـة ،"
+     ],
+     [
+      "ى ال ـ ع ر ضالـمقدم م ـ ـن ق ـ ـب ل م ـ ـكت بت ـ ـح قيق ال ـ ـر ؤي ـ ـة ، ع ـ ل ى أ",
+      "ى ال ـ ع ر ضالـمقدم م ـ ـن ق ـ ـب ل م ـ تكـ بت ـ ـح قيق ال ـ ـر ؤي ـ ـة ، ع ـ ل ى أ"
+     ],
+     [
+      "ر ضالـمقدم م ـ ـن ق ـ ـب ل م ـ ـكت بت ـ ـح قيق ال ـ ـر ؤي ـ ـة ، ع ـ ل ى أن ت ـ قو",
+      "ر ضالـمقدم م ـ ـن ق ـ ـب ل م ـ ـكت بت ـ حـ قيق ال ـ ـر ؤي ـ ـة ، ع ـ ل ى أن ت ـ قو"
+     ],
+     [
+      " ـ ـن ق ـ ـب ل م ـ ـكت بت ـ ـح قيق ال ـ ـر ؤي ـ ـة ، ع ـ ل ى أن ت ـ قوم ال ـ ـلجنة",
+      " ـ ـن ق ـ ـب ل م ـ ـكت بت ـ ـح قيق ال ـ رـ ؤي ـ ـة ، ع ـ ل ى أن ت ـ قوم ال ـ ـلجنة"
+     ],
+     [
+      "ـ ـب ل م ـ ـكت بت ـ ـح قيق ال ـ ـر ؤي ـ ـة ، ع ـ ل ى أن ت ـ قوم ال ـ ـلجنةاإلشرافي",
+      "ـ ـب ل م ـ ـكت بت ـ ـح قيق ال ـ ـر ؤي ـ ةـ ، ع ـ ل ى أن ت ـ قوم ال ـ ـلجنةاإلشرافي"
+     ],
+     [
+      " ـ ـر ؤي ـ ـة ، ع ـ ل ى أن ت ـ قوم ال ـ ـلجنةاإلشرافيةلـتخصيص الـقطاع الـصحي بـمراجـعة الـعرض فـي ضـو",
+      " ـ ـر ؤي ـ ـة ، ع ـ ل ى أن ت ـ قوم ال ـ صيصختـلةيفارشلإاةنجلـ الـقطاع الـصحي بـمراجـعة الـعرض فـي ضـو"
+     ],
+     [
+      "جـعة الـعرض فـي ضـوء الـملحوظـات و ال ـ ـم ر ئ ـ ـي اتال ـ ت ي أ بـدي ـ تع ـ ل ي ه",
+      "جـعة الـعرض فـي ضـوء المـلحوظـات و ال ـ مـ ر ئ ـ ـي اتال ـ ت ي أ بـدي ـ تع ـ ل ي ه"
+     ],
+     [
+      "رض فـي ضـوء الـملحوظـات و ال ـ ـم ر ئ ـ ـي اتال ـ ت ي أ بـدي ـ تع ـ ل ي ه ، ورف ـ ",
+      "رض فيـ ضـوء الـملحوظـات و ال ـ ـم ر ئ ـ يـ اتال ـ ت ي أ بـدي ـ تع ـ ل ي ه ، ورف ـ "
+     ],
+     [
+      " اتال ـ ت ي أ بـدي ـ تع ـ ل ي ه ، ورف ـ ـع م شـ ـ ـروعـاتال ـ و ث ـ ـائ ـ قال ـ ـن",
+      " اتال ـ ت ي أ بـدي ـ تع ـ ل ي ه ، ورف ـ عـ م شـ ـ ـروعـاتال ـ و ث ـ ـائ ـ قال ـ ـن"
+     ],
+     [
+      "ي أ بـدي ـ تع ـ ل ي ه ، ورف ـ ـع م شـ ـ ـروعـاتال ـ و ث ـ ـائ ـ قال ـ ـن ظا م ـ ـي ةال ـ ",
+      "ي أ بـدي ـ تع ـ ل ي ه ، ورف ـ ـع م شـ ـ لاتاـعورـ ـ و ث ـ ـائ ـ قال ـ ـن ظا م ـ ـي ةال ـ "
+     ],
+     [
+      "ي ه ، ورف ـ ـع م شـ ـ ـروعـاتال ـ و ث ـ ـائ ـ قال ـ ـن ظا م ـ ـي ةال ـ الزم ـ ـةل ـ",
+      "ي ه ، ورف ـ ـع م شـ ـ ـروعـاتال ـ و ث ـ ئاـ ـ قال ـ ـن ظا م ـ ـي ةال ـ الزم ـ ـةل ـ"
+     ],
+     [
+      "ـع م شـ ـ ـروعـاتال ـ و ث ـ ـائ ـ قال ـ ـن ظا م ـ ـي ةال ـ الزم ـ ـةل ـ دراس ـ تها",
+      "ـع م شـ ـ ـروعـاتال ـ و ث ـ ـائ ـ قال ـ نـ ظا م ـ ـي ةال ـ الزم ـ ـةل ـ دراس ـ تها"
+     ],
+     [
+      "ـروعـاتال ـ و ث ـ ـائ ـ قال ـ ـن ظا م ـ ـي ةال ـ الزم ـ ـةل ـ دراس ـ تهام ـ ـن هـي",
+      "ـروعـاتال ـ و ث ـ ـائ ـ قال ـ ـن ظا م ـ يـ ةال ـ الزم ـ ـةل ـ دراس ـ تهام ـ ـن هيـ"
+     ],
+     [
+      "عـاتال ـ و ث ـ ـائ ـ قال ـ ـن ظا م ـ ـي ةال ـ الزم ـ ـةل ـ دراس ـ تهام ـ ـن هـيئةال",
+      "عـاتال ـ و ث ـ ـائ ـ قال ـ ـن ظا م ـ ـي لاة ـ الزم ـ ـةل ـ دراس ـ تهام ـ ـن هـيئلاة"
+     ],
+     [
+      "ـ ـائ ـ قال ـ ـن ظا م ـ ـي ةال ـ الزم ـ ـةل ـ دراس ـ تهام ـ ـن هـيئةال ـ خبراءبمج ـ",
+      "ـ ـائ ـ قال ـ ـن ظا م ـ ـي ةال ـ الزم ـ لةـ ـ دراس ـ تهام ـ ـن هـيئةال ـ خبراءبمج ـ"
+     ],
+     [
+      "م ـ ـي ةال ـ الزم ـ ـةل ـ دراس ـ تهام ـ ـن هـيئةال ـ خبراءبمج ـ ل س ال ـ وزراء ومن",
+      "م ـ ـي ةال ـ الزم ـ ـةل ـ دراس ـ تهام ـ نـ هـيئةال ـ خبراءبمج ـ ل س ال ـ وزراء ومن"
+     ],
+     [
+      "ستمهيدا .وبـناء عـليه تـم إنـ ـ شا ءم ـ ـكت بت ـ ـح قيق ال ـ ر ؤي ـ ـةل ـ ـيرت ـ ـب",
+      "ستمهيدا .وبـناء عـليه تـم إنـ ـ شا ءم ـ تكـ بت ـ ـح قيق ال ـ ر ؤي ـ ـةل ـ ـيرت ـ ـب"
+     ],
+     [
+      "وبـناء عـليه تـم إنـ ـ شا ءم ـ ـكت بت ـ ـح قيق ال ـ ر ؤي ـ ـةل ـ ـيرت ـ ـب طت ـ ـن",
+      "وبـناء عـليه تـم إنـ ـ شا ءم ـ ـكت بت ـ حـ قيق ال ـ ر ؤي ـ ـةل ـ ـيرت ـ ـب طت ـ ـن"
+     ],
+     [
+      "ـ ـ شا ءم ـ ـكت بت ـ ـح قيق ال ـ ر ؤي ـ ـةل ـ ـيرت ـ ـب طت ـ ـن ظ يمي ا بـوزيـر الـ",
+      "ـ ـ شا ءم ـ ـكت بت ـ ـح قيق ال ـ ر ؤي ـ لةـ ـ ـيرت ـ ـب طت ـ ـن ظ يمي ا بـوزيـر الـ"
+     ],
+     [
+      " ءم ـ ـكت بت ـ ـح قيق ال ـ ر ؤي ـ ـةل ـ ـيرت ـ ـب طت ـ ـن ظ يمي ا بـوزيـر الـصحة، وت",
+      " ءم ـ ـكت بت ـ ـح قيق ال ـ ر ؤي ـ ـةل ـ تريـ ـ ـب طت ـ ـن ظ يمي ا بـوزيـر الـصحة، وت"
+     ],
+     [
+      "كت بت ـ ـح قيق ال ـ ر ؤي ـ ـةل ـ ـيرت ـ ـب طت ـ ـن ظ يمي ا بـوزيـر الـصحة، وتـشمل ",
+      "كت بت ـ ـح قيق ال ـ ر ؤي ـ ـةل ـ ـيرت ـ بـ طت ـ ـن ظ يمي ا بـوزيـر الـصحة، وتـشمل "
+     ],
+     [
+      "ـح قيق ال ـ ر ؤي ـ ـةل ـ ـيرت ـ ـب طت ـ ـن ظ يمي ا بـوزيـر الـصحة، وتـشمل مـهامـه ",
+      "ـح قيق ال ـ ر ؤي ـ ـةل ـ ـيرت ـ ـب طت ـ نـ ظ يمي ا بـوزيـر الـصحة، وتـشمل مـهامـه "
+     ],
+     [
+      "ـداف االسـتراتـيجية لـلقطاع وف ـ قا ل ـ ـر ؤي ـ ـة ٢٠٣٠ح ـ ـي ثج ـ ا ء ف ـ ـي و ث ",
+      "ـداف االسـتراتـيجية لـلقطاع وف ـ قا ل ـ رـ ؤي ـ ـة ٢٠٣٠ح ـ ـي ثج ـ ا ء ف ـ ـي و ث "
+     ],
+     [
+      "سـتراتـيجية لـلقطاع وف ـ قا ل ـ ـر ؤي ـ ـة ٢٠٣٠ح ـ ـي ثج ـ ا ء ف ـ ـي و ث ـ ـي قةا",
+      "سـتراتـيجية لـلقطاع وف ـ قا ل ـ ـر ؤي ـ ةـ ٢٠٣٠ح ـ ـي ثج ـ ا ء ف ـ ـي و ث ـ ـي قةا"
+     ],
+     [
+      " لـلقطاع وف ـ قا ل ـ ـر ؤي ـ ـة ٢٠٣٠ح ـ ـي ثج ـ ا ء ف ـ ـي و ث ـ ـي قةال ـ ر ؤي ـ ",
+      " لـلقطاع وف ـ قا ل ـ ـر ؤي ـ ـة ٢٠٣٠ح ـ يـ ثج ـ ا ء ف ـ يـ و ث ـ يـ قةال ـ ر ؤي ـ "
+     ],
+     [
+      " ل ـ ـر ؤي ـ ـة ٢٠٣٠ح ـ ـي ثج ـ ا ء ف ـ ـي و ث ـ ـي قةال ـ ر ؤي ـ ـة م ـ ا يـتضمن ",
+      " ل ـ ـر ؤي ـ ـة ٢٠٣٠ح ـ يـ ثج ـ ا ء ف ـ يـ و ث ـ يـ قةال ـ ر ؤي ـ ـة م ـ ا يـتضمن "
+     ],
+     [
+      "ي ـ ـة ٢٠٣٠ح ـ ـي ثج ـ ا ء ف ـ ـي و ث ـ ـي قةال ـ ر ؤي ـ ـة م ـ ا يـتضمن ف ـ ـرصـ ",
+      "ي ـ ـة ٢٠٣٠ح ـ يـ ثج ـ ا ء ف ـ يـ و ث ـ يـ قةال ـ ر ؤي ـ ـة م ـ ا يـتضمن ف ـ ـرصـ "
+     ],
+     [
+      " ثج ـ ا ء ف ـ ـي و ث ـ ـي قةال ـ ر ؤي ـ ـة م ـ ا يـتضمن ف ـ ـرصـ ـا",
+      " ثج ـ ا ء ف ـ ـي و ث ـ ـي قةال ـ ر ؤي ـ ةـ م ـ ا يـتضمن ف ـ ـرصـ ـا"
+     ],
+     [
+      " ـ ـي قةال ـ ر ؤي ـ ـة م ـ ا يـتضمن ف ـ ـرصـ ـا",
+      " ـ ـي قةال ـ ر ؤي ـ ـة م ـ ا يـتضمن ف ـ ـصرـ ـا"
+     ],
+     [
+      " قةال ـ ر ؤي ـ ـة م ـ ا يـتضمن ف ـ ـرصـ ـا",
+      " قةال ـ ر ؤي ـ ـة م ـ ا يـتضمن ف ـ ـرصـ اـ"
+     ]
+    ],
+    "stray_brackets": [
+     [
+      "كـما أكـد قـرار مجـل س ال ـ وزراء رق ـ م )362( وت ـ ـا ري ـ ـخ ١٤٣٧/٠٩/٠١ ه ـ ، ع ـ ل ى الـ ـ ـم و اف ـ قة ع ـ ل لى بـرن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ و ط ـ ن ي",
+      "كـما أكـد قـرار مجـل س ال ـ وزراء رق ـ م )362( وت ـ ـا ري ـ ـخ ١٤٣٧/٠٩/٠١ ه ـ ، ع ـ ل ى الـ ـ ـم و اف ـ قة ع ـ ل لى بـرن ـ ـا م ـ ـج ال ـ ـتح و ل ال ـ و ط ـ ن ي"
+     ]
+    ]
+   },
+   "sample": "الت ح و ل ال صح ي\nع ـ ـم ل مجـ ـ ل س الـ ـ شؤون االق ـ ـتصادي ـ ـةوال ـ ـتنميةم ـ ـنذ ا جـتماع ـ ـهاأل و ل ال ـ ـم نعقد ي ـ ـوم األ ربـعاء 1436/4/22 هـ عـلى تحـديـد تـوجـهات الـدولـة فـيما يـخص األهـداف الـتي أنـش ئ املجـلس مـن أجـلها، حـيث أوصـى بـعدة تـوجـهات، ومـن ضـمنها الـفقرة الـخامـسة عشـرة ا"
+  },
+  {
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "page": 1,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 23,
+   "score_raw": 0.474,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 99,
+    "plausibility": 0.991,
+    "letter_share": 0.929,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.174,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.312,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.1739,
+   "repair_trustworthy": false,
+   "final_score": 1.0,
+   "rules": {
+    "reversed_word": [
+     [
+      "الیة حملة إعلامیة، تسویقیة، علاقات عامة ⏎ ٕعداد الإدارەت العامهت للإعلام والا\u0015تصال ال",
+      "الیة حملة إعلامیة، تسویقیة، علاقات عامة ⏎ دادعٕ الإدارەت العامهت للإعلام والا\u0015تصال ال"
+     ]
+    ]
+   },
+   "sample": "دلیل بناء الخطة الاتصالیة حملة إعلامیة، تسویقیة، علاقات عامة\nٕعداد الإدارەت العامهت للإعلام والا\u0015تصال المؤسسیي"
+  },
+  {
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "page": 3,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 6,
+   "score_raw": 0.5,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 22,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.167,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.5,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.1667,
+   "repair_trustworthy": false,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "دلیل بناء الخطة الاتصالیة"
+  },
+  {
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "page": 4,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 2,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 6,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.5,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.8393,
+   "rules": {},
+   "sample": "الفھرس"
+  },
+  {
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "page": 5,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 221,
+   "score_raw": 0.4299,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1075,
+    "plausibility": 1.0,
+    "letter_share": 0.964,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.19,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.198,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.19,
+   "repair_trustworthy": false,
+   "final_score": 1.0,
+   "rules": {
+    "reversed_word": [
+     [
+      "امتثــالاً لمضامــین رؤیــة المملكــة 2030 فــي تأســیس منھجیــة مت",
+      "امتثــالاً لمضامــین رؤیةــ المملكةــ 2030 فــي تأســیس منھجیةــ مت"
+     ],
+     [
+      "رؤیــة المملكــة 2030 فــي تأســیس منھجیــة متكاملــة للعمــل، وتقدیمھــا وفــق أفض",
+      "رؤیةــ المملكةــ 2030 فــي تأســیس منھجیةــ متكاملةــ للعمــل، وتقدیمھــا وفــق أفض"
+     ],
+     [
+      "ــیس منھجیــة متكاملــة للعمــل، وتقدیمھــا وفــق أفضــل الممارســات، یطیــب للإدار",
+      "ــیس منھجیــة متكاملــة للعمــل، وتقدیمھاــ وفــق أفضــل الممارساــت، یطیــب للإدار"
+     ],
+     [
+      "وتقدیمھــا وفــق أفضــل الممارســات، یطیــب للإدارة العامـة للإعلام والاتصال المؤسس",
+      "وتقدیمھــا وفــق أفضــل الممارســات، یطیبــ للإدارة العامـة للإعلام والاتصال المؤسس"
+     ],
+     [
+      " للإعلام والاتصال المؤسسـي، أن تقـدِّم ھـذا الدلیـل الاسترشـادي، لإعـداد العـروض ال",
+      " للإعلام والاتصال المؤسسـي، أن تقـدِّم ھاذـ الدلیـل الاسترشـادي، لإعـداد العـروض ال"
+     ],
+     [
+      "والاتصال المؤسسـي، أن تقـدِّم ھـذا الدلیـل الاسترشـادي، لإعـداد العـروض التقدیمیـة",
+      "والاتصال المؤسسـي، أن تقـدِّم ھـذا الدلیلـ الاسترشـادي، لإعـداد العـروض التقدیمیـة"
+     ],
+     [
+      "ـل الاسترشـادي، لإعـداد العـروض التقدیمیـة للخطـط الاتصالیة والحمـلات؛ بھـدف توحیـ",
+      "ـل الاسترشـادي، لإعـداد العـروض التقدیمیةـ للخطـط الاتصالیة والحمـلات؛ بھـدف توحیـ"
+     ],
+     [
+      "لتقدیمیـة للخطـط الاتصالیة والحمـلات؛ بھـدف توحیـد الجھـود وتكاملھـا، نتطلع إلى أن ",
+      "لتقدیمیـة للخطـط الاتصالیة والحمـلات؛ بھفدـ توحیـد الجھـود وتكاملھـا، نتطلع إلى أن "
+     ],
+     [
+      "ة للخطـط الاتصالیة والحمـلات؛ بھـدف توحیـد الجھـود وتكاملھـا، نتطلع إلى أن یسـاعد ",
+      "ة للخطـط الاتصالیة والحمـلات؛ بھدـف توحیدـ الجھـود وتكاملھـا، نتطلع إلى أن یسـاعد "
+     ],
+     [
+      "ط الاتصالیة والحمـلات؛ بھـدف توحیـد الجھـود وتكاملھـا، نتطلع إلى أن یسـاعد التـزام ",
+      "ط الاتصالیة والحمـلات؛ بھـدف توحیـد الجھدوـ وتكاملھـا، نتطلع إلى أن یسـاعد التـزام "
+     ],
+     [
+      " والحمـلات؛ بھـدف توحیـد الجھـود وتكاملھـا، نتطلع إلى أن یسـاعد التـزام القطاعـات ",
+      " والحمـلات؛ بھـدف توحیـد الجھـود وتكاملھاـ، نتطلع إلى أن یساـعد التـزام القطاعاـت "
+     ],
+     [
+      "نتطلع إلى أن یسـاعد التـزام القطاعـات بھـذه الخطـوات فـي إعـداد عـروض تقدیمیـة متكا",
+      "نتطلع إلى أن یسـاعد التـزام القطاعـات بھهذـ الخطـوات فـي إعـداد عـروض تقدیمیـة متكا"
+     ],
+     [
+      "ت بھـذه الخطـوات فـي إعـداد عـروض تقدیمیـة متكاملــة وفعّالــة، وذلــك لمــا لوحــ",
+      "ت بھـذه الخطـوات فـي إعـداد عـروض تقدیمیةـ متكاملـةـ وفعّالـةـ، وذلــك لمــا لوحــ"
+     ],
+     [
+      "وفعّالــة، وذلــك لمــا لوحــظ مــن تبایــن فــي مســتوى العــروض التــي تُقــدم، ل",
+      "وفعّالــة، وذلــك لمــا لوحــظ منــ تباینــ فــي مســتوى العــروض التــي تُقــدم، ل"
+     ],
+     [
+      "توى العــروض التــي تُقــدم، لشــرح خططھــا الاتصالیة وحملاتھــا، ومــا تواجھـھ الإ",
+      "توى العــروض التــي تُقــدم، لشــرح خططھاــ الاتصالیة وحملاتھاــ، وماــ تواجھـھ الإ"
+     ],
+     [
+      "ُقــدم، لشــرح خططھــا الاتصالیة وحملاتھــا، ومــا تواجھـھ الإدارة العامـة للإعلام ",
+      "ُقــدم، لشــرح خططھاــ الاتصالیة وحملاتھاــ، وماــ تواجھـھ الإدارة العامـة للإعلام "
+     ],
+     [
+      "ال المؤسسـي، مـن عـدم اكتمـال معلومـات ھـذه العـروض، أو عـدم تقدیمھـا لمعلومـات كاف",
+      "ال المؤسسـي، مـن عـدم اكتمـال معلومـات ھهذـ العـروض، أو عـدم تقدیمھـا لمعلومـات كاف"
+     ],
+     [
+      "ال معلومـات ھـذه العـروض، أو عـدم تقدیمھـا لمعلومـات كافیـة، تفـي بالحـد الأدنـى م",
+      "ال معلوماـت ھـذه العـروض، أو عـدم تقدیمھاـ لمعلوماـت كافیـة، تفـي بالحـد الأدنـى م"
+     ],
+     [
+      "العـروض، أو عـدم تقدیمھـا لمعلومـات كافیـة، تفـي بالحـد الأدنـى مـن المتطلبـات الل",
+      "العـروض، أو عـدم تقدیمھـا لمعلومـات كافیةـ، تفـي بالحـد الأدنـى مـن المتطلبـات الل"
+     ],
+     [
+      "د الأدنـى مـن المتطلبـات اللازمـة، لفھمھـا وتقدیمھـا، ومـا یترتب علـى ذلـك مـن تأخ",
+      "د الأدنـى مـن المتطلباـت اللازمـة، لفھمھاـ وتقدیمھاـ، وماـ یترتب علـى ذلـك مـن تأخ"
+     ],
+     [
+      "مـن المتطلبـات اللازمـة، لفھمھـا وتقدیمھـا، ومـا یترتب علـى ذلـك مـن تأخـیر وإھـدا",
+      "مـن المتطلباـت اللازمـة، لفھمھاـ وتقدیمھاـ، وماـ یترتب علـى ذلـك مـن تأخـیر وإھـدا"
+     ],
+     [
+      "ھـا، ومـا یترتب علـى ذلـك مـن تأخـیر وإھـدار للوقـت والجھـد، وإیمانًا منـا بتشـاركیة",
+      "ھـا، ومـا یترتب علـى ذلـك مـن تأخـیر وإھرادـ للوقـت والجھـد، وإیمانًا منـا بتشـاركیة"
+     ],
+     [
+      "لـى ذلـك مـن تأخـیر وإھـدار للوقـت والجھـد، وإیمانًا منـا بتشـاركیة العمـل وتكاملـ",
+      "لـى ذلـك مـن تأخـیر وإھدـار للوقـت والجھدـ، وإیمانًا منـا بتشـاركیة العمـل وتكاملـ"
+     ],
+     [
+      "ملـھ، ومـا یتطلبـھ ذلـك مـن تكامـل وتوحیـد الجھـود وتحقیقًا لأھـداف مركـزة، سـیتم ",
+      "ملـھ، ومـا یتطلبـھ ذلـك مـن تكامـل وتوحیدـ الجھـود وتحقیقًا لأھدـاف مركـزة، سـیتم "
+     ],
+     [
+      "مـا یتطلبـھ ذلـك مـن تكامـل وتوحیـد الجھـود وتحقیقًا لأھـداف مركـزة، سـیتم تقدیـم ك",
+      "مـا یتطلبـھ ذلـك مـن تكامـل وتوحیـد الجھدوـ وتحقیقًا لأھـداف مركـزة، سـیتم تقدیـم ك"
+     ],
+     [
+      " مـن تكامـل وتوحیـد الجھـود وتحقیقًا لأھـداف مركـزة، سـیتم تقدیـم كافـة الدعـم الاتص",
+      " مـن تكامـل وتوحیـد الجھـود وتحقیقًا لأھفادـ مركـزة، سـیتم تقدیـم كافـة الدعـم الاتص"
+     ],
+     [
+      "ھـود وتحقیقًا لأھـداف مركـزة، سـیتم تقدیـم كافـة الدعـم الاتصالـي مـن خـلال ھـذا ا",
+      "ھـود وتحقیقًا لأھـداف مركـزة، سـیتم تقدیمـ كافـة الدعمـ الاتصالـي مـن خـلال ھـذا ا"
+     ],
+     [
+      "قدیـم كافـة الدعـم الاتصالـي مـن خـلال ھـذا الدلیـل، وكذلـك بتوفـر وتلبیـة احتیاجـا",
+      "قدیـم كافـة الدعـم الاتصالـي مـن خـلال ھاذـ الدلیـل، وكذلـك بتوفـر وتلبیـة احتیاجـا"
+     ],
+     [
+      "ـة الدعـم الاتصالـي مـن خـلال ھـذا الدلیـل، وكذلـك بتوفـر وتلبیـة احتیاجـات القطاع",
+      "ـة الدعـم الاتصالـي مـن خلـال ھـذا الدلیلـ، وكذلـك بتوفـر وتلبیـة احتیاجـات القطاع"
+     ],
+     [
+      " خـلال ھـذا الدلیـل، وكذلـك بتوفـر وتلبیـة احتیاجـات القطاعـات بكافـة المتطلبـات و",
+      " خـلال ھـذا الدلیـل، وكذلـك بتوفـر وتلبیةـ احتیاجـات القطاعـات بكافةـ المتطلبـات و"
+     ],
+     [
+      "سـب احتیاجـھ ومتطلباتـھ للوصـول إلى الأھـداف المنشـودة. ⏎ : یمكن استخدام ھذا الدلیل أو",
+      "سـب احتیاجـھ ومتطلباتـھ للوصـول إلى الأھفادـ المنشـودة. ⏎ : یمكن استخدام ھذا الدلیل أو"
+     ]
+    ]
+   },
+   "sample": "امتثــالاً لمضامــین رؤیــة المملكــة 2030 فــي تأســیس منھجیــة متكاملــة للعمــل، وتقدیمھــا وفــق أفضــل الممارســات، یطیــب للإدارة العامـة للإعلام والاتصال المؤسسـي، أن تقـدِّم ھـذا الدلیـل الاسترشـادي، لإعـداد العـروض التقدیمیـة للخطـط الاتصالیة والحمـلات؛ بھـدف توحیـد الجھـود وتكاملھـا، نتطلع"
+  },
+  {
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "page": 7,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 6,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 23,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.8163,
+   "rules": {},
+   "sample": "خطوات بناء عرض تقدیمي للمحل"
+  },
+  {
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "page": 8,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 35,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 177,
+    "plausibility": 1.0,
+    "letter_share": 0.994,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.406,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "المتطلبات اللازمة لأخذ الاعتماد على الإطلاق\nتقاریر حدیثة عن التفاعل على منصات التواصل الاجتماعي\nإعداد خطة لإدارة الأزمة مع وسائل الإعلام\nتحدیث ومراجعة الأسئلة الأكثر شیوعًا بالمنصة\nنتائج الاستطلاعات الأخیرة"
+  },
+  {
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "page": 9,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 11,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 39,
+    "plausibility": 1.0,
+    "letter_share": 0.974,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.5,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "الغرض من العرض\nما الغرض الرئیسي من تقدیم العرض؟"
+  },
+  {
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "page": 10,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 96,
+   "score_raw": 0.9062,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 381,
+    "plausibility": 1.0,
+    "letter_share": 0.966,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.031,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.307,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0312,
+   "repair_trustworthy": true,
+   "final_score": 0.9062,
+   "rules": {},
+   "sample": "0\nالوضع الراھن\nتحلیل المشكلة\n؟ما ھو الوضع الراھن\nما مدى جاھزیة كافة الجوانب التشغیلیة؟\nما المشكلة (إن وجدت)؟\nما مدى الوعي والإدراك لموضوع الحملة؟\nما ھي التصورات الذھنیة عن المبادرة أو موضوع الحملة (إن وجدت)؟\nما ھي أبرز انطباعات الجماھیر عبر منصات التواصل الاجتماعي عن المنتج أو الخدمة في الوضع الحالي"
+  },
+  {
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "page": 11,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 18,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 63,
+    "plausibility": 1.0,
+    "letter_share": 0.937,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.308,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "الأھداف\nما ھي الأھداف المراد تحقیقھا؟\n: یمكن تقسیم أھداف الحملة إلى 3 أنواع\n1"
+  },
+  {
+   "file": "momah_comm_plan_slides_ar.pdf",
+   "page": 12,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 79,
+   "score_raw": 0.9241,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 342,
+    "plausibility": 1.0,
+    "letter_share": 0.956,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.025,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.371,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0253,
+   "repair_trustworthy": true,
+   "final_score": 0.9241,
+   "rules": {},
+   "sample": "الجمھور\nیفضّل الاعتماد على أسلوب تجزئة الجمھور إلى شرائح؛ وذلك لصیاغة الرسائل الملائمة لكل شریحة، واستخدام . الوسائل الاتصالیة المناسبة لھا\nیفضّل تحدید سمات الجمھور المستھدف وفق خصائصھ الدیموغرافیة (الجنس – العمر – المستوى الاقتصادي – المستوى التعلیمي – الموقع الجغرافي).\n2\n: أنواع الجمھور\nالجمھور ال"
+  },
+  {
+   "file": "un_1398124_ar.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 6,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 34,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.667,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "التنمية المستدامة من الرؤية إلى التنفيذ"
+  },
+  {
+   "file": "un_1398124_ar.pdf",
+   "page": 2,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 12,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 79,
+    "plausibility": 1.0,
+    "letter_share": 0.975,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.417,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "اللجنة االقتصادية واالجتماعية لغربي آسيا )اإلسكوا(\nالتنمية المستدامة من الرؤية إلى التنفيذ"
+  },
+  {
+   "file": "un_1398124_ar.pdf",
+   "page": 3,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 185,
+   "score_raw": 0.3972,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1320,
+    "plausibility": 0.993,
+    "letter_share": 0.865,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.2,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.219,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.043
+   },
+   "marker_reversed_share": 0.2,
+   "repair_trustworthy": false,
+   "final_score": 0.992,
+   "rules": {
+    "reversed_word": [
+     [
+      " المطبوعــة ا َّ َّ و تصويرهــا توج ٕ ٕ ــه الــى لجنــة األمــم المتحــدة االقتصاد",
+      " المطبوعــة ا َّ َّ و تصويرهــا توج ٕ ٕ هــ الــى لجنــة األمــم المتحــدة االقتصاد"
+     ],
+     [
+      "ـص وال ســيما الحقــوق الثانويــة توج ٔ ــه ا ً يض ٕ ــا الــى: اللجنــة االقتصاديـ",
+      "ـص وال ســيما الحقــوق الثانويــة توج ٔ هــ ا ً يض ٕ ــا الــى: اللجنــة االقتصاديـ"
+     ],
+     [
+      " الحقــوق الثانويــة توج ٔ ــه ا ً يض ٕ ــا الــى: اللجنــة االقتصاديــة ٓ ٓ واالجت",
+      " الحقــوق الثانويــة توج ٔ ــه ا ً يض ٕ اــ الــى: اللجنــة االقتصاديــة ٓ ٓ واالجت"
+     ],
+     [
+      " بشـا ٔ ن المركـز القانونـي ألي بلـد، ا ٕو ا ٔ قليـم، ا ٔ و مدينـة، ا ٔ و منطقـة، ",
+      " بشـا ٔ ن المركـز القانونـي ألي بلـد، ا وٕ ا ٔ قليـم، ا ٔ و مدينـة، ا ٔ و منطقـة، "
+     ]
+    ]
+   },
+   "sample": "© 2016 األمم المتحدة\nً\nً ا\r\nجميع الحقوق محفوظة عالمي\nٕ طلبــات )ا ٔ عــادة( طبــع مقتطفــات مــن المطبوعــة ا َّ َّ و تصويرهــا توج ٕ ٕ ــه الــى لجنــة األمــم المتحــدة االقتصاديــة واالجتماعيــة ٓ لغربـي اسـيا )اإلسـكوا(.\nّ ّ جميــع الطلبــات األخــرى المتعلقــة بالحقــوق والتراخيــص وال ســيما ا"
+  },
+  {
+   "file": "un_1398124_ar.pdf",
+   "page": 4,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 463,
+   "score_raw": 0.708,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 2873,
+    "plausibility": 0.999,
+    "letter_share": 0.951,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.097,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.208,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0972,
+   "repair_trustworthy": true,
+   "final_score": 0.7995,
+   "rules": {
+    "arabic_comma_before_number": [
+     [
+      "اســية لألمــم المتحــدة. ⏎ انقضــى عــام ،2016 ومنطقتنــا فــي اضطرابــات، تــكاد تكــ",
+      "اســية لألمــم المتحــدة. ⏎ انقضــى عــام 2016، ومنطقتنــا فــي اضطرابــات، تــكاد تكــ"
+     ]
+    ],
+    "reversed_word": [
+     [
+      "ســطينيين تحــت االحتــالل والتمييــز ّ ــة ً المنهجــي وضعــا ً ّ \r ⏎  طبيعيــا، وقـ",
+      "ســطينيين تحــت االحتــالل والتمييــز ّ ةــ ً المنهجــي وضعــا ً ّ \r ⏎  طبيعيــا، وقـ"
+     ]
+    ]
+   },
+   "sample": "وعـام 2016 ً ً هـو أيضـا األخيـر لواليتـي التـي كان لــي خاللهــا شــرف الخدمــة فــي األمــم المتحــدة، فــي منصــب وكيلــة األميــن العــام ً ً واألمينــة التنفيذيــة لإلســكوا. وكان لــي يومــا شــرف الخدمــة فــي حكومــة األردن، حيــث شــغلت منصــب نائــب رئيــس الــوزراء، وخدمــة األمـم المتحـد"
+  },
+  {
+   "file": "un_1398124_ar.pdf",
+   "page": 5,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 476,
+   "score_raw": 0.8221,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 2981,
+    "plausibility": 0.998,
+    "letter_share": 0.964,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.059,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.178,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0588,
+   "repair_trustworthy": true,
+   "final_score": 0.8284,
+   "rules": {
+    "reversed_word": [
+     [
+      "لرجــال والنســاء واألمــم كبيرهــا ّ ّ ــن األحــوال \r ⏎ وصغيرهــا مــن حقــوق متســ",
+      "لرجــال والنســاء واألمــم كبيرهــا ّ ّ نــ األحــوال \r ⏎ وصغيرهــا منــ حقــوق متســ"
+     ]
+    ]
+   },
+   "sample": "األمـم المتحـدة اإلنمائـي. وفـي مسـيرتي الحافلـة، لـم أشـهد، ّ ّ فـي أي مـن المناصـب الدوليـة التـي شـغلت، مـا شـهدته فـي عهــدي باإلســكوا، مــن مواضيــع عميقــة، وتحديــات جســيمة، ومحطـات ملهمـة، ومسـؤوليات ضخمـة. وإنـي لفخـورة، فـي زمــن األزمــات غيــر المســبوقة، بــكل مــا أنجزنــاه فــي هــذ"
+  },
+  {
+   "file": "un_1398124_ar.pdf",
+   "page": 7,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 93,
+   "score_raw": 0.871,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 608,
+    "plausibility": 1.0,
+    "letter_share": 0.969,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.043,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.326,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.043,
+   "repair_trustworthy": true,
+   "final_score": 0.871,
+   "rules": {},
+   "sample": "اإلسكوا في سطور\nالتنميـة المسـتدامة هـي ركيـزة الرفـاه االجتماعـي واالقتصـادي. واإلسـكوا، وهـي واحـدة مـن خمـس لجـان ّ ّ إقليميـة، تمثـل األمـم المتحـدة فـي المنطقـة العربيـة، وتدعـو إلـى التنميـة العربيـة فـي السـاحة العالميـة. وتشـجع اللجنـة التكامـل االقتصـادي علـى الصعيديـن اإلقليمـي ودون اإلقلي"
+  },
+  {
+   "file": "un_1398124_ar.pdf",
+   "page": 9,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 265,
+   "score_raw": 0.8625,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1858,
+    "plausibility": 0.998,
+    "letter_share": 0.969,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.045,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.213,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0453,
+   "repair_trustworthy": true,
+   "final_score": 0.8625,
+   "rules": {
+    "reversed_word": [
+     [
+      "مــة علــى أدلــة. ⏎ بيت خبرة للمنطقة ⏎ ّ ّ ــة \r ⏎ تقــدم الخدمــات االستشــارية الفني و",
+      "مةــ علــى أدلةــ. ⏎ بيت خبرة للمنطقة ⏎ ّ ّ ةــ \r ⏎ تقــدم الخدمــات االستشــارية الفني و"
+     ]
+    ]
+   },
+   "sample": "الرؤيــة\nتحقيــق االســتقرار واالزدهــار فــي منطقــة عربيــة يتمتــع ســكانها بالحريــة، والمســاواة، والعدالــة االجتماعيـة، والسـبل المسـتدامة لكسـب العيش\nمن نحن\nالعدالة االجتماعية\nً تواجـه بلـدان منطقـة معينـة تحديـات غالبـا ّ مـا تكـون متشـابهة، تتيسـر معالجتهـا بالعمـل الجماعـي. واللجـان اإلقل"
+  },
+  {
+   "file": "un_1398124_ar.pdf",
+   "page": 10,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 238,
+   "score_raw": 0.7731,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1543,
+    "plausibility": 1.0,
+    "letter_share": 0.972,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.076,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.252,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0756,
+   "repair_trustworthy": true,
+   "final_score": 0.7731,
+   "rules": {
+    "reversed_word": [
+     [
+      " وهــي تعمــل مــع مجموعــة واســعة ّ ّ ــة، مــن صانعــي سياســات ومســتفيدين \r ⏎ مـ",
+      " وهــي تعمــل مــع مجموعةــ واســعة ّ ّ ةــ، مــن صانعــي سياســات ومســتفيدين \r ⏎ مـ"
+     ],
+     [
+      "ائها لتحـول المعرفـة والمشـورة إلـى ّ ّ ـة ملموسـة. وشـركاؤها معروفـون بسـجالت \r ⏎ م",
+      "ائها لتحـول المعرفةـ والمشـورة إلـى ّ ّ ةـ ملموسةـ. وشـركاؤها معروفـون بسـجالت \r ⏎ م"
+     ]
+    ]
+   },
+   "sample": "الشراكات والشبكات\nأنشــأت اإلســكوا شــراكات اســتراتيجية مــع جامعــة الــدول العربيــة ومنظمــات عربيــة أخــرى، وهيئــات إقليمــة وفــرق قطريــة تابعـة لألمـم المتحـدة، ومنظمـات مـن المجتمـع المدنـي، وجهـات مانحـة. وهـذه الشـراكات أساسـية لتوطيـد االلتـزام بتحقيـق أهـداف التنميـة المسـتدامة. وتنش"
+  },
+  {
+   "file": "wb_mena_update_2025_ar.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 14,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 60,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.231,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "كيف يمكن للقطاع الخاص تعزيز النمو أ أوسط وشمال أفريقيا\r\nفي منطقة الشرق األ"
+  },
+  {
+   "file": "un_a_ac96_917_1999_ar.pdf",
+   "page": 1,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 0.1104,
+   "reasons_raw": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "signals": {
+    "chars": 432,
+    "plausibility": 0.503,
+    "letter_share": 0.363,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0023,
+    "valid_words": 0.868,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.377
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "Distr. GENERAL A/AC.96/917* 27 July 1999 ARABIC Original: ENGLISH W º Sv¦\u0003W º v^¦\nUl§\u0003¶§\u0003_UiW Yh[§\u0003Y`§ \u0003Álf§\u0003©±Ãg§\n\u0003ªUWUlc »w YUx§\u0003Yx`§\u0003¥\u0003ªUWUlc§\u0003x`§i k` ii[ \u0003 ÁÃNn Ul§\u0003©gc[§\u0003§\u0003¶ Uig [§\u0003ªUwiW[§\u0003¯Up Ï××Ö\u0003iWl¯\u0012¿Ã§\u0003ÁU\u0003ÑÏ\u0003~ Y[§\u0003Y"
+  },
+  {
+   "file": "un_a_ac96_917_1999_ar.pdf",
+   "page": 2,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 0.15,
+   "reasons_raw": [
+    "implausible characters"
+   ],
+   "signals": {
+    "chars": 17,
+    "plausibility": 0.25,
+    "letter_share": 0.118,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 0.5,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.333
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "\u0003 ÑÐ\u0003\u0010\u0003\u0003Ñ\n\u0003ªU[c§"
+  },
+  {
+   "file": "un_a_ac96_917_1999_ar.pdf",
+   "page": 3,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 0.0,
+   "reasons_raw": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "signals": {
+    "chars": 1661,
+    "plausibility": 0.363,
+    "letter_share": 0.284,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0072,
+    "valid_words": 0.763,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.529
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "A/AC.96/917\nPage 3\n\u0003 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB \u0003 ¾Â¦\u0003¾n}¦ \u0003©SUSja¦\u0003v^¦g i^ ggY\nj`\nU»ig  » [§\u0003ªU»»wiW[§\u0003¯Up\u0003ªUw\u0003ªUWUlc Yx`§iW\u0003ªUWUlc§\u0003x`§i k`\u0003ÀU\u0003\u0003\u0003\u0003\u0003\u0003\u0003 UW[U ~Ã\u0003}`W S`§\u0003ÁÃNn\u0003©gc[§\u0003§\u0003Yr i ~ S`§\u0003ÁÃ"
+  },
+  {
+   "file": "un_a_ac96_917_1999_ar.pdf",
+   "page": 4,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 0.0,
+   "reasons_raw": [
+    "symbols inside words (random characters / broken font mapping)",
+    "implausible characters"
+   ],
+   "signals": {
+    "chars": 1202,
+    "plausibility": 0.368,
+    "letter_share": 0.265,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0017,
+    "valid_words": 0.833,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.528
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "\u0003 \u001d©±§¯ |W £\u0003 YlSi§\u0003ªUp[§Ã \u0003\nqW§\u0003Yc[l\u0003ªUWUlc U±UW[wUW h§\u0003¡Uin Yg§\u0003}l§\u0003v\u0003¿Ux[[\u0003Á£\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u000b£\f\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003 U¯ ` ~ Ur£\u0003iWU][\u0003Á£Ã\u0003Yri YU i±U[ l[ gw\u0003ªU§\u0003¨Ulc ¥\u0003}l§\u0003¿[\u0003Á£Ã\u0003}l§\u0003b gw YWUl\u0003ª§lW Yx[§\u0003©gp±§\u0003Ul \u0003Yg§\u0003}l Y"
+  },
+  {
+   "file": "wb_mena_update_2025_ar.pdf",
+   "page": 3,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 31,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 135,
+    "plausibility": 1.0,
+    "letter_share": 0.963,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.231,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "أ وسط وشمال أفريقيا تقرير أحدث المستجدات الا ر أ\r\nر قتصادية لمنطقة الرشق األ أبريل/نيسان 2025\nأ وسط كيف يمكن للقطاع الخاص تعزيز النمو في منطقة الشرق األ وشمال أفريقيا"
+  },
+  {
+   "file": "wb_mena_update_2025_ar.pdf",
+   "page": 4,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 14,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 60,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.231,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "كيف يمكن للقطاع الخاص تعزيز النمو أ أوسط وشمال أفريقيا\r\nفي منطقة الشرق األ"
+  },
+  {
+   "file": "wb_mena_update_2025_ar.pdf",
+   "page": 5,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 719,
+   "score_raw": 0.8206,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 3240,
+    "plausibility": 1.0,
+    "letter_share": 0.928,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.06,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.253,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.003
+   },
+   "marker_reversed_share": 0.0598,
+   "repair_trustworthy": true,
+   "final_score": 0.8289,
+   "rules": {
+    "percent_before_number": [
+     [
+      "أل وشمال أفريقيا لادعمًا متواضًعًا قدره %1.9 في المتوسط في عام 2024؛ غير أنه ارابتعا",
+      "أل وشمال أفريقيا لادعمًا متواضًعًا قدره 1.9% في المتوسط في عام 2024؛ غير أنه ارابتعا"
+     ],
+     [
+      "ارع وتيرة هذا المعدل بشكل طفيف ليصل إلى %2.6 في عام ،2025 وإلى %3.7 في عام .2026 ومع",
+      "ارع وتيرة هذا المعدل بشكل طفيف ليصل إلى 2.6% في عام 2025، وإلى 3.7% في عام .2026 ومع"
+     ],
+     [
+      "كل طفيف ليصل إلى %2.6 في عام ،2025 وإلى %3.7 في عام .2026 ومع ذلك، ال تزال هذه التوق",
+      "كل طفيف ليصل إلى 2.6% في عام 2025، وإلى 3.7% في عام .2026 ومع ذلك، ال تزال هذه التوق"
+     ],
+     [
+      "لمعيشة، إذ يبلغ نصيب الفرد من الاستهالك %19 فقط مقارنة بالبلدان النظيرة في الاقتصاد",
+      "لمعيشة، إذ يبلغ نصيب الفرد من الاستهالك 19% فقط مقارنة بالبلدان النظيرة في الاقتصاد"
+     ],
+     [
+      "لة التعليم ا إ لإ عدادي )المتوسط( حوالي %70 في المتوسط، فإن المنطقة لم تستغل رأس ُ ",
+      "لة التعليم ا إ لإ عدادي )المتوسط( حوالي 70% في المتوسط، فإن المنطقة لم تستغل رأس ُ "
+     ],
+     [
+      "وشمال إفريقيا لادعمًا متواض ً عً ا قدره %1.9 في المتوسط في عام ،2024 بلغ نمو إجمالي ",
+      "وشمال إفريقيا لادعمًا متواض ً عً ا قدره 1.9% في المتوسط في عام 2024، بلغ نمو إجمالي "
+     ],
+     [
+      "لخليجي انسحت ً ً في النمو، حيث ارتفع من %0.4 في عام 2023 إلى %1.9 في عام 2024 وسجلت ",
+      "لخليجي انسحت ً ً في النمو، حيث ارتفع من 0.4% في عام 2023 إلى 1.9% في عام 2024 وسجلت "
+     ],
+     [
+      "لنمو، حيث ارتفع من %0.4 في عام 2023 إلى %1.9 في عام 2024 وسجلت أسعار النفط وإنتاجه ا",
+      "لنمو، حيث ارتفع من 0.4% في عام 2023 إلى 1.9% في عام 2024 وسجلت أسعار النفط وإنتاجه ا"
+     ],
+     [
+      "لمستوردة للنفط، تراجع النمو بشكل حاد من %3.2 في عام 2023 إلى %1.9 في عام ،2024 ويرجع",
+      "لمستوردة للنفط، تراجع النمو بشكل حاد من 3.2% في عام 2023 إلى 1.9% في عام 2024، ويرجع"
+     ],
+     [
+      " النمو بشكل حاد من %3.2 في عام 2023 إلى %1.9 في عام ،2024 ويرجع ذلك في المقام األ ً ",
+      " النمو بشكل حاد من 3.2% في عام 2023 إلى 1.9% في عام 2024، ويرجع ذلك في المقام األ ً "
+     ],
+     [
+      "طؤ أكثر احوضو،ً ً ،ً حيث انخفض النمو من %3.6 في عام 2023 إلى %1.9 في عام ،2024 ⏎ وكان ",
+      "طؤ أكثر احوضو،ً ً ،ً حيث انخفض النمو من 3.6% في عام 2023 إلى 1.9% في عام 2024، ⏎ وكان "
+     ],
+     [
+      "حيث انخفض النمو من %3.6 في عام 2023 إلى %1.9 في عام ،2024 ⏎ وكان السبب الرئيسي وراء ذل",
+      "حيث انخفض النمو من 3.6% في عام 2023 إلى 1.9% في عام 2024، ⏎ وكان السبب الرئيسي وراء ذل"
+     ]
+    ],
+    "arabic_comma_before_number": [
+     [
+      "؛ غير أنه ارابتعا ً ًً من 8 أبريل/نيسان ،2025 من المتوقع أن تتسارع وتيرة هذا المعدل ب",
+      "؛ غير أنه ارابتعا ً ًً من 8 أبريل/نيسان 2025، من المتوقع أن تتسارع وتيرة هذا المعدل ب"
+     ],
+     [
+      "ا المعدل بشكل طفيف ليصل إلى %2.6 في عام ،2025 وإلى %3.7 في عام .2026 ومع ذلك، ال تزال",
+      "ا المعدل بشكل طفيف ليصل إلى 2.6% في عام 2025، وإلى 3.7% في عام .2026 ومع ذلك، ال تزال"
+     ],
+     [
+      "تواض ً عً ا قدره %1.9 في المتوسط في عام ،2024 بلغ نمو إجمالي الناتج المحلي الحقيقي في",
+      "تواض ً عً ا قدره 1.9% في المتوسط في عام 2024، بلغ نمو إجمالي الناتج المحلي الحقيقي في"
+     ],
+     [
+      "حاد من %3.2 في عام 2023 إلى %1.9 في عام ،2024 ويرجع ذلك في المقام األ ً عن انخفاض حرك",
+      "حاد من 3.2% في عام 2023 إلى 1.9% في عام 2024، ويرجع ذلك في المقام األ ً عن انخفاض حرك"
+     ],
+     [
+      "نمو من %3.6 في عام 2023 إلى %1.9 في عام ،2024 ⏎ وكان السبب الرئيسي وراء ذلك استقرار إنت",
+      "نمو من 3.6% في عام 2023 إلى 1.9% في عام 2024، ⏎ وكان السبب الرئيسي وراء ذلك استقرار إنت"
+     ]
+    ],
+    "reversed_word": [
+     [
+      " للنمو. ويشهد نمو إنتاجية العمالة انخفا ًضًا ً\r ⏎ ريبكً أ سواق وخروجها منها منخفض. أ\r ⏎ ",
+      " للنمو. ويشهد نمو إنتاجية العمالة انخفا اضًً ً\r ⏎ ريبكً أ سواق وخروجها منها منخفض. أ\r ⏎ "
+     ],
+     [
+      "التصنيع، والقيود المفروضة على الواردات، الضفً وفي الاقتصادات النامية ال ُ مُصد ّ دِّ ",
+      "التصنيع، والقيود المفروضة على الواردات، فضلاً وفي الاقتصادات النامية ال ُ مُصد ّ دِّ "
+     ]
+    ]
+   },
+   "sample": "مقدمة وعرض عام للنتائج\nأ وسط يواجه الاقتصاد العالمي حالة متزايدة من عدم اليقين تلقي بظاللها الضبابية على التنبؤات الاقتصادية، فقد بلغ النمو في منطقة الشرق األ وشمال أفريقيا لادعمًا متواضًعًا قدره %1.9 في المتوسط في عام 2024؛ غير أنه ارابتعا ً ًً من 8 أبريل/نيسان ،2025 من المتوقع أن تتسارع وتيرة هذا "
+  },
+  {
+   "file": "wb_mena_update_2025_ar.pdf",
+   "page": 6,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 867,
+   "score_raw": 0.8131,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 3984,
+    "plausibility": 1.0,
+    "letter_share": 0.939,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.062,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.263,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0623,
+   "repair_trustworthy": true,
+   "final_score": 0.8339,
+   "rules": {
+    "percent_before_number": [
+     [
+      "نمو إجمالي الناتج المحلي في المنطقة إلى %2.6 في عام ،2025 وإلى %3.7 في عام .2026 ومن",
+      "نمو إجمالي الناتج المحلي في المنطقة إلى 2.6% في عام 2025، وإلى 3.7% في عام .2026 ومن"
+     ],
+     [
+      "ي في المنطقة إلى %2.6 في عام ،2025 وإلى %3.7 في عام .2026 ومن المتوقع أن تعود الزياد",
+      "ي في المنطقة إلى 2.6% في عام 2025، وإلى 3.7% في عام .2026 ومن المتوقع أن تعود الزياد"
+     ],
+     [
+      "ة عن الصراع األ أ راضي الفلسطينية بنسبة %27 في المتوسط، حيث بلغت نسبة التراجع %83 ف",
+      "ة عن الصراع األ أ راضي الفلسطينية بنسبة 27% في المتوسط، حيث بلغت نسبة التراجع 83% ف"
+     ],
+     [
+      "ة %27 في المتوسط، حيث بلغت نسبة التراجع %83 في قطاع غزة و %17 في الضفة الغربية. الم",
+      "ة 27% في المتوسط، حيث بلغت نسبة التراجع 83% في قطاع غزة و 17% في الضفة الغربية. الم"
+     ],
+     [
+      "حيث بلغت نسبة التراجع %83 في قطاع غزة و %17 في الضفة الغربية. المحلي الحقيقي في األ",
+      "حيث بلغت نسبة التراجع 83% في قطاع غزة و 17% في الضفة الغربية. المحلي الحقيقي في األ"
+     ],
+     [
+      "طيني بشكل كبير، إذ تراجع نصيب القطاع من %17 قبل اندلاع الصراع إلى %3.3 بحلول أ ول ،",
+      "طيني بشكل كبير، إذ تراجع نصيب القطاع من 17% قبل اندلاع الصراع إلى 3.3% بحلول أ ول ،"
+     ],
+     [
+      "صيب القطاع من %17 قبل اندلاع الصراع إلى %3.3 بحلول أ ول ،2024 أ راضي الفلسطينية يعيش",
+      "صيب القطاع من 17% قبل اندلاع الصراع إلى 3.3% بحلول أ ول 2024، أ راضي الفلسطينية يعيش"
+     ],
+     [
+      "هاية عام أ\r ⏎ ،2024 على الرغم من أن حوالي %40 من سكان األ يكاد قطاع غزة بأكمله يعاني ",
+      "هاية عام أ\r ⏎ 2024، على الرغم من أن حوالي 40% من سكان األ يكاد قطاع غزة بأكمله يعاني "
+     ],
+     [
+      "بينما يبلغ معدل الفقر في الضفة الغربية .%28.5 وفي فبراير/شباط، أشارت تقديرات كل من ال",
+      "بينما يبلغ معدل الفقر في الضفة الغربية .28.5% وفي فبراير/شباط، أشارت تقديرات كل من ال"
+     ],
+     [
+      "اتج المحلي للدولة منذ عام 2019 إلى نحو ،%40 وذلك بعد خمس سنوات من األ أ صول المادية",
+      "اتج المحلي للدولة منذ عام 2019 إلى نحو 40،% وذلك بعد خمس سنوات من األ أ صول المادية"
+     ]
+    ],
+    "arabic_comma_before_number": [
+     [
+      "ارابتعاو ً ًً من 8 أبريل/نيسان ،2025 من المتوقع أن يصل متوسط نمو إجمالي النا",
+      "ارابتعاو ً ًً من 8 أبريل/نيسان 2025، من المتوقع أن يصل متوسط نمو إجمالي النا"
+     ],
+     [
+      "لناتج المحلي في المنطقة إلى %2.6 في عام ،2025 وإلى %3.7 في عام .2026 ومن المتوقع أن ت",
+      "لناتج المحلي في المنطقة إلى 2.6% في عام 2025، وإلى 3.7% في عام .2026 ومن المتوقع أن ت"
+     ],
+     [
+      "األ أ خير المتمركز في قطاع غزة. ففي عام ،2024 انخفض إجمالي الناتج تشير التقديرات إلى ",
+      "األ أ خير المتمركز في قطاع غزة. ففي عام 2024، انخفض إجمالي الناتج تشير التقديرات إلى "
+     ],
+     [
+      "7 قبل اندلاع الصراع إلى %3.3 بحلول أ ول ،2024 أ راضي الفلسطينية يعيشون في قطاع غزة. و",
+      "7 قبل اندلاع الصراع إلى 3.3% بحلول أ ول 2024، أ راضي الفلسطينية يعيشون في قطاع غزة. و"
+     ],
+     [
+      "ً رً ا من ديسمبر/كانون األ نهاية عام أ\r ⏎ ،2024 على الرغم من أن حوالي %40 من سكان األ ي",
+      "ً رً ا من ديسمبر/كانون األ نهاية عام أ\r ⏎ 2024، على الرغم من أن حوالي 40% من سكان األ ي"
+     ],
+     [
+      "صالحية في بداية عام .2025 ومع نهاية عام ،2024 أ زمات التي عصفت اقترب الانخفاض التراكم",
+      "صالحية في بداية عام .2025 ومع نهاية عام 2024، أ زمات التي عصفت اقترب الانخفاض التراكم"
+     ]
+    ],
+    "reversed_word": [
+     [
+      "في السياق ذاته، سيكون أ موال، مما كشي ّ ّل اطغض ً ً ايفاضإ ً ً على األ والمستثمرين",
+      "في السياق ذاته، سيكون أ موال، مما كشي ّ لّ اطغض ً ً ايفاضإ ً ً على األ والمستثمرين"
+     ],
+     [
+      "قابلية التأثر بصدمات التجارة على عدة أ\r ⏎ ّما فيما يتعلق بالاستثمارات، والدخول إلى اأ",
+      "قابلية التأثر بصدمات التجارة على عدة أ\r ⏎ امّ فيما يتعلق بالاستثمارات، والدخول إلى اأ"
+     ],
+     [
+      "لناجمة عن تغير ديناميكيات التجارة في أ\r ⏎ ُنذر بتدهور األ\r ⏎ العالمية، بما في ذلك أسعار ",
+      "لناجمة عن تغير ديناميكيات التجارة في أ\r ⏎ رذنُ بتدهور األ\r ⏎ العالمية، بما في ذلك أسعار "
+     ],
+     [
+      "ر التجارة، وقد تكون هذه آلا الشرق األ ّ ّم عليها عدم اليقين، تظل التحديات القائمة ",
+      "ر التجارة، وقد تكون هذه آلا الشرق األ ّ مّ عليها عدم اليقين، تظل التحديات القائمة "
+     ],
+     [
+      " وشمال إفريقيا.اقتصادات منطقة الشرق األ ⏎ ِيِّ م على تحقيق السالم والتعافي ُ خُ عدم ال",
+      " وشمال إفريقيا.اقتصادات منطقة الشرق األ ⏎ يِِّ م على تحقيق السالم والتعافي ُ خُ عدم ال"
+     ],
+     [
+      "زقته ويالت الحروب في المنطقة ايفاعت ً ً الماكً أ كل الحسابات، وستظل التداعيات الاقتصاد",
+      "زقته ويالت الحروب في المنطقة ايفاعت ً ً كاملاً أ كل الحسابات، وستظل التداعيات الاقتصاد"
+     ]
+    ]
+   },
+   "sample": "ارابتعاو ً ًً من 8 أبريل/نيسان ،2025 من المتوقع أن يصل متوسط نمو إجمالي الناتج المحلي في المنطقة إلى %2.6 في عام ،2025 وإلى %3.7 في عام .2026 ومن المتوقع أن تعود الزيادة التدريجية في إنتاج النفط بالنفع على البلدان الُمُصّدِّرة للنفط في المنطقة، في حين قد تستفيد البلدان المستوردة للنفط من ارتفاع مستو"
+  },
+  {
+   "file": "wb_mena_update_2025_ar.pdf",
+   "page": 7,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 702,
+   "score_raw": 0.8846,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 3184,
+    "plausibility": 1.0,
+    "letter_share": 0.933,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.038,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.278,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0385,
+   "repair_trustworthy": true,
+   "final_score": 0.8889,
+   "rules": {
+    "percent_before_number": [
+     [
+      "وقع أن ينكمش إجمالي الناتج المحلي بنسبة %1 في عام ُ ،2025 في النشاط الاقتصادي خالل",
+      "وقع أن ينكمش إجمالي الناتج المحلي بنسبة 1% في عام ُ 2025، في النشاط الاقتصادي خالل"
+     ],
+     [
+      "وعلى ضوء هذه الخلفية، يُ بعد تراجع قدره %1.5 في عام .2024 ومن المرتقب أن تستمر معدلا",
+      "وعلى ضوء هذه الخلفية، يُ بعد تراجع قدره 1.5% في عام .2024 ومن المرتقب أن تستمر معدلا"
+     ],
+     [
+      "د من إجمالي الناتج المحلي الحقيقي بنسبة %59 منذ عام ،2000 ما أدى إلى انزلاق معظم أ ",
+      "د من إجمالي الناتج المحلي الحقيقي بنسبة 59% منذ عام 2000، ما أدى إلى انزلاق معظم أ "
+     ],
+     [
+      "رار في عام .2020 كما أفاد تقرير مستجدات %40 من المساكن، و %38 من المرافق الصحية وال",
+      "رار في عام .2020 كما أفاد تقرير مستجدات 40% من المساكن، و 38% من المرافق الصحية وال"
+     ],
+     [
+      "ما أفاد تقرير مستجدات %40 من المساكن، و %38 من المرافق الصحية والمستشفيات، و %29 من",
+      "ما أفاد تقرير مستجدات 40% من المساكن، و 38% من المرافق الصحية والمستشفيات، و 29% من"
+     ],
+     [
+      " و %38 من المرافق الصحية والمستشفيات، و %29 من البنية التحتية للنقل أل أ أ %63 أ ⏎ سر",
+      " و 38% من المرافق الصحية والمستشفيات، و 29% من البنية التحتية للنقل أل أ أ 63% أ ⏎ سر"
+     ],
+     [
+      "ت، و %29 من البنية التحتية للنقل أل أ أ %63 أ ⏎ سر اليمنية تعاني من نقص في الغذاء. غذ",
+      "ت، و 29% من البنية التحتية للنقل أل أ أ 63% أ ⏎ سر اليمنية تعاني من نقص في الغذاء. غذ"
+     ],
+     [
+      "سمية، انخفض نمو المبيعات لكل عامل بنسبة %8 في المتوسط، وهو أداء أسوأ بكثير مقارنة ",
+      "سمية، انخفض نمو المبيعات لكل عامل بنسبة 8% في المتوسط، وهو أداء أسوأ بكثير مقارنة "
+     ],
+     [
+      "لشريحة العليا من البلدان متوسطة الدخل ) %0.4 (، والبلدان مرتفعة الدخل ) %2.4 (. ورغم",
+      "لشريحة العليا من البلدان متوسطة الدخل 0.4% (، والبلدان مرتفعة الدخل 2.4% (. ورغم"
+     ],
+     [
+      "الدخل ) %0.4 (، والبلدان مرتفعة الدخل ) %2.4 (. ورغم التفاوت الكبير بين البلدان، فإن",
+      "الدخل 0.4% (، والبلدان مرتفعة الدخل 2.4% (. ورغم التفاوت الكبير بين البلدان، فإن"
+     ],
+     [
+      "ء المنطقة، حيث تراوح بين -15 % في مصر و %1.2 في المغرب. ولتعزيز ا إ إلإنتاجية، من ال",
+      "ء المنطقة، حيث تراوح بين -15 % في مصر و 1.2% في المغرب. ولتعزيز ا إ إلإنتاجية، من ال"
+     ],
+     [
+      "ليل من الشركات. وفي المتوسط، يستثمر نحو %21.7 فقط من الشركات في المنطقة في رأس المال ",
+      "ليل من الشركات. وفي المتوسط، يستثمر نحو 21.7% فقط من الشركات في المنطقة في رأس المال "
+     ],
+     [
+      "الاقتصادات ذات الدخل المماثل. ويقدم نحو %14.5 من الشركات في المنطقة ابيردت ً ً ايمسر ",
+      "الاقتصادات ذات الدخل المماثل. ويقدم نحو 14.5% من الشركات في المنطقة ابيردت ً ً ايمسر "
+     ],
+     [
+      "ق العمل. ويمثل القطاع غير الرسمي ما بين %10 و %30 من إجمالي الناتج، ويستوعب ما بين ",
+      "ق العمل. ويمثل القطاع غير الرسمي ما بين 10% و 30% من إجمالي الناتج، ويستوعب ما بين "
+     ],
+     [
+      "ل. ويمثل القطاع غير الرسمي ما بين %10 و %30 من إجمالي الناتج، ويستوعب ما بين %40 و ",
+      "ل. ويمثل القطاع غير الرسمي ما بين 10% و 30% من إجمالي الناتج، ويستوعب ما بين 40% و "
+     ],
+     [
+      " و %30 من إجمالي الناتج، ويستوعب ما بين %40 و %80 من أ ردن، و %83 في المغرب تعمل في",
+      " و 30% من إجمالي الناتج، ويستوعب ما بين 40% و 80% من أ ردن، و 83% في المغرب تعمل في"
+     ],
+     [
+      " من إجمالي الناتج، ويستوعب ما بين %40 و %80 من أ ردن، و %83 في المغرب تعمل في القطا",
+      " من إجمالي الناتج، ويستوعب ما بين 40% و 80% من أ ردن، و 83% في المغرب تعمل في القطا"
+     ],
+     [
+      "ج، ويستوعب ما بين %40 و %80 من أ ردن، و %83 في المغرب تعمل في القطاع غير الرسمي، مم",
+      "ج، ويستوعب ما بين 40% و 80% من أ ردن، و 83% في المغرب تعمل في القطاع غير الرسمي، مم"
+     ],
+     [
+      "ي، مما يجعل إجمالي معدلات التشغيل. فنحو %40 من الشركات في لبنان، و %50 في األ من ال",
+      "ي، مما يجعل إجمالي معدلات التشغيل. فنحو 40% من الشركات في لبنان، و 50% في األ من ال"
+     ],
+     [
+      "لتشغيل. فنحو %40 من الشركات في لبنان، و %50 في األ من الضروري فهم العوامل التي تؤثر",
+      "لتشغيل. فنحو 40% من الشركات في لبنان، و 50% في األ من الضروري فهم العوامل التي تؤثر"
+     ]
+    ],
+    "arabic_comma_before_number": [
+     [
+      " إجمالي الناتج المحلي بنسبة %1 في عام ُ ،2025 في النشاط الاقتصادي خالل فترة انتقال ال",
+      " إجمالي الناتج المحلي بنسبة 1% في عام ُ 2025، في النشاط الاقتصادي خالل فترة انتقال ال"
+     ],
+     [
+      "الناتج المحلي الحقيقي بنسبة %59 منذ عام ،2000 ما أدى إلى انزلاق معظم أ ضرار والاحتياج",
+      "الناتج المحلي الحقيقي بنسبة 59% منذ عام 2000، ما أدى إلى انزلاق معظم أ ضرار والاحتياج"
+     ],
+     [
+      "و الاقتصادي البطيء في المنطقة. فمنذ عام ،2000 كان نمو نصيب الفرد من إجمالي الناتج الم",
+      "و الاقتصادي البطيء في المنطقة. فمنذ عام 2000، كان نمو نصيب الفرد من إجمالي الناتج الم"
+     ]
+    ],
+    "reversed_word": [
+     [
+      " معدلات الابتكار في المنتجات والعمليات، الضفً على أنشطة البحث والتطوير. يتيح توافر ال",
+      " معدلات الابتكار في المنتجات والعمليات، فضلاً على أنشطة البحث والتطوير. يتيح توافر ال"
+     ]
+    ],
+    "stray_brackets": [
+     [
+      "تعاني الشركات ومنشآت األ وضعف ا إ إلإنتاجية، ومحدودية القدرة على التأهب لمواجهة الصدمات أ حدث البيانات المتاحة من مسوح البنك يتسم معدل نمو ا إ لإ نتاجية في القط",
+      "تعاني الشركات ومنشآت األ وضعف ا إ إلإنتاجية، ومحدودية القدرة على التأهب لمواجهة الصدمات أ حدث البيانات المتاحة من مسوح البنك يتسم معدل نمو ا إ لإ نتاجية في القط"
+     ]
+    ]
+   },
+   "sample": "أ ول 2024 إلى إشعال شرارة التحول السياسي أ أ\r\nأسد في ديسمبر/كانون األ\r\nوفي الجمهورية العربية السورية، أدت نهاية نظام الرئيس السابق بشار األ أ كثر من عقد من الزمان وتسبب في نزوح أكثر من نصف السكان قبل الحرب. وتشير بيانات ا إ إلإضاءة الليلية إلى تراجع طفيف بعد صراع استمر أل ُ توقع أن ينكمش إجمالي النا"
+  },
+  {
+   "file": "un_a_ac96_917_1999_ar.pdf",
+   "page": 5,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 0.0,
+   "reasons_raw": [
+    "symbols inside words (random characters / broken font mapping)",
+    "implausible characters"
+   ],
+   "signals": {
+    "chars": 2175,
+    "plausibility": 0.357,
+    "letter_share": 0.288,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0018,
+    "valid_words": 0.821,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.518
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "We - }£\n\u0003ÁÃNn YUl§\u0003©gc[§\u0003§\u0003Yr lUl§\u0003ÀUt§\u0003\u0003ÐÐ\u0003©i U~Ã\u0003ªUWUlc§\u0003x`§i k`\u0003ÀU \u0010Ï \u0003ÁU»\u0003Ï\u0003»\u0003©i[»§\u0003»»w Ul§\u0003¶§\u0003Uig [§\u0003ªUwiW[§\u0003¯Up YU§\u0003ªUUW§\u0003Yx`§iW\u0003S`§ \u0003À U»t§\u0003»»\u0003©inw YU]§\u0003©¯U U~Ã\u0003ªUWUlc§\u0003Yx`§i Z[Ã\u0003\u0011Ï××Ö\u0003iWl¯\u0012¿Ã§\u0003ÁU\u0003ÑÏ"
+  },
+  {
+   "file": "un_a_ac96_917_1999_ar.pdf",
+   "page": 6,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 0.0,
+   "reasons_raw": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "signals": {
+    "chars": 1472,
+    "plausibility": 0.338,
+    "letter_share": 0.243,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.002,
+    "valid_words": 0.801,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.556
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "» £j` ¥\u0003ii[§\u0003lÃ\u0003\u0011k`§\u0003ª§±Ul[l§\u0003w\u0003§¯Ã¯±Ã\u0003ªUcUr¥\u0003Zg U\u0003[U`U[[l§Ã\u0003k`§\u0003ªUtc \u0003\u0011 §[§\u0003w\u0003©±§¯§\u0003¿SUlÃ\u0003YU§\u0003¿SUl§\u0003Yx`§i\u0003ÁUs|\n\u0003ª§i»»§\u0003~ Y»»p[§\u0003_SU[§\u0003mU[Ã\u0003\u0011YlSi§\u0003k`§\u0003ªUp[\u0003ÂU»»¯£\u0003ÏÐ\u0003©i»»§\u0003~\u0003¯i[Ã \u0010Õ \u0003 \u0011ÏÐÔ\u0003¥\u0003ÏÒ\n¿S\u0003¦f}Y f}Y  Y¦\u0003WUSj"
+  },
+  {
+   "file": "un_a_ac96_917_1999_ar.pdf",
+   "page": 7,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 0.0,
+   "reasons_raw": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "signals": {
+    "chars": 1527,
+    "plausibility": 0.384,
+    "letter_share": 0.277,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0026,
+    "valid_words": 0.858,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.545
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "U»»r£\u0003k`§\u0003ÀU\u0003Ï××Ñ\u0003iWl¯\u0012¿Ã§\u0003ÁU\u0003ÐÑ\u0003®±N§\u0003¡UW\u0003ÐÏÔ\u0012ÒÖ\u0003YUx§\u0003Yx`§\u0003±§i U~ÃÃ \u0010ÏÎ \u0003 ÑÏ\u0003~ Y[§\u0003Yl§\u0003w\u0003Âii[ ~ k`§\u0003 Yg§\u0003ªUp[§\u0003h[\u0003©±§¯§\u0003U[hf[§\u0003[§\u0003iW§g[§\u0003¶§ix[lUW \u0003\u0011 Uw k`§\u0003ªUx[Ã\u0003©hf[§\u0003ª§¡§i`§\u0003¿pU[W\u0003ÁUW ii[§\u0003§h ~i ~\u0003¯iÃ\u0003\u0011 Ï iWl ¯\u0012¿Ã§\u0003Á"
+  },
+  {
+   "file": "un_a_ac96_917_1999_ar.pdf",
+   "page": 8,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 0.0128,
+   "reasons_raw": [
+    "symbols inside words (random characters / broken font mapping)",
+    "mojibake / replacement characters",
+    "implausible characters"
+   ],
+   "signals": {
+    "chars": 1558,
+    "plausibility": 0.342,
+    "letter_share": 0.256,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0039,
+    "valid_words": 0.779,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.477
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "Y»w »\u0003£j»»`[ \u0003§¡j` U±UW[wUW gx[\u0003Á£Ã\u0003_§iW§\u0003©¯gc\u0003¿x§\u0003ssf\u0003Á[\u0003Á£\u0003r[\u0003Á£ \u000b¬ \u0003 \u000bÓÑ\u0003©i§\f\u0003Ugp±Ã\u0003v±Un§\u0003ssf[\nY»»U h§\u0003¡Uin§\u0003¿w ~\u0003Àg[ \u0003²ic U w Ujc i]£\u0003©±pW YWUi§\u0003³±U[\u0003Á£ \u000b¯ \u0003 \u0003\u000bÔÖ\u0003©i§\f\u0003x§\u0003h§\u0003in§\u0003\u0003§±Ã¯\u0003ÑÕÏ\u0003ÑÔÖ\u0003Y|UW§\u0003ª§±~§\u0003¯i[l[\u0003Á£Ã\u0003©¯gc"
+  },
+  {
+   "file": "wb_development_committee_ar.pdf",
+   "page": 1,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 49,
+   "score_raw": 0.6939,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 200,
+    "plausibility": 1.0,
+    "letter_share": 0.93,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.102,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.294,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.102,
+   "repair_trustworthy": false,
+   "final_score": 0.9231,
+   "rules": {
+    "reversed_word": [
+     [
+      "جنة التنمية ⏎ مارس/آذار 2023 ⏎ ع تد إال ُ ِ ِشرت هذه الوثيقة ف ي األ ص ل باللغة اإلنجليز",
+      "جنة التنمية ⏎ مارس/آذار 2023 ⏎ ع تد إال ُ ِ ترشِ هذه الوثيقة ف ي األ ص ل باللغة اإلنجليز"
+     ]
+    ]
+   },
+   "sample": "تطور مجموعة البنك الدولي: تقرير إلى المحافظين\nلجنة التنمية\nمارس/آذار 2023\nع تد إال ُ ِ ِشرت هذه الوثيقة ف ي األ ص ل باللغة اإلنجليزية. وف ي ح الة وجود أ ُ\r\nي اختالفات بين النسخة المترجمة واألصل، ال ي ُ\r\nن بالوثيقة األصلية التي صدرت باللغة اإلنجليزية."
+  },
+  {
+   "file": "wb_development_committee_ar.pdf",
+   "page": 2,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 9,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 52,
+    "plausibility": 1.0,
+    "letter_share": 0.981,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.444,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "تطور مجموعة البنك الدولي:\nتقرير إلى المحافظين\nجدول المحتويات"
+  },
+  {
+   "file": "wb_mena_update_2025_ar.pdf",
+   "page": 8,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 813,
+   "score_raw": 0.8561,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 3706,
+    "plausibility": 1.0,
+    "letter_share": 0.958,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.048,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.278,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.048,
+   "repair_trustworthy": true,
+   "final_score": 0.8635,
+   "rules": {
+    "percent_before_number": [
+     [
+      "على مستوى العالم، حيث ال تتجاوز النسبة ،%18 وهي أقل بكثير من المتوسط العالمي البالغ",
+      "على مستوى العالم، حيث ال تتجاوز النسبة 18،% وهي أقل بكثير من المتوسط العالمي البالغ"
+     ],
+     [
+      "وهي أقل بكثير من المتوسط العالمي البالغ %49 في عام .2023 وتشير تقديرات البحوث إلى أ",
+      "وهي أقل بكثير من المتوسط العالمي البالغ 49% في عام .2023 وتشير تقديرات البحوث إلى أ"
+     ],
+     [
+      "واهد آلا ُ ظهر األُ الفرد من الدخل بنحو %50 في الاقتصاد النموذجي في المنطقة. توُ ُ ",
+      "واهد آلا ُ ظهر األُ الفرد من الدخل بنحو 50% في الاقتصاد النموذجي في المنطقة. توُ ُ "
+     ],
+     [
+      "ادة مشاركة المرأة في القوى العاملة، فإن %2.95 فقط من الشركات لديها امرأة تتقلد ابصنم ",
+      "ادة مشاركة المرأة في القوى العاملة، فإن 2.95% فقط من الشركات لديها امرأة تتقلد ابصنم "
+     ],
+     [
+      "وسط في الاقتصادات مرتفعة الدخل والبالغ .%18.7 وبسبب انخفاض معدلات النمو وضعف ا إ لإ ن",
+      "وسط في الاقتصادات مرتفعة الدخل والبالغ .18.7% وبسبب انخفاض معدلات النمو وضعف ا إ لإ ن"
+     ]
+    ],
+    "reversed_word": [
+     [
+      " بشأن سياسة التجارة. ً \r ⏎ الاقتصاد العام الوأً كما يمثل تحسين توافر البيانات ا إ إلإدا",
+      " بشأن سياسة التجارة. ً \r ⏎ الاقتصاد العام أولاً كما يمثل تحسين توافر البيانات ا إ إلإدا"
+     ],
+     [
+      "من البلدان التي تتوافر فيها بيانات أكثر الومشً محدودة من الشركات الرسمية )في المقام اأ",
+      "من البلدان التي تتوافر فيها بيانات أكثر شمولاً محدودة من الشركات الرسمية )في المقام اأ"
+     ]
+    ]
+   },
+   "sample": "بالشركات العاملة في القطاع غير الرسمي. وتشير مسوح استقصائية شملت شركات عراقية ومصرية غير رسمية إلى أن إنتاجية هذه الشركات أ أعمال الرسمية. غير أن الحال في العراق مختلف، حيث تتواجد الشركات غير الرسمية \r\nأقل في المتوسط من إنتاجية مؤسسات ومنشآت األ وغير المنتجة إلى جانب الشركات المنتجة، والتي قد تكون ق"
+  },
+  {
+   "file": "wb_development_committee_ar.pdf",
+   "page": 3,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 244,
+   "score_raw": 0.9016,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1523,
+    "plausibility": 1.0,
+    "letter_share": 0.983,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.033,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.464,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0328,
+   "repair_trustworthy": true,
+   "final_score": 0.9139,
+   "rules": {
+    "flipped_code": [
+     [
+      "مل بشأن تغي 2CO ثان ي أك س يد الكربون - -19COVID مرض فيروس كورونا المستجد 2019 )كوفيد 19",
+      "مل بشأن تغي 2CO ثان ي أك س يد الكربون - COVID-19 مرض فيروس كورونا المستجد 2019 )كوفيد 19"
+     ]
+    ],
+    "reversed_word": [
+     [
+      "دان منخفضة الدخل MCPP ال برنامج المو َّ َّجه لمحفظة اإلق ارض المشترك MDB بنك تنمية م",
+      "دان منخفضة الدخل MCPP ال برنامج المو َّ هجَّ لمحفظة اإلق ارض المشترك MDB بنك تنمية م"
+     ]
+    ]
+   },
+   "sample": "االختصارات واألسماء المختصرة BSO تعظيم االستفادة من المركز المالي CAF إطار كفاية ر أس المال ُ قط ري للمناخ والتنمية CCDR التقرير ال ّ CCAP ر ال م نا خ ّ \r\nخطة العمل بشأن تغي 2CO ثان ي أك س يد الكربون - -19COVID مرض فيروس كورونا المستجد 2019 )كوفيد 19-( CRW نافذة التصدي لألزمات CPF إطار الشراكة اإلست"
+  },
+  {
+   "file": "wb_development_committee_ar.pdf",
+   "page": 4,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 636,
+   "score_raw": 0.9198,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 3084,
+    "plausibility": 1.0,
+    "letter_share": 0.956,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.027,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.305,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0267,
+   "repair_trustworthy": true,
+   "final_score": 0.9198,
+   "rules": {
+    "percent_before_number": [
+     [
+      "ية على مدى السنوات الثالث الماضية، ونحو %40 من هذا المبلغ خالل السنة المالية الماضي",
+      "ية على مدى السنوات الثالث الماضية، ونحو 40% من هذا المبلغ خالل السنة المالية الماضي"
+     ]
+    ],
+    "arabic_comma_before_number": [
+     [
+      "الحد من الفقر، والتنمية البشرية منذ عام ،2020 وكلها مهددة بشكل متزايد بسبب التحديات ا",
+      "الحد من الفقر، والتنمية البشرية منذ عام 2020، وكلها مهددة بشكل متزايد بسبب التحديات ا"
+     ],
+     [
+      " الفقر عن المسار الصحيح لبلوغ أهداف عام ،2030 وال يزال التقدم المحرز في تحقيق الرخاء ",
+      " الفقر عن المسار الصحيح لبلوغ أهداف عام 2030، وال يزال التقدم المحرز في تحقيق الرخاء "
+     ],
+     [
+      "نويا للبلدان النامية بين عام ي 2023 و ، ،2030 وهي عد م مع ال ج ة هذه القضايا. وال ي ا",
+      "نويا للبلدان النامية بين عام ي 2023 و ، 2030، وهي عد م مع ال ج ة هذه القضايا. وال ي ا"
+     ]
+    ],
+    "period_before_number": [
+     [
+      "يد من الد ارسة بعد اجتماعات الربيع لعام .2023 ⏎ . 2 يتطلب الوضع الراهن اتخاذ إجراءات مو",
+      "يد من الد ارسة بعد اجتماعات الربيع لعام .2023 ⏎ . 2 يتطلب الوضع الراهن اتخاذ إجراءات مو"
+     ]
+    ]
+   },
+   "sample": "م لخص وا ف\n. 1 يتعين على مجموعة البنك الدولي، أن تتطور في مواجهة األزمات العالمية غير المسبوقة، التي تضافرت وأدت إلى تقويض تقدم وتشكل تهديدا . ودعا محافظو مجموعة البنك الدولي، إلى تكثيف العمل، واالستفادة من االستجابة ً التنمية، للبشر وكوكب األرض التاريخية للمجموعة، تجاه األزمة العالمية، منذ بداية ظه"
+  },
+  {
+   "file": "wb_development_committee_ar.pdf",
+   "page": 5,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 646,
+   "score_raw": 0.9164,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 3093,
+    "plausibility": 1.0,
+    "letter_share": 0.973,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.028,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.339,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0279,
+   "repair_trustworthy": true,
+   "final_score": 0.9164,
+   "rules": {
+    "percent_before_number": [
+     [
+      "لقدرات المعززة – والتي تمثل زيادة بنسبة %15 عن مستويات التمويل الحالية للبنك الدولي",
+      "لقدرات المعززة – والتي تمثل زيادة بنسبة 15% عن مستويات التمويل الحالية للبنك الدولي"
+     ]
+    ]
+   },
+   "sample": "التمويل والمعرفة، والعمل في شراكات من أجل تحقيق أهداف التنمية المستدامة، واالستفادة من مواردها الرأسمالية لالستجابة لطلبات البلدان المتعاملة معها. واتساقا مع النظرة التطلعية والمناقشات مع المديرين التنفيذيين لمجموعة البنك الدولي، سيستمر التركيز على الحد من الفقر وتحقيق الرخاء المشترك، مع معالجة أوجه"
+  },
+  {
+   "file": "wb_development_committee_ar.pdf",
+   "page": 6,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 314,
+   "score_raw": 0.9522,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1501,
+    "plausibility": 1.0,
+    "letter_share": 0.971,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.016,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.352,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0159,
+   "repair_trustworthy": true,
+   "final_score": 0.9522,
+   "rules": {
+    "stray_brackets": [
+     [
+      "ب ( هل يتفق المحافظون مع التحسينات المدخلة عل ى نموذج عمل البنك، وهل هناك تحسينات محددة يرونها تحظى باألولوية ؟",
+      "ب هل يتفق المحافظون مع التحسينات المدخلة عل ى نموذج عمل البنك، وهل هناك تحسينات محددة يرونها تحظى باألولوية ؟"
+     ],
+     [
+      "ج ( هل يتفق المحافظون مع التوصيات ال ارمية إل ى تكييف النموذج المال ي ، و ال م قترحات المالية المقدمة، و التي يتعين مواصلة بحثها، لمعالجة الفجوة الواسعة بين اال",
+      "ج هل يتفق المحافظون مع التوصيات ال ارمية إل ى تكييف النموذج المال ي ، و ال م قترحات المالية المقدمة، و التي يتعين مواصلة بحثها، لمعالجة الفجوة الواسعة بين االحت"
+     ],
+     [
+      "د ( ما الذي يتوقعه المحافظون بحلول االجتماعات السنوية لعام 2023 فيما يتعلق بتطور مجموعة البنك الدول ي ، وهل يساندون الخط و ات التالية المقترحة لجهاز إدارة مجموع",
+      "د ما الذي يتوقعه المحافظون بحلول االجتماعات السنوية لعام 2023 فيما يتعلق بتطور مجموعة البنك الدول ي ، وهل يساندون الخط و ات التالية المقترحة لجهاز إدارة مجموعة "
+     ]
+    ]
+   },
+   "sample": "الدولية للتنمية، في ضوء االنخفاض الحاد في قدراتها على اإلقراض في السنتين األخيرتين من العملية العشرين لتجديد مواردها في أعقاب التخصيص المبكر للموارد في السنة المالية 2023 من أجل مواجهة األزمات. وكذلك لن يقدم أي من التدابير المقترحة تيسيرا إضافيا يتجاوز ما تعرضه مصادر التمويل الحالية، وهو أمر مطلوب ل"
+  },
+  {
+   "file": "wb_development_committee_ar.pdf",
+   "page": 7,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 10,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 61,
+    "plausibility": 1.0,
+    "letter_share": 0.902,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.5,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "الموجز العام: تطور مجموعة البنك الدولي – تقرير اجتماعات الربيع لعام 2023"
+  },
+  {
+   "file": "wb_development_committee_ar.pdf",
+   "page": 8,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 496,
+   "score_raw": 0.9335,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 2401,
+    "plausibility": 1.0,
+    "letter_share": 0.945,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.022,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.302,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0222,
+   "repair_trustworthy": true,
+   "final_score": 0.9335,
+   "rules": {
+    "percent_before_number": [
+     [
+      "لفقر المدقع، و ألول مرة منذ عقود، بنسبة %11 في عام 2020 ليصل عددهم إلى 719 مليون شخ",
+      "لفقر المدقع، و ألول مرة منذ عقود، بنسبة 11% في عام 2020 ليصل عددهم إلى 719 مليون شخ"
+     ]
+    ],
+    "arabic_comma_before_number": [
+     [
+      "البنك الدولي في االجتماعات السنوية لعام ،2022 من المديرين التنفيذيين للمجموعة، وجهاز ",
+      "البنك الدولي في االجتماعات السنوية لعام 2022، من المديرين التنفيذيين للمجموعة، وجهاز "
+     ],
+     [
+      "لدولي 2022أ( ف ي ي ناير/كانون الثان ي ، ،2023 أ جرى جهاز اإلدارة والمديرون التنفيذيون",
+      "لدولي 2022أ( ف ي ي ناير/كانون الثان ي ، 2023، أ جرى جهاز اإلدارة والمديرون التنفيذيون"
+     ],
+     [
+      "كثفة، خالل شهري فب ارير/شباط ومارس/آذار ،2023 في إطار عملية يقودها مجلس المديرين التن",
+      "كثفة، خالل شهري فب ارير/شباط ومارس/آذار 2023، في إطار عملية يقودها مجلس المديرين التن"
+     ],
+     [
+      "رخاء في المستقبل ⏎ . 4 شهد العالم منذ عام ،2020 تراجعا في معدالت النمو، وزيادة في معدال",
+      "رخاء في المستقبل ⏎ . 4 شهد العالم منذ عام 2020، تراجعا في معدالت النمو، وزيادة في معدال"
+     ],
+     [
+      " التقدم المحرز في عملية التنمية قبل عام ،2020 مما أدى إلى زيادة معدالت ح تياجات، و از",
+      " التقدم المحرز في عملية التنمية قبل عام 2020، مما أدى إلى زيادة معدالت ح تياجات، و از"
+     ]
+    ],
+    "period_before_number": [
+     [
+      "راسة بعد اجتماعات الربيع في أبريل/نيسان .2023 ⏎ . 2 التصدي للتحديات في مشهد سريع التغير",
+      "راسة بعد اجتماعات الربيع في أبريل/نيسان .2023 ⏎ . 2 التصدي للتحديات في مشهد سريع التغير"
+     ]
+    ]
+   },
+   "sample": ". 1 مقدمة\nً غير مسبوق من األزمات. ويتعين على جميع أصحاب المصلحة المعنيين بالتنمية، اتخاذ إجراءات عاجلة .1 يواجه العالم حشدا لزيادة التمويل واألثر بشكل كبير. وف ي و قت يواجه فيه االقتصاد العالم ي ع قبات، مع تباطؤ النمو، والمصاعب المالية، وزيادة الديون، ُ هج ج د يدة وضعف مستويات استثما ارت القطاع الخا"
+  },
+  {
+   "file": "wb_development_committee_ar.pdf",
+   "page": 9,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 561,
+   "score_raw": 0.9358,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 2811,
+    "plausibility": 1.0,
+    "letter_share": 0.958,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.021,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.316,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0214,
+   "repair_trustworthy": true,
+   "final_score": 0.9358,
+   "rules": {},
+   "sample": "1 1 المشترك اتجاهات مماثلة، قياسا على فجوة الرخاء )الشكل 1ج(. \r\nويعاني 349 مليون شخص ف ي 79 بلدا من انعدام األمن الغذائي الحاد )برنامج األغذية العالمي 2022(. وتتسبب األزمات المتفاقمة أيضا ف ي تآكل م كا س ب أ رس ال م ال البشري، بما ف ي ذلك انخفاض متوسط العمر المتوقع )الشكل 1د(، والخسائر الحادة في الت"
+  },
+  {
+   "file": "wb_development_committee_ar.pdf",
+   "page": 10,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 360,
+   "score_raw": 0.8662,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1548,
+    "plausibility": 0.999,
+    "letter_share": 0.972,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.044,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.277,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0444,
+   "repair_trustworthy": true,
+   "final_score": 0.8662,
+   "rules": {},
+   "sample": "ُ ط ري واإلقليم ي التن م ي ة عل ى كل من الصعيد الق والعالمي. وهناك أهمية خاصة للقدرة على استخالص الخبرات والمعارف، التي تشمل مناطق وقطاعات مختلفة لتسهيل تبادل األفكار والممارسات الجيدة، السيما عند السعي إليجاد حلول تتناول نقاط االلتقاء بين التحديات المحلية والعالمية. وثمة حاجة إلى دفعة كبيرة في ثالث"
+  },
+  {
+   "file": "wb_mena_update_2025_ar.pdf",
+   "page": 9,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 229,
+   "score_raw": 0.7773,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 1062,
+    "plausibility": 1.0,
+    "letter_share": 0.961,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.074,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.266,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.004
+   },
+   "marker_reversed_share": 0.0742,
+   "repair_trustworthy": true,
+   "final_score": 0.7904,
+   "rules": {
+    "reversed_word": [
+     [
+      "لكفاءات المتاحة بكفاءة وفاعلية. أن يشهد البقتسمً",
+      "لكفاءات المتاحة بكفاءة وفاعلية. أن يشهد مستقبلاً"
+     ]
+    ]
+   },
+   "sample": "أ\nأوسط وشمال أفريقيا\r\nكيف يمكن للقطاع الخاص تعزيز النمو في منطقة الشرق األ\nواضحة للحقائق المعروفة وغير المعروفة عن القطاع الخاص في المنطقة، يوصي التقرير بتحفيز الجهود نحو تعزيز الشفافية في البيانات أ دلة. وتوفيرها واستخدامها في وضع سياسات قائمة على الشواهد واأل وبالتوازي مع ذلك، يمكن للشركات بناء قد"
+  },
+  {
+   "file": "wb_mena_update_2025_ar.pdf",
+   "page": 10,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 28,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 134,
+    "plausibility": 1.0,
+    "letter_share": 0.963,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.24,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "أ وسط وشمال أفريقيا أبريل/نيسان 2025 أ\r\nتقرير أحدث المستجدات الاقتصادية لمنطقة الشرق األ\nأ أوسط وشمال أفريقيا\r\nكيف يمكن للقطاع الخاص تعزيز النمو في منطقة الشرق األ"
+  },
+  {
+   "file": "wb_wdr2019_overview_ar.pdf",
+   "page": 1,
+   "path_used": "ocr",
+   "needs_review": false,
+   "arabic_words": 34,
+   "score_raw": 0.5677,
+   "reasons_raw": [
+    "reversed Arabic words",
+    "mojibake / replacement characters"
+   ],
+   "signals": {
+    "chars": 272,
+    "plausibility": 0.991,
+    "letter_share": 0.93,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.088,
+    "mojibake": 0.011,
+    "valid_words": 1.0,
+    "article_share": 0.364,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.062
+   },
+   "marker_reversed_share": 0.0882,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "Public Disclosure Authorized\nPublic Disclosure Authorized\nPublic Disclosure Authorized\nPublic Disclosure Authorized\nالعالم\nف\nف\r\nتقرير عن التنمية �\nي\nتقرير رئيس ي لمجموعة البنك الدول\nالطبيعة ي ي المتغ�ة للعمل\nعرض عام\nhttp://www.worldbank.org/en/publication/wdr2019 : ت يمكن تحميل التقرير كامال ً من عى"
+  },
+  {
+   "file": "wb_wdr2019_overview_ar.pdf",
+   "page": 3,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 8,
+   "score_raw": 0.1571,
+   "reasons_raw": [
+    "reversed Arabic words",
+    "mojibake / replacement characters"
+   ],
+   "signals": {
+    "chars": 27,
+    "plausibility": 0.97,
+    "letter_share": 0.963,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.125,
+    "mojibake": 0.037,
+    "valid_words": 1.0,
+    "article_share": 0.4,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.143
+   },
+   "marker_reversed_share": 0.125,
+   "repair_trustworthy": false,
+   "final_score": 0.75,
+   "rules": {},
+   "sample": "الطبيعة\nي المتغ�ة للعمل\nي\nعرض عام"
+  },
+  {
+   "file": "wb_wdr2019_overview_ar.pdf",
+   "page": 6,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 8,
+   "score_raw": 0.2159,
+   "reasons_raw": [
+    "reversed Arabic words",
+    "mojibake / replacement characters"
+   ],
+   "signals": {
+    "chars": 31,
+    "plausibility": 0.974,
+    "letter_share": 0.839,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.125,
+    "mojibake": 0.0323,
+    "valid_words": 1.0,
+    "article_share": 0.4,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.125
+   },
+   "marker_reversed_share": 0.125,
+   "repair_trustworthy": false,
+   "final_score": 0.75,
+   "rules": {},
+   "sample": "2019\nالطبيعة\nي ي المتغ�ة للعمل\nعرض عام"
+  },
+  {
+   "file": "wb_wdr2019_overview_ar.pdf",
+   "page": 7,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 684,
+   "score_raw": 0.5586,
+   "reasons_raw": [
+    "reversed Arabic words",
+    "mojibake / replacement characters"
+   ],
+   "signals": {
+    "chars": 2815,
+    "plausibility": 0.986,
+    "letter_share": 0.89,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.047,
+    "mojibake": 0.0171,
+    "valid_words": 1.0,
+    "article_share": 0.314,
+    "reversed_article": 0.007,
+    "noisy_tokens": 0.071
+   },
+   "marker_reversed_share": 0.0468,
+   "repair_trustworthy": true,
+   "final_score": 0.8898,
+   "rules": {
+    "arabic_comma_before_number": [
+     [
+      "57 بوصة، هدية من وليام ف ي مدينة ما، ف\r ⏎ ،1931 فريسكو، 271 بوصة � ف صورة الغالف. ي ي د",
+      "57 بوصة، هدية من وليام ف ي مدينة ما، ف\r ⏎ 1931، فريسكو، 271 بوصة � ف صورة الغالف. ي ي د"
+     ]
+    ],
+    "reversed_word": [
+     [
+      "افة صيغة إخلاء المسؤولية التالية جنبا ً ىلإ جنب مع نسب العمل: هذه ال� ت ت جمة ليست ",
+      "افة صيغة إخلاء المسؤولية التالية جنبا ً إلى جنب مع نسب العمل: هذه ال� ت ت جمة ليست "
+     ],
+     [
+      "افة صيغة إخلاء المسؤولية التالية جنبا ً ىلإ جنب نسب العمل: هذا تعديل لعمل أص ل ي لل",
+      "افة صيغة إخلاء المسؤولية التالية جنبا ً إلى جنب نسب العمل: هذا تعديل لعمل أص ل ي لل"
+     ],
+     [
+      "محتوى الوارد � ف الأ ُ يمس استخدام أي م ِّكو ي ي \r ⏎ ف\r ⏎ ي ن منفرد مملوك للغ� أو جزء من",
+      "محتوى الوارد � ف الأ ُ يمس استخدام أي م وكِّ ي ي \r ⏎ ف\r ⏎ ي ن منفرد مملوك للغ� أو جزء من"
+     ],
+     [
+      "عاتقك وحدك. وإذا أردت أن تعيد استخدام م ِّكون من هذا العمل، فإنك تتحمل المسؤولية عن ت",
+      "عاتقك وحدك. وإذا أردت أن تعيد استخدام م نوكِّ من هذا العمل، فإنك تتحمل المسؤولية عن ت"
+     ],
+     [
+      " الملكية. ومن ال أ\r ⏎ الجداول أو ال أ ذون ىلإ ي إدارة مطبوعات البنك الدول ي عىل العنو",
+      " الملكية. ومن ال أ\r ⏎ الجداول أو ال أ ذون إلى ي إدارة مطبوعات البنك الدول ي عىل العنو"
+     ]
+    ]
+   },
+   "sample": "إ\nي العالم 2019 ي ي : الطبيعة المتغ�ة للعمل، ف يحتوي هذا الكتيب عىل العرض العام، فضال ً ف\r\n عن قائمة المحتويات لتقرير عن التنمية � ي ش ش الكامل، حالما يتم ن�ه، بنسق PDF، عىل هذا الموقع: ئ ئ\r\n:10.1596/978-1-4648-1328-3doi. ستتاح نسخة من التقرير النها� /org.worldbank.openknowledge://https ويمكن طلب نس"
+  },
+  {
+   "file": "wb_wdr2019_overview_ar.pdf",
+   "page": 8,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 20,
+   "score_raw": 0.8928,
+   "reasons_raw": [
+    "mojibake / replacement characters"
+   ],
+   "signals": {
+    "chars": 382,
+    "plausibility": 0.997,
+    "letter_share": 0.186,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0052,
+    "valid_words": 1.0,
+    "article_share": 0.267,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.077
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 0.8928,
+   "rules": {},
+   "sample": "vii . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . مقدمة عرض عام. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1"
+  },
+  {
+   "file": "wb_wdr2019_overview_ar.pdf",
+   "page": 10,
+   "path_used": "second",
+   "needs_review": false,
+   "arabic_words": 658,
+   "score_raw": 0.3518,
+   "reasons_raw": [
+    "mojibake / replacement characters"
+   ],
+   "signals": {
+    "chars": 2268,
+    "plausibility": 0.977,
+    "letter_share": 0.941,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.012,
+    "mojibake": 0.0313,
+    "valid_words": 1.0,
+    "article_share": 0.285,
+    "reversed_article": 0.008,
+    "noisy_tokens": 0.104
+   },
+   "marker_reversed_share": 0.0122,
+   "repair_trustworthy": true,
+   "final_score": 0.9735,
+   "rules": {},
+   "sample": "مقدمة\nvii\nي التاريخ المسجل، ف ن ف\r\n مستوياته � ي ن \r\n أد� ف ي ف\r\n النمو ويصبح معدل الفقر � ف ي \r\nف\r\nحينما يأخذ االقتصاد العالمي � أ فق. وأحد أك� ث ث هذه التحديات أهمية هو ي لا ف ي ف\r\n تلوح � ت ت يسهل الشعور بالرضا وإغفال التحديات ال� ي العالم .2019 ف ف\r\nمستقبل العمل، وهو موضوع تقرير عن التنمية � أ ق"
+  }
+ ]
+}

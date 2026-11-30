@@ -1,0 +1,237 @@
+"""Hybrid retrieval (CLAUDE.md §7 steps 3, 5-7).
+
+1. Detect the query language (code, not LLM).
+2. Cross-lingual expansion: translate the query into the other language (cached LLM call;
+   skipped and marked when the LLM is unavailable). The translation is used for BM25
+   keyword search only; bge-m3 dense vectors are cross-lingual already.
+3. One Qdrant query: dense + BM25 (original and translated) prefetches, fused with
+   Reciprocal Rank Fusion. **The permission filter (allowed_role_ids ∩ user roles) and
+   is_latest=true are applied inside the query** (non-negotiable #1), so nothing outside
+   the user's documents ever leaves Qdrant.
+4. Rerank the candidates with the cross-encoder; drop those below the minimum relevance
+   threshold; keep the top k. If none passes, the caller answers "not found" without
+   calling the generation LLM.
+5. Expand children to their parent sections (de-duplicated, in rank order).
+
+Every stage is timed (``SearchResult.timings_ms``).
+"""
+
+from __future__ import annotations
+
+import time
+import uuid
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from qdrant_client import QdrantClient, models
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.language import detect_language
+from app.core.settings import Settings
+from app.db.models import Chunk
+from app.retrieval.embeddings import Embedder
+from app.retrieval.index import DENSE, SPARSE
+from app.retrieval.rerank import Reranker
+from app.retrieval.sparse import query_vector
+
+Translator = Callable[[str, str], str | None]  # (query, target language) -> translation
+
+
+@dataclass
+class Hit:
+    """One retrieved child chunk."""
+
+    chunk_id: str
+    document_id: str
+    version_id: str
+    file_name: str
+    page: int | None
+    slide: int | None
+    sheet: str | None
+    heading_path: str | None
+    text: str
+    context_header: str
+    parent_id: str | None
+    allowed_role_ids: list[int]
+    fusion_score: float
+    rerank_score: float | None = None
+    language: str | None = None
+    line_start: int | None = None
+    line_end: int | None = None
+
+    def passage(self) -> str:
+        """Text given to the reranker (header gives the passage its document context)."""
+        return f"{self.context_header}\n{self.text}" if self.context_header else self.text
+
+
+@dataclass
+class Section:
+    """A parent section (what the generator reads), with the children that selected it."""
+
+    parent_id: str | None
+    text: str
+    hits: list[Hit]
+
+
+@dataclass
+class SearchResult:
+    """Outcome of one search."""
+
+    query: str
+    language: str | None
+    translation: str | None
+    candidates: list[Hit]
+    hits: list[Hit]  # reranked, above threshold, top k
+    sections: list[Section]
+    not_found: bool
+    timings_ms: dict[str, float] = field(default_factory=dict)
+    notes: list[str] = field(default_factory=list)
+
+
+def permission_filter(role_ids: Sequence[int]) -> models.Filter:
+    """Latest versions the user may read (any of their roles is allowed)."""
+    return models.Filter(
+        must=[
+            models.FieldCondition(key="is_latest", match=models.MatchValue(value=True)),
+            models.FieldCondition(
+                key="allowed_role_ids", match=models.MatchAny(any=list(role_ids))
+            ),
+        ]
+    )
+
+
+class Retriever:
+    """Runs the retrieval part of the query pipeline."""
+
+    def __init__(
+        self,
+        settings: Settings,
+        client: QdrantClient,
+        embedder: Embedder,
+        reranker: Reranker | None,
+        session_factory: Callable[[], Session],
+        translator: Translator | None = None,
+        collection: str | None = None,
+    ) -> None:
+        """``collection`` overrides the alias (used to compare index variants)."""
+        self.settings, self.client, self.embedder = settings, client, embedder
+        self.reranker, self.session_factory, self.translator = reranker, session_factory, translator
+        self.collection = collection or settings.qdrant.collection_alias
+
+    def search(
+        self,
+        query: str,
+        role_ids: Sequence[int],
+        *,
+        top_k: int | None = None,
+        min_score: float | None = None,
+        rerank: bool = True,
+        expand: bool = True,
+        previous_language: str | None = None,
+    ) -> SearchResult:
+        """Retrieve for ``query`` as a user holding ``role_ids``."""
+        cfg = self.settings.retrieval
+        top_k = top_k or cfg.rerank_top_k
+        min_score = cfg.rerank_min_score if min_score is None else min_score
+        t: dict[str, float] = {}
+        notes: list[str] = []
+        if not role_ids:  # no roles: nothing is visible (never "no filter")
+            return SearchResult(query, None, None, [], [], [], True, t, ["user has no roles"])
+
+        t0 = time.perf_counter()
+        lang = detect_language(query, previous_language)  # type: ignore[arg-type]
+        translation = None
+        if cfg.cross_lingual_expansion and self.translator is not None and lang:
+            target = "en" if lang == "ar" else "ar"
+            translation = self.translator(query, target)
+            if translation is None:
+                notes.append("query translation unavailable: keyword search on original only")
+        t["translate"] = (time.perf_counter() - t0) * 1000
+
+        t0 = time.perf_counter()
+        dense = self.embedder.embed([query])[0]
+        t["embed"] = (time.perf_counter() - t0) * 1000
+
+        t0 = time.perf_counter()
+        flt = permission_filter(role_ids)
+        prefetch = [models.Prefetch(query=dense, using=DENSE, limit=cfg.candidates, filter=flt)]
+        for q in [query] + ([translation] if translation else []):
+            idx, vals = query_vector(q)
+            if idx:
+                prefetch.append(
+                    models.Prefetch(
+                        query=models.SparseVector(indices=idx, values=vals),
+                        using=SPARSE,
+                        limit=cfg.candidates,
+                        filter=flt,
+                    )
+                )
+        res = self.client.query_points(
+            self.collection,
+            prefetch=prefetch,
+            query=models.FusionQuery(fusion=models.Fusion.RRF),
+            query_filter=flt,
+            limit=cfg.candidates,
+            with_payload=True,
+        )
+        candidates = [_hit(p) for p in res.points]
+        t["qdrant"] = (time.perf_counter() - t0) * 1000
+
+        t0 = time.perf_counter()
+        if rerank and self.reranker is not None and candidates:
+            scores = self.reranker.score(query, [h.passage() for h in candidates])
+            for h, s in zip(candidates, scores, strict=True):
+                h.rerank_score = s
+            ranked = sorted(candidates, key=lambda h: h.rerank_score or 0.0, reverse=True)
+            hits = [h for h in ranked if (h.rerank_score or 0.0) >= min_score][:top_k]
+        else:
+            hits = candidates[:top_k]
+        t["rerank"] = (time.perf_counter() - t0) * 1000
+
+        t0 = time.perf_counter()
+        sections = self._expand(hits) if expand else []
+        t["expand"] = (time.perf_counter() - t0) * 1000
+        t["total"] = sum(v for k, v in t.items() if k != "total")
+        return SearchResult(query, lang, translation, candidates, hits, sections,
+                            not hits, t, notes)
+
+    def _expand(self, hits: list[Hit]) -> list[Section]:
+        """Children -> parent sections, de-duplicated, in rank order."""
+        parent_ids = [uuid.UUID(h.parent_id) for h in hits if h.parent_id]
+        parents: dict[str, str] = {}
+        if parent_ids:
+            with self.session_factory() as s:
+                for c in s.scalars(select(Chunk).where(Chunk.id.in_(parent_ids))):
+                    parents[str(c.id)] = c.text
+        sections: dict[str, Section] = {}
+        for h in hits:
+            key = h.parent_id if h.parent_id in parents else f"child:{h.chunk_id}"
+            if key not in sections:
+                text = parents.get(h.parent_id or "", h.text)
+                sections[key] = Section(h.parent_id, text, [])
+            sections[key].hits.append(h)
+        return list(sections.values())
+
+
+def _hit(p: Any) -> Hit:
+    pl = p.payload or {}
+    return Hit(
+        chunk_id=str(pl.get("chunk_id", p.id)),
+        document_id=pl.get("document_id", ""),
+        version_id=pl.get("version_id", ""),
+        file_name=pl.get("file_name", ""),
+        page=pl.get("page"),
+        slide=pl.get("slide"),
+        sheet=pl.get("sheet"),
+        heading_path=pl.get("heading_path"),
+        text=pl.get("text", ""),
+        context_header=pl.get("context_header", ""),
+        parent_id=pl.get("parent_id"),
+        allowed_role_ids=list(pl.get("allowed_role_ids") or []),
+        fusion_score=float(p.score or 0.0),
+        language=pl.get("language"),
+        line_start=pl.get("line_start"),
+        line_end=pl.get("line_end"),
+    )

@@ -20,7 +20,8 @@ add an item whenever a number in a report comes from CPU or from a remote endpoi
 | 11 | Page OCR of multi-column pages (D-028 #1) | 2 | CPU: Nuqta 0.8B recovered 67 % of words on a two-column page | Nuqta 4B and per-region OCR on GPU; content-word recall on `make quality-damage-check` scenario B |
 | 12 | pdfium fallback losing table cells (D-028 #2) | 2 | measured once (contract page, recall 0.82) | re-run the damage test after any fallback change; check pages with tables |
 | 13 | Quality-score thresholds (D-028 #3) | 2 | synthetic corpus + first real-world reports only | re-calibrate on the full real-world corpus and production-like documents (signal distributions per unit) |
-| 14 | Vision cost per image (D-028 #5) | 2 | CPU: ~49 s/image; decorative images included | s/image on GPU; how many images are decorative/repeated; whether to skip them |
+| 14 | Vision cost per image (D-028 #5, D-029 #6) | 2 | CPU, synthetic: 43-130 s/image. CPU, real reports (20 images, partly contended): mean 237 s, median 298 s, max 763 s. Real-world run done with vision OFF | s/image on GPU (bf16), and whether vision can share the GPU with vLLM; how many images are decorative/repeated; re-run `make real-world RW_VISION=true` and compare |
+| 15 | Real-world quality false positives (D-029 #1-3) | 2 | CPU run, counted by `eval/repair_signals.py` | after fixing: re-run on the real-world corpus; count repair matches by kind and flagged pages |
 
 Notes
 - GPU memory is reserved for vLLM in production (CLAUDE.md §12). OCR/VLM on the GPU is only

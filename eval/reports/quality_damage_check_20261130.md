@@ -1,6 +1,6 @@
 # Quality-check damage test (Phase 2 review)
 
-Generated 2026-11-30T14:17:56.840245+00:00. Production `QualityStage`; acceptance threshold QUALITY_MIN_SCORE = 0.75. Scenarios: **A** real fallbacks (second extractors read the real PDF, page OCR available); **B** the text layer itself is damaged (second extractors return the same damage), so real page OCR (Nuqta-Arabic-OCR-0.8B) must recover; **C** OCR also returns damaged text, so the unit must be flagged needs_review. Final CER is against ground truth.
+Generated 2026-11-30T18:06:52.565253+00:00. Production `QualityStage`; acceptance threshold QUALITY_MIN_SCORE = 0.75. Scenarios: **A** real fallbacks (second extractors read the real PDF, page OCR available); **B** the text layer itself is damaged (second extractors return the same damage), so real page OCR (Nuqta-Arabic-OCR-0.8B) must recover; **C** OCR also returns damaged text, so the unit must be flagged needs_review. Final CER is against ground truth.
 
 ## Damaged direct text: is it rejected?
 
@@ -43,7 +43,7 @@ Generated 2026-11-30T14:17:56.840245+00:00. Production `QualityStage`; acceptanc
 |---|---|---|---|---:|---|---:|
 | annual_report_2025.pdf p.2 | reversed_arabic | A | second | 1.00 | no | 0.243 |
 | annual_report_2025.pdf p.2 | reversed_arabic | B | ocr | 1.00 | no | 0.243 |
-| annual_report_2025.pdf p.2 | reversed_arabic | C | none | 0.45 | yes | 0.383 |
+| annual_report_2025.pdf p.2 | reversed_arabic | C | none | 0.00 | yes | 0.653 |
 | annual_report_2025.pdf p.2 | mojibake | A | second | 1.00 | no | 0.243 |
 | annual_report_2025.pdf p.2 | mojibake | B | ocr | 1.00 | no | 0.243 |
 | annual_report_2025.pdf p.2 | mojibake | C | none | 0.00 | yes | 1.550 |
@@ -61,7 +61,7 @@ Generated 2026-11-30T14:17:56.840245+00:00. Production `QualityStage`; acceptanc
 | annual_report_2025.pdf p.2 | reversed_arabic_10pct | C | direct | 1.00 | no | 0.056 |
 | annual_report_2025.pdf p.3 | reversed_arabic | A | second | 1.00 | no | 0.492 |
 | annual_report_2025.pdf p.3 | reversed_arabic | B | ocr | 1.00 | no | 0.492 |
-| annual_report_2025.pdf p.3 | reversed_arabic | C | none | 0.22 | yes | 0.484 |
+| annual_report_2025.pdf p.3 | reversed_arabic | C | none | 0.00 | yes | 0.581 |
 | annual_report_2025.pdf p.3 | mojibake | A | second | 1.00 | no | 0.492 |
 | annual_report_2025.pdf p.3 | mojibake | B | ocr | 1.00 | no | 0.492 |
 | annual_report_2025.pdf p.3 | mojibake | C | none | 0.00 | yes | 1.339 |
@@ -78,8 +78,8 @@ Generated 2026-11-30T14:17:56.840245+00:00. Production `QualityStage`; acceptanc
 | annual_report_2025.pdf p.3 | reversed_arabic_10pct | B | direct | 1.00 | no | 0.065 |
 | annual_report_2025.pdf p.3 | reversed_arabic_10pct | C | direct | 1.00 | no | 0.065 |
 | restructuring_plan_2027.pdf p.1 | reversed_arabic | A | second | 1.00 | no | 0.028 |
-| restructuring_plan_2027.pdf p.1 | reversed_arabic | B | second | 1.00 | no | 0.338 |
-| restructuring_plan_2027.pdf p.1 | reversed_arabic | C | second | 1.00 | no | 0.338 |
+| restructuring_plan_2027.pdf p.1 | reversed_arabic | B | ocr | 1.00 | no | 0.000 |
+| restructuring_plan_2027.pdf p.1 | reversed_arabic | C | none | 0.00 | yes | 0.592 |
 | restructuring_plan_2027.pdf p.1 | mojibake | A | second | 1.00 | no | 0.028 |
 | restructuring_plan_2027.pdf p.1 | mojibake | B | ocr | 1.00 | no | 0.000 |
 | restructuring_plan_2027.pdf p.1 | mojibake | C | none | 0.00 | yes | 1.563 |
@@ -93,11 +93,11 @@ Generated 2026-11-30T14:17:56.840245+00:00. Production `QualityStage`; acceptanc
 | restructuring_plan_2027.pdf p.1 | random_arabic_letters | B | ocr | 1.00 | no | 0.000 |
 | restructuring_plan_2027.pdf p.1 | random_arabic_letters | C | none | 0.50 | yes | 0.817 |
 | restructuring_plan_2027.pdf p.1 | reversed_arabic_10pct | A | second | 1.00 | no | 0.028 |
-| restructuring_plan_2027.pdf p.1 | reversed_arabic_10pct | B | second | 1.00 | no | 0.056 |
-| restructuring_plan_2027.pdf p.1 | reversed_arabic_10pct | C | second | 1.00 | no | 0.056 |
+| restructuring_plan_2027.pdf p.1 | reversed_arabic_10pct | B | ocr | 1.00 | no | 0.000 |
+| restructuring_plan_2027.pdf p.1 | reversed_arabic_10pct | C | none | 0.61 | yes | 0.183 |
 | research_brief_two_column.pdf p.1 | reversed_arabic | A | second | 1.00 | no | 0.000 |
 | research_brief_two_column.pdf p.1 | reversed_arabic | B | ocr | 1.00 | no | 0.332 |
-| research_brief_two_column.pdf p.1 | reversed_arabic | C | none | 0.51 | yes | 0.425 |
+| research_brief_two_column.pdf p.1 | reversed_arabic | C | none | 0.00 | yes | 0.705 |
 | research_brief_two_column.pdf p.1 | mojibake | A | second | 1.00 | no | 0.000 |
 | research_brief_two_column.pdf p.1 | mojibake | B | ocr | 1.00 | no | 0.332 |
 | research_brief_two_column.pdf p.1 | mojibake | C | none | 0.00 | yes | 1.671 |
@@ -115,7 +115,7 @@ Generated 2026-11-30T14:17:56.840245+00:00. Production `QualityStage`; acceptanc
 | research_brief_two_column.pdf p.1 | reversed_arabic_10pct | C | direct | 1.00 | no | 0.041 |
 | supply_contract_C-2026-118.pdf p.1 | reversed_arabic | A | second | 1.00 | no | 0.193 |
 | supply_contract_C-2026-118.pdf p.1 | reversed_arabic | B | ocr | 1.00 | no | 0.000 |
-| supply_contract_C-2026-118.pdf p.1 | reversed_arabic | C | none | 0.35 | yes | 0.480 |
+| supply_contract_C-2026-118.pdf p.1 | reversed_arabic | C | none | 0.00 | yes | 1.236 |
 | supply_contract_C-2026-118.pdf p.1 | mojibake | A | second | 1.00 | no | 0.193 |
 | supply_contract_C-2026-118.pdf p.1 | mojibake | B | ocr | 1.00 | no | 0.000 |
 | supply_contract_C-2026-118.pdf p.1 | mojibake | C | none | 0.00 | yes | 2.658 |
@@ -136,10 +136,10 @@ Generated 2026-11-30T14:17:56.840245+00:00. Production `QualityStage`; acceptanc
 
 | damage | rejected | A: recovered by fallback | B: recovered by OCR | C: needs_review |
 |---|---:|---:|---:|---:|
-| reversed_arabic | 5/5 | 4/5 | 3/5 | 4/5 |
+| reversed_arabic | 5/5 | 4/5 | 4/5 | 5/5 |
 | mojibake | 5/5 | 4/5 | 4/5 | 5/5 |
 | empty | 5/5 | 4/5 | 4/5 | 5/5 |
 | random_chars | 5/5 | 4/5 | 4/5 | 5/5 |
 | random_arabic_letters | 5/5 | 4/5 | 4/5 | 5/5 |
-| reversed_arabic_10pct | 1/5 | 1/5 | 0/5 | 0/5 |
+| reversed_arabic_10pct | 1/5 | 1/5 | 1/5 | 1/5 |
 

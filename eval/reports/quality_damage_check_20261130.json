@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T14:17:56.840245+00:00",
+ "generated": "2026-11-30T18:06:52.565253+00:00",
  "min_score": 0.75,
  "rows": [
   {
@@ -31,7 +31,7 @@
     "صفحه",
     "للحلول"
    ],
-   "seconds": 14.9
+   "seconds": 10.9
   },
   {
    "page": "annual_report_2025.pdf p.2",
@@ -62,7 +62,7 @@
     "صفحه",
     "للحلول"
    ],
-   "seconds": 54.6
+   "seconds": 48.2
   },
   {
    "page": "annual_report_2025.pdf p.2",
@@ -76,13 +76,15 @@
     "no Arabic definite articles (gibberish or wrong encoding)"
    ],
    "path": "none",
-   "final_score": 0.4545,
+   "final_score": 0.0,
    "final_reasons": [
-    "reversed Arabic text (definite article at word end)"
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
    ],
    "needs_review": true,
-   "final_cer": 0.3825,
-   "word_recall": 0.39534883720930236,
+   "final_cer": 0.6534,
+   "word_recall": 0.09302325581395354,
    "extra_words": [
     "ءادالا",
     "امب",
@@ -103,7 +105,7 @@
     "نع",
     "نمضي",
     "نويلم",
-    "هايملا"
+    "هءافك"
    ],
    "seconds": 0.0
   },
@@ -167,7 +169,7 @@
     "صفحه",
     "للحلول"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   },
   {
    "page": "annual_report_2025.pdf p.2",
@@ -270,7 +272,7 @@
     "صفحه",
     "للحلول"
    ],
-   "seconds": 0.0
+   "seconds": 0.1
   },
   {
    "page": "annual_report_2025.pdf p.2",
@@ -587,7 +589,7 @@
     "صفحه",
     "للحلول"
    ],
-   "seconds": 4.4
+   "seconds": 3.6
   },
   {
    "page": "annual_report_2025.pdf p.3",
@@ -617,7 +619,7 @@
     "صفحه",
     "للحلول"
    ],
-   "seconds": 47.8
+   "seconds": 38.3
   },
   {
    "page": "annual_report_2025.pdf p.3",
@@ -630,13 +632,14 @@
     "reversed Arabic text (definite article at word end)"
    ],
    "path": "none",
-   "final_score": 0.2222,
+   "final_score": 0.0,
    "final_reasons": [
+    "reversed Arabic words",
     "reversed Arabic text (definite article at word end)"
    ],
    "needs_review": true,
-   "final_cer": 0.4839,
-   "word_recall": 0.47619047619047616,
+   "final_cer": 0.5806,
+   "word_recall": 0.38095238095238093,
    "extra_words": [
     "تارشؤملا",
     "ددع",
@@ -648,6 +651,8 @@
     "عيراشملاو",
     "لودجلا",
     "نيفظوملا",
+    "هزجنملا",
+    "هيرشبلا",
     "يلاتلا"
    ],
    "seconds": 0.0
@@ -1113,7 +1118,7 @@
    "extra_words": [
     "ارابتعا"
    ],
-   "seconds": 1.9
+   "seconds": 1.1
   },
   {
    "page": "restructuring_plan_2027.pdf p.1",
@@ -1125,28 +1130,14 @@
     "reversed Arabic words",
     "no Arabic definite articles (gibberish or wrong encoding)"
    ],
-   "path": "second",
+   "path": "ocr",
    "final_score": 1.0,
    "final_reasons": [],
    "needs_review": false,
-   "final_cer": 0.338,
-   "word_recall": 0.4347826086956522,
-   "extra_words": [
-    "تايلمعلا",
-    "تايلمعلا",
-    "جمد",
-    "دحاو",
-    "رابتعاا",
-    "عاطق",
-    "عاطق",
-    "ماع",
-    "مساب",
-    "نم",
-    "يترادا",
-    "يرس",
-    "يف"
-   ],
-   "seconds": 0.0
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
+   "seconds": 39.8
   },
   {
    "page": "restructuring_plan_2027.pdf p.1",
@@ -1158,26 +1149,36 @@
     "reversed Arabic words",
     "no Arabic definite articles (gibberish or wrong encoding)"
    ],
-   "path": "second",
-   "final_score": 1.0,
-   "final_reasons": [],
-   "needs_review": false,
-   "final_cer": 0.338,
-   "word_recall": 0.4347826086956522,
+   "path": "none",
+   "final_score": 0.0,
+   "final_reasons": [
+    "reversed Arabic words",
+    "no Arabic definite articles (gibberish or wrong encoding)"
+   ],
+   "needs_review": true,
+   "final_cer": 0.5915,
+   "word_recall": 0.08695652173913049,
    "extra_words": [
+    "ا",
+    "اعتبار",
     "تايلمعلا",
     "تايلمعلا",
     "جمد",
     "دحاو",
-    "رابتعاا",
     "عاطق",
     "عاطق",
     "ماع",
     "مساب",
     "نم",
-    "يترادا",
-    "يرس",
-    "يف"
+    "هئيبلاو",
+    "هحصلاو",
+    "هداعا",
+    "هطخ",
+    "هلكيهلا",
+    "همالسلاو",
+    "همالسلاو",
+    "هياغلل",
+    "يترادا"
    ],
    "seconds": 0.0
   },
@@ -1221,7 +1222,7 @@
    "final_cer": 0.0,
    "word_recall": 1.0,
    "extra_words": [],
-   "seconds": 41.8
+   "seconds": 0.0
   },
   {
    "page": "restructuring_plan_2027.pdf p.1",
@@ -1443,7 +1444,7 @@
    "final_cer": 0.0,
    "word_recall": 1.0,
    "extra_words": [],
-   "seconds": 0.1
+   "seconds": 0.0
   },
   {
    "page": "restructuring_plan_2027.pdf p.1",
@@ -1516,17 +1517,13 @@
    "damaged_reasons": [
     "reversed Arabic words"
    ],
-   "path": "second",
+   "path": "ocr",
    "final_score": 1.0,
    "final_reasons": [],
    "needs_review": false,
-   "final_cer": 0.0563,
-   "word_recall": 0.8695652173913043,
-   "extra_words": [
-    "دحاو",
-    "ماع",
-    "نم"
-   ],
+   "final_cer": 0.0,
+   "word_recall": 1.0,
+   "extra_words": [],
    "seconds": 0.0
   },
   {
@@ -1538,16 +1535,22 @@
    "damaged_reasons": [
     "reversed Arabic words"
    ],
-   "path": "second",
-   "final_score": 1.0,
-   "final_reasons": [],
-   "needs_review": false,
-   "final_cer": 0.0563,
-   "word_recall": 0.8695652173913043,
+   "path": "none",
+   "final_score": 0.6087,
+   "final_reasons": [
+    "reversed Arabic words"
+   ],
+   "needs_review": true,
+   "final_cer": 0.1831,
+   "word_recall": 0.7391304347826086,
    "extra_words": [
+    "ا",
     "دحاو",
+    "رابتعا",
     "ماع",
-    "نم"
+    "نم",
+    "هحصلاو",
+    "همالسلاو"
    ],
    "seconds": 0.0
   },
@@ -1569,7 +1572,7 @@
    "final_cer": 0.0,
    "word_recall": 1.0,
    "extra_words": [],
-   "seconds": 1.6
+   "seconds": 1.2
   },
   {
    "page": "research_brief_two_column.pdf p.1",
@@ -1589,7 +1592,7 @@
    "final_cer": 0.3318,
    "word_recall": 0.6680672268907564,
    "extra_words": [],
-   "seconds": 74.5
+   "seconds": 69.7
   },
   {
    "page": "research_brief_two_column.pdf p.1",
@@ -1603,17 +1606,19 @@
     "no Arabic definite articles (gibberish or wrong encoding)"
    ],
    "path": "none",
-   "final_score": 0.5068,
+   "final_score": 0.0,
    "final_reasons": [
-    "reversed Arabic text (definite article at word end)"
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
    ],
    "needs_review": true,
-   "final_cer": 0.4248,
-   "word_recall": 0.3697478991596639,
+   "final_cer": 0.7051,
+   "word_recall": 0.004201680672268893,
    "extra_words": [
-    "ءدبا",
-    "ءدبا",
-    "ءدبا",
+    "ا",
+    "ا",
+    "ا",
     "امب",
     "امب",
     "امب",
@@ -1626,11 +1631,11 @@
     "اهعقاوم",
     "اهعقاوم",
     "اهعقاوم",
+    "بدء",
+    "بدء",
+    "بدء",
     "تاطحم",
-    "ترهظاو",
-    "تضفخ",
-    "جئاتن",
-    "ذيفنت"
+    "ترهظاو"
    ],
    "seconds": 0.0
   },
@@ -2049,7 +2054,7 @@
    "final_cer": 0.1925,
    "word_recall": 0.8166666666666667,
    "extra_words": [],
-   "seconds": 0.9
+   "seconds": 0.8
   },
   {
    "page": "supply_contract_C-2026-118.pdf p.1",
@@ -2069,7 +2074,7 @@
    "final_cer": 0.0,
    "word_recall": 1.0,
    "extra_words": [],
-   "seconds": 51.0
+   "seconds": 48.5
   },
   {
    "page": "supply_contract_C-2026-118.pdf p.1",
@@ -2083,34 +2088,36 @@
     "no Arabic definite articles (gibberish or wrong encoding)"
    ],
    "path": "none",
-   "final_score": 0.3529,
+   "final_score": 0.0,
    "final_reasons": [
-    "reversed Arabic text (definite article at word end)"
+    "reversed Arabic words",
+    "reversed Arabic text (definite article at word end)",
+    "no Arabic definite articles (gibberish or wrong encoding)"
    ],
    "needs_review": true,
-   "final_cer": 0.4799,
-   "word_recall": 0.35,
+   "final_cer": 1.2356,
+   "word_recall": 0.08333333333333337,
    "extra_words": [
+    "000",
+    "10",
+    "118c",
+    "118c",
+    "2026",
+    "3",
+    "750",
+    "اذه",
     "اذه",
     "بيكرتو",
+    "بيكرتو",
+    "تاخضم",
     "تاخضم",
     "تالواقملل",
+    "تالواقملل",
+    "خضلا",
     "خضلا",
     "دقع",
-    "دقعلا",
-    "دقعلا",
-    "دقعلا",
-    "ديروتل",
-    "فرطلا",
-    "فرطلا",
-    "فرطلا",
-    "قرشلا",
-    "لامر",
-    "لاير",
-    "لوالا",
-    "لولحلل",
-    "مربا",
-    "مزتلي"
+    "دقع",
+    "دقعلا"
    ],
    "seconds": 0.0
   },
@@ -2434,7 +2441,7 @@
     "لولحلل",
     "ميدقتب"
    ],
-   "seconds": 5.7
+   "seconds": 5.0
   },
   {
    "page": "supply_contract_C-2026-118.pdf p.1",

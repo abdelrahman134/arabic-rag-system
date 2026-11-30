@@ -543,3 +543,39 @@ Recorded instead of fixed now (owner decision); each item is also in
   - use a token of an organisation that has credits.
 - **Logging fixed:** failure reasons now include the provider's error message from the
   response body. Before, they said only "Error code: 402".
+
+## D-029 — Real-world findings at Phase 2 close: known limitations (not fixed now)
+
+Measured on the 21 real-world files: `eval/reports/real_world_extraction_*.md` and
+`repair_signals_real_world_*.md`. Owner decision: no new fixes in Phase 2.
+
+1. **The word-reversal repair over-fires on real Arabic PDFs.** It fired 329 times on 30
+   of 105 pages:
+   - 44 matches start with ة/ى (genuine reversals);
+   - 217 are kashida-justified fragments starting with tatweel («ــه» → «هــ»);
+   - 14 start with a detached hamza mark («ٕعداد»);
+   - 54 are other.
+   On pages where the repair reached the final text (49 matches), 15 are tatweel or
+   hamza false positives. Most affected pages were already broken (split letters) and
+   went to a fallback.
+   The same marker-letter *signal* pushed 2 good MOMAH slide pages (kashida text) below
+   the threshold. They were OCR'd and the result was correct, so the cost was CPU time.
+   Candidate fix: drop tatweel and combining marks from the reversed-start test and
+   require ة/ى.
+2. **`<placeholder>` fields** in government templates («<اسم الجهة>») count as "symbols
+   inside words". 3 template units were flagged needs_review and are not indexed. That is
+   a false positive.
+   Candidate fix: allow `<` `>` at token edges.
+3. **Blank and solid-colour PDF pages** (4 blank, 1 dark: no ink, no text layer) are
+   flagged needs_review ("no text"). They should count as empty pages, not as a review
+   task.
+4. **Old UN PDFs with a broken legacy font mapping** (A/AC.96/917, 1999) were correctly
+   rejected on every page and recovered by OCR. The same holds for the archive.org OCR
+   layer of the 1886 scan.
+5. **Thresholds** (D-028 #3) are still calibrated mostly on synthetic data. The real-world
+   pages above the threshold were not reviewed one by one; only flagged pages and repair
+   examples were.
+6. **Vision was off** for the real-world run (owner decision; CPU cost). Images there got
+   OCR text only. Vision timing on the first two real reports, before it was switched
+   off: 20 images, mean 237 s, median 298 s, max 763 s, 79 min in total. Part of that
+   ran while another CPU job was running.

@@ -1,0 +1,12 @@
+# Prompt: translate a search query for cross-lingual keyword search (CLAUDE.md §6).
+# The translation is used only for BM25 keyword matching; it is never shown to users.
+name: translate
+version: v1
+max_tokens: 120
+system: |
+  You translate search queries between Arabic and English for keyword search over
+  internal documents. Translate the query into {target_language}. Keep names, codes,
+  numbers and technical terms exactly as written. Output only the translated query, on
+  one line, with no explanation.
+user: |
+  {query}

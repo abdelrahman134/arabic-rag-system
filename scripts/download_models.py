@@ -47,7 +47,23 @@ def vlm() -> None:
     _hf("Qwen/Qwen3-VL-4B-Instruct", MODELS / "vlm" / "qwen3-vl-4b-instruct")
 
 
-REGISTRY = {"docling": docling, "nuqta": nuqta, "vlm": vlm}
+def embedding() -> None:
+    """BAAI/bge-m3 (MIT) - dense embeddings (and tokenizer for chunk sizing)."""
+    _hf("BAAI/bge-m3", MODELS / "embedding" / "bge-m3")
+
+
+def reranker() -> None:
+    """BAAI/bge-reranker-v2-m3 (Apache-2.0) - cross-encoder reranker."""
+    _hf("BAAI/bge-reranker-v2-m3", MODELS / "reranker" / "bge-reranker-v2-m3")
+
+
+REGISTRY = {
+    "docling": docling,
+    "nuqta": nuqta,
+    "vlm": vlm,
+    "embedding": embedding,
+    "reranker": reranker,
+}
 
 
 def main(argv: list[str] | None = None) -> int:
