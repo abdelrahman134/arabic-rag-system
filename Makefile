@@ -73,7 +73,8 @@ tables-check:  ## Recompute table-calculation answers with SQL over the extracte
 # files never mix with the synthetic evaluation corpus.
 RW_ENV := POSTGRES_DB=rag_realworld QDRANT_COLLECTION=rw_chunks_bge-m3_v1 \
 	QDRANT_COLLECTION_ALIAS=rw_chunks STORAGE_ROOT=./data/real_world/storage \
-	DUCKDB_PATH=./data/real_world/tables.duckdb
+	DUCKDB_PATH=./data/real_world/tables.duckdb VLM_ENABLED=$(RW_VISION)
+RW_VISION ?= false  # CPU vision costs minutes per image (GPU_REMEASURE #14); true on GPU
 
 real-world-download:  ## Download the real-world public files (URLs in eval/real_world/sources.yaml)
 	PYTHONPATH=backend:. $(PY) -m eval.real_world.download

@@ -188,12 +188,9 @@ class Pipeline:
             if start is None:
                 session.commit()
                 return version.status  # every stage output is current: nothing to do
-            if version.status in (
-                VersionStatus.READY,
-                VersionStatus.FAILED,
-                VersionStatus.NEEDS_REVIEW,
-            ):
-                _rewind(version, names[start])
+            if version.status is not VersionStatus.UPLOADED:
+                _rewind(version, names[start])  # finished or interrupted: back to the
+                # status the first pending stage expects
             for n in names[start:]:
                 stored.pop(n, None)
             job.stage_fingerprints = stored

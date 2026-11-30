@@ -110,9 +110,11 @@ def build(settings: Settings) -> dict[str, Any]:
                 {
                     "id": sid,
                     "file": v.file_name,
-                    "kind": src.get("kind", "extra"),
-                    "publisher": src.get("publisher", ""),
-                    "licence": src.get("licence", ""),
+                    # files dropped into files/ without a sources.yaml entry are reported
+                    # too; they have no public URL, so nothing about them is committed
+                    "kind": src.get("kind", "owner-supplied"),
+                    "publisher": src.get("publisher", "owner-supplied (no public URL)"),
+                    "licence": src.get("licence", "not committed"),
                     "url": src.get("url", ""),
                     "sha256": lock.get(sid, {}).get("sha256", v.sha256),
                     "pages_total": lock.get(sid, {}).get("pages_total"),

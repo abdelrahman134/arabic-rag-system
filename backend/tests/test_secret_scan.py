@@ -78,6 +78,10 @@ def test_env_value_found_but_never_printed(
         ("credentials.json", True),
         ("configs/profile_12gb.env", False),
         ("app/core/token_utils.py", False),
+        ("eval/real_world/files/my_upload.pdf", True),
+        ("eval/real_world/originals/report.pdf", True),
+        ("eval/corpus/hr/leave_policy_v1.docx", True),
+        ("eval/real_world/sources.yaml", False),
     ],
 )
 def test_forbidden_file_names(name: str, bad: bool) -> None:

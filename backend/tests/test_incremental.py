@@ -133,3 +133,20 @@ def test_ocr_cache_hits_by_pixels(db_settings: Any) -> None:
     ocr.read(b)
     assert inner.calls == 2
     assert ocr.read(a).meta.get("cached") is True
+
+
+def test_interrupted_job_with_stale_stages_restarts_cleanly(
+    db_settings: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    r = _register(db_settings, _file(tmp_path, "cut.txt", "interrupted"), "cut")
+    stages = _stages()
+    stages[2].fail = KeyboardInterrupt()  # worker killed during "embed": status CHUNKING
+    with pytest.raises(KeyboardInterrupt):
+        _pipeline(db_settings, stages).run(r.version_id)
+    stages[2].fail = None
+    real = fingerprint.code_version
+    monkeypatch.setattr(  # meanwhile the parser changed: restart from parse
+        fingerprint, "code_version", lambda st, se: real(st, se) + ("v2" if st == "parse" else "")
+    )
+    assert _pipeline(db_settings, stages).run(r.version_id) is VersionStatus.READY
+    assert _runs(stages)[:3] == (2, 2, 2)

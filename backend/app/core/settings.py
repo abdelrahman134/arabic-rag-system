@@ -70,6 +70,14 @@ class _EndpointSettings(BaseSettings):
     base_url: str = ""
     api_key: SecretStr = SecretStr("")
     timeout_s: float = Field(default=60.0, gt=0)
+    # Hosted endpoints (free tiers): pacing, backoff on 429/5xx, reasoning budget.
+    requests_per_minute: int = Field(default=0, ge=0)  # 0 = no pacing (local vLLM)
+    max_retries_429: int = Field(default=5, ge=0)
+    max_backoff_s: float = Field(default=60.0, gt=0)
+    # Extra output tokens for models that always reason before answering (stripped).
+    thinking_tokens: int = Field(default=0, ge=0)
+    # Qwen-style chat_template_kwargs; vLLM accepts them, Google's endpoint returns 400.
+    send_template_kwargs: bool = True
 
     @model_validator(mode="after")
     def _remote_needs_url(self) -> _EndpointSettings:

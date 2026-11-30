@@ -11,8 +11,12 @@
 # Coverage notes (honest gaps):
 #   * No genuine Arabic .pptx could be found for automated download: ministry sites put
 #     slide decks behind forms or publish them as PDF exports. Two PDF exports of slide
-#     decks are included instead. Drop real decks into eval/real_world/files/extra/ and
-#     they are picked up by the report.
+#     decks are included instead.
+#
+# Owner-supplied files: any file placed in eval/real_world/files/ (also without an entry
+# here) is ingested by `make real-world` and appears in the report as "owner-supplied".
+# The whole files/ and originals/ folders are gitignored, and the secret scan refuses to
+# commit anything under them, so files without a public URL are never committed.
 #   * Saudi and Egyptian open-data portals refused automated access, so the Excel files
 #     come from OCHA's Humanitarian Data Exchange (HDX).
 #   * A legacy Arabic .doc candidate (bu.edu.eg) was unreachable from this environment.

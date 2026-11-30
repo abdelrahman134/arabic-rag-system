@@ -1,9 +1,10 @@
 """Document-version status machine (CLAUDE.md §5.1).
 
 uploaded -> parsing -> [ocr] -> chunking -> embedding -> ready | needs_review
-Any processing state may go to failed or needs_review. Terminal states may restart at
-parsing (re-process). ``needs_review`` as a final state means: readable units are indexed,
-unreadable units are flagged and NOT indexed.
+Any processing state may go to failed or needs_review. Terminal states, and processing
+states of an interrupted job, may restart at parsing (re-process). ``needs_review`` as a
+final state means: readable units are indexed, unreadable units are flagged and NOT
+indexed.
 """
 
 from __future__ import annotations
@@ -17,9 +18,10 @@ _PROCESSING = {S.PARSING, S.OCR, S.CHUNKING, S.EMBEDDING}
 ALLOWED: dict[VersionStatus, set[VersionStatus]] = {
     S.UPLOADED: {S.PARSING, S.FAILED},
     S.PARSING: {S.OCR, S.CHUNKING, S.FAILED, S.NEEDS_REVIEW},
-    S.OCR: {S.CHUNKING, S.FAILED, S.NEEDS_REVIEW},
-    S.CHUNKING: {S.EMBEDDING, S.FAILED, S.NEEDS_REVIEW},
-    S.EMBEDDING: {S.READY, S.NEEDS_REVIEW, S.FAILED},
+    # an interrupted job may restart at parsing when its earlier stages are stale
+    S.OCR: {S.CHUNKING, S.FAILED, S.NEEDS_REVIEW, S.PARSING},
+    S.CHUNKING: {S.EMBEDDING, S.FAILED, S.NEEDS_REVIEW, S.PARSING},
+    S.EMBEDDING: {S.READY, S.NEEDS_REVIEW, S.FAILED, S.PARSING},
     S.READY: {S.PARSING},
     S.FAILED: {S.PARSING},
     S.NEEDS_REVIEW: {S.PARSING},

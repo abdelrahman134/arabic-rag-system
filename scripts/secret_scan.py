@@ -11,7 +11,8 @@ Checks:
   2. Generic "secret = <long random value>" assignments with high entropy.
   3. The *values* of secret-looking environment variables of the current process. Values
      are never printed - only the variable name and the file/line where one was found.
-  4. Forbidden file names (.env, keys, credential files).
+  4. Forbidden file names (.env, keys, credential files) and document files under
+     eval/real_world/files|originals and eval/corpus (only URLs and hashes are committed).
 
 False positives are allowlisted in ``scripts/secret_allowlist.txt`` (one regex per line,
 matched against "path:line-text"). Exit code 1 if anything is found.
@@ -51,6 +52,9 @@ FORBIDDEN_NAMES = re.compile(
     r"credentials[^/]*\.json|\.hf_token|token)$"
 )
 ALLOWED_NAMES = re.compile(r"(^|/)\.env\.example$")
+# Downloaded or owner-supplied documents: only their URLs and hashes may be committed
+# (eval/real_world/sources.yaml, sources.lock.json), never the files themselves.
+DOCUMENT_DIRS = re.compile(r"^eval/(real_world/(files|originals)|corpus)/")
 MIN_ENV_VALUE_LEN = 12
 # Values that are placeholders, not secrets (some sandboxes set credential variables to
 # these while a network proxy injects the real credential).
@@ -146,6 +150,8 @@ def scan(lines: Iterator[tuple[str, int, str]], names: list[str]) -> list[str]:
     for name in names:
         if FORBIDDEN_NAMES.search(name) and not ALLOWED_NAMES.search(name):
             findings.append(f"{name}: forbidden file name (secrets file)")
+        if DOCUMENT_DIRS.search(name):
+            findings.append(f"{name}: document file (commit only its URL and hash)")
     for path, n, text in lines:
         if path == SELF_EXEMPT:
             continue  # the allowlist necessarily quotes the placeholders it permits

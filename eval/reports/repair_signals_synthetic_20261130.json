@@ -1,0 +1,420 @@
+{
+ "generated": "2026-11-30T16:24:16.298344+00:00",
+ "label": "synthetic",
+ "min_score": 0.75,
+ "pages": [
+  {
+   "file": "internal_audit_summary_2025.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 223,
+    "plausibility": 1.0,
+    "letter_share": 0.933,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "Internal Audit Summary 2025\nThe internal audit programme for 2025 identified 6 findings, of which 2 are rated high risk. External assurance was provided by Northgate & Partners. This summary is issued to the audit committee of Eastern Sands Engineering Solutions."
+  },
+  {
+   "file": "internal_audit_summary_2025.pdf",
+   "page": 2,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 89,
+    "plausibility": 1.0,
+    "letter_share": 0.899,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "Remediation\nAll high-risk findings must be remediated by 30 June 2026, and progress is reported monthly."
+  },
+  {
+   "file": "research_brief_two_column.pdf",
+   "page": 2,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 52,
+   "score_raw": 0.9423,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 285,
+    "plausibility": 1.0,
+    "letter_share": 0.972,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.019,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.34,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0192,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {
+    "split_tanween": [
+     [
+      " والسلامة في جميع مراحل تنفيذ المشاريع، ا ءدب ً من التصميم وحتى التسليم النهائي للعميل.",
+      " والسلامة في جميع مراحل تنفيذ المشاريع، بدءاً من التصميم وحتى التسليم النهائي للعميل."
+     ]
+    ]
+   },
+   "sample": "التكلفة والتوصيات بلغت تكلفة المشروع التجريبي 4.2 مليون ريال شاملة المعدات والتركيب. وتلتزم الشركة بتطبيق أعلى معايير الجودة والسلامة في جميع مراحل تنفيذ المشاريع، ا ءدب ً من التصميم وحتى التسليم النهائي للعميل. وتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل "
+  },
+  {
+   "file": "annual_report_2025.pdf",
+   "page": 4,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 21,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 109,
+    "plausibility": 1.0,
+    "letter_share": 0.982,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.45,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "كلمة الرئيس التنفيذي سنواصل في المرحلة القادمة التركيز على توطين الوظائف والتحول الرقمي في جميع أعمال الشركة. م. خالد سعيد العمري"
+  },
+  {
+   "file": "annual_report_2025.pdf",
+   "page": 2,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 39,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 209,
+    "plausibility": 1.0,
+    "letter_share": 0.914,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.282,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {
+    "percent_before_number": [
+     [
+      " عام 2025 نحو 185 مليون ريال، بنمو قدره %10 عن عام ،2024 مدفوعة بنمو قطاع المياه وا",
+      " عام 2025 نحو 185 مليون ريال، بنمو قدره 10% عن عام 2024، مدفوعة بنمو قطاع المياه وا"
+     ]
+    ],
+    "arabic_comma_before_number": [
+     [
+      "حو 185 مليون ريال، بنمو قدره %10 عن عام ،2024 مدفوعة بنمو قطاع المياه والطاقة. وتعمل ",
+      "حو 185 مليون ريال، بنمو قدره 10% عن عام 2024، مدفوعة بنمو قطاع المياه والطاقة. وتعمل "
+     ]
+    ]
+   },
+   "sample": "الأداء المالي بلغت إيرادات الشركة في عام 2025 نحو 185 مليون ريال، بنمو قدره %10 عن عام ،2024 مدفوعة بنمو قطاع المياه والطاقة. وتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل."
+  },
+  {
+   "file": "annual_report_2025.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 11,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 74,
+    "plausibility": 1.0,
+    "letter_share": 0.919,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.727,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "التقرير السنوي 2025\nشركة رمال الشرق للحلول الهندسية - - الدمام المملكة العربية السعودية"
+  },
+  {
+   "file": "annual_report_2025.pdf",
+   "page": 3,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 13,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 106,
+    "plausibility": 1.0,
+    "letter_share": 0.783,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.692,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "الموارد البشرية والمشاريع\nيلخص الجدول التالي أبرز المؤشرات:\nالمؤشر 2024 2025\nعدد الموظفين 1,050 1,140\nالمشاريع المنجزة 31 37"
+  },
+  {
+   "file": "finance_flash_report_q1_2026.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 0,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 142,
+    "plausibility": 1.0,
+    "letter_share": 0.845,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.0,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "Finance Flash Report - Q1 2026\nQ1 2026 revenue: SAR 46.8 million (preliminary, before quarter-end adjustments). Operating costs were in line with the approved budget."
+  },
+  {
+   "file": "legacy_encoded_circular_2019.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 22,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 110,
+    "plausibility": 1.0,
+    "letter_share": 1.0,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.364,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "تعميم بشأن ساعات العمل الصيفية تبدأ ساعات العمل الصيفية في السابعة صباحا وتنتهي في الثانية ظهرا ويطبق هذا التعميم على جميع الإدارات"
+  },
+  {
+   "file": "research_brief_two_column.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 243,
+   "score_raw": 0.963,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 1279,
+    "plausibility": 1.0,
+    "letter_share": 0.982,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.012,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.308,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0123,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {
+    "split_tanween": [
+     [
+      " والسلامة في جميع مراحل تنفيذ المشاريع، ا ءدب ً من التصميم وحتى التسليم النهائي للعميل.",
+      " والسلامة في جميع مراحل تنفيذ المشاريع، بدءاً من التصميم وحتى التسليم النهائي للعميل."
+     ],
+     [
+      " والسلامة في جميع مراحل تنفيذ المشاريع، ا ءدب ً من التصميم وحتى التسليم النهائي للعميل.",
+      " والسلامة في جميع مراحل تنفيذ المشاريع، بدءاً من التصميم وحتى التسليم النهائي للعميل."
+     ],
+     [
+      " والسلامة في جميع مراحل تنفيذ المشاريع، ا ءدب ً من التصميم وحتى التسليم النهائي للعميل.",
+      " والسلامة في جميع مراحل تنفيذ المشاريع، بدءاً من التصميم وحتى التسليم النهائي للعميل."
+     ]
+    ],
+    "percent_before_number": [
+     [
+      "بية في الجبيل خفضت استهلاك الطاقة بنسبة %18 مقارنة بخط الأساس، دون التأثير على جودة",
+      "بية في الجبيل خفضت استهلاك الطاقة بنسبة 18% مقارنة بخط الأساس، دون التأثير على جودة"
+     ]
+    ]
+   },
+   "sample": "موجز بحثي: كفاءة الطاقة في محطات التحلية\nوتعمل الشركة على تطوير منظومة متكاملة لإدارة الأصول الهندسية بما يضمن رفع كفاءة التشغيل وخفض تكاليف الصيانة على المدى الطويل. كما تواصل الشركة الاستثمار في تأهيل الكوادر الوطنية وتوفير بيئة عمل آمنة ومحفزة للإبداع والابتكار في جميع مواقعها. وتلتزم الشركة بتطب"
+  },
+  {
+   "file": "restructuring_plan_2027.pdf",
+   "page": 2,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 9,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 57,
+    "plausibility": 1.0,
+    "letter_share": 0.947,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.444,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {},
+   "sample": "الهيكل الإداري تقليص المستويات الإدارية من 6 مستويات إلى 4 مستويات."
+  },
+  {
+   "file": "restructuring_plan_2027.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 23,
+   "score_raw": 0.8696,
+   "reasons_raw": [
+    "reversed Arabic words"
+   ],
+   "signals": {
+    "chars": 119,
+    "plausibility": 1.0,
+    "letter_share": 0.908,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.043,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.143,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0435,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {
+    "split_tanween": [
+     [
+      "ي قطاع واحد باسم قطاع العمليات والسلامة ا رابتعا ً من عام .2027",
+      "ي قطاع واحد باسم قطاع العمليات والسلامة اعتباراً من عام 2027."
+     ]
+    ],
+    "period_before_number": [
+     [
+      "طاع العمليات والسلامة ا رابتعا ً من عام .2027",
+      "طاع العمليات والسلامة اعتباراً من عام 2027."
+     ]
+    ]
+   },
+   "sample": "خطة إعادة الهيكلة 2027 - سري للغاية دمج إدارتي العمليات والصحة والسلامة والبيئة في قطاع واحد باسم قطاع العمليات والسلامة ا رابتعا ً من عام .2027"
+  },
+  {
+   "file": "supply_contract_C-2026-118.pdf",
+   "page": 1,
+   "path_used": "direct",
+   "needs_review": false,
+   "arabic_words": 42,
+   "score_raw": 1.0,
+   "reasons_raw": [],
+   "signals": {
+    "chars": 241,
+    "plausibility": 1.0,
+    "letter_share": 0.884,
+    "presentation_forms": 0.0,
+    "reversed_words": 0.0,
+    "mojibake": 0.0,
+    "valid_words": 1.0,
+    "article_share": 0.405,
+    "reversed_article": 0.0,
+    "noisy_tokens": 0.0
+   },
+   "marker_reversed_share": 0.0,
+   "repair_trustworthy": true,
+   "final_score": 1.0,
+   "rules": {
+    "percent_before_number": [
+     [
+      "تزم الطرف الثاني بتقديم ضمان بنكي بنسبة %10 من قيمة العقد.",
+      "تزم الطرف الثاني بتقديم ضمان بنكي بنسبة 10% من قيمة العقد."
+     ]
+    ],
+    "flipped_code": [
+     [
+      "عقد رقم -2026-118C ⏎ ) ( ) أبرم هذا العقد بين شركة رمال الشر",
+      "عقد رقم C-2026-118 ⏎ أبرم هذا العقد بين شركة رمال الشر"
+     ]
+    ],
+    "stray_brackets": [
+     [
+      ") ( ) أبرم هذا العقد بين شركة رمال الشرق للحلول الهندسية الطرف الأول وشركة المدى للمقاولات الطرف ( الثاني لتوريد وتركيب مضخات محطة الضخ الرئيسية.",
+      "أبرم هذا العقد بين شركة رمال الشرق للحلول الهندسية الطرف الأول وشركة المدى للمقاولات الطرف الثاني لتوريد وتركيب مضخات محطة الضخ الرئيسية."
+     ]
+    ]
+   },
+   "sample": "عقد رقم -2026-118C\n) ( ) أبرم هذا العقد بين شركة رمال الشرق للحلول الهندسية الطرف الأول وشركة المدى للمقاولات الطرف ( الثاني لتوريد وتركيب مضخات محطة الضخ الرئيسية.\nقيمة العقد الإجمالية 3,750,000 ريال شاملة ضريبة القيمة المضافة.\nيلتزم الطرف الثاني بتقديم ضمان بنكي بنسبة %10 من قيمة العقد."
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 """Enrichment LLM client: cached, cost-counted, failure-tolerant (owner requirements).
 
-* Cache: ``llm_cache`` keyed by sha256(model | prompt name | prompt version | input hash).
+* Cache: ``llm_cache`` keyed by sha256(provider host:model | prompt name | prompt version |
+  input hash).
   A cache hit never calls the API.
 * Counting: calls, cache hits, prompt/completion tokens and failures are added to the
   pipeline stats and summed into ``ingest_runs.stats`` per run.
@@ -26,6 +27,14 @@ from app.core.model_access import assert_endpoint_allowed
 from app.core.settings import Settings
 from app.db.models import LLMCache
 from app.generation.prompts import PromptTemplate
+from app.generation.remote import (
+    QuotaExhausted,
+    call_with_backoff,
+    endpoint_label,
+    limiter_for,
+    provider_kwargs,
+    strip_thoughts,
+)
 
 logger = logging.getLogger(__name__)
 NON_RETRYABLE = {401, 402, 403}
@@ -102,6 +111,12 @@ class EnrichmentClient:
         """Configured model id."""
         return self.settings.enrich.model
 
+    @property
+    def model_label(self) -> str:
+        """``provider-host:model`` as recorded in caches and reports."""
+        cfg = self.settings.enrich
+        return endpoint_label(cfg.base_url, cfg.model)
+
     def _client_or_create(self) -> Any:
         cfg = self.settings.enrich
         assert_endpoint_allowed("enrich", cfg.provider, cfg.base_url, self.settings)
@@ -111,7 +126,7 @@ class EnrichmentClient:
                 base_url=cfg.base_url,
                 api_key=cfg.api_key.get_secret_value() or "key-supplied-by-network-proxy",
                 timeout=cfg.timeout_s,
-                max_retries=1,
+                max_retries=0,  # retries/backoff: app.generation.remote
             )
         return self._client
 
@@ -123,7 +138,8 @@ class EnrichmentClient:
         if not cfg.enabled:
             return EnrichResult(None, "disabled")
         input_hash = sha256(json.dumps(values, ensure_ascii=False, sort_keys=True))
-        key = sha256(f"{cfg.model}|{prompt.name}|{prompt.version}|{input_hash}")
+        # provider host + model: the same model id on two providers is two cache entries
+        key = sha256(f"{self.model_label}|{prompt.name}|{prompt.version}|{input_hash}")
         cached = session.get(LLMCache, key)
         if cached is not None:
             stats["llm_cache_hits"] += 1
@@ -137,15 +153,34 @@ class EnrichmentClient:
         kwargs: dict[str, Any] = {
             "model": cfg.model,
             "temperature": 0.0,
-            "max_tokens": prompt.max_tokens,
-            "extra_body": extra,
+            "max_tokens": prompt.max_tokens + cfg.thinking_tokens,
+            "extra_body": provider_kwargs(extra, cfg.send_template_kwargs),
             "messages": prompt.render(**values),
         }
         if prompt.json_mode:
             kwargs["response_format"] = {"type": "json_object"}
         stats["llm_calls"] += 1
+
+        def on_retry(status: int, delay: float) -> None:
+            stats["llm_retries"] += 1
+            logger.info("enrichment call retried", extra={"status": status, "wait_s": delay})
+
         try:
-            resp = self._client_or_create().chat.completions.create(**kwargs)
+            client = self._client_or_create()  # re-checks the remote guard on every call
+            resp = call_with_backoff(
+                lambda: client.chat.completions.create(**kwargs),
+                limiter=limiter_for(cfg.base_url, cfg.model, cfg.requests_per_minute),
+                max_retries=cfg.max_retries_429,
+                max_backoff_s=cfg.max_backoff_s,
+                on_retry=on_retry,
+            )
+        except QuotaExhausted as exc:  # free quota gone: stop calling, mark outputs
+            reason = str(exc)
+            self.breaker.failure(reason, fatal=True)
+            stats["llm_failures"] += 1
+            stats["llm_quota_exhausted"] += 1
+            logger.warning("enrichment quota exhausted", extra={"reason": reason})
+            return EnrichResult(None, "skipped_unavailable", reason)
         except APIStatusError as exc:
             reason = f"HTTP {exc.status_code}: {_error_message(exc)}"
             self.breaker.failure(reason, fatal=exc.status_code in NON_RETRYABLE)
@@ -159,14 +194,18 @@ class EnrichmentClient:
             logger.warning("enrichment call failed", extra={"reason": reason})
             return EnrichResult(None, "failed", reason)
         self.breaker.success()
-        text = (resp.choices[0].message.content or "").strip()
+        text = strip_thoughts(resp.choices[0].message.content or "")
+        if not text:  # reasoning used the whole budget: nothing usable, not cached
+            stats["llm_failures"] += 1
+            stats["llm_empty_after_reasoning"] += 1
+            return EnrichResult(None, "failed", "empty answer after removing reasoning")
         usage = resp.usage
         stats["llm_prompt_tokens"] += usage.prompt_tokens if usage else 0
         stats["llm_completion_tokens"] += usage.completion_tokens if usage else 0
         session.merge(
             LLMCache(
                 key=key,
-                model=cfg.model,
+                model=self.model_label[:256],
                 prompt_name=prompt.name,
                 prompt_version=prompt.version,
                 input_hash=input_hash,
