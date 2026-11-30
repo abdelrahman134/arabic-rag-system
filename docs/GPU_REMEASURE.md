@@ -7,13 +7,14 @@ add an item whenever a number in a report comes from CPU or from a remote endpoi
 
 | # | Item | Phase | Measured in dev? | What to re-measure on GPU |
 |---|---|---|---|---|
-| 1 | Nuqta-Arabic-OCR-0.8B speed | 2 | CPU only | s/page on GPU, VRAM, throughput while vLLM is loaded |
+| 1 | Nuqta-Arabic-OCR-0.8B speed | 2 | CPU only: 30 s/image fp32 (CUDA kernels causal_conv1d / flash-linear-attention unavailable on CPU) | s/page on GPU (bf16 + kernels), VRAM, throughput while vLLM is loaded; CER must stay ≤ CPU result (0.054) |
 | 2 | Nuqta-Arabic-OCR-4B accuracy + speed | 2 | **Not measured** (too large for dev CPU) | CER vs 0.8B on the same pages; 8-bit vs 4-bit quantisation |
 | 3 | QARI-OCR (2B/4B) accuracy + speed | 2 | CPU / subset only (if at all) | CER and s/page; compare with Nuqta |
-| 4 | Vision model for charts/diagrams (Qwen3-VL-2B; 4B option) | 2 | CPU only | latency, description quality, VRAM coexistence with vLLM |
+| 4 | Vision model Qwen3-VL-4B (bf16) | 2 | CPU only: 43-130 s/image | whether it can share the GPU with vLLM (~9 GB bf16: likely not on 12 GB) -> CPU on the server or a multimodal Phase-4 LLM; latency per image |
 | 5 | Docling layout/table models | 2 | CPU only | pages/minute on GPU vs CPU (only if a GPU share is available for ingestion) |
 | 6 | bge-m3 embedding throughput | 2 | CPU only | chunks/s on CPU of the server (default device is CPU) and on GPU if spare VRAM |
 | 7 | End-to-end ingestion time per page, per path | 2 | CPU only | p50/p95 per extraction path with chat load running |
+| 9 | Tesseract vs Nuqta trade-off for bulk scans | 2 | CPU only | pages/hour for each on the server; decide OCR_BACKEND for night-mode bulk ingestion |
 | 8 | Enrichment LLM (summaries, chunk descriptions) | 2 | Remote (HF Inference, Qwen3-8B) | local vLLM throughput and cost-free re-run; output parity vs remote (spot-check) |
 
 Notes

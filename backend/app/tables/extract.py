@@ -1,0 +1,264 @@
+"""Turn raw grids (sheets, CSV, tables inside documents) into typed tables (CLAUDE.md §5.1 7).
+
+Layout-agnostic header detection:
+  * leading *title rows* (one distinct value, e.g. an expanded merged title) become the
+    caption - they often carry units such as "بآلاف الريالات";
+  * *header rows* = consecutive text-like rows before the first row with numeric/date data
+    (max 4); multi-row headers are joined per column ("2026 / الربع الأول / مخطط");
+  * an empty row ends a table (a sheet may hold several tables);
+  * rows whose first cells say "الإجمالي/المجموع/Total" are flagged ``is_total_row`` so
+    text-to-SQL can exclude them from aggregates.
+"""
+
+from __future__ import annotations
+
+import itertools
+import re
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Any
+
+_AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫٬", "01234567890123456789.,")
+_NUM = re.compile(r"^[+-]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?%?$")
+_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$|^(\d{1,2})/(\d{1,2})/(\d{4})$")
+_TOTAL = re.compile(
+    r"^(الإجمالي|الاجمالي|المجموع|إجمالي|اجمالي|المجموع الكلي|total|grand total|sum)\b",
+    re.IGNORECASE,
+)
+MAX_HEADER_ROWS = 4
+TOTAL_COLUMN = "is_total_row"
+
+
+@dataclass
+class TypedTable:
+    """A detected table."""
+
+    columns: list[str]
+    types: list[str]  # BIGINT | DOUBLE | DATE | VARCHAR
+    rows: list[list[Any]]
+    header_rows: list[list[str]]
+    caption: list[str] = field(default_factory=list)
+    first_data_row: int = 0  # index in the source grid
+    total_rows: int = 0
+
+
+def _norm(cell: str) -> str:
+    return cell.strip().translate(_AR_DIGITS)
+
+
+def cell_kind(cell: str) -> str:
+    """'empty' | 'number' | 'date' | 'text'."""
+    c = _norm(cell)
+    if not c:
+        return "empty"
+    if _NUM.match(c):
+        return "number"
+    if _DATE.match(c):
+        return "date"
+    return "text"
+
+
+def parse_number(cell: str) -> float | int | None:
+    """'1,200' -> 1200, '12.5%' -> 12.5; None if not numeric."""
+    c = _norm(cell)
+    if not _NUM.match(c):
+        return None
+    c = c.rstrip("%").replace(",", "")
+    return float(c) if "." in c else int(c)
+
+
+def parse_date(cell: str) -> date | None:
+    """ISO 'YYYY-MM-DD' or 'DD/MM/YYYY'."""
+    m = _DATE.match(_norm(cell))
+    if not m:
+        return None
+    if m.group(1):
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    return date(int(m.group(6)), int(m.group(5)), int(m.group(4)))
+
+
+def _repeat_ratio(row: list[str]) -> float:
+    """Share of filled cells equal to their left neighbour (merged-cell header spans)."""
+    pairs = [(a.strip(), b.strip()) for a, b in itertools.pairwise(row) if b.strip()]
+    return sum(a == b for a, b in pairs) / len(pairs) if pairs else 0.0
+
+
+def _is_data_row(row: list[str]) -> bool:
+    kinds = [cell_kind(c) for c in row]
+    filled = [k for k in kinds if k != "empty"]
+    if not filled or _repeat_ratio(row) >= 0.5:  # horizontally repeated values = header span
+        return False
+    return sum(k in ("number", "date") for k in filled) / len(filled) >= 0.3
+
+
+def _has_data(seg: list[list[str]]) -> bool:
+    return any(_is_data_row(r) for r in seg) or any(
+        cell_kind(c) in ("number", "date") for r in seg[1:] for c in r
+    )
+
+
+def _body_profile(seg: list[list[str]]) -> list[str]:
+    """Majority cell kind per column over the lower half of the segment (the body)."""
+    body = seg[len(seg) // 2 :] or seg
+    width = max(len(r) for r in seg)
+    profile = []
+    for j in range(width):
+        kinds = [cell_kind(r[j]) for r in body if j < len(r) and cell_kind(r[j]) != "empty"]
+        profile.append(max(set(kinds), key=kinds.count) if kinds else "empty")
+    return profile
+
+
+def _is_header_like(row: list[str], profile: list[str]) -> bool:
+    """Text where the body has numbers/dates, or merged-span repetition."""
+    if _repeat_ratio(row) >= 0.5:
+        return True
+    typed_cols = [j for j, k in enumerate(profile) if k in ("number", "date")]
+    if not typed_cols:
+        return False
+    return any(cell_kind(row[j]) == "text" for j in typed_cols if j < len(row))
+
+
+def _is_title_row(row: list[str]) -> bool:
+    values = {c.strip() for c in row if c.strip()}
+    return len(values) == 1 and cell_kind(next(iter(values))) == "text"
+
+
+def _segments(grid: list[list[str]]) -> list[tuple[int, list[list[str]]]]:
+    segs: list[tuple[int, list[list[str]]]] = []
+    cur: list[list[str]] = []
+    start = 0
+    for i, row in enumerate(grid):
+        if any(c.strip() for c in row):
+            if not cur:
+                start = i
+            cur.append(row)
+        elif cur:
+            segs.append((start, cur))
+            cur = []
+    if cur:
+        segs.append((start, cur))
+    return segs
+
+
+def _unique(names: list[str]) -> list[str]:
+    seen: dict[str, int] = {}
+    out = []
+    for i, n in enumerate(names):
+        n = " ".join(n.split())[:120] or f"column_{i + 1}"
+        if n in seen:
+            seen[n] += 1
+            n = f"{n} ({seen[n]})"
+        else:
+            seen[n] = 1
+        out.append(n)
+    return out
+
+
+def detect_tables(
+    grid: list[list[str]], header_rows_hint: int = 0, min_rows: int = 1
+) -> tuple[list[TypedTable], list[str]]:
+    """Detect typed tables in a grid. ``header_rows_hint`` > 0 trusts the parser's header.
+
+    Returns (tables, free_text). Short text-only blocks (titles, notes) become the caption
+    of the next table, or free text when no table follows.
+    """
+    tables: list[TypedTable] = []
+    width = max((len(r) for r in grid), default=0)
+    grid = [r + [""] * (width - len(r)) for r in grid]
+    pending: list[str] = []
+    free_text: list[str] = []
+    for start, seg in _segments(grid):
+        single_value_rows = all(len({c.strip() for c in r if c.strip()}) <= 1 for r in seg)
+        if header_rows_hint == 0 and not _has_data(seg) and len(seg) <= 3 and single_value_rows:
+            pending += [" ".join(dict.fromkeys(c.strip() for c in r if c.strip())) for r in seg]
+            continue
+        i = 0
+        caption: list[str] = pending
+        pending = []
+        while i < len(seg) and _is_title_row(seg[i]) and len(seg) - i > 1:
+            caption.append(next(c.strip() for c in seg[i] if c.strip()))
+            i += 1
+        if header_rows_hint > 0:
+            n_head = min(header_rows_hint, len(seg) - i)
+        else:
+            profile = _body_profile(seg[i:])
+            if any(k in ("number", "date") for k in profile):
+                n_head = 0
+                while (
+                    i + n_head < len(seg) - 1
+                    and n_head < MAX_HEADER_ROWS
+                    and _is_header_like(seg[i + n_head], profile)
+                ):
+                    n_head += 1
+            else:  # all-text table: the first row is the header
+                n_head = 1 if len(seg) - i > 1 else 0
+        header = seg[i : i + n_head]
+        body = seg[i + n_head :]
+        if len(body) < min_rows:
+            continue
+        cols_used = [j for j in range(width) if any(r[j].strip() for r in header + body)]
+        names = _unique(
+            [
+                " / ".join(dict.fromkeys(h[j].strip() for h in header if h[j].strip()))
+                for j in cols_used
+            ]
+        )
+        types = []
+        for j in cols_used:
+            kinds = {cell_kind(r[j]) for r in body} - {"empty"}
+            if kinds <= {"number"} and kinds:
+                nums = [parse_number(r[j]) for r in body if cell_kind(r[j]) == "number"]
+                types.append("DOUBLE" if any(isinstance(n, float) for n in nums) else "BIGINT")
+            elif kinds == {"date"}:
+                types.append("DATE")
+            else:
+                types.append("VARCHAR")
+        rows: list[list[Any]] = []
+        totals = 0
+        for r in body:
+            vals: list[Any] = []
+            for j, t in zip(cols_used, types, strict=True):
+                cell = r[j]
+                if not cell.strip():
+                    vals.append(None)
+                elif t in ("BIGINT", "DOUBLE"):
+                    vals.append(parse_number(cell))
+                elif t == "DATE":
+                    vals.append(parse_date(cell))
+                else:
+                    vals.append(cell.strip())
+            first_text = next((c for c in r if c.strip()), "")
+            is_total = bool(_TOTAL.match(first_text.strip()))
+            totals += is_total
+            rows.append([*vals, is_total])
+        tables.append(
+            TypedTable(
+                [*names, TOTAL_COLUMN],
+                [*types, "BOOLEAN"],
+                rows,
+                [[h[j] for j in cols_used] for h in header],
+                caption,
+                start + i + n_head,
+                totals,
+            )
+        )
+    free_text += pending
+    return tables, free_text
+
+
+def schema_description(table: TypedTable, *, name: str, source: str, max_samples: int = 3) -> str:
+    """Human/LLM-readable description used by text-to-SQL (Phase 4)."""
+    lines = [f'Table "{name}" from {source}.']
+    if table.caption:
+        lines.append("Title: " + " | ".join(table.caption))
+    lines.append(f"{len(table.rows)} rows. Columns:")
+    for j, (col, typ) in enumerate(zip(table.columns, table.types, strict=True)):
+        if col == TOTAL_COLUMN:
+            lines.append(
+                f'- "{col}" BOOLEAN: true for totals rows ({table.total_rows}); '
+                "exclude them when aggregating"
+            )
+            continue
+        samples = [str(r[j]) for r in table.rows if r[j] is not None][:max_samples]
+        lines.append(f'- "{col}" {typ}; e.g. {", ".join(samples)}')
+    return "\n".join(lines)

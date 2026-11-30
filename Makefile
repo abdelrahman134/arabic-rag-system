@@ -5,7 +5,7 @@ UV_RUN := cd backend && uv run --frozen
 CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
-.PHONY: help install hooks secret-scan db-upgrade worker models parse-check lint format typecheck test license-check check up down ps logs \
+.PHONY: help install hooks secret-scan db-upgrade worker models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
         corpus verify-corpus dataset validate-dataset
 
 help:  ## List targets
@@ -62,6 +62,12 @@ models:  ## Download all model weights into ./models (needs internet; dev / offl
 
 parse-check:  ## Parse the corpus with production parsers; every text fact must be extracted
 	PYTHONPATH=backend:. PARSING_DOCLING_ARTIFACTS_PATH=$(CURDIR)/models/docling $(PY) -m eval.parse_check --corpus $(CORPUS_DIR)
+
+ocr-benchmark:  ## Compare OCR engines on pixel-only corpus units (slow on CPU: ~10 min)
+	PYTHONPATH=backend:. OCR_LOCAL_PATH=$(CURDIR)/models/ocr/nuqta-arabic-ocr-0.8b $(PY) -m eval.ocr_benchmark --corpus $(CORPUS_DIR)
+
+tables-check:  ## Recompute table-calculation answers with SQL over the extracted DuckDB tables
+	PYTHONPATH=backend:. $(PY) -m eval.tables_check --corpus $(CORPUS_DIR)
 
 corpus:  ## Generate the synthetic evaluation corpus (deterministic for a given SEED)
 	PYTHONPATH=backend:. $(PY) -m eval.generate_corpus --out $(CORPUS_DIR) --seed $(SEED) --force

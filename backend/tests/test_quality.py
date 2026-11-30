@@ -1,0 +1,189 @@
+"""Quality scoring, Arabic repairs, and the fallback-chain routing of the quality stage.
+
+The stage test uses a stub OCR engine to verify ROUTING (which unit goes to which path,
+when needs_review is set). OCR accuracy itself is measured by eval/ocr_benchmark.py.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from PIL import Image
+
+from app.ingestion.ocr import OCRResult, clean_ocr_text, limit_pixels, strip_repetition
+from app.ingestion.quality import assess, repair_arabic, repair_payload, reversed_words
+
+CLEAN_AR = "يستحق الموظف إجازة سنوية مدتها 30 يوماً براتب كامل عن كل سنة خدمة."
+
+
+@pytest.mark.parametrize(
+    ("broken", "fixed"),
+    [
+        ("مدتها 30 امويً", "مدتها 30 يوماً"),
+        ("المشاريع، اءدبً من التصميم", "المشاريع، بدءاً من التصميم"),
+        ("بنمو قدره %10 عن عام ،2024 مدفوعة", "بنمو قدره 10% عن عام 2024، مدفوعة"),
+        ("عقد رقم -2026-118C", "عقد رقم C-2026-118"),
+        ("نموذج -07PRC مع", "نموذج PRC-07 مع"),
+    ],
+)
+def test_repairs_fix_measured_pdf_defects(broken: str, fixed: str) -> None:
+    assert repair_arabic(broken)[0] == fixed
+
+
+@pytest.mark.parametrize(
+    "text",
+    [CLEAN_AR, "شيئاً ما", "Growth was 10% in 2024; code AB-12.", "درجة الحرارة -5 مئوية", "سعره %"],
+)
+def test_repairs_leave_correct_text_alone(text: str) -> None:
+    assert repair_arabic(text)[0] == text
+
+
+def test_repair_payload_covers_table_cells() -> None:
+    blocks, n = repair_payload([{"kind": "table", "rows": [["مدتها", "30 امويً"]]}])
+    assert n == 1 and blocks[0]["rows"][0][1] == "30 يوماً"
+
+
+def test_assess_signals() -> None:
+    assert assess(CLEAN_AR).ok
+    pres = "ﺗﻌﻤﻴﻢ ﺑﺸﺄﻥ ﺳﺎﻋﺎﺕ ﺍﻟﻌﻤﻞ ﺍﻟﺼﻴﻔﻴﺔ"
+    assert not assess(pres).ok and "presentation-form glyphs" in assess(pres).reasons
+    moj = "Ø§Ù„Ø³ÙŠØ§Ø³Ø© Ø§Ù„Ø¹Ø§Ù…Ø©"
+    assert not assess(moj).ok
+    rev = "ةسايسلا ةماعلا امويً ىرخأ ةدام"
+    assert reversed_words(rev)[0] >= 3 and not assess(rev).ok
+    assert not assess("").ok
+    page = assess("صفحة 3", page_area_pt2=612 * 792, min_chars_per_page=30)
+    assert "very little text on page" in page.reasons
+
+
+def test_ocr_helpers() -> None:
+    assert clean_ocr_text("\u200eabc\u200f  \nد  ") == "abc\nد"
+    text, looped = strip_repetition("a\nb\nb\nb\nb\nb\nc")
+    assert looped and text == "a\nb\nb\nb"
+    big = Image.new("RGB", (4000, 3000))
+    assert limit_pixels(big, 2_400_000).size[0] * limit_pixels(big, 2_400_000).size[1] <= 2_400_000
+    small_page = Image.new("RGB", (600, 800))
+    assert limit_pixels(small_page, 2_400_000, page_like_upscale=True).size[0] > 600
+
+
+# ------------------------------------------------------------------ stage routing (DB)
+class StubOCR:
+    """Returns fixed text per image size; records calls."""
+
+    name = "stub-ocr"
+
+    def __init__(self, text: str) -> None:
+        self.text, self.calls = text, 0
+
+    def read(self, image: Image.Image) -> OCRResult:
+        self.calls += 1
+        return OCRResult(self.text, self.name, 0.01)
+
+
+def _run(db_settings: Any, tmp_path: Path, name: str, data: bytes, ocr_text: str) -> Any:
+    from sqlalchemy import select
+
+    from app.db.models import Unit
+    from app.db.session import session_scope
+    from app.ingestion.stages.parse import ParseStage
+    from app.ingestion.stages.quality import QualityStage
+    from tests.test_ingestion_foundation import _pipeline, _register
+
+    src = tmp_path / "in" / name
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_bytes(data)
+    r = _register(db_settings, src, name)
+    ocr = StubOCR(ocr_text)
+    stage = QualityStage(lambda: ocr, lambda: None)
+    _pipeline(db_settings, [ParseStage(), stage]).run(r.version_id)
+    with session_scope(db_settings) as s:
+        units = s.scalars(select(Unit).where(Unit.version_id == r.version_id)).all()
+        return [
+            (u.extraction_path.value, u.needs_review, u.markdown, u.quality_score) for u in units
+        ], ocr.calls
+
+
+def _png(tmp_path: Path) -> bytes:
+    p = tmp_path / "img.png"
+    Image.new("RGB", (400, 200), "white").save(p)
+    return p.read_bytes()
+
+
+def test_image_with_readable_ocr_is_ocr_path(db_settings: Any, tmp_path: Path) -> None:
+    units, calls = _run(db_settings, tmp_path, "notice.png", _png(tmp_path), CLEAN_AR)
+    assert calls == 1 and units[0][0] == "ocr" and not units[0][1] and "إجازة" in units[0][2]
+
+
+def test_unreadable_image_needs_review(db_settings: Any, tmp_path: Path) -> None:
+    units, _ = _run(db_settings, tmp_path, "blank.png", _png(tmp_path), "")
+    path, review, _, score = units[0]
+    assert review and path == "none" and score == 0.0
+
+
+def test_clean_text_file_stays_direct(db_settings: Any, tmp_path: Path) -> None:
+    units, calls = _run(db_settings, tmp_path, "a.txt", CLEAN_AR.encode(), "unused")
+    assert calls == 0 and units[0][0] == "direct" and not units[0][1]
+
+
+def test_rerun_is_idempotent(db_settings: Any, tmp_path: Path) -> None:
+    from sqlalchemy import select
+
+    from app.db.models import ExtractionAttempt, IngestJob, Unit
+    from app.db.session import session_scope
+    from app.ingestion.stages.parse import ParseStage
+    from app.ingestion.stages.quality import QualityStage
+    from tests.test_ingestion_foundation import _pipeline, _register
+
+    src = tmp_path / "in" / "x.png"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_bytes(_png(tmp_path))
+    r = _register(db_settings, src, "x")
+    stage = QualityStage(lambda: StubOCR(CLEAN_AR), lambda: None)
+    _pipeline(db_settings, [ParseStage(), stage]).run(r.version_id)
+    with session_scope(db_settings) as s:
+        job = s.scalar(select(IngestJob).where(IngestJob.version_id == r.version_id))
+        assert job is not None
+        job.completed_stage = "parse"  # resume at quality
+    _pipeline(db_settings, [ParseStage(), stage]).run(r.version_id)
+    with session_scope(db_settings) as s:
+        u = s.scalars(select(Unit).where(Unit.version_id == r.version_id)).one()
+        assert u.markdown.count("إجازة") == 1  # not appended twice
+        assert s.query(ExtractionAttempt).filter_by(unit_id=u.id, path="ocr").count() == 1
+
+
+def test_paragraph_repetition_guard() -> None:
+    para = "العمود الأول يمثل الحوادث المسجلة في الربع الأول ويظهر العدد خمسة"
+    text, looped = strip_repetition(f"مقدمة\n{para}\nسطر آخر\n{para}\nالمزيد")
+    assert looped and text == f"مقدمة\n{para}\nسطر آخر"
+
+
+def test_tables_stage_writes_duckdb_and_registry(db_settings: Any, tmp_path: Path) -> None:
+    import duckdb
+    from sqlalchemy import select
+
+    from app.db.models import TableRecord, Unit
+    from app.db.session import session_scope
+    from app.ingestion.stages.parse import ParseStage
+    from app.ingestion.stages.quality import QualityStage
+    from app.ingestion.stages.tables import TablesStage, duckdb_key
+    from app.services.storage import LocalStorage
+    from tests.test_ingestion_foundation import _pipeline, _register
+
+    src = tmp_path / "in" / "cities.csv"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_text("تقرير المدن\n\nالمدينة,العدد\nالرياض,5\nجدة,3\nالإجمالي,8\n", "utf-8")
+    r = _register(db_settings, src, "cities")
+    stages = [ParseStage(), QualityStage(lambda: StubOCR(""), lambda: None), TablesStage()]
+    _pipeline(db_settings, stages).run(r.version_id)
+    with session_scope(db_settings) as s:
+        rec = s.scalars(select(TableRecord).where(TableRecord.version_id == r.version_id)).one()
+        assert rec.row_count == 3 and "is_total_row" in rec.schema_description
+        assert "تقرير المدن" in rec.schema_description  # title row kept as caption
+        unit = s.scalars(select(Unit).where(Unit.version_id == r.version_id)).one()
+        table_block = next(b for b in unit.blocks if b["kind"] == "table")
+        assert table_block["tables"][0]["table"] == "u1_t1"
+    db = LocalStorage(db_settings.storage_root).local_path(duckdb_key(r.version_id))
+    con = duckdb.connect(str(db), read_only=True)
+    assert con.execute('SELECT sum("العدد") FROM u1_t1 WHERE NOT is_total_row').fetchone() == (8,)

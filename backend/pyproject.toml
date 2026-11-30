@@ -25,6 +25,8 @@ dependencies = [
     "beautifulsoup4==4.15.0",
     "charset-normalizer==3.5.3",
     "rapidfuzz==3.14.6",
+    "onnxruntime==1.32.0",
+    "duckdb==2.0.1",
 ]
 
 [dependency-groups]
@@ -48,8 +50,15 @@ corpus = [
     "cryptography==50.0.2",
 ]
 
+# Dev-only: dependencies needed to BENCHMARK candidate OCR engines that are not (yet)
+# shipped. python-bidi is LGPL (RapidOCR's Arabic output reordering); shipping RapidOCR
+# would need owner approval (see docs/DECISIONS.md).
+ocr-bench = [
+    "python-bidi==0.6.12",
+]
+
 [tool.uv]
-default-groups = ["dev", "corpus"]
+default-groups = ["dev", "corpus", "ocr-bench"]
 package = false
 
 # CPU-only PyTorch: the GPU is reserved for vLLM (CLAUDE.md §12); CPU wheels avoid

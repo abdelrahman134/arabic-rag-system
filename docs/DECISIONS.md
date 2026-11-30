@@ -244,3 +244,82 @@ Status: **accepted** unless noted.
   candidate).
 - **Word page numbers:** approximated by rendering the change-accepted .docx to PDF and
   matching each section's first tokens. They are flagged `approx_page`.
+
+## D-018 — OCR engine: Nuqta-Arabic-OCR-0.8B by default (Phase 2, measured)
+
+- **Benchmark** (`make ocr-benchmark`, `eval/reports/ocr_benchmark_20261130.md`). Samples:
+  8 text images (2 scanned PDF pages, 2 image-only slides, 1 image embedded in Word,
+  3 standalone images) plus 2 diagrams. CPU only, 4 cores.
+
+  | engine | CER | word recall | OCR-only facts found | s/image (CPU) |
+  |---|---:|---:|---:|---:|
+  | **Nuqta-Arabic-OCR-0.8B** (fp32, transformers) | **0.054** | **0.98** | **9/9** | 30.1 |
+  | Tesseract 5.3.4 `ara+eng`, psm 6 | 0.290 | 0.64 | 5/9 | 1.1 |
+  | RapidOCR PP-OCRv5 Arabic mobile (onnxruntime) | 0.445 | 0.52 | 3/9 | 0.9 |
+
+- **Observations:**
+  - Tesseract misread `2,550.00` as `7,550.00` (a dangerous silent number error) and
+    returned almost nothing for an English table image.
+  - RapidOCR dropped digits and merged words.
+  - Nuqta read the scanned pages and Arabic slides with CER 0.000. Its only weak sample
+    was an *English* table image, which it read in right-to-left cell order (all content
+    present).
+- **Choice:**
+  - `OCR_BACKEND=nuqta` is the default. Tesseract stays available as a fast option
+    (`OCR_BACKEND=tesseract`) for bulk scans where speed matters more than accuracy.
+  - Nuqta can also be served through any OpenAI-compatible endpoint, such as vLLM on the
+    GPU server (`OCR_BASE_URL`).
+- **Not shipped:** RapidOCR's Arabic output needs `python-bidi` (LGPL). It is installed
+  only in the dev `ocr-bench` group.
+- **Not measured on CPU:** Nuqta-4B and QARI-OCR (see GPU_REMEASURE).
+- **Excluded:** Baseer (`Misraj/Baseer__Nakba`), which is CC-BY-NC-SA (non-commercial).
+
+## D-019 — Vision model for charts/diagrams: Qwen3-VL-4B-Instruct, OCR-grounded (Phase 2)
+
+- **Measured on the corpus org chart** (who reports to whom):
+  - Qwen3-VL-2B, with three prompts: wrong every time. It placed Operations/HSE under the
+    CEO, then under Finance.
+  - Qwen3-VL-4B (bf16, CPU, 43 s): all 7 relations correct.
+  - On the bar chart, the 2B model read the values correctly but garbled the Arabic title
+    and repeated whole paragraphs.
+- **Choice:**
+  - Qwen3-VL-4B-Instruct (Apache-2.0) in bf16.
+  - The prompt includes the OCR text and asks for structure (relations, category → value,
+    rows), using the OCR labels verbatim.
+  - The loop guard also cuts repeated paragraphs.
+  - A description is produced when OCR finds fewer than `VLM_DESCRIBE_BELOW_WORDS` (25)
+    words.
+- **Production note:** 4B in bf16 (~9 GB) cannot share the 12 GB GPU with vLLM. It runs on
+  the server CPU as background ingestion. A multimodal Phase-4 LLM candidate could take
+  over this role (to evaluate in Phase 4).
+
+## D-020 — Tables: layout-agnostic header detection; one DuckDB file per version (Phase 2)
+
+- **Header detection:**
+  - Leading single-value rows become the caption (keeps units such as "بآلاف الريالات").
+  - Header rows are rows with text where the body has numbers or dates, or rows whose
+    values repeat horizontally (merged spans). Up to 4 rows, joined per column
+    (`2026 / الربع الأول / مخطط`).
+  - Empty rows split tables. Single-value text lines with no table become notes text.
+  - Totals rows (`الإجمالي/المجموع/Total`) are flagged in `is_total_row` and noted in the
+    schema description, so aggregates do not double-count.
+- **Storage:** every version gets its own DuckDB file under its derived storage prefix.
+  Text-to-SQL (Phase 4) will attach only the files of versions the user may read, as
+  read-only. This also avoids DuckDB's single-writer lock across workers.
+- **Evidence:** `make tables-check` reproduces 21/21 calculation answers of the test set
+  with SQL over the extracted tables (Arabic column names, 3-row merged headers, dates,
+  CSV/TSV, legacy .xls).
+
+## D-021 — Model licences (all models used so far)
+
+| Model | Use | Licence | Status |
+|---|---|---|---|
+| docling-project/docling-layout-heron, docling-models (TableFormer) | PDF layout, tables | Apache-2.0 / CDLA-Permissive-2.0 | in use |
+| SalahALHaismawi/Nuqta-Arabic-OCR-0.8B (base Qwen/Qwen3.5-0.8B, Apache-2.0) | OCR (default) | Apache-2.0 | in use |
+| Qwen/Qwen3-VL-4B-Instruct | chart/diagram descriptions | Apache-2.0 | in use |
+| Qwen/Qwen3-VL-2B-Instruct | evaluated, rejected (D-019) | Apache-2.0 | not used |
+| Tesseract 5 + tessdata `ara`/`eng` | OCR (fast option) | Apache-2.0 | available |
+| RapidOCR PP-OCRv5 Arabic/det models | evaluated | Apache-2.0 (needs LGPL python-bidi) | bench only |
+| Misraj/Baseer__Nakba | candidate | **CC-BY-NC-SA-4.0 (non-commercial)** | **excluded** |
+| NAMAA-Space/Qari-OCR v0.3 / v0.4 | candidate | Apache-2.0 | not yet measured |
+| BAAI/bge-m3, BAAI/bge-reranker-v2-m3 | embeddings / rerank (Phase 2-3) | MIT / Apache-2.0 | planned |

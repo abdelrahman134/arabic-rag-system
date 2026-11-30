@@ -26,8 +26,8 @@ models/
 eval/corpus/
 # Downloaded public files (third-party copyright; only URLs + hashes are committed)
 eval/real_world/files/
-eval/reports/*
-!eval/reports/.gitkeep
+# Reports are committed (accuracy history); scratch output is not.
+eval/reports/tmp/
 
 # OS / editors
 .DS_Store

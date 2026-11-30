@@ -102,6 +102,7 @@ def parse_pdf(
     pdf = open_pdf(path)
     n_pages = len(pdf)
     chars = [page.get_textpage().count_chars() for page in pdf]
+    sizes = [tuple(float(x) for x in page.get_size()) for page in pdf]  # (w, h) in points
     pdf.close()
     if n_pages == 0:
         raise IngestionError("PDF has no pages")
@@ -117,7 +118,11 @@ def parse_pdf(
             kind="page",
             page=i + 1,
             has_text_layer=chars[i] >= _TEXT_LAYER_MIN_CHARS,
-            flags={"text_layer_chars": chars[i]},
+            flags={
+                "text_layer_chars": chars[i],
+                "page_w_pt": sizes[i][0],
+                "page_h_pt": sizes[i][1],
+            },
         )
         for i in range(n_pages)
     ]
@@ -137,6 +142,8 @@ def parse_pdf(
             unit.heading_path = " > ".join(stack) or None
             last_page = page_no
         b = prov.bbox
+        if b is not None:
+            b = b.to_top_left_origin(page_height=sizes[page_no - 1][1])  # crop-friendly
         bbox = (float(b.l), float(b.t), float(b.r), float(b.b)) if b is not None else None
         label = item.label
         if label in (DocItemLabel.TITLE, DocItemLabel.SECTION_HEADER):

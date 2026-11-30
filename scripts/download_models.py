@@ -31,7 +31,23 @@ def docling() -> None:
     )
 
 
-REGISTRY = {"docling": docling}
+def _hf(repo: str, target: Path) -> None:
+    from huggingface_hub import snapshot_download
+
+    snapshot_download(repo, local_dir=str(target))
+
+
+def nuqta() -> None:
+    """Nuqta-Arabic-OCR 0.8B (Apache-2.0) - OCR backend 'nuqta'."""
+    _hf("SalahALHaismawi/Nuqta-Arabic-OCR-0.8B", MODELS / "ocr" / "nuqta-arabic-ocr-0.8b")
+
+
+def vlm() -> None:
+    """Qwen3-VL-4B-Instruct (Apache-2.0) - chart/diagram descriptions."""
+    _hf("Qwen/Qwen3-VL-4B-Instruct", MODELS / "vlm" / "qwen3-vl-4b-instruct")
+
+
+REGISTRY = {"docling": docling, "nuqta": nuqta, "vlm": vlm}
 
 
 def main(argv: list[str] | None = None) -> int:

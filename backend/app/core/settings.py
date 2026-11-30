@@ -122,11 +122,18 @@ class OCRSettings(_EndpointSettings):
 
     model_config = _base_config("OCR_")
 
-    backend: str = "UNSET-choose-in-phase-2"
-    model: str = ""
-    local_path: Path = Path("/models/ocr")
+    # tesseract | nuqta | rapidocr. Default chosen by the Phase 2 OCR benchmark.
+    backend: Literal["tesseract", "nuqta", "rapidocr"] = "nuqta"
+    model: str = "SalahALHaismawi/Nuqta-Arabic-OCR-0.8B"  # for VLM-based OCR backends
+    local_path: Path = Path("./models/ocr/nuqta-arabic-ocr-0.8b")
     device: Device = Device.CPU
     render_dpi: int = Field(default=300, ge=72, le=600)
+    max_new_tokens: int = Field(default=2048, gt=0)
+    max_pixels: int = Field(default=2_400_000, gt=0)  # model-card recommended input size
+    dtype: Literal["auto", "bfloat16", "float32"] = "float32"  # precision the CER was measured in
+    tesseract_langs: str = "ara+eng"
+    tesseract_psm: int = Field(default=6, ge=0, le=13)
+    timeout_s: float = Field(default=600.0, gt=0)
 
 
 class VLMSettings(_EndpointSettings):
@@ -134,9 +141,16 @@ class VLMSettings(_EndpointSettings):
 
     model_config = _base_config("VLM_")
 
-    model: str = "UNSET-choose-in-phase-2"
+    model: str = "Qwen/Qwen3-VL-4B-Instruct"
+    local_path: Path = Path("./models/vlm/qwen3-vl-4b-instruct")
+    dtype: Literal["auto", "bfloat16", "float32"] = "bfloat16"  # 4B fp32 does not fit 15 GB dev RAM
     device: Device = Device.CPU
     enabled: bool = True
+    max_new_tokens: int = Field(default=512, gt=0)
+    max_pixels: int = Field(default=1_000_000, gt=0)
+    # Describe an image when OCR finds fewer words than this (charts, diagrams, photos).
+    describe_below_words: int = Field(default=25, ge=0)
+    timeout_s: float = Field(default=600.0, gt=0)
 
 
 class DatabaseSettings(BaseSettings):
@@ -198,6 +212,15 @@ class ParsingSettings(BaseSettings):
     docx_page_mapping: bool = True  # render accepted .docx to PDF to approximate pages
     max_file_mb: int = Field(default=200, gt=0)
     text_paragraph_max_lines: int = Field(default=40, gt=0)
+
+
+class QualitySettings(BaseSettings):
+    """Extraction quality thresholds (CLAUDE.md §5.1 step 5). Calibrated with CER reports."""
+
+    model_config = _base_config("QUALITY_")
+
+    min_score: float = Field(default=0.75, ge=0.0, le=1.0)
+    min_chars_per_page: int = Field(default=30, ge=0)
 
 
 class RetrievalSettings(BaseSettings):
@@ -275,6 +298,7 @@ class Settings(BaseSettings):
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
     qdrant: QdrantSettings = Field(default_factory=QdrantSettings)
     parsing: ParsingSettings = Field(default_factory=ParsingSettings)
+    quality: QualitySettings = Field(default_factory=QualitySettings)
     chunking: ChunkingSettings = Field(default_factory=ChunkingSettings)
     retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
     concurrency: ConcurrencySettings = Field(default_factory=ConcurrencySettings)
