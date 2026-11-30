@@ -435,7 +435,11 @@ class QueryPipeline:
         prompt = "answer_ar" if lang == "ar" else "answer_en"
         task_text = TASKS.get(task, "")
         task_line = task_text[lang] if isinstance(task_text, dict) else task_text
-        values: dict[str, str] = {"sources": _format_sources(sources), "question": standalone, "task": task_line}
+        values: dict[str, str] = {
+            "sources": _format_sources(sources),
+            "question": standalone,
+            "task": task_line,
+        }
         t0 = time.perf_counter()
         text, err = self._call(prompt, values)
         t["generate"] = (time.perf_counter() - t0) * 1000
