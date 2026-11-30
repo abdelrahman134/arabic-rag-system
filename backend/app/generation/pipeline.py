@@ -266,7 +266,9 @@ class QueryPipeline:
             return a
         sections = res.sections
         if task == "compare":
-            sections = _diverse(sections, per_doc=2, docs=3)
+            # at most 2 sections per document so one document cannot crowd out the others;
+            # up to 5 documents (a cap of 3 dropped the 2nd compared document in q130)
+            sections = _diverse(sections, per_doc=2, docs=5)
         sources = _sources_from_sections(sections)
         a = self._generate(question, standalone, lang, task, sources, t)
         a.retrieval_candidates = cands
