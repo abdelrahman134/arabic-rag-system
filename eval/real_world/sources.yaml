@@ -1,0 +1,145 @@
+# Real-world public files for the qualitative extraction report (Phase 2).
+#
+# No ground truth exists for these files: they are used to see how ingestion copes with
+# real layouts, fonts and scans (sample outputs + failures per file), not to score it.
+# Only the URLs, licence notes and SHA-256 hashes are committed; the files themselves are
+# downloaded by `make real-world-download` into eval/real_world/files/ (gitignored).
+#
+# max_pages: long PDFs are cut to their first N pages after download (CPU OCR/VLM time);
+# the original file's hash is what sources.lock.json pins.
+#
+# Coverage notes (honest gaps):
+#   * No genuine Arabic .pptx could be found for automated download: ministry sites put
+#     slide decks behind forms or publish them as PDF exports. Two PDF exports of slide
+#     decks are included instead. Drop real decks into eval/real_world/files/extra/ and
+#     they are picked up by the report.
+#   * Saudi and Egyptian open-data portals refused automated access, so the Excel files
+#     come from OCHA's Humanitarian Data Exchange (HDX).
+#   * A legacy Arabic .doc candidate (bu.edu.eg) was unreachable from this environment.
+#   * UN record 68629 (E/CONF.76/4, Arabic) returned an HTML "file missing" page instead
+#     of a PDF and was dropped.
+
+files:
+  # ------------------------------------------------------------------ government / IGO reports
+  - id: wb_wdr2019_overview_ar
+    url: https://documents1.worldbank.org/curated/en/183231543324703827/pdf/WDR2019-Overview-Arabic.pdf
+    kind: report
+    publisher: World Bank
+    licence: CC BY 3.0 IGO (World Bank Open Knowledge Repository)
+    max_pages: 10
+  - id: wb_mena_update_2025_ar
+    url: https://documents1.worldbank.org/curated/en/099727204232525914/pdf/IDU-2caa361a-cb96-4c47-8246-ec493aa50397.pdf
+    kind: report
+    publisher: World Bank
+    licence: CC BY 3.0 IGO
+    max_pages: 10
+  - id: wb_development_committee_ar
+    url: https://consultations.worldbank.org/content/dam/sites/consultations/doc/migration/DevelopmentCommitteePaper-AR.pdf
+    kind: report
+    publisher: World Bank
+    licence: public consultation document (World Bank terms of use)
+    max_pages: 10
+  - id: escwa_oes_2018_ar
+    url: https://digitallibrary.un.org/record/4037370/files/E_ESCWA_OES_2018_1-AR.pdf
+    kind: report
+    publisher: UN ESCWA
+    licence: UN public document
+    max_pages: 10
+  - id: un_1398124_ar
+    url: https://digitallibrary.un.org/record/4038335/files/1398124_AR.pdf
+    kind: report
+    publisher: United Nations
+    licence: UN public document
+    max_pages: 10
+  - id: arab_sdr_2015_ar
+    url: https://www.uncclearn.org/wp-content/uploads/library/arab-sustainable-development-report-1st-arabic_1.pdf
+    kind: report
+    publisher: UN ESCWA et al. (via UN CC:Learn)
+    licence: UN public document
+    max_pages: 12
+  - id: moh_services_model_ar
+    url: https://www.moh.gov.sa/Ministry/About/Health%20Policies/033.pdf
+    kind: government
+    publisher: Saudi Ministry of Health
+    licence: published government document (moh.gov.sa terms)
+    max_pages: 10
+  - id: moh_policies_guide_offices_ar
+    url: https://www.moh.gov.sa/Documents/Policies-procedures-guide-offices-MOH.pdf
+    kind: government
+    publisher: Saudi Ministry of Health
+    licence: published government document (moh.gov.sa terms)
+    max_pages: 10
+  - id: moh_strategic_plan_faolex_ar
+    url: https://faolex.fao.org/docs/pdf/sau216363.pdf
+    kind: government
+    publisher: Saudi Ministry of Health (via FAOLEX)
+    licence: published government document
+    max_pages: 10
+  # ------------------------------------------------------------------ slide decks exported to PDF
+  - id: momah_comm_plan_slides_ar
+    url: https://momah.gov.sa/sites/default/files/2026-03/dlyl%20bna%20alkhtt%20alatsalyt_1.pptx_.pdf
+    kind: slides_pdf
+    publisher: Saudi Ministry of Municipalities and Housing
+    licence: published government document (momah.gov.sa terms)
+    max_pages: 12
+  - id: ksu_powerpoint_training_ar
+    url: https://faculty.ksu.edu.sa/sites/default/files/tdryb_powerpoint.pdf
+    kind: slides_pdf
+    publisher: King Saud University (faculty page)
+    licence: published university material
+    max_pages: 12
+  # ------------------------------------------------------------------ scans / legacy PDFs
+  - id: kitab_al_muwashsha_1886_scan
+    url: https://www.archive.org/download/b30095852/b30095852.pdf
+    kind: scan
+    publisher: Wellcome Library (Internet Archive)
+    licence: Public Domain Mark 1.0
+    max_pages: 8
+  - id: un_a_ac96_917_1999_ar
+    url: https://digitallibrary.un.org/record/277551/files/A_AC.96_917-AR.pdf
+    kind: scan
+    publisher: United Nations (UNHCR Executive Committee)
+    licence: UN public document
+    max_pages: 8
+  # ------------------------------------------------------------------ Word (government templates)
+  - id: nca_corporate_policy_template_ar
+    url: https://cdn.nca.gov.sa/ar/corporate_cybersecurity_policy_template_v1.0-ar.docx
+    kind: word
+    publisher: Saudi National Cybersecurity Authority
+    licence: published template (NCA terms; illustrative example)
+  - id: nca_risk_management_template_ar
+    url: https://cdn.nca.gov.sa/ar/cybersecurity_risk_management_policy_template_v1.0.docx
+    kind: word
+    publisher: Saudi National Cybersecurity Authority
+    licence: published template (NCA terms; illustrative example)
+  - id: nca_procedure_template_ar
+    url: https://backend.nca.gov.sa/api/public/cms/files/d327f09e-78c1-4b8a-8dbe-95d96e767769_PROCEDURE_Cybersecurity-Document-Development-Procedure_Template_ar_v0.4.docx
+    kind: word
+    publisher: Saudi National Cybersecurity Authority
+    licence: published template (NCA terms; illustrative example)
+  - id: expro_procedure_guide_template_ar
+    url: https://expro.gov.sa/api/uploads/%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%AA%D9%88%D8%AC%D9%8A%D9%87%D9%8A%20%D9%84%D9%88%D8%A7%D8%B6%D8%B9%D9%8A%20%D8%A7%D9%84%D8%A5%D8%AC%D8%B1%D8%A7%D8%A1%D8%A7%D8%AA.docx
+    kind: word
+    publisher: Saudi Expenditure & Projects Efficiency Authority (EXPRO)
+    licence: published template (expro.gov.sa terms)
+  # ------------------------------------------------------------------ open-data Excel (HDX)
+  - id: hdx_syria_hpc_needs_2025
+    url: https://data.humdata.org/dataset/cfd515f3-e45c-4c6b-a0f4-1a517f0b726f/resource/64b4ace4-f4bd-44ab-ad1e-fe6243a357e9/download/syria_hpc_needs_2025.xlsx
+    kind: excel
+    publisher: OCHA (HDX)
+    licence: CC BY-IGO
+  - id: hdx_syria_airports
+    url: https://data.humdata.org/dataset/635679c8-e193-418b-b0f1-5446fb980fb8/resource/c2286685-20a2-48bd-8ebf-09329bb78dde/download/syria_airports_20231126.xlsx
+    kind: excel
+    publisher: OCHA (HDX)
+    licence: CC BY-IGO
+  - id: hdx_uae_admin_boundaries
+    url: https://data.humdata.org/dataset/23d41c1f-41ef-4957-a47e-b8c08c984d83/resource/5bdc25ec-57d5-4c54-824e-06d96f9f7fda/download/are_admin_boundaries.xlsx
+    kind: excel
+    publisher: OCHA (HDX)
+    licence: CC BY-IGO
+  - id: hdx_syria_market_price_index_2024_09
+    url: https://data.humdata.org/dataset/0446a0dc-fad2-4756-9e76-cf8a22392628/resource/e64752fb-b841-46c6-a0b3-1847e40eb58a/download/market-price-index-syria-september-2024.xlsx
+    kind: excel
+    publisher: OCHA (HDX)
+    licence: CC BY-IGO

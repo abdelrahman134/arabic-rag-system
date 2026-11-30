@@ -15,7 +15,8 @@ add an item whenever a number in a report comes from CPU or from a remote endpoi
 | 6 | bge-m3 embedding throughput | 2 | CPU only | chunks/s on CPU of the server (default device is CPU) and on GPU if spare VRAM |
 | 7 | End-to-end ingestion time per page, per path | 2 | CPU only | p50/p95 per extraction path with chat load running |
 | 9 | Tesseract vs Nuqta trade-off for bulk scans | 2 | CPU only | pages/hour for each on the server; decide OCR_BACKEND for night-mode bulk ingestion |
-| 8 | Enrichment LLM (summaries, chunk descriptions) | 2 | Remote (HF Inference, Qwen3-8B) | local vLLM throughput and cost-free re-run; output parity vs remote (spot-check) |
+| 8 | Enrichment LLM (summaries, chunk descriptions) | 2 | **Not measured**: HF Inference (Qwen3.5-9B, D-023) returned 402 (no credits), so no descriptions were generated | local vLLM throughput; description quality on the corpus; ingestion time with enrichment on |
+| 10 | Stage timings in the Phase 2 reports (`eval/reports/phase2_ingestion_*.md` §7, `real_world_extraction_*.md`) | 2 | CPU only | same reports on the server; OCR/vision dominate on CPU |
 
 Notes
 - GPU memory is reserved for vLLM in production (CLAUDE.md §12). OCR/VLM on the GPU is only

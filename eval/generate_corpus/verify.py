@@ -83,8 +83,8 @@ def docx_units(path: Path) -> dict[str, str]:
     path_stack: list[str] = []
     body = root.find(f"{W}body")
     for p in body.iter(f"{W}p"):
-        if p.getparent().tag == f"{W}txbxContent":
-            pass  # handled when its outer paragraph is visited (iter visits nested too)
+        if any(a.tag == f"{W}txbxContent" for a in p.iterancestors()):
+            continue  # already in its anchor paragraph's text (p.iter visits nested w:t)
         style = p.find(f"{W}pPr/{W}pStyle")
         text = "".join(t.text or "" for t in p.iter(f"{W}t"))
         for ref in p.iter(f"{W}footnoteReference"):
@@ -179,13 +179,13 @@ class _HTMLSections(HTMLParser):
         self.units: dict[str, list[str]] = {WHOLE: []}
 
     def handle_starttag(self, tag: str, attrs: object) -> None:
-        if tag in ("script", "style"):
+        if tag in ("script", "style", "title"):  # <title> is metadata, not page text
             self.skip += 1
         elif re.fullmatch(r"h[1-6]", tag):
             self.heading, self.buf = int(tag[1]), ""
 
     def handle_endtag(self, tag: str) -> None:
-        if tag in ("script", "style"):
+        if tag in ("script", "style", "title"):
             self.skip -= 1
         elif self.heading and tag == f"h{self.heading}":
             self.stack = [*self.stack[: self.heading - 1], self.buf.strip()]

@@ -26,6 +26,13 @@ CLEAN_AR = "يستحق الموظف إجازة سنوية مدتها 30 يوما
         ("بنمو قدره %10 عن عام ،2024 مدفوعة", "بنمو قدره 10% عن عام 2024، مدفوعة"),
         ("عقد رقم -2026-118C", "عقد رقم C-2026-118"),
         ("نموذج -07PRC مع", "نموذج PRC-07 مع"),
+        # measured on the full-corpus run (eval/reports/phase2_ingestion_*.md)
+        ("المشاريع، ا ءدب ً من التصميم", "المشاريع، بدءاً من التصميم"),
+        ("قطاع واحد ا رابتعا ً من عام .2027", "قطاع واحد اعتباراً من عام 2027."),
+        (
+            ") ( ) أبرم العقد بين الطرف الأول والطرف ( الثاني.",
+            "أبرم العقد بين الطرف الأول والطرف الثاني.",
+        ),
     ],
 )
 def test_repairs_fix_measured_pdf_defects(broken: str, fixed: str) -> None:
@@ -38,6 +45,22 @@ def test_repairs_fix_measured_pdf_defects(broken: str, fixed: str) -> None:
 )
 def test_repairs_leave_correct_text_alone(text: str) -> None:
     assert repair_arabic(text)[0] == text
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["(الطرف الأول)", "الإصدار .5 من الدليل", "قارن ( أ ) مع ( ب )", "عام .2027 كان"],
+)
+def test_pdf_layout_repairs_need_the_exact_defect(text: str) -> None:
+    # attached or well-formed brackets, decimals mid-line: untouched
+    assert repair_arabic(text)[0] == text
+
+
+def test_pdf_only_repairs_are_not_applied_to_office_text() -> None:
+    text = "قطاع واحد ا رابتعا ً من عام .2027 ( مرفق )"
+    assert repair_arabic(text, pdf=False)[0] == text
+    blocks, n = repair_payload([{"kind": "paragraph", "text": text}], pdf=False)
+    assert n == 0 and blocks[0]["text"] == text
 
 
 def test_repair_payload_covers_table_cells() -> None:

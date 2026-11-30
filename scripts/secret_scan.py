@@ -56,7 +56,9 @@ MIN_ENV_VALUE_LEN = 12
 # these while a network proxy injects the real credential).
 PLACEHOLDER_VALUES = re.compile(
     r"^(proxy[-_]?injected|changeme|change[-_]me|dummy|placeholder|none|null|unused|redacted|"
-    r"x+|\*+)$", re.IGNORECASE)
+    r"x+|\*+)$",
+    re.IGNORECASE,
+)
 
 
 def shannon_entropy(s: str) -> float:
@@ -79,7 +81,9 @@ def env_secret_values() -> dict[str, str]:
     return {
         k: v
         for k, v in os.environ.items()
-        if SECRET_ENV_NAME.search(k) and len(v) >= MIN_ENV_VALUE_LEN and not v.startswith("/")
+        if SECRET_ENV_NAME.search(k)
+        and len(v) >= MIN_ENV_VALUE_LEN
+        and not v.startswith("/")
         and not PLACEHOLDER_VALUES.match(v)
     }
 

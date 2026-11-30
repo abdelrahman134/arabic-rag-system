@@ -125,7 +125,12 @@ class QualityStage:
         ms: int,
         chosen: bool = False,
         error: str | None = None,
+        scope: str = "unit",
     ) -> None:
+        """Store one attempt; ``scope`` is "unit" (whole unit) or "region" (one image)."""
+        flags: dict[str, Any] = {"scope": scope}
+        if q:
+            flags |= {"signals": q.signals, "reasons": q.reasons}
         ctx.session.add(
             ExtractionAttempt(
                 unit_id=u.id,
@@ -133,7 +138,7 @@ class QualityStage:
                 engine=engine,
                 text=text,
                 quality_score=q.score if q else None,
-                quality_flags={"signals": q.signals, "reasons": q.reasons} if q else {},
+                quality_flags=flags,
                 duration_ms=ms,
                 chosen=chosen,
                 error=error,
@@ -157,7 +162,7 @@ class QualityStage:
         text_blocks = [b for b in blocks if b.get("kind") != "image"]
         if u.has_text_layer and _plain(text_blocks).strip():
             q_direct = self._assess(_plain(text_blocks), cfg, page_area, is_table_unit)
-            repaired, n_fixes = repair_payload(blocks)
+            repaired, n_fixes = repair_payload(blocks, pdf=u.unit_type.value == "page")
             q_rep = (
                 self._assess(
                     _plain([b for b in repaired if b.get("kind") != "image"]),
@@ -367,6 +372,7 @@ class QualityStage:
                     ocr_text,
                     assess(ocr_text),
                     int((time.perf_counter() - t0) * 1000),
+                    scope="region",
                 )
                 ctx.stats["ocr_images"] += 1
             except Exception as exc:
@@ -380,6 +386,7 @@ class QualityStage:
                     None,
                     0,
                     error=f"{type(exc).__name__}: {exc}"[:500],
+                    scope="region",
                 )
             if ocr_text.strip():
                 parts.append(f"{IMAGE_LABEL.get(lang, IMAGE_LABEL['ar'])} {ocr_text}")
@@ -400,6 +407,7 @@ class QualityStage:
                         d.text,
                         None,
                         int((time.perf_counter() - t1) * 1000),
+                        scope="region",
                     )
                     ctx.stats["vision_images"] += 1
                 except Exception as exc:
@@ -412,6 +420,7 @@ class QualityStage:
                         None,
                         0,
                         error=f"{type(exc).__name__}: {exc}"[:500],
+                        scope="region",
                     )
             b["text"] = "\n".join(parts)
             b["ocr"] = True

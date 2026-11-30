@@ -1,12 +1,16 @@
 # Evaluation foundation
 
-Accuracy is measured, never assumed. This folder has three parts:
+Accuracy is measured, never assumed. Contents:
 
 | Part | What | Command |
 |---|---|---|
 | `generate_corpus/` | Synthetic documents for a fictional company, plus `manifest.json` (ground truth) | `make corpus` |
 | `generate_corpus/verify.py` | Re-extracts every file with independent libraries and checks each fact is where the manifest says | `make verify-corpus` |
 | `datasets/` | Test set (`synthetic_v1.jsonl`), its YAML source, JSON Schema, builder and validator | `make dataset`, `make validate-dataset` |
+| `parse_check.py`, `tables_check.py` | Every text fact is extracted by the production parsers; every table calculation is reproduced by SQL over the extracted DuckDB tables | `make parse-check`, `make tables-check` |
+| `ocr_benchmark.py` | OCR engines compared on pixel-only units (CER, speed) | `make ocr-benchmark` |
+| `extraction_report.py` | After ingesting the corpus: status per file, CER/WER per page, file type and extraction path, every attempt scored like-for-like, worst 10 pages, fact recovery, quality scores, timings, LLM usage | `make extraction-report` |
+| `real_world/` | ~20 real public Arabic files (reports, scans, slide exports, Word templates, open-data Excel). No ground truth: qualitative report with samples and failures. Only URLs, licences and hashes are committed | `make real-world` |
 
 The corpus is **not committed**: `make corpus` regenerates it deterministically from the
 seed (default `20261129`). The test set **is** committed, and a test fails if it is stale.

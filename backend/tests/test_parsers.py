@@ -274,3 +274,12 @@ def test_zip_guard_detects_truncated_docx(tmp_path: Path, settings: Settings) ->
     assert not zipfile.is_zipfile(bad)
     with pytest.raises(IngestionError):
         _parse(bad, settings, tmp_path)
+
+
+def test_pdf_tables_use_logical_rtl_column_order() -> None:
+    from app.ingestion.parsers.pdf import rtl_columns
+
+    visual = [["2025", "2024", "المؤشر"], ["1,140", "1,050", "عدد الموظفين"]]
+    assert rtl_columns(visual) == [["المؤشر", "2024", "2025"], ["عدد الموظفين", "1,050", "1,140"]]
+    english = [["Item", "2024"], ["Staff", "1,050"]]
+    assert rtl_columns(english) == english

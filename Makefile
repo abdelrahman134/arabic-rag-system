@@ -6,7 +6,7 @@ CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
 .PHONY: help install hooks secret-scan db-upgrade worker models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
-        corpus verify-corpus dataset validate-dataset
+        corpus verify-corpus dataset validate-dataset real-world-download real-world extraction-report
 
 help:  ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -20,7 +20,7 @@ lint:  ## Ruff lint + no invisible characters in source
 
 format:  ## Ruff format + autofix (+ escape invisible characters)
 	$(PY) scripts/check_source_chars.py --fix
-	$(UV_RUN) ruff format app tests ../eval ../scripts && $(UV_RUN) ruff check --fix app tests ../eval ../scripts
+	cd backend && uv run --frozen ruff format app tests ../eval ../scripts && uv run --frozen ruff check --fix app tests ../eval ../scripts
 
 typecheck:  ## mypy (strict) on backend code
 	$(UV_RUN) mypy app
@@ -68,6 +68,24 @@ ocr-benchmark:  ## Compare OCR engines on pixel-only corpus units (slow on CPU: 
 
 tables-check:  ## Recompute table-calculation answers with SQL over the extracted DuckDB tables
 	PYTHONPATH=backend:. $(PY) -m eval.tables_check --corpus $(CORPUS_DIR)
+
+# Real-world corpus: a separate database, Qdrant collection and storage, so these public
+# files never mix with the synthetic evaluation corpus.
+RW_ENV := POSTGRES_DB=rag_realworld QDRANT_COLLECTION=rw_chunks_bge-m3_v1 \
+	QDRANT_COLLECTION_ALIAS=rw_chunks STORAGE_ROOT=./data/real_world/storage \
+	DUCKDB_PATH=./data/real_world/tables.duckdb
+
+real-world-download:  ## Download the real-world public files (URLs in eval/real_world/sources.yaml)
+	PYTHONPATH=backend:. $(PY) -m eval.real_world.download
+
+real-world: real-world-download  ## Ingest the real-world files into a separate DB and write the qualitative report
+	docker compose exec -T postgres sh -c 'psql -U "$$POSTGRES_USER" -d postgres -tAc "select 1 from pg_database where datname='"'"'rag_realworld'"'"'" | grep -q 1 || createdb -U "$$POSTGRES_USER" rag_realworld'
+	cd backend && $(RW_ENV) uv run --frozen python -m app.cli db-upgrade
+	cd backend && $(RW_ENV) uv run --frozen python -m app.cli ingest ../eval/real_world/files --sync --create-roles
+	cd backend && $(RW_ENV) PYTHONPATH=.:.. uv run --frozen python -m eval.real_world.report
+
+extraction-report:  ## CER/WER per page, type and path for the ingested synthetic corpus
+	cd backend && PYTHONPATH=.:.. uv run --frozen python -m eval.extraction_report --corpus ../$(CORPUS_DIR)
 
 corpus:  ## Generate the synthetic evaluation corpus (deterministic for a given SEED)
 	PYTHONPATH=backend:. $(PY) -m eval.generate_corpus --out $(CORPUS_DIR) --seed $(SEED) --force

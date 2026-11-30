@@ -1,0 +1,133 @@
+{
+ "arab_sdr_2015_ar": {
+  "bytes": 17530347,
+  "pages_total": 212,
+  "pages_used": 12,
+  "sha256": "59e205df5f6eecfed8f7b2cd1bd72089200242909871d0199e3b5173dad64026",
+  "url": "https://www.uncclearn.org/wp-content/uploads/library/arab-sustainable-development-report-1st-arabic_1.pdf"
+ },
+ "escwa_oes_2018_ar": {
+  "bytes": 8112212,
+  "pages_total": 41,
+  "pages_used": 10,
+  "sha256": "141962696753bd55e1352a80a2025463d083ab025c045672d402c8f32d70a1f2",
+  "url": "https://digitallibrary.un.org/record/4037370/files/E_ESCWA_OES_2018_1-AR.pdf"
+ },
+ "expro_procedure_guide_template_ar": {
+  "bytes": 115173,
+  "sha256": "ae45b1b58a04a70ba31457e33e01c8790ed11f276cfb1d70b0218f566296e27b",
+  "url": "https://expro.gov.sa/api/uploads/%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%AA%D9%88%D8%AC%D9%8A%D9%87%D9%8A%20%D9%84%D9%88%D8%A7%D8%B6%D8%B9%D9%8A%20%D8%A7%D9%84%D8%A5%D8%AC%D8%B1%D8%A7%D8%A1%D8%A7%D8%AA.docx"
+ },
+ "hdx_syria_airports": {
+  "bytes": 16902,
+  "sha256": "5084a1e6342de5a83597de508cbeefe8409921080202e629f8a8bbbd652ca8ff",
+  "url": "https://data.humdata.org/dataset/635679c8-e193-418b-b0f1-5446fb980fb8/resource/c2286685-20a2-48bd-8ebf-09329bb78dde/download/syria_airports_20231126.xlsx"
+ },
+ "hdx_syria_hpc_needs_2025": {
+  "bytes": 82328,
+  "sha256": "11459842f971f8b84d935bc889eea6b11b72811d175920f57e502b49e037fde9",
+  "url": "https://data.humdata.org/dataset/cfd515f3-e45c-4c6b-a0f4-1a517f0b726f/resource/64b4ace4-f4bd-44ab-ad1e-fe6243a357e9/download/syria_hpc_needs_2025.xlsx"
+ },
+ "hdx_syria_market_price_index_2024_09": {
+  "bytes": 312117,
+  "sha256": "94178e6e7d4193e5cf48e325c3ac3a8c6d1ff7733cfc8c3006ab3dedf395f992",
+  "url": "https://data.humdata.org/dataset/0446a0dc-fad2-4756-9e76-cf8a22392628/resource/e64752fb-b841-46c6-a0b3-1847e40eb58a/download/market-price-index-syria-september-2024.xlsx"
+ },
+ "hdx_uae_admin_boundaries": {
+  "bytes": 17856,
+  "sha256": "67a14c9141acc8e65f342da5be0d9a831e1eb1f2a2bde73ac2cfbe24d682b6d1",
+  "url": "https://data.humdata.org/dataset/23d41c1f-41ef-4957-a47e-b8c08c984d83/resource/5bdc25ec-57d5-4c54-824e-06d96f9f7fda/download/are_admin_boundaries.xlsx"
+ },
+ "kitab_al_muwashsha_1886_scan": {
+  "bytes": 9642265,
+  "pages_total": 248,
+  "pages_used": 8,
+  "sha256": "3d71bd7941fa15b977d61552b0cd666616fe8371666fc40e1d86388f67d8e73f",
+  "url": "https://www.archive.org/download/b30095852/b30095852.pdf"
+ },
+ "ksu_powerpoint_training_ar": {
+  "bytes": 122612,
+  "pages_total": 2,
+  "pages_used": 2,
+  "sha256": "79d83bf87f4688c82fc9095a2224714789e8c5e87133e94b7c92b0e9e465fe7d",
+  "url": "https://faculty.ksu.edu.sa/sites/default/files/tdryb_powerpoint.pdf"
+ },
+ "moh_policies_guide_offices_ar": {
+  "bytes": 1346620,
+  "pages_total": 27,
+  "pages_used": 10,
+  "sha256": "985e751881c056d695cd27aea0ed2ac3606902e62fe6708625fc7ef46c96e675",
+  "url": "https://www.moh.gov.sa/Documents/Policies-procedures-guide-offices-MOH.pdf"
+ },
+ "moh_services_model_ar": {
+  "bytes": 2287942,
+  "pages_total": 18,
+  "pages_used": 10,
+  "sha256": "d487405ef53d8c0a50455694f9147e45ce6b770f8b26815443478805c2237659",
+  "url": "https://www.moh.gov.sa/Ministry/About/Health%20Policies/033.pdf"
+ },
+ "moh_strategic_plan_faolex_ar": {
+  "bytes": 3654026,
+  "pages_total": 62,
+  "pages_used": 10,
+  "sha256": "e4d78875e89bc34be21e49924cdca3400410c25f15fa50b366a1272c8dd73237",
+  "url": "https://faolex.fao.org/docs/pdf/sau216363.pdf"
+ },
+ "momah_comm_plan_slides_ar": {
+  "bytes": 5856703,
+  "pages_total": 25,
+  "pages_used": 12,
+  "sha256": "d69ee557294424394bf71a075d26cebbb220fa3cf372a1764631bccc94ab7985",
+  "url": "https://momah.gov.sa/sites/default/files/2026-03/dlyl%20bna%20alkhtt%20alatsalyt_1.pptx_.pdf"
+ },
+ "nca_corporate_policy_template_ar": {
+  "bytes": 206562,
+  "sha256": "a48c875f7aa9440c3b6a7d8d171b6201b91b7660b63b7550e417c60e9311e590",
+  "url": "https://cdn.nca.gov.sa/ar/corporate_cybersecurity_policy_template_v1.0-ar.docx"
+ },
+ "nca_procedure_template_ar": {
+  "bytes": 592041,
+  "sha256": "55945d29904bdae86cf34b6fae1d383a0994ca5e23e2db79d350ee6acfb7c9b2",
+  "url": "https://backend.nca.gov.sa/api/public/cms/files/d327f09e-78c1-4b8a-8dbe-95d96e767769_PROCEDURE_Cybersecurity-Document-Development-Procedure_Template_ar_v0.4.docx"
+ },
+ "nca_risk_management_template_ar": {
+  "bytes": 200925,
+  "sha256": "71937108b3a0a03318d7987a2b9c9e426e2dfa242f1a682148d13c4a20880857",
+  "url": "https://cdn.nca.gov.sa/ar/cybersecurity_risk_management_policy_template_v1.0.docx"
+ },
+ "un_1398124_ar": {
+  "bytes": 5803725,
+  "pages_total": 45,
+  "pages_used": 10,
+  "sha256": "ec1a7716a69aaddd3246287742e8c7de1dd6409c59a319f2a9cf9155dc5d5905",
+  "url": "https://digitallibrary.un.org/record/4038335/files/1398124_AR.pdf"
+ },
+ "un_a_ac96_917_1999_ar": {
+  "bytes": 362412,
+  "pages_total": 41,
+  "pages_used": 8,
+  "sha256": "2a87830a1f2b223c8dfb4f3d1e3f736c95848f82c3074a8ca472b935c6b2b50a",
+  "url": "https://digitallibrary.un.org/record/277551/files/A_AC.96_917-AR.pdf"
+ },
+ "wb_development_committee_ar": {
+  "bytes": 1500429,
+  "pages_total": 48,
+  "pages_used": 10,
+  "sha256": "de9b53288db51797629ba826a81a1c2e6a679af07f9431b2514301caef83c2f2",
+  "url": "https://consultations.worldbank.org/content/dam/sites/consultations/doc/migration/DevelopmentCommitteePaper-AR.pdf"
+ },
+ "wb_mena_update_2025_ar": {
+  "bytes": 368627,
+  "pages_total": 10,
+  "pages_used": 10,
+  "sha256": "8774bd4d17f4a70ce12920622111d439f388dd6095d43c206ef630ba88c468df",
+  "url": "https://documents1.worldbank.org/curated/en/099727204232525914/pdf/IDU-2caa361a-cb96-4c47-8246-ec493aa50397.pdf"
+ },
+ "wb_wdr2019_overview_ar": {
+  "bytes": 3243841,
+  "pages_total": 32,
+  "pages_used": 10,
+  "sha256": "3b995555f7410af2a8c446b98d52f38b3ada08eb6cda42869f3e4a26858b357b",
+  "url": "https://documents1.worldbank.org/curated/en/183231543324703827/pdf/WDR2019-Overview-Arabic.pdf"
+ }
+}

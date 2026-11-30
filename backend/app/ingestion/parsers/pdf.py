@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import io
+import re
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
@@ -21,6 +22,9 @@ import pypdfium2 as pdfium
 
 from app.ingestion.model import Block, ParsedDocument, ParsedUnit
 from app.ingestion.pipeline import IngestionError
+
+_AR_LETTER = re.compile("[\u0621-\u064a]")
+_LATIN_LETTER = re.compile("[A-Za-z]")
 
 ImageSink = Callable[[bytes, str], str]
 Backend = Literal["pypdfium2", "docling_parse"]
@@ -83,9 +87,22 @@ def _converter(backend: Backend, artifacts: str) -> Any:
     )
 
 
+def rtl_columns(rows: list[list[str]]) -> list[list[str]]:
+    """Logical column order for right-to-left tables.
+
+    Docling returns cells in visual left-to-right order. In an Arabic table the first
+    logical column is the rightmost one, so rows are reversed when the table is mostly
+    Arabic (same rule as slide shape ordering).
+    """
+    text = " ".join(c for r in rows for c in r)
+    if len(_AR_LETTER.findall(text)) > len(_LATIN_LETTER.findall(text)):
+        return [list(reversed(r)) for r in rows]
+    return rows
+
+
 def _table_rows(item: Any) -> tuple[list[list[str]], int]:
     grid = item.data.grid
-    rows = [[(c.text or "").strip() for c in row] for row in grid]
+    rows = rtl_columns([[(c.text or "").strip() for c in row] for row in grid])
     header = 0
     for row in grid:
         if row and all(getattr(c, "column_header", False) for c in row):

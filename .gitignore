@@ -26,6 +26,7 @@ models/
 eval/corpus/
 # Downloaded public files (third-party copyright; only URLs + hashes are committed)
 eval/real_world/files/
+eval/real_world/originals/
 # Reports are committed (accuracy history); scratch output is not.
 eval/reports/tmp/
 

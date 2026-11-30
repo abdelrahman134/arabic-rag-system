@@ -55,6 +55,13 @@ def word_recall(reference: str, hypothesis: str) -> float:
     return sum(min(n, hyp[w]) for w, n in ref.items()) / total if total else 1.0
 
 
+def word_precision(reference: str, hypothesis: str) -> float:
+    """Share of hypothesis words that occur in the reference (multiset): misreads and
+    hallucinations lower it. Used for OCR of one image inside a larger unit, where the
+    unit truth is a superset of the image text and CER is not meaningful."""
+    return word_recall(hypothesis, reference)
+
+
 def scores(reference: str, hypothesis: str) -> dict[str, float]:
     """All metrics on strict and search-normalised forms."""
     rs, hs = strict_form(reference), strict_form(hypothesis)
@@ -65,5 +72,6 @@ def scores(reference: str, hypothesis: str) -> dict[str, float]:
         "cer_norm": round(cer(rn, hn), 4),
         "wer_norm": round(wer(rn, hn), 4),
         "word_recall_norm": round(word_recall(rn, hn), 4),
+        "word_precision_norm": round(word_precision(rn, hn), 4),
         "ref_chars": len(rs),
     }

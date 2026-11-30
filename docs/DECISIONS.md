@@ -370,3 +370,53 @@ Status: **accepted** unless noted.
   - Ingestion completes normally, and calls/failures/skips are counted per run.
   - Once credits exist, re-running the `enrich` and `embed` stages fills the gaps;
     nothing else needs re-processing.
+
+## D-024 — Extraction fixes found by the full-corpus measurement (Phase 2)
+
+Found by scoring every page against ground truth (`eval/reports/phase2_ingestion_*.md`):
+
+- **pdfium RTL layout defects:** three new repairs. They apply to PDF text layers only
+  (`repair_arabic(pdf=True)`); Office and text formats get only the word-level repairs.
+  - A word ending in tanween-alef comes out as lone alef + reversed stem + lone fathatan:
+    «ا ءدب ً» → «بدءاً», «ا رابتعا ً» → «اعتباراً». A lone alef or a lone mark is never a word,
+    so the pattern is unambiguous.
+  - A sentence-final full stop placed before a line-final number: «عام .2027» → «عام 2027.».
+  - Brackets pdfium cannot place in RTL runs come out as isolated `(` `)` tokens in the
+    wrong places. Their true position cannot be recovered from the text, so isolated
+    brackets are removed. This happens only on lines whose bracket sequence is malformed,
+    so «( أ ) مع ( ب )» is kept.
+  - Each repair is still chosen only if the repaired text scores at least as well as the
+    direct text, and is recorded as an attempt (`direct+repair`).
+- **Arabic PDF tables:** Docling returns cells in visual left-to-right order. Tables that
+  are mostly Arabic are reversed to logical order (first column = rightmost), the same
+  rule as slide shape ordering. SQL over DuckDB was unaffected (columns are named), but
+  the Markdown given to the LLM now reads in the right order.
+- **Ground-truth fixes (eval only):**
+  - Text boxes were counted twice in .docx truth: the anchor paragraph's text already
+    contains the nested text-box paragraphs.
+  - The HTML `<title>` was counted as page text. Ingestion keeps it as metadata.
+  - Navigation (`<nav>`) stays in the truth although ingestion drops it on purpose, so the
+    HTML page shows a small, explained recall loss.
+- **Measurement rules:**
+  - Vision descriptions are never CER-scored.
+  - OCR of one image inside a larger unit is scored by word precision, not CER.
+  - JSON/XML are compared on leaf values.
+  - Each extraction attempt records its scope (`unit` or image `region`), so attempts
+    are compared like-for-like.
+
+## D-025 — Real-world corpus (Phase 2)
+
+- `eval/real_world/sources.yaml` lists 21 public files: 9 Arabic reports and government
+  documents (World Bank, UN/ESCWA, Saudi MOH), 2 slide decks exported to PDF, 3 scans (an
+  1886 Arabic book, a 1999 UN document), 4 Arabic Word templates (NCA, EXPRO) and 4 HDX
+  Excel files.
+- Committed: URLs, publisher, licence note, `sources.lock.json` (SHA-256 and size of each
+  original). Not committed: the files themselves (`files/`, `originals/` are gitignored).
+  A changed upstream file is refused unless `--update-lock`.
+- Long PDFs are cut to their first 8-12 pages (CPU OCR/VLM time).
+- Ingested into a **separate** database, Qdrant collection and storage (`make
+  real-world`), so they never mix with the synthetic evaluation corpus.
+- **Gaps, stated honestly:**
+  - No genuine Arabic .pptx was downloadable (decks sit behind forms or are published as
+    PDF exports), and the only legacy .doc candidate was unreachable.
+  - Files dropped into `eval/real_world/files/` are picked up by the report.
