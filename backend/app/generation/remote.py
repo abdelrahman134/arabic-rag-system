@@ -3,9 +3,10 @@
 * **Pacing:** at most ``requests_per_minute`` calls per endpoint and process.
 * **429 / 503:** retried with exponential backoff (honouring ``Retry-After``), up to
   ``max_retries_429`` times.
-* **Quota exhausted:** a 429 that names a daily/billing limit, or a 429
-  that is still returned after all retries, raises :class:`QuotaExhausted`. Callers stop
-  calling and mark their outputs instead of failing the run.
+* **Quota exhausted:** a 429 that names a daily/billing limit raises
+  :class:`QuotaExhausted`; callers stop calling and mark their outputs instead of failing
+  the run. A per-minute 429 that outlasts the retries is an ordinary failed call (it
+  counts towards the circuit breaker) — it is not mistaken for an exhausted daily quota.
 * **Visible reasoning:** some open-weight models served by hosted APIs always think
   (Gemma 4 on the Gemini API rejects every option to turn it off). ``<thought>`` /
   ``<think>`` blocks are removed from the returned text.
@@ -129,11 +130,7 @@ def call_with_backoff[T](
             if _is_quota(exc):
                 raise QuotaExhausted(f"HTTP {exc.status_code}: daily quota exhausted") from exc
             if attempt >= max_retries:
-                if exc.status_code == 429:
-                    raise QuotaExhausted(
-                        f"HTTP 429 after {attempt} retries: rate limit not recovering"
-                    ) from exc
-                raise
+                raise  # a per-minute limit that outlasts the retries is one failed call
             delay = _wait_for(exc, attempt, max_backoff_s)
             if on_retry:
                 on_retry(exc.status_code, delay)
@@ -163,11 +160,7 @@ async def acall_with_backoff[T](
             if _is_quota(exc):
                 raise QuotaExhausted(f"HTTP {exc.status_code}: daily quota exhausted") from exc
             if attempt >= max_retries:
-                if exc.status_code == 429:
-                    raise QuotaExhausted(
-                        f"HTTP 429 after {attempt} retries: rate limit not recovering"
-                    ) from exc
-                raise
+                raise  # a per-minute limit that outlasts the retries is one failed call
             delay = _wait_for(exc, attempt, max_backoff_s)
             if on_retry:
                 on_retry(exc.status_code, delay)

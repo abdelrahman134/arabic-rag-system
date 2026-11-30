@@ -70,13 +70,14 @@ def test_daily_quota_stops_at_once() -> None:
     assert sleeps == []
 
 
-def test_persistent_429_becomes_quota_exhausted() -> None:
+def test_persistent_per_minute_429_is_a_failure_not_quota() -> None:
     call, sleeps = _calls([_err(429)] * 3)
-    with pytest.raises(QuotaExhausted):
+    with pytest.raises(APIStatusError) as info:
         call_with_backoff(
             call, limiter=RateLimiter(0), max_retries=2, max_backoff_s=1, sleep=sleeps.append
         )
     assert len(sleeps) == 2
+    assert not isinstance(info.value, QuotaExhausted)
 
 
 def test_non_retryable_errors_raise_unchanged() -> None:

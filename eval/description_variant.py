@@ -58,6 +58,10 @@ def main(argv: list[str] | None = None) -> int:
         with factory() as s:
             v = s.get(DocumentVersion, vid)
             assert v is not None
+            done = (v.enrichment or {}).get("chunk_descriptions", {})
+            if done and set(done) <= {"ok", "cached"} and index.count_version(v.id) > 0:
+                print(f"[{i}/{len(ids)}] {v.file_name}: already done", flush=True)
+                continue  # resume: finished in an earlier (stopped) run
             status = v.status
             v.status = VersionStatus.CHUNKING  # the state these stages expect (restored below)
             ctx = StageContext(s, settings, LocalStorage(settings.storage_root), v)
