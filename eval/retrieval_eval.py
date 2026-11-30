@@ -33,14 +33,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import select
+
 from app.core.settings import Settings
 from app.db.models import Document, DocumentVersion
 from app.db.session import session_scope
 from app.evaluation.dataset import EvalQuestion, SourceRef, load_jsonl
 from app.retrieval.build import build_retriever, role_ids_for
 from app.retrieval.search import Hit
-from sqlalchemy import select
-
 from eval.generate_corpus.manifest import Manifest
 
 REPORTS = Path(__file__).resolve().parent / "reports"
