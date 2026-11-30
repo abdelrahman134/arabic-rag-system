@@ -26,6 +26,17 @@ from eval.generate_corpus import lo, render
 from eval.generate_corpus.context import FONT_AR, Corpus
 from eval.generate_corpus.facts import CEO_AR, ORG_AR, ORG_EN, PUBLIC, ROLE_EXEC
 
+CONTRACT_TABLE = [
+    ["البند", "القيمة"],
+    ["مدة العقد", "24 شهراً"],
+    ["بداية التنفيذ", "من تاريخ التوقيع"],
+]
+LEGACY_LINES = [
+    ("تعميم بشأن ساعات العمل الصيفية", 22),
+    ("تبدأ ساعات العمل الصيفية في السابعة صباحاً", 16),
+    ("وتنتهي في الثانية ظهراً", 16),
+    ("ويطبق هذا التعميم على جميع الإدارات", 16),
+]
 BOARD_PASSWORD = "eses-board-2026"
 
 FILLER_AR = [
@@ -169,10 +180,7 @@ def _contract(tmp: Path) -> Path:
         "الثاني) لتوريد وتركيب مضخات محطة الضخ الرئيسية.",
     )
     dt.para(doc, "قيمة العقد الإجمالية 3,750,000 ريال شاملة ضريبة القيمة المضافة.")
-    img = render.table_image(
-        [["البند", "القيمة"], ["مدة العقد", "24 شهراً"], ["بداية التنفيذ", "من تاريخ التوقيع"]],
-        col_width=520,
-    )
+    img = render.table_image(CONTRACT_TABLE, col_width=520)
     buf = BytesIO()
     render.scan_effect(img, random.Random(118), strength=0.5).save(buf, "PNG")
     buf.seek(0)
@@ -224,6 +232,25 @@ def _audit(tmp: Path) -> Path:
     return src
 
 
+def _flash_report(tmp: Path) -> Path:
+    doc = dt.new_document(False, "Finance Flash Report Q1 2026")
+    _page(
+        doc,
+        [
+            ("h1", "Finance Flash Report - Q1 2026"),
+            (
+                "p",
+                "Q1 2026 revenue: SAR 46.8 million (preliminary, before quarter-end adjustments).",
+            ),
+            ("p", "Operating costs were in line with the approved budget."),
+        ],
+        last=True,
+    )
+    src = tmp / "finance_flash_report_q1_2026.docx"
+    dt.save(doc, src)
+    return src
+
+
 def _restructuring(tmp: Path) -> Path:
     doc = dt.new_document(True, "خطة إعادة الهيكلة 2027 - سري")
     _page(
@@ -271,12 +298,7 @@ def _legacy_encoded_pdf(path: Path) -> None:
     cv.setTitle("Summer hours circular 2019")
     width, height = A4
     y = height - 120
-    for text, size in [
-        ("تعميم بشأن ساعات العمل الصيفية", 22),
-        ("تبدأ ساعات العمل الصيفية في السابعة صباحاً", 16),
-        ("وتنتهي في الثانية ظهراً", 16),
-        ("ويطبق هذا التعميم على جميع الإدارات", 16),
-    ]:
+    for text, size in LEGACY_LINES:
         visual = arabic_reshaper.reshape(text)[::-1]
         cv.setFont("NaskhLegacy", size)
         cv.drawRightString(width - 72, y, visual)
@@ -293,6 +315,7 @@ def build_all(c: Corpus) -> None:
         "pdf/research_brief_two_column.pdf": _brief(tmp),
         "pdf/supply_contract_C-2026-118.pdf": _contract(tmp),
         "pdf/internal_audit_summary_2025.pdf": _audit(tmp),
+        "pdf/finance_flash_report_q1_2026.pdf": _flash_report(tmp),
         "pdf/restricted/restructuring_plan_2027.pdf": _restructuring(tmp),
         "_safety": _safety(tmp),
         "_board": _board(tmp),
@@ -301,6 +324,12 @@ def build_all(c: Corpus) -> None:
     for rel, produced in outs.items():
         if not rel.startswith("_"):
             shutil.copy2(produced, c.path(rel))
+            c.truth.pdf_sources[rel] = (sources[rel], "text")
+    c.truth.pdf_sources["pdf/safety_report_2025_scanned.pdf"] = (sources["_safety"], "pixels")
+    c.truth.pixel_text(
+        "pdf/supply_contract_C-2026-118.pdf", "\n".join(" ".join(r) for r in CONTRACT_TABLE), page=1
+    )
+    c.truth.pdf_lines["pdf/legacy_encoded_circular_2019.pdf"] = [t for t, _ in LEGACY_LINES]
 
     e = c.add(
         "pdf/annual_report_2025.pdf",
@@ -345,6 +374,16 @@ def build_all(c: Corpus) -> None:
     c.place(e, "audit.findings", "identified 6 findings, of which 2 are rated high risk", page=1)
     c.place(e, "audit.auditor", "Northgate & Partners", page=1)
     c.place(e, "audit.deadline", "remediated by 30 June 2026", page=2)
+
+    e = c.add(
+        "pdf/finance_flash_report_q1_2026.pdf",
+        title="Finance Flash Report Q1 2026",
+        languages=["en"],
+        features=["digital", "conflicting_source"],
+        allowed_roles=PUBLIC,
+    )
+    # Deliberately contradicts the quarterly review (48.6 million): conflicting sources.
+    c.place(e, "conf.q1_revenue_flash", "SAR 46.8 million", page=1)
 
     e = c.add(
         "pdf/restricted/restructuring_plan_2027.pdf",

@@ -15,7 +15,8 @@
         "permission",
         "unanswerable",
         "metadata",
-        "chitchat"
+        "chitchat",
+        "conflicting_sources"
       ],
       "title": "Category",
       "type": "string"

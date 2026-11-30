@@ -115,6 +115,11 @@ Status: **accepted** unless noted.
   review requested.**
 - **Alternatives:** a language-ID model (fastText/CLD3): heavier, and unreliable on short
   mixed queries.
+- **Revision (Phase 2, owner-approved approach):** the mixed-case tests requested in the
+  Phase 1 review found word *ties* that went the wrong way, e.g. `متى يبدأ مشروع Project
+  Falcon ERP؟` (3 Arabic vs 3 Latin words). Grammatical function words (question words,
+  prepositions, auxiliaries) in each language now count double, because borrowed names
+  and codes are almost never function words. All 46 language tests pass.
 
 ## D-009 — Synthetic corpus: manifest-driven, verified ground truth (Phase 1)
 
@@ -136,3 +141,26 @@ Status: **accepted** unless noted.
   PowerPoint and PDF documents use Noto Naskh Arabic + Noto Sans.
 - **Why:** Noto Naskh Arabic has no Latin letters or symbols (`% - / ×`). A single-font
   image renderer would show empty boxes for mixed lines such as "15%" or "2026-02-11".
+
+## D-011 — Conflicting sources are a first-class test category (Phase 2, owner request)
+
+- **What:** category `conflicting_sources`. It needs ≥ 2 files, `source_match: all`, and a
+  must-contain value from each side. The corpus has 5 deliberate contradictions (headcount,
+  Jeddah opening date, training budget, Q1 revenue, email retention), with 6 questions.
+- **Why:** real client data contains contradictions. The expected behaviour is to state
+  both values and cite both documents, never to pick one silently.
+- **Care taken:** existing questions touching the same facts were checked; they already
+  name their document, except q130, which was reworded to name both documents.
+
+## D-012 — Per-unit ground-truth text for extraction metrics (Phase 2)
+
+- **What:** `ground_truth.json` holds the true text of every page, slide, section, sheet
+  and image (90 units).
+  - Text drawn into pixels is captured at render time (`Image.info["drawn_text"]`), so it
+    cannot drift from what was drawn.
+  - PDF pages come from the source .docx split at its page breaks.
+  - Headers/footers and page numbers are excluded, so the pipeline is expected to remove
+    them.
+- **Known limitation:** inside Word sections, image text is appended at the end of the
+  section rather than at the image's position. Reports therefore show both
+  order-sensitive CER and order-insensitive word recall.

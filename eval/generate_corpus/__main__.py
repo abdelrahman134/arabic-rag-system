@@ -21,8 +21,10 @@ from eval.generate_corpus import lo
 from eval.generate_corpus.builders import images, pdfs, sheets, slides, texts, word
 from eval.generate_corpus.context import Corpus
 from eval.generate_corpus.facts import build_org_data
+from eval.generate_corpus.truth import build_truth, save_truth
 
 MANIFEST = "manifest.json"
+TRUTH = "ground_truth.json"
 IN_PROGRESS = ".generation-in-progress"
 LEGACY_TARGETS = {
     ".doc": "doc:MS Word 97",
@@ -69,6 +71,7 @@ def generate(out: Path, seed: int, force: bool = False) -> Corpus:
     images.build_all(c)
     texts.build_all(c)
     _convert_legacy(c, legacy)
+    c.truth.modern_sources.update(legacy)
 
     (out / IN_PROGRESS).unlink()
     on_disk = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
@@ -77,6 +80,7 @@ def generate(out: Path, seed: int, force: bool = False) -> Corpus:
         raise RuntimeError(f"manifest/disk mismatch: {sorted(on_disk ^ listed)}")
     c.manifest.files.sort(key=lambda f: f.path)
     c.manifest.save(out / MANIFEST)
+    save_truth(out / TRUTH, build_truth(out, c.manifest.files, c.truth))
     return c
 
 

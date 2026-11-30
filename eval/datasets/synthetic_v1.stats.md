@@ -4,6 +4,7 @@
 |---|---:|---:|---:|
 | chitchat | 1 | 1 | 2 |
 | compare | 5 | 1 | 6 |
+| conflicting_sources | 4 | 2 | 6 |
 | cross_lingual | 7 | 6 | 13 |
 | fact | 16 | 6 | 22 |
 | follow_up | 6 | 2 | 8 |
@@ -15,4 +16,4 @@
 | table_fact | 9 | 3 | 12 |
 | unanswerable | 6 | 3 | 9 |
 | version | 3 | 2 | 5 |
-| **total** | 77 | 36 | 113 |
+| **total** | 81 | 38 | 119 |

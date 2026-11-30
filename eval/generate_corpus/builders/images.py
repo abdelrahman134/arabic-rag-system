@@ -34,6 +34,7 @@ def build_all(c: Corpus) -> None:
         allowed_roles=PUBLIC,
     )
     c.place(e, "img.email_maintenance", "يوم الجمعة 20 فبراير 2026", check="ocr_only", part="image")
+    c.drawn(path, img)
 
     path = "images/org_chart.png"
     short = {code: DEPT[code].ar for code in DEPT}
@@ -47,7 +48,8 @@ def build_all(c: Corpus) -> None:
         "ops": (short["OPS"], "coo"),
         "hse": ("الصحة والسلامة\nوالبيئة", "coo"),
     }
-    render.save_image(render.org_chart(boxes), c.path(path))
+    img = render.org_chart(boxes)
+    render.save_image(img, c.path(path))
     e = c.add(
         path,
         title="الهيكل التنظيمي",
@@ -56,6 +58,7 @@ def build_all(c: Corpus) -> None:
         allowed_roles=PUBLIC,
     )
     c.place(e, "img.org_hse", COO_AR, check="ocr_only", part="image")
+    c.drawn(path, img)
 
     path = "images/receipt_88123.jpg"
     img = render.text_image(
@@ -85,6 +88,7 @@ def build_all(c: Corpus) -> None:
         allowed_roles=PUBLIC,
     )
     c.place(e, "img.receipt_total", "4,370.50", check="ocr_only", part="image")
+    c.drawn(path, img)
 
     path = "images/whiteboard_sprint14.tiff"
     img = render.text_image(
@@ -109,6 +113,7 @@ def build_all(c: Corpus) -> None:
         allowed_roles=PUBLIC,
     )
     c.place(e, "img.sprint", "Deadline: 18 June 2026", check="ocr_only", part="image")
+    c.drawn(path, img)
 
     path = "images/incidents_by_quarter_2025.png"
     img = render.bar_chart(
@@ -125,3 +130,4 @@ def build_all(c: Corpus) -> None:
         allowed_roles=PUBLIC,
     )
     c.place(e, "img.chart_q3", "الربع الثالث: 4", check="ocr_only", part="chart")
+    c.drawn(path, img)

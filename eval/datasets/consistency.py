@@ -38,6 +38,7 @@ MIN_PER_CATEGORY = {
     Category.PERMISSION: 4,
     Category.UNANSWERABLE: 6,
     Category.METADATA: 3,
+    Category.CONFLICTING_SOURCES: 5,
 }
 TARGET_AR_SHARE = (0.65, 0.75)
 

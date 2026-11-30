@@ -192,3 +192,23 @@ def test_verifier_detects_wrong_ground_truth(corpus: Path, tmp_path: Path) -> No
 )
 def test_token_matching(evidence: str, text: str, expected: bool) -> None:
     assert tokens_present(evidence, text) is expected
+
+
+def test_ground_truth_covers_every_readable_file(corpus: Path, manifest: Manifest) -> None:
+    from eval.generate_corpus.truth import load_truth
+
+    truth = load_truth(corpus / "ground_truth.json")
+    readable = {f.path for f in manifest.files if f.expected_status != "failed"}
+    assert set(truth) == readable
+    for f in manifest.files:
+        if f.format == "pdf" and f.path in truth:
+            pages = {u.ref.page for u in truth[f.path]}
+            assert pages == set(range(1, len(pdf_pages(corpus / f.path)) + 1)), f.path
+        for u in truth.get(f.path, []):
+            assert u.text.strip(), (f.path, u.ref)
+    # Every OCR-only placement's evidence must appear in the truth text of its unit.
+    for f in manifest.files:
+        for p in f.placements:
+            if p.check == "ocr_only":
+                units = [u for u in truth[f.path] if u.ref == p.ref or u.ref.file == p.ref.file]
+                assert any(tokens_present(p.evidence, u.text) for u in units), (f.path, p.fact_id)

@@ -9,6 +9,7 @@ from typing import Any
 from app.evaluation.dataset import SourceRef
 from eval.generate_corpus.facts import ALL_ROLES, FACTS, OrgData
 from eval.generate_corpus.manifest import FileEntry, Manifest, Placement, PlacementCheck
+from eval.generate_corpus.truth import TruthRecorder
 
 GENERATOR_VERSION = "1.0.0"
 FONTS_DIR = Path(__file__).resolve().parent / "fonts"
@@ -33,6 +34,7 @@ class Corpus:
         self.seed = seed
         self.data = data
         self.rng = random.Random(f"{seed}:render")
+        self.truth = TruthRecorder()
         self.manifest = Manifest(
             generator_version=GENERATOR_VERSION,
             seed=seed,
@@ -40,6 +42,11 @@ class Corpus:
             facts=dict(FACTS),
             computed=dict(data.computed),
         )
+
+    def drawn(self, path: str, img: object, **locator: Any) -> None:
+        """Record the exact text drawn into ``img`` as ground truth of unit ``locator``."""
+        text = img.info["drawn_text"]  # type: ignore[attr-defined]
+        self.truth.pixel_text(path, text, **locator)
 
     def path(self, rel: str) -> Path:
         """Absolute output path for a corpus-relative path (parents created)."""

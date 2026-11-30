@@ -241,7 +241,7 @@
 # ----------------------------------------------------------------- compare
 - {id: q130, category: compare, language: ar, route: compare, match: all, facts: [ppt.q1_revenue, ar25.revenue],
    must: ["48.6", "185"],
-   question: "قارن بين إيرادات الربع الأول من 2026 والإيرادات السنوية لعام 2025.",
+   question: "قارن بين إيرادات الربع الأول من 2026 حسب عرض مراجعة الربع الأول والإيرادات السنوية لعام 2025 حسب التقرير السنوي.",
    answer: "بلغت إيرادات الربع الأول 2026 نحو 48.6 مليون ريال، بينما بلغت إيرادات عام 2025 كاملاً 185 مليون ريال."}
 - {id: q131, category: compare, language: ar, route: compare, match: all, facts: [prc.direct_limit, contract.value],
    must: ["50,000|50000", "3,750,000|3750000"],
@@ -405,3 +405,32 @@
    question: "السلام عليكم، شكراً لمساعدتك", answer: "وعليكم السلام، يسعدني مساعدتك."}
 - {id: q196, category: chitchat, language: en, route: chitchat,
    question: "Thanks, that's all for now.", answer: "You're welcome."}
+
+# ----------------------------------------------------------------- conflicting_sources
+# Two documents deliberately disagree. Expected behaviour: give BOTH values and cite BOTH
+# documents (do not silently pick one).
+- {id: q200, category: conflicting_sources, language: ar, route: fact, match: all,
+   facts: [ar25.employees, conf.headcount_newsletter], must: ["1,140|1140", "1,152|1152"],
+   question: "كم كان عدد موظفي الشركة في نهاية عام 2025؟",
+   answer: "تختلف المصادر: التقرير السنوي 2025 يذكر 1,140 موظفاً، بينما تذكر النشرة الإخبارية للموارد البشرية (الربع الرابع 2025) 1,152 موظفاً في نهاية ديسمبر 2025."}
+- {id: q201, category: conflicting_sources, language: ar, route: fact, match: all,
+   facts: [min.jeddah, conf.jeddah_opening_announcement], must: ["الربع الثالث", "أكتوبر"],
+   question: "متى سيتم افتتاح فرع الشركة في جدة؟",
+   answer: "تختلف المصادر: محضر اجتماع الإدارة العليا (مارس 2026) يذكر الربع الثالث من 2026، بينما يذكر إعلان الافتتاح شهر أكتوبر 2026 (الربع الرابع)."}
+- {id: q202, category: conflicting_sources, language: ar, route: fact, match: all,
+   facts: [min.training_budget, conf.training_budget_program], must: ["1.2", "1.5"],
+   question: "ما ميزانية برامج تدريب الموظفين لعام 2026؟",
+   answer: "تختلف المصادر: محضر اجتماع مارس 2026 يذكر تخصيص 1.2 مليون ريال، بينما تذكر وثيقة برنامج التدريب والتطوير 2026 ميزانية قدرها 1.5 مليون ريال."}
+- {id: q203, category: conflicting_sources, language: en, route: fact, match: all,
+   facts: [ppt.q1_revenue, conf.q1_revenue_flash], must: ["48.6", "46.8"],
+   question: "What was the company's revenue in Q1 2026?",
+   answer: "The sources disagree: the Q1 2026 review presentation states 48.6 million SAR, while the finance flash report gives a preliminary 46.8 million SAR."}
+- {id: q204, category: conflicting_sources, language: en, route: fact, match: all,
+   facts: [xml.mail_retention, conf.mail_retention_policy], must: ["365", "2 years|two years"],
+   question: "How long are emails retained?",
+   answer: "The sources disagree: the mail system configuration sets retention to 365 days, while the Information Security Policy says email is retained for 2 years."}
+- {id: q205, category: conflicting_sources, language: ar, route: fact, match: all,
+   facts: [xml.mail_retention, conf.mail_retention_policy], must: ["365", "2"],
+   question: "كم مدة الاحتفاظ بالبريد الإلكتروني؟",
+   answer: "تختلف المصادر: إعدادات نظام البريد تحدد 365 يوماً، بينما تنص سياسة أمن المعلومات على الاحتفاظ بالبريد لمدة سنتين (2 years).",
+   tags: [cross_lingual]}

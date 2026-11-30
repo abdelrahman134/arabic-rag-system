@@ -36,6 +36,7 @@ class Category(StrEnum):
     UNANSWERABLE = "unanswerable"  # not in any accessible document
     METADATA = "metadata"  # about the documents themselves
     CHITCHAT = "chitchat"  # greetings/thanks: short reply, no retrieval
+    CONFLICTING_SOURCES = "conflicting_sources"  # documents disagree: give both values + cite both
 
 
 class Route(StrEnum):
@@ -168,6 +169,13 @@ class EvalQuestion(BaseModel):
             files = {s.file for s in self.expected_sources}
             if self.source_match != "all" or len(files) < 2:
                 raise ValueError("compare questions need source_match='all' and >= 2 files")
+        if self.category is Category.CONFLICTING_SOURCES:
+            files = {s.file for s in self.expected_sources}
+            if self.source_match != "all" or len(files) < 2 or len(self.answer_must_contain) < 2:
+                raise ValueError(
+                    "conflicting_sources needs source_match='all', >= 2 files and >= 2 "
+                    "must-contain values (one per conflicting value)"
+                )
         expected_files = {s.file for s in self.expected_sources}
         if overlap := expected_files & set(self.forbidden_sources):
             raise ValueError(f"files both expected and forbidden: {sorted(overlap)}")

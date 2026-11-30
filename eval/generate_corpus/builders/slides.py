@@ -161,6 +161,7 @@ def build_strategy(c: Corpus) -> None:
         align="center",
     )
     _image_only(prs, _png(img))
+    c.drawn(path, img, slide=5)
     c.place(
         e, "strat.energy", "خفض استهلاك الطاقة بنسبة 15%", slide=5, check="ocr_only", part="image"
     )
@@ -218,6 +219,7 @@ def build_it_roadmap(c: Corpus) -> None:
         row_height=110,
     )
     _image_only(prs, _png(img))
+    c.drawn(path, img, slide=3)
     c.place(e, "itr.uptime", "99.95%", slide=3, check="ocr_only", part="image")
     s = _bullets(prs, "Infrastructure", ["Network refresh in all sites", "Wi-Fi 7 pilot"])
     _fill(

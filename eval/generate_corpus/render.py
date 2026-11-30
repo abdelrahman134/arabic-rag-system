@@ -20,6 +20,8 @@ from eval.generate_corpus.context import (
 )
 from eval.generate_corpus.docx_tools import has_arabic
 
+DRAWN = "drawn_text"  # key in Image.info holding the exact text drawn (ground truth)
+
 if not features.check("raqm"):
     raise RuntimeError("Pillow was built without libraqm; Arabic cannot be rendered correctly")
 
@@ -79,6 +81,7 @@ def text_image(
         y += _draw_line(draw, (margin, y), width - 2 * margin, text, size, bold, align=align)
     if border:
         draw.rectangle([20, 20, width - 20, height - 20], outline="black", width=4)
+    img.info[DRAWN] = "\n".join(t for t, _, _ in lines if t)
     return img
 
 
@@ -96,7 +99,10 @@ def scan_effect(img: Image.Image, rng: random.Random, *, strength: float = 1.0) 
     speckles = nrng.random(arr.shape) < 0.0015 * strength
     arr[speckles] = nrng.uniform(0, 90, size=int(speckles.sum()))
     out = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "L")
-    return out.filter(ImageFilter.GaussianBlur(radius=0.6 * strength))
+    out = out.filter(ImageFilter.GaussianBlur(radius=0.6 * strength))
+    if DRAWN in img.info:
+        out.info[DRAWN] = img.info[DRAWN]
+    return out
 
 
 def save_image(img: Image.Image, path: Path, *, dpi: int = 200, quality: int = 80) -> None:
@@ -164,6 +170,7 @@ def org_chart(
             ly += _draw_line(
                 draw, (x - bw // 2 + 10, ly), bw - 20, line, 26, bold=ly == y + 14, align="center"
             )
+    img.info[DRAWN] = "\n".join(label for label, _ in boxes.values())
     return img
 
 
@@ -185,6 +192,9 @@ def bar_chart(
         draw.rectangle([x0, y0, x1, bottom], fill="#2f6db3")
         _draw_line(draw, (x0 - 40, y0 - 60), x1 - x0 + 80, str(v), 34, bold=True, align="center")
         _draw_line(draw, (x0 - 60, bottom + 20), x1 - x0 + 120, lab, 30, align="center")
+    img.info[DRAWN] = "\n".join(
+        [title, *(f"{lab} {v}" for lab, v in zip(labels, values, strict=True))]
+    )
     return img
 
 
@@ -210,4 +220,5 @@ def table_image(
             _draw_line(
                 draw, (x0 + 12, y0 + 18), col_width - 24, cell, 30, bold=r == 0, align="center"
             )
+    img.info[DRAWN] = "\n".join(" ".join(r) for r in rows)
     return img

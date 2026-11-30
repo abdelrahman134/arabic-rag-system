@@ -182,6 +182,12 @@ def build_it_security(c: Corpus) -> None:
     )
     doc.add_comment(p.runs, text="Legal to confirm the 24-hour window.", author="Legal Review")
     c.place(e, "itsec.incident_hours", "within 24 hours of discovery", section=sec)
+
+    sec = f"{root} > 5. Email"
+    dt.heading(doc, "5. Email", 2)
+    dt.para(doc, "Email is retained for 2 years and then deleted automatically.")
+    # Deliberately contradicts the mail system configuration (365 days): conflicting sources.
+    c.place(e, "conf.mail_retention_policy", "retained for 2 years", section=sec)
     fn.attach(doc)
     dt.save(doc, c.path(path))
 
@@ -394,7 +400,59 @@ def build_training(c: Corpus) -> None:
     buf.seek(0)
     doc.add_picture(buf, width=Cm(15))
     c.place(e, "train.hours", "40 ساعة سنوياً", section=sec, check="ocr_only", part="image")
+    c.drawn(path, img, section=sec)
     dt.para(doc, "يتابع المدير المباشر استكمال الساعات التدريبية ضمن تقييم الأداء السنوي.")
+    sec = f"{root} > الميزانية"
+    dt.heading(doc, "الميزانية", 2)
+    dt.para(doc, "تبلغ ميزانية برنامج التدريب لعام 2026 مبلغ 1.5 مليون ريال.")
+    # Deliberately contradicts the March minutes (1.2 million): conflicting sources.
+    c.place(e, "conf.training_budget_program", "1.5 مليون ريال", section=sec)
+    dt.save(doc, c.path(path))
+
+
+def build_newsletter(c: Corpus) -> None:
+    """HR newsletter whose headcount contradicts the annual report (1,152 vs 1,140)."""
+    path = "hr/hr_newsletter_q4_2025.docx"
+    e = c.add(
+        path,
+        title="النشرة الإخبارية للموارد البشرية - الربع الرابع 2025",
+        languages=["ar"],
+        features=["no_heading_styles", "conflicting_source"],
+        allowed_roles=PUBLIC,
+    )
+    doc = dt.new_document(True, e.title)
+    dt.para(doc, "النشرة الإخبارية للموارد البشرية - الربع الرابع 2025", bold=True, size=15)
+    dt.para(
+        doc,
+        "بلغ عدد موظفي الشركة 1,152 موظفاً في نهاية ديسمبر 2025، بعد انضمام دفعة "
+        "جديدة من المهندسين حديثي التخرج.",
+    )
+    dt.para(
+        doc,
+        "كما أطلقت الإدارة برنامج الإرشاد المهني للموظفين الجدد بالتعاون مع مكتب إدارة المشاريع.",
+    )
+    c.place(e, "conf.headcount_newsletter", "1,152 موظفاً")
+    dt.save(doc, c.path(path))
+
+
+def build_jeddah_announcement(c: Corpus) -> None:
+    """Announcement whose opening date contradicts the March minutes (Q3 vs October)."""
+    path = "admin/jeddah_branch_announcement.docx"
+    e = c.add(
+        path,
+        title="إعلان افتتاح فرع جدة",
+        languages=["ar"],
+        features=["no_heading_styles", "conflicting_source"],
+        allowed_roles=PUBLIC,
+    )
+    doc = dt.new_document(True, e.title)
+    dt.para(doc, "إعلان", bold=True, size=15)
+    dt.para(
+        doc,
+        "يسر الشركة أن تعلن أن افتتاح فرعها الجديد في مدينة جدة سيكون في شهر أكتوبر "
+        "2026، وسيتم الإعلان عن العنوان التفصيلي لاحقاً.",
+    )
+    c.place(e, "conf.jeddah_opening_announcement", "في شهر أكتوبر 2026")
     dt.save(doc, c.path(path))
 
 
@@ -479,5 +537,7 @@ def build_all(c: Corpus) -> dict[str, Path]:
     build_memo(c)
     build_travel(c)
     build_training(c)
+    build_newsletter(c)
+    build_jeddah_announcement(c)
     tmp = Path(tempfile.mkdtemp(prefix="legacy-word-"))
     return legacy_sources(c, tmp)

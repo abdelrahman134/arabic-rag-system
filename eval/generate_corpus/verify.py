@@ -338,7 +338,7 @@ def verify(corpus: Path) -> Report:
                 # The trap must be real: a naive extractor (pypdf) sees presentation forms,
                 # even though pdfium (used for the placement check) recovers logical text.
                 naive = "".join(pg.extract_text() for pg in PdfReader(file).pages)
-                if not re.search(r"[ﭐ-﷿ﹰ-﻿]", naive):
+                if not re.search("[\uFB50-\uFDFF\uFE70-\uFEFF]", naive):
                     rep.fail(entry, "expected presentation-form glyphs in the raw text layer")
     return rep
 

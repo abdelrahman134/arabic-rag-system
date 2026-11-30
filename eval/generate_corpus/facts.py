@@ -198,6 +198,16 @@ FACTS: dict[str, str] = {
     "legacy_pdf.summer_hours": "Summer hours circular: 7 am to 2 pm (presentation-form PDF)",
     "restr.merge": "Restructuring: merge OPS and HSE into one sector in 2027 (restricted)",
     "restr.layers": "Restructuring: management layers reduced from 6 to 4 (restricted)",
+    # Deliberate contradictions between documents (conflicting_sources category)
+    "conf.headcount_newsletter": "HR newsletter: 1,152 employees end-2025 (vs annual report 1,140)",
+    "conf.jeddah_opening_announcement": "Announcement: Jeddah branch opens October 2026 "
+    "(vs minutes: Q3 2026)",
+    "conf.training_budget_program": "Training programme: 2026 budget 1.5 million SAR "
+    "(vs minutes: 1.2 million)",
+    "conf.q1_revenue_flash": "Finance flash: Q1 2026 revenue 46.8 million SAR "
+    "(vs quarterly review: 48.6 million)",
+    "conf.mail_retention_policy": "IT security policy: email retained 2 years "
+    "(vs mail config: 365 days)",
     # Images
     "img.email_maintenance": "Email maintenance Friday 2026-02-20, 1-5 am (notice scan)",
     "img.org_hse": "Org chart: HSE and OPS report to COO Tariq Al-Harbi (diagram)",
