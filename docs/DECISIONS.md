@@ -646,3 +646,59 @@ Evidence: `eval/reports/phase4_summary.md`, `answers_gemma4-26b_20261201` (first
    - The Phase 4 numbers are therefore a full-precision stand-in. Choosing a model that fits
      12 GB (for example Qwen3-8B / 14B AWQ, or Gemma 3 12B QAT) stays open until a backup key
      is available or the GPU server is up. See GPU_REMEASURE #19.
+
+## D-032 — Phase 4 follow-ups (2026-12-01, owner instructions after Phase 4 approval)
+
+1. **The LLM is chosen on the GPU server.** The plan is recorded in GPU_REMEASURE #19:
+   - (a) 2–3 quantized models that fit 12 GB, each run through the full answer evaluation;
+   - (b) gemma-4-26b-a4b-it with partial CPU offload (llama.cpp), measured for accuracy,
+     speed and concurrency.
+2. **Reranker on the GPU in production.**
+   - `profile_12gb` now sets `RERANKER_DEVICE=cuda` and `RERANKER_FP16=true` (half precision
+     applies only on CUDA). `VLLM_GPU_MEMORY_UTILIZATION` is 0.85 (was 0.90), which leaves
+     room for the reranker.
+   - The unused `RERANKER_USE_ONNX_INT8` flag was removed: nothing read it. ONNX int8 on CPU
+     remains a fallback option if the VRAM budget doesn't fit (GPU_REMEASURE #22).
+   - `RETRIEVAL_CANDIDATES` defaults to 20 (Phase 3 used 30). This is not re-measured
+     (GPU_REMEASURE #23).
+3. **The LLM context budget is enforced.** Source text given to the generator is limited to
+   (`LLM_MAX_CONTEXT_TOKENS` − 1400 reserved tokens) × 2.5 characters, capped at 14,000.
+   Before this change `LLM_MAX_CONTEXT_TOKENS` was not used at all.
+   - At 8192 tokens nothing changes (the cap of 14,000 applies).
+   - At 4096 tokens about 6,700 characters fit.
+4. **Dataset and grader corrections**, applied by re-scoring stored answers with
+   `answer_eval --rescore` (no answers were regenerated):
+   - q186 is now `table_calc`: the staff directory lists 20 employees with city = جدة. The
+     value comes from the new computed fact `staff.jeddah_count`.
+   - Number words equal digits (أربعة = 4, four = 4; 0–20 and the tens; compound numbers
+     are not converted).
+   - An ID that the expected answer writes as `ID (Name)` is also satisfied by the name
+     alone (q080).
+   - Rows re-scored after a relabel have no checkable location; they are left out of the
+     file + location metric.
+   - Gemma 4 26B-A4B v2 after re-scoring: 94.1 % → **96.6 %** (q080, q100, q186 changed to
+     correct), correct "not found" 100 %. v1: 85.7 % → 87.4 %.
+5. **Quick Groq check** (fast subset of 28 questions, 2 per category; judge not run; same
+   retrieval with 30 candidates). The only model near 8B on Groq is ALLaM 2 7B (SDAIA;
+   public model card ALLaM-7B-Instruct-preview, Apache-2.0).
+
+   | metric (same 28 questions) | ALLaM 2 7B (Groq) | Gemma 4 26B-A4B (v2, re-scored) |
+   |---|---:|---:|
+   | accuracy | 60.7 % | 100 % |
+   | accuracy, answerable | 50.0 % | 100 % |
+   | correct "not found" | 100 % | 100 % |
+   | language match | 100 % | 100 % |
+   | citation correct (file) | 47.6 % | 100 % |
+   | numbers found in sources | 89.2 % | 100 % |
+   | conflicting sources | 0 % | 100 % |
+   | permission leaks | 0 | 0 |
+
+   - ALLaM missed most table questions (4 SQL failures, 2 fallbacks to fact), comparisons,
+     summaries, conflicting sources and one version question, and emitted 2 invalid
+     citation markers.
+   - Groq serves it with a **4096-token context**, so sources were cut to about 6,700
+     characters. This handicaps it compared with an 8k deployment. Groq doesn't state the
+     precision.
+   - Conclusion: no evidence that a 7B model reaches the pipeline's accuracy on this set.
+     The server comparison (#19) should include a 12–14B model.
+6. **Condense history** uses `HISTORY_TURNS` messages; it was hard-coded to 6.

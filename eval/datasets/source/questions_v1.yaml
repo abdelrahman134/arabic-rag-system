@@ -375,9 +375,10 @@
 - {id: q185, category: unanswerable, language: en, route: fact, not_found: true,
    question: "What is the guest Wi-Fi password?",
    answer: "This information was not found in the available documents."}
-- {id: q186, category: unanswerable, language: ar, route: fact, not_found: true,
+- {id: q186, category: table_calc, language: ar, route: table_calc, facts: [tbl.staff], must: ["{staff.jeddah_count}"],
    question: "كم عدد موظفي فرع جدة؟",
-   answer: "لم يتم العثور على هذه المعلومة في المستندات المتاحة.", notes: "Branch approved but not opened."}
+   answer: "{staff.jeddah_count} موظفاً (دليل الموظفين، المدينة = جدة).",
+   notes: "Relabelled 2026-12-01 (was unanswerable): the staff directory lists employees with city = جدة (D-032)."}
 - {id: q187, category: unanswerable, language: en, route: fact, not_found: true,
    question: "What was the company's revenue in 2022?",
    answer: "This information was not found in the available documents.", notes: "Revenue chart starts in 2023."}

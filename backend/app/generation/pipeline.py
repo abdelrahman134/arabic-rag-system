@@ -61,7 +61,19 @@ _METADATA = re.compile(
     r"\b(which|what) (documents|files)\b|\buploaded\b|تم رفع",
     re.IGNORECASE,
 )
-SOURCE_CHAR_BUDGET = 14000
+SOURCE_CHAR_BUDGET = 14000  # upper bound; lowered to fit LLM_MAX_CONTEXT_TOKENS
+# Tokens reserved for the prompt template, question and answer; the rest of the context
+# window holds sources. Characters per token is conservative for Arabic (~2.5-3).
+PROMPT_RESERVE_TOKENS = 1400
+CHARS_PER_TOKEN = 2.5
+
+
+def source_char_budget(max_context_tokens: int) -> int:
+    """Characters of source text that fit the model's context window."""
+    usable = max(max_context_tokens - PROMPT_RESERVE_TOKENS, 512)
+    return min(SOURCE_CHAR_BUDGET, int(usable * CHARS_PER_TOKEN))
+
+
 TASKS: dict[str, str | dict[str, str]] = {
     "fact": "",
     "summary": {
@@ -196,7 +208,9 @@ class QueryPipeline:
         lang = detect_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
         standalone = question
         if history:
-            hist = "\n".join(f"{who}: {text}" for who, text in history[-6:])
+            hist = "\n".join(
+                f"{who}: {text}" for who, text in history[-max(self.settings.history_turns, 1) :]
+            )
             text, _ = self._call(
                 "condense",
                 {"history": hist, "question": question, "language_name": LANG_NAME[lang]},
@@ -445,7 +459,9 @@ class QueryPipeline:
         task_text = TASKS.get(task, "")
         task_line = task_text[lang] if isinstance(task_text, dict) else task_text
         values: dict[str, str] = {
-            "sources": _format_sources(sources),
+            "sources": _format_sources(
+                sources, source_char_budget(self.settings.llm.max_context_tokens)
+            ),
             "question": standalone,
             "task": task_line,
         }
@@ -535,11 +551,10 @@ def _sources_from_sections(sections: list[Section]) -> list[SourceRef]:
     return out
 
 
-def _format_sources(sources: list[SourceRef]) -> str:
-    budget = SOURCE_CHAR_BUDGET
+def _format_sources(sources: list[SourceRef], budget: int = SOURCE_CHAR_BUDGET) -> str:
     parts = []
     for s in sources:
-        body = s.text[: max(500, budget // max(len(sources), 1))]
+        body = s.text[: budget // max(len(sources), 1)]
         parts.append(f"[{s.n}] {s.label()}\n{body}")
     return "\n\n".join(parts)
 

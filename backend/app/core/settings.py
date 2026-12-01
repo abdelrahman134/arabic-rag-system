@@ -126,7 +126,8 @@ class RerankerSettings(_EndpointSettings):
     local_path: Path = Path("./models/reranker/bge-reranker-v2-m3")
     device: Device = Device.CPU
     batch_size: int = Field(default=16, gt=0)
-    use_onnx_int8: bool = False
+    # half precision when the device is cuda (ignored on CPU); halves VRAM and time
+    fp16: bool = True
 
 
 class OCRSettings(_EndpointSettings):
@@ -262,7 +263,9 @@ class RetrievalSettings(BaseSettings):
 
     model_config = _base_config("RETRIEVAL_")
 
-    candidates: int = Field(default=30, gt=0)
+    # candidates fused by RRF and sent to the reranker (rerank cost grows linearly).
+    # Phase 3 was measured at 30; 20 is the latency default (GPU_REMEASURE #17).
+    candidates: int = Field(default=20, gt=0)
     rerank_top_k: int = Field(default=6, gt=0)
     # Calibrated in Phase 3 on the synthetic eval set (eval/reports/phase3_summary.md):
     # keeps 99/102 answerable questions and drops 12/15 must-refuse ones. Re-calibrate
@@ -331,6 +334,10 @@ class Settings(BaseSettings):
     digit_style: Literal["western", "arabic_indic"] = "western"
     ui_default_language: Literal["ar", "en"] = "ar"
     admin_can_view_deleted_history: bool = False
+    upload_max_mb: int = Field(default=200, gt=0)
+    # Browser origins allowed to call the API directly (dev: the Vite server). In
+    # production the frontend is served by nginx on the same origin, so this stays empty.
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
 
     llm: LLMSettings = Field(default_factory=LLMSettings)
     enrich: EnrichmentSettings = Field(default_factory=EnrichmentSettings)
@@ -347,7 +354,7 @@ class Settings(BaseSettings):
     concurrency: ConcurrencySettings = Field(default_factory=ConcurrencySettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)
 
-    @field_validator("local_model_hosts", "default_document_roles", mode="before")
+    @field_validator("local_model_hosts", "default_document_roles", "cors_origins", mode="before")
     @classmethod
     def _csv(cls, value: object) -> object:
         return _split_csv(value)

@@ -212,8 +212,9 @@ class Retriever:
         sections = self._expand(hits) if expand else []
         t["expand"] = (time.perf_counter() - t0) * 1000
         t["total"] = sum(v for k, v in t.items() if k != "total")
-        return SearchResult(query, lang, translation, candidates, hits, sections,
-                            not hits, t, notes)
+        return SearchResult(
+            query, lang, translation, candidates, hits, sections, not hits, t, notes
+        )
 
     def _expand(self, hits: list[Hit]) -> list[Section]:
         """Children -> parent sections, de-duplicated, in rank order."""

@@ -18,31 +18,47 @@ def _src(n: int) -> gp.SourceRef:
 
 
 def test_finish_keeps_valid_citations_and_removes_invalid() -> None:
-    a = gp._finish("q", "q", "ar", "fact", "مدة الإجازة 30 يوماً [1]. وتُرحّل 15 يوماً [2][7].",
-                   [_src(1), _src(2)], None)
+    a = gp._finish(
+        "q",
+        "q",
+        "ar",
+        "fact",
+        "مدة الإجازة 30 يوماً [1]. وتُرحّل 15 يوماً [2][7].",
+        [_src(1), _src(2)],
+        None,
+    )
     assert a.cited == [1, 2] and a.invalid_citations == 1 and "[7]" not in a.text
     assert not a.not_found
 
 
-@pytest.mark.parametrize("lang,text", [
-    ("ar", "لم يتم العثور على هذه المعلومة في المستندات المتاحة."),
-    ("en", "Sorry. This information was not found in the available documents."),
-    ("en", "لم يتم العثور على هذه المعلومة في المستندات المتاحة."),  # wrong language: normalised
-])
+@pytest.mark.parametrize(
+    "lang,text",
+    [
+        ("ar", "لم يتم العثور على هذه المعلومة في المستندات المتاحة."),
+        ("en", "Sorry. This information was not found in the available documents."),
+        (
+            "en",
+            "لم يتم العثور على هذه المعلومة في المستندات المتاحة.",
+        ),  # wrong language: normalised
+    ],
+)
 def test_not_found_detected_and_normalised(lang: str, text: str) -> None:
     a = gp._finish("q", "q", lang, "fact", text, [_src(1)], None)
     assert a.not_found and a.text == gp.NOT_FOUND[lang] and a.cited == []
 
 
-@pytest.mark.parametrize("sql", [
-    "DROP TABLE t1",
-    "SELECT * FROM t1; DELETE FROM t1",
-    "COPY t1 TO 'x.csv'",
-    "SELECT * FROM read_csv('/etc/passwd')",
-    "SELECT * FROM secret_table",
-    "ATTACH 'x.db' AS y",
-    "PRAGMA database_list",
-])
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "DROP TABLE t1",
+        "SELECT * FROM t1; DELETE FROM t1",
+        "COPY t1 TO 'x.csv'",
+        "SELECT * FROM read_csv('/etc/passwd')",
+        "SELECT * FROM secret_table",
+        "ATTACH 'x.db' AS y",
+        "PRAGMA database_list",
+    ],
+)
 def test_sql_validation_rejects(sql: str) -> None:
     with pytest.raises(SQLRejected):
         validate(sql, {"t1"})
@@ -60,8 +76,9 @@ class _FakeLLM:
         self.replies = replies
         self.calls: list[str] = []
 
-    def complete(self, session: Any, prompt: Any, values: dict[str, str],
-                 stats: Counter[str]) -> EnrichResult:
+    def complete(
+        self, session: Any, prompt: Any, values: dict[str, str], stats: Counter[str]
+    ) -> EnrichResult:
         self.calls.append(prompt.name)
         text = self.replies.get(prompt.name, ["{}"]).pop(0)
         return EnrichResult(text, "ok" if text else "failed", None if text else "down")
@@ -94,15 +111,24 @@ def test_route_rules_and_llm() -> None:
 
 
 def test_language_post_check_regenerates_then_translates() -> None:
-    p, llm = _pipe({"answer_en": ["Annual leave is 30 days [1]."],
-                    "translate_answer": []})
-    text, fix = p._language_check("الإجازة السنوية 30 يوماً [1].", "en", "answer_en",
-                                  {"task": "", "sources": "", "question": "q"}, {})
+    p, llm = _pipe({"answer_en": ["Annual leave is 30 days [1]."], "translate_answer": []})
+    text, fix = p._language_check(
+        "الإجازة السنوية 30 يوماً [1].",
+        "en",
+        "answer_en",
+        {"task": "", "sources": "", "question": "q"},
+        {},
+    )
     assert fix == "regenerated" and text.startswith("Annual")
-    p, llm = _pipe({"answer_en": ["لا تزال بالعربية [1]."],
-                    "translate_answer": ["Annual leave is 30 days [1]."]})
-    text, fix = p._language_check("الإجازة 30 يوماً [1].", "en", "answer_en",
-                                  {"task": "", "sources": "", "question": "q"}, {})
+    p, llm = _pipe(
+        {
+            "answer_en": ["لا تزال بالعربية [1]."],
+            "translate_answer": ["Annual leave is 30 days [1]."],
+        }
+    )
+    text, fix = p._language_check(
+        "الإجازة 30 يوماً [1].", "en", "answer_en", {"task": "", "sources": "", "question": "q"}, {}
+    )
     assert fix == "translated" and "[1]" in text
     assert llm.calls == ["answer_en", "translate_answer"]
 
@@ -114,6 +140,7 @@ def test_diverse_sections_for_compare() -> None:
         h = Hit("c", doc, "v", f"{doc}.pdf", 1, None, None, None, "t", "", None, [1], 0.0)
         return Section(None, "t", [h])
 
-    out = gp._diverse([sec("a"), sec("a"), sec("a"), sec("b"), sec("c"), sec("d")],
-                      per_doc=2, docs=3)
+    out = gp._diverse(
+        [sec("a"), sec("a"), sec("a"), sec("b"), sec("c"), sec("d")], per_doc=2, docs=3
+    )
     assert [s.hits[0].document_id for s in out] == ["a", "a", "b", "c"]

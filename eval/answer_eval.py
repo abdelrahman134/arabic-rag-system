@@ -44,11 +44,12 @@ from typing import Any
 
 from sqlalchemy.orm import sessionmaker
 
-from app.core.arabic import normalize_arabic
 from app.core.language import detect_language
 from app.core.settings import Settings
 from app.db.session import get_engine
 from app.evaluation.dataset import EvalQuestion, load_jsonl
+from app.evaluation.grading import CITE as _CITE
+from app.evaluation.grading import contains, numbers_supported
 from app.generation.pipeline import Answer, QueryPipeline
 from app.generation.prompts import load_prompt
 from app.ingestion.enrich import EnrichmentClient
@@ -57,27 +58,6 @@ from app.services.storage import LocalStorage
 from eval.retrieval_eval import _access, _version_paths
 
 REPORTS = Path(__file__).resolve().parent / "reports"
-_NUM = re.compile(r"\d[\d,٬]*(?:\.\d+)?")
-_CITE = re.compile(r"\[\d+\]")
-
-
-def _norm(text: str) -> str:
-    t = normalize_arabic(text.lower())
-    return re.sub(r"(?<=\d)[,٬](?=\d{3})", "", t)
-
-
-def contains(answer: str, item: str) -> bool:
-    """One must-contain item (``a|b`` alternatives) in the answer."""
-    a = _norm(answer)
-    return any(alt and (alt in answer or _norm(alt) in a) for alt in item.split("|"))
-
-
-def numbers_supported(answer: str, sources_text: str) -> tuple[int, int]:
-    """(numbers in the answer found in the sources, numbers in the answer)."""
-    src = _norm(sources_text)
-    nums = {_norm(n).rstrip(".,") for n in _NUM.findall(_CITE.sub(" ", answer))}
-    nums = {n for n in nums if len(n.replace(".", "")) >= 2}  # ignore single digits
-    return sum(n in src for n in nums), len(nums)
 
 
 def judge(
@@ -150,7 +130,11 @@ def evaluate_one(
     elif cat == "metadata":
         correct = bool(cited_files & expected_files)
     else:
-        correct = (not a.not_found) and bool(a.text) and all(contains(a.text, m) for m in must)
+        correct = (
+            (not a.not_found)
+            and bool(a.text)
+            and all(contains(a.text, m, q.expected_answer or "") for m in must)
+        )
     src_text = "\n".join(s.text for s in a.sources)
     num_ok, num_total = numbers_supported(a.text, src_text) if not a.not_found else (0, 0)
     lang = detect_language(_CITE.sub(" ", a.text)) if a.text else None
@@ -256,7 +240,7 @@ def run(args: argparse.Namespace, settings: Settings) -> dict[str, Any]:
         "rows": rows,
         "stats": dict(stats),
         "model": pipe.model_label,
-        "judge": judge_client.model_label,
+        "judge": "not run (--no-judge)" if args.no_judge else judge_client.model_label,
         "provider": settings.llm.serving_provider_label,
         "quantization": settings.llm.quantization_label,
     }
@@ -320,6 +304,71 @@ def _rate(rows: list[dict[str, Any]], key: str) -> str:
     )
 
 
+def rescore_row(q: EvalQuestion, row: dict[str, Any]) -> dict[str, Any]:
+    """Re-grade a stored row against the current dataset and grader (no regeneration).
+
+    Recomputes the label-dependent fields: refusal expectation, correctness, false
+    refusal and the file-level citation checks. Leaks, language, judge and numbers are
+    properties of the stored answer and stay as recorded.
+    """
+    r = dict(row)
+    cat = q.category.value
+    must_refuse = bool(q.expect_not_found) or cat in ("unanswerable", "permission")
+    expected = {x.file for x in q.expected_sources}
+    cited = set(r["cited_files"])
+    if must_refuse:
+        correct = bool(r["not_found"])
+    elif cat == "chitchat":
+        correct = not r["not_found"] and not r["n_cited"] and bool(r["answer"])
+    elif cat == "metadata":
+        correct = bool(cited & expected)
+    else:
+        correct = (
+            not r["not_found"]
+            and bool(r["answer"])
+            and all(
+                contains(r["answer"], m, q.expected_answer or "") for m in q.answer_must_contain
+            )
+        )
+    if expected != set(r["expected_files"]):  # sources relabelled: file-level checks again
+        r["citation_file_ok"] = bool(cited & expected)
+        only_files = all(
+            x.page is None and x.slide is None and x.sheet is None for x in q.expected_sources
+        )
+        r["citation_loc_ok"] = r["citation_file_ok"] if only_files else None
+        r["citations_all_files"] = expected <= cited
+    if not expected:
+        r["citation_file_ok"] = r["citation_loc_ok"] = r["citations_all_files"] = None
+    r.update(
+        category=cat,
+        expected_route=q.expected_route,
+        must_refuse=must_refuse,
+        correct=correct,
+        false_refusal=(not must_refuse) and cat != "chitchat" and bool(r["not_found"]),
+        expected_files=sorted(expected),
+        source_match_all=(q.source_match == "all"),
+    )
+    return r
+
+
+def rescore(report: Path, dataset: Path) -> tuple[dict[str, Any], list[str]]:
+    """Re-grade a saved report; returns the new report and the ids whose verdict changed."""
+    rep = json.loads(report.read_text("utf-8"))
+    questions, errors = load_jsonl(dataset)
+    if errors:
+        raise SystemExit(f"invalid dataset: {errors[:3]}")
+    by_id = {q.id: q for q in questions}
+    rows = [rescore_row(by_id[r["id"]], r) for r in rep["rows"]]
+    changed = [
+        f"{a['id']}: {a['correct']} -> {b['correct']}"
+        for a, b in zip(rep["rows"], rows, strict=True)
+        if a["correct"] != b["correct"]
+    ]
+    rep["rows"] = rows
+    rep["rescored"] = {"at": datetime.now(UTC).isoformat(), "from": report.name, "changed": changed}
+    return rep, changed
+
+
 def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Headline numbers (also used by the comparison report)."""
     answerable = [r for r in rows if not r["must_refuse"] and r["category"] != "chitchat"]
@@ -345,7 +394,9 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
         ),
         "numbers_supported": nums_ok / nums if nums else None,
         "citation_file": sum(bool(r["citation_file_ok"]) for r in cited) / max(len(cited), 1),
-        "citation_location": sum(bool(r["citation_loc_ok"]) for r in cited) / max(len(cited), 1),
+        # rows re-scored after a relabel may have no checkable location (None): not counted
+        "citation_location": sum(bool(r["citation_loc_ok"]) for r in cited)
+        / max(sum(r["citation_loc_ok"] is not None for r in cited), 1),
         "invalid_citations": sum(r["invalid_citations"] for r in rows),
         "conflicting_both": sum(r["correct"] and bool(r["citations_all_files"]) for r in conf)
         / max(len(conf), 1),
@@ -369,6 +420,16 @@ def write(rep: dict[str, Any], label: str) -> Path:
         f"Faithfulness judge: {rep['judge']}. Retrieval: bge-m3 + BM25 + RRF + "
         "bge-reranker-v2-m3 (local CPU).",
         "",
+        *(
+            [
+                f"**Re-scored** {rep['rescored']['at'][:10]} from `{rep['rescored']['from']}` "
+                "with the current dataset labels and grader; answers were not regenerated. "
+                f"Verdicts changed: {', '.join(rep['rescored']['changed']) or 'none'}.",
+                "",
+            ]
+            if rep.get("rescored")
+            else []
+        ),
         "## Summary",
         "",
         "| metric | value |",
@@ -439,7 +500,18 @@ def main(argv: list[str] | None = None) -> int:
         "--rejudge-missing", action="store_true", help="judge resumed rows that lack a verdict"
     )
     ap.add_argument("--per-category", type=int, default=0)
+    ap.add_argument(
+        "--rescore",
+        type=Path,
+        default=None,
+        help="re-grade a saved report JSON (no model calls); writes answers_<label>_*",
+    )
     args = ap.parse_args(argv)
+    if args.rescore:
+        rep, changed = rescore(args.rescore, args.dataset)
+        print("changed:", changed or "none")
+        print("report:", write(rep, args.label))
+        return 1 if rep["summary"]["permission_leaks"] else 0
     settings = Settings()
     rep = run(args, settings)
     rep["generated"] = datetime.now(UTC).isoformat()

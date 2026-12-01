@@ -577,6 +577,7 @@ def _compute(
     c["staff.it_count"] = str(sum(e.dept == "IT" for e in employees))
     c["staff.hr_count"] = str(sum(e.dept == "HR" for e in employees))
     c["staff.ops_jeddah"] = str(sum(e.dept == "OPS" and e.city == "جدة" for e in employees))
+    c["staff.jeddah_count"] = str(sum(e.city == "جدة" for e in employees))
     c["staff.grade_a"] = str(sum(e.grade == "A" for e in employees))
     c["staff.dammam"] = str(sum(e.city == "الدمام" for e in employees))
     earliest = min(employees, key=lambda e: e.hire_date)

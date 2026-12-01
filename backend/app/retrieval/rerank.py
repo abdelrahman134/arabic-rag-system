@@ -42,7 +42,10 @@ class LocalReranker:
         model_cls: Any = AutoModelForSequenceClassification
         tok = tok_cls.from_pretrained(str(cfg.local_path), local_files_only=True)
         model = model_cls.from_pretrained(str(cfg.local_path), local_files_only=True)
-        return tok, model.to(cfg.device.value).eval(), torch
+        model = model.to(cfg.device.value).eval()
+        if cfg.fp16 and cfg.device.value == "cuda":
+            model = model.half()
+        return tok, model, torch
 
     def score(self, query: str, passages: Sequence[str]) -> list[float]:
         """Batched sigmoid scores."""
