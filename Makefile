@@ -5,7 +5,7 @@ UV_RUN := cd backend && uv run --frozen
 CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
-.PHONY: help install hooks secret-scan db-upgrade worker models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
+.PHONY: help install hooks secret-scan db-upgrade api openapi worker models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
         corpus verify-corpus dataset validate-dataset real-world-download real-world extraction-report cer-breakdown quality-damage-check subset full-eval
 
 help:  ## List targets
@@ -53,6 +53,12 @@ logs:  ## Follow service logs
 
 db-upgrade:  ## Apply database migrations
 	cd backend && uv run --frozen python -m app.cli db-upgrade
+
+api:  ## Serve the HTTP API on 127.0.0.1:8000 (docs at /api/docs)
+	cd backend && uv run --frozen python -m app.cli api
+
+openapi:  ## Write the OpenAPI schema to docs/api/openapi.json
+	cd backend && AUTH_JWT_SECRET=schema-only uv run --frozen python -c "import json; from app.api.main import create_app; from app.api.services import Services, ChatLimiter; print(json.dumps(create_app(services=Services(None, None, None, None, ChatLimiter(1, 1))).openapi(), ensure_ascii=False, indent=1))" > ../docs/api/openapi.json
 
 worker:  ## Run an ingestion worker (RQ, queue 'ingest')
 	cd backend && uv run --frozen python -m app.cli worker

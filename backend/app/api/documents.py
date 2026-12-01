@@ -1,0 +1,603 @@
+"""Documents: upload (single/bulk), status, preview (original vs extracted), re-process,
+versions, visibility, delete. Read access follows document visibility (roles)."""
+
+from __future__ import annotations
+
+import io
+import shutil
+import tempfile
+import uuid
+from datetime import datetime
+from pathlib import Path
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel, Field
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session
+
+from app.api.deps import DB, AppSettings, CurrentUser, User_, require
+from app.api.services import Services
+from app.db.models import (
+    Document,
+    DocumentRole,
+    DocumentVersion,
+    IngestJob,
+    Role,
+    Unit,
+    VersionStatus,
+)
+from app.ingestion.fingerprint import STAGE_ORDER
+from app.services.audit import audit
+from app.services.document_admin import delete_document, mark_for_reprocess, set_visibility
+from app.services.documents import RegisterOutcome, ensure_roles, register_file
+
+router = APIRouter(tags=["documents"])
+Uploader = Annotated[CurrentUser, Depends(require("upload_document"))]
+Updater = Annotated[CurrentUser, Depends(require("update_document"))]
+Deleter = Annotated[CurrentUser, Depends(require("delete_document"))]
+Visibility = Annotated[CurrentUser, Depends(require("set_document_visibility"))]
+
+
+def services(request: Request) -> Services:
+    """The app's service container."""
+    svc: Services = request.app.state.services
+    return svc
+
+
+Svc = Annotated[Services, Depends(services)]
+
+
+class VersionOut(BaseModel):
+    """One version with its processing state."""
+
+    id: uuid.UUID
+    version_no: int
+    file_name: str
+    file_type: str
+    size_bytes: int
+    status: str
+    status_reason: str | None
+    is_latest: bool
+    unit_count: int | None
+    needs_review_units: int
+    languages: list[str]
+    created_at: datetime
+    processed_at: datetime | None
+    stage: str | None = None
+    error: str | None = None
+
+
+class DocumentOut(BaseModel):
+    """A document with its latest (or newest) version."""
+
+    id: uuid.UUID
+    title: str
+    roles: list[str]
+    created_at: datetime
+    updated_at: datetime
+    versions_count: int
+    latest: VersionOut | None
+    newest: VersionOut | None
+
+
+class DocumentDetail(DocumentOut):
+    """A document with all versions."""
+
+    versions: list[VersionOut]
+
+
+class DocumentPage(BaseModel):
+    """A page of documents."""
+
+    items: list[DocumentOut]
+    total: int
+
+
+class UploadResult(BaseModel):
+    """Outcome for one uploaded file."""
+
+    file_name: str
+    outcome: str
+    document_id: uuid.UUID | None = None
+    version_id: uuid.UUID | None = None
+    version_no: int | None = None
+    error: str | None = None
+
+
+class VisibilityIn(BaseModel):
+    """Roles that may see the document."""
+
+    roles: list[str] = Field(min_length=1)
+
+
+class TitleIn(BaseModel):
+    """Rename a document."""
+
+    title: str = Field(min_length=1, max_length=500)
+
+
+class ReprocessIn(BaseModel):
+    """Re-run processing from a stage (later stages re-run too)."""
+
+    from_stage: str = "parse"
+
+
+class UnitOut(BaseModel):
+    """A page / slide / sheet / section for the preview (extracted text and quality)."""
+
+    id: uuid.UUID
+    ordinal: int
+    unit_type: str
+    page: int | None
+    slide: int | None
+    sheet: str | None
+    heading_path: str | None
+    extraction_path: str
+    quality_score: float | None
+    quality_flags: dict[str, Any]
+    needs_review: bool
+    has_image: bool
+    markdown: str
+    # text blocks with PDF-point boxes (PDF pages) for highlighting a cited passage
+    blocks: list[dict[str, Any]] = Field(default_factory=list)
+    page_w_pt: float | None = None
+    page_h_pt: float | None = None
+
+
+IMAGE_TYPES = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "tif": "image/tiff",
+    "tiff": "image/tiff",
+    "bmp": "image/bmp",
+    "gif": "image/gif",
+    "webp": "image/webp",
+}
+
+
+# --------------------------------------------------------------------------- helpers
+def can_see(cu: CurrentUser, doc: Document) -> bool:
+    """Visibility: an allowed role, the document's uploader, or the admin-wide permission.
+
+    Chat retrieval is stricter: it uses only the user's roles (the Qdrant filter).
+    """
+    return (
+        cu.can("view_all_documents_admin")
+        or doc.created_by == cu.id
+        or bool({r.id for r in doc.roles} & set(cu.role_ids))
+    )
+
+
+def _doc_or_404(db: Session, cu: CurrentUser, doc_id: uuid.UUID) -> Document:
+    doc = db.get(Document, doc_id)
+    if doc is None or not can_see(cu, doc):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="document_not_found")
+    return doc
+
+
+def _version_or_404(db: Session, cu: CurrentUser, version_id: uuid.UUID) -> DocumentVersion:
+    v = db.get(DocumentVersion, version_id)
+    if v is None or not can_see(cu, v.document):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="version_not_found")
+    return v
+
+
+def _version_out(db: Session, v: DocumentVersion) -> VersionOut:
+    review = db.scalar(
+        select(func.count()).where(Unit.version_id == v.id, Unit.needs_review.is_(True))
+    )
+    job = db.scalar(select(IngestJob).where(IngestJob.version_id == v.id))
+    return VersionOut(
+        id=v.id,
+        version_no=v.version_no,
+        file_name=v.file_name,
+        file_type=v.file_type,
+        size_bytes=v.size_bytes,
+        status=v.status.value,
+        status_reason=v.status_reason,
+        is_latest=v.is_latest,
+        unit_count=v.unit_count,
+        needs_review_units=review or 0,
+        languages=list(v.languages or []),
+        created_at=v.created_at,
+        processed_at=v.processed_at,
+        stage=job.completed_stage if job else None,
+        error=job.error if job else None,
+    )
+
+
+def _doc_out(db: Session, d: Document) -> DocumentOut:
+    versions = list(d.versions)
+    latest = next((v for v in versions if v.is_latest), None)
+    newest = versions[-1] if versions else None
+    return DocumentOut(
+        id=d.id,
+        title=d.title,
+        roles=sorted(r.name for r in d.roles),
+        created_at=d.created_at,
+        updated_at=d.updated_at,
+        versions_count=len(versions),
+        latest=_version_out(db, latest) if latest else None,
+        newest=_version_out(db, newest) if newest and newest is not latest else None,
+    )
+
+
+def _check_size(upload: UploadFile, settings: AppSettings) -> None:
+    if upload.size is not None and upload.size > settings.upload_max_mb * 1024 * 1024:
+        raise HTTPException(
+            status.HTTP_413_CONTENT_TOO_LARGE, detail=f"file_too_large:{settings.upload_max_mb}"
+        )
+
+
+def _store_upload(
+    db: Session,
+    svc: Services,
+    settings: AppSettings,
+    upload: UploadFile,
+    *,
+    document_key: str,
+    title: str,
+    roles: list[str],
+    uploader: uuid.UUID,
+) -> UploadResult:
+    name = Path(upload.filename or "upload").name
+    _check_size(upload, settings)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / name
+        with path.open("wb") as fh:
+            shutil.copyfileobj(upload.file, fh)
+        if path.stat().st_size > settings.upload_max_mb * 1024 * 1024:
+            raise HTTPException(
+                status.HTTP_413_CONTENT_TOO_LARGE,
+                detail=f"file_too_large:{settings.upload_max_mb}",
+            )
+        if path.stat().st_size == 0:
+            return UploadResult(file_name=name, outcome="rejected", error="empty_file")
+        res = register_file(
+            db, svc.storage, path, document_key=document_key, title=title, role_names=roles
+        )
+    doc = db.get(Document, res.document_id)
+    if doc is not None and doc.created_by is None and res.outcome != RegisterOutcome.DUPLICATE:
+        doc.created_by = uploader
+    return UploadResult(
+        file_name=name,
+        outcome=res.outcome.value,
+        document_id=res.document_id,
+        version_id=res.version_id,
+        version_no=res.version_no,
+    )
+
+
+def _enqueue(svc: Services, db: Session, results: list[UploadResult]) -> None:
+    db.commit()  # the worker must see the rows
+    for r in results:
+        if r.version_id and r.outcome != RegisterOutcome.DUPLICATE.value:
+            svc.enqueue(r.version_id)
+
+
+def _unit_out(u: Unit) -> UnitOut:
+    return UnitOut(
+        id=u.id,
+        ordinal=u.ordinal,
+        unit_type=u.unit_type.value,
+        page=u.page,
+        slide=u.slide,
+        sheet=u.sheet,
+        heading_path=u.heading_path,
+        extraction_path=u.extraction_path.value,
+        quality_score=u.quality_score,
+        quality_flags=dict(u.quality_flags or {}),
+        needs_review=u.needs_review,
+        has_image=bool(u.image_key) or u.version.file_type in IMAGE_TYPES,
+        markdown=u.markdown,
+        blocks=[
+            {"kind": b.get("kind"), "text": b.get("text", ""), "bbox": b.get("bbox")}
+            for b in (u.blocks or [])
+            if b.get("text")
+        ],
+        page_w_pt=(u.quality_flags or {}).get("page_w_pt"),
+        page_h_pt=(u.quality_flags or {}).get("page_h_pt"),
+    )
+
+
+# --------------------------------------------------------------------------- list / read
+@router.get("/documents", response_model=DocumentPage)
+def list_documents(
+    db: DB,
+    cu: User_,
+    q: str | None = None,
+    state: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> DocumentPage:
+    """Documents the user can see (all of them with ``view_all_documents_admin``)."""
+    stmt = select(Document)
+    if not cu.can("view_all_documents_admin"):
+        stmt = stmt.where(
+            or_(
+                Document.created_by == cu.id,
+                Document.id.in_(
+                    select(DocumentRole.document_id).where(DocumentRole.role_id.in_(cu.role_ids))
+                ),
+            )
+        )
+    if q:
+        like = f"%{q}%"
+        stmt = stmt.where(
+            or_(
+                Document.title.ilike(like),
+                Document.id.in_(
+                    select(DocumentVersion.document_id).where(DocumentVersion.file_name.ilike(like))
+                ),
+            )
+        )
+    if state:
+        try:
+            wanted = VersionStatus(state)
+        except ValueError as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="bad_state") from exc
+        stmt = stmt.where(
+            Document.id.in_(
+                select(DocumentVersion.document_id).where(DocumentVersion.status == wanted)
+            )
+        )
+    total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+    docs = db.scalars(
+        stmt.order_by(Document.updated_at.desc()).limit(min(limit, 200)).offset(offset)
+    )
+    return DocumentPage(items=[_doc_out(db, d) for d in docs], total=total)
+
+
+@router.get("/documents/{doc_id}", response_model=DocumentDetail)
+def get_document(doc_id: uuid.UUID, db: DB, cu: User_) -> DocumentDetail:
+    """One document with every version (404 if not visible)."""
+    d = _doc_or_404(db, cu, doc_id)
+    out = _doc_out(db, d)
+    return DocumentDetail(
+        **out.model_dump(), versions=[_version_out(db, v) for v in reversed(d.versions)]
+    )
+
+
+@router.get("/versions/{version_id}/units", response_model=list[UnitOut])
+def version_units(version_id: uuid.UUID, db: DB, cu: User_) -> list[UnitOut]:
+    """Extracted text per unit with quality, for the side-by-side preview."""
+    v = _version_or_404(db, cu, version_id)
+    return [_unit_out(u) for u in v.units]
+
+
+@router.get("/versions/{version_id}/original")
+def version_original(version_id: uuid.UUID, db: DB, cu: User_, svc: Svc) -> FileResponse:
+    """The uploaded file."""
+    v = _version_or_404(db, cu, version_id)
+    path = svc.storage.local_path(v.storage_key)
+    if not path.exists():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="file_missing")
+    return FileResponse(path, filename=v.file_name)
+
+
+@router.get("/units/{unit_id}/image")
+def unit_image(unit_id: uuid.UUID, db: DB, cu: User_, svc: Svc) -> Response:
+    """Rendered page / slide image (what the citation opens)."""
+    u = db.get(Unit, unit_id)
+    if u is None or not can_see(cu, u.version.document):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="image_not_found")
+    if u.image_key:
+        path, media = svc.storage.local_path(u.image_key), "image/png"
+    elif u.version.file_type in IMAGE_TYPES:  # an image document: the original is the page
+        path, media = (
+            svc.storage.local_path(u.version.storage_key),
+            IMAGE_TYPES[u.version.file_type],
+        )
+    else:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="image_not_found")
+    if not path.exists():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="image_missing")
+    if media in ("image/tiff", "image/bmp"):  # browsers can't show these: send PNG
+        from PIL import Image
+
+        buf = io.BytesIO()
+        with Image.open(path) as im:
+            im.convert("RGB").save(buf, format="PNG")
+        return Response(buf.getvalue(), media_type="image/png")
+    return FileResponse(path, media_type=media)
+
+
+@router.get("/versions/{version_id}/locate", response_model=UnitOut)
+def locate_unit(
+    version_id: uuid.UUID,
+    db: DB,
+    cu: User_,
+    page: int | None = None,
+    slide: int | None = None,
+    sheet: str | None = None,
+) -> UnitOut:
+    """The unit a citation points at (page / slide / sheet of a version)."""
+    v = _version_or_404(db, cu, version_id)
+    for u in v.units:
+        if (
+            (page is not None and u.page == page)
+            or (slide is not None and u.slide == slide)
+            or (sheet is not None and u.sheet == sheet)
+        ):
+            return _unit_out(u)
+    if v.units and page is None and slide is None and sheet is None:
+        return _unit_out(v.units[0])  # whole-file sources (text, single image)
+    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="unit_not_found")
+
+
+# --------------------------------------------------------------------------- write
+@router.post("/documents", response_model=list[UploadResult], status_code=status.HTTP_201_CREATED)
+def upload_documents(
+    db: DB,
+    settings: AppSettings,
+    svc: Svc,
+    cu: Uploader,
+    files: Annotated[list[UploadFile], File()],
+    roles: Annotated[list[str] | None, Form()] = None,
+) -> list[UploadResult]:
+    """Upload one or more files as new documents (bulk upload). Processing is queued."""
+    role_names = roles or list(settings.default_document_roles)
+    if (
+        not cu.can("set_document_visibility")
+        and roles
+        and set(roles) != set(settings.default_document_roles)
+    ):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="permission_denied")
+    try:
+        ensure_roles(db, role_names, create=False)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    results = []
+    for f in files:
+        name = Path(f.filename or "upload").name
+        res = _store_upload(
+            db,
+            svc,
+            settings,
+            f,
+            document_key=f"upload/{uuid.uuid4()}",
+            title=name,
+            roles=role_names,
+            uploader=cu.id,
+        )
+        results.append(res)
+        audit(
+            db,
+            "document_uploaded",
+            user=cu.user,
+            target_type="document",
+            target_id=res.document_id,
+            details={"file": name, "outcome": res.outcome, "roles": role_names},
+        )
+    _enqueue(svc, db, results)
+    return results
+
+
+@router.post(
+    "/documents/{doc_id}/versions",
+    response_model=UploadResult,
+    status_code=status.HTTP_201_CREATED,
+)
+def upload_version(
+    doc_id: uuid.UUID,
+    db: DB,
+    settings: AppSettings,
+    svc: Svc,
+    cu: Uploader,
+    file: Annotated[UploadFile, File()],
+) -> UploadResult:
+    """Replace a document with a new version (it becomes latest once processed)."""
+    d = _doc_or_404(db, cu, doc_id)
+    res = _store_upload(
+        db,
+        svc,
+        settings,
+        file,
+        document_key=d.document_key,
+        title=d.title,
+        roles=sorted(r.name for r in d.roles),
+        uploader=cu.id,
+    )
+    if res.outcome == RegisterOutcome.DUPLICATE.value and res.document_id != d.id:
+        res.error = "identical_file_belongs_to_another_document"
+    audit(
+        db,
+        "document_version_uploaded",
+        user=cu.user,
+        target_type="document",
+        target_id=d.id,
+        details={"file": res.file_name, "outcome": res.outcome, "version": res.version_no},
+    )
+    _enqueue(svc, db, [res])
+    return res
+
+
+@router.patch("/documents/{doc_id}", response_model=DocumentOut)
+def rename_document(doc_id: uuid.UUID, body: TitleIn, db: DB, cu: Updater) -> DocumentOut:
+    """Change the title."""
+    d = _doc_or_404(db, cu, doc_id)
+    before = d.title
+    d.title = body.title
+    audit(
+        db,
+        "document_renamed",
+        user=cu.user,
+        target_type="document",
+        target_id=d.id,
+        details={"before": before, "after": body.title},
+    )
+    db.flush()
+    return _doc_out(db, d)
+
+
+@router.put("/documents/{doc_id}/visibility", response_model=DocumentOut)
+def change_visibility(
+    doc_id: uuid.UUID, body: VisibilityIn, db: DB, svc: Svc, cu: Visibility
+) -> DocumentOut:
+    """Set the roles that may see the document; chunk payloads are updated too."""
+    d = _doc_or_404(db, cu, doc_id)
+    roles = list(db.scalars(select(Role).where(Role.name.in_(body.roles))))
+    missing = sorted(set(body.roles) - {r.name for r in roles})
+    if missing:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"unknown_roles:{missing}"
+        )
+    before, after = set_visibility(db, svc.index(), d, roles)
+    audit(
+        db,
+        "document_visibility_changed",
+        user=cu.user,
+        target_type="document",
+        target_id=d.id,
+        details={"before": before, "after": after},
+    )
+    return _doc_out(db, d)
+
+
+@router.delete("/documents/{doc_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_document(doc_id: uuid.UUID, db: DB, svc: Svc, cu: Deleter) -> None:
+    """Delete a document and everything derived from it."""
+    d = _doc_or_404(db, cu, doc_id)
+    title, files = d.title, [v.file_name for v in d.versions]
+    n = delete_document(db, svc.storage, svc.index(), d)
+    audit(
+        db,
+        "document_deleted",
+        user=cu.user,
+        target_type="document",
+        target_id=doc_id,
+        details={"title": title, "files": files, "versions": n},
+    )
+
+
+@router.post("/versions/{version_id}/reprocess", response_model=VersionOut)
+def reprocess_version(
+    version_id: uuid.UUID, body: ReprocessIn, db: DB, svc: Svc, cu: Updater
+) -> VersionOut:
+    """Queue re-processing from ``from_stage`` (one of the pipeline stages)."""
+    v = _version_or_404(db, cu, version_id)
+    if body.from_stage not in STAGE_ORDER:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"stage_one_of:{list(STAGE_ORDER)}"
+        )
+    mark_for_reprocess(db, v, body.from_stage)
+    audit(
+        db,
+        "document_reprocessed",
+        user=cu.user,
+        target_type="version",
+        target_id=v.id,
+        details={"from_stage": body.from_stage, "file": v.file_name},
+    )
+    db.commit()
+    svc.enqueue(v.id)
+    return _version_out(db, v)
+
+
+@router.get("/stages", response_model=list[str])
+def stages(_: User_) -> list[str]:
+    """Pipeline stage names (for the re-process menu)."""
+    return list(STAGE_ORDER)

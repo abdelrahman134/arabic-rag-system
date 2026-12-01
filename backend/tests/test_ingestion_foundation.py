@@ -291,6 +291,8 @@ def test_migrations_downgrade_and_upgrade(db_settings: Any) -> None:
     assert "documents" not in inspect(get_engine(db_settings)).get_table_names()
     command.upgrade(cfg, "head")
     assert "documents" in inspect(get_engine(db_settings)).get_table_names()
+    # tables were recreated: pooled connections hold prepared plans for the old ones
+    get_engine(db_settings).dispose()
 
 
 def test_parse_stage_persists_units(db_settings: Any, tmp_path: Path) -> None:

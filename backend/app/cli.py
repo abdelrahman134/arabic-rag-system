@@ -6,6 +6,13 @@
     python -m app.cli search "question" [--roles chat_user,hr] [--k 6]
     python -m app.cli worker
     python -m app.cli versions
+    python -m app.cli seed-rbac
+    python -m app.cli create-user <username> --roles super_admin [--display-name N]
+    python -m app.cli api [--host 0.0.0.0] [--port 8000]
+
+``create-user`` reads the initial password from ``RAG_NEW_USER_PASSWORD`` or prompts for
+it (never from the command line, which would leave it in shell history). The user must
+change it at first login.
 
 Ingestion is incremental: each stage stores a fingerprint of its output (file hash +
 stage code version, see ``app/ingestion/fingerprint.py``). Re-running ``ingest`` on known
@@ -174,8 +181,15 @@ def cmd_search(args: argparse.Namespace, settings: Settings) -> int:
     for n in res.notes:
         print(f"note: {n}")
     for i, h in enumerate(res.hits, 1):
-        loc = (f"p.{h.page}" if h.page else f"slide {h.slide}" if h.slide
-               else f"sheet {h.sheet}" if h.sheet else (h.heading_path or ""))
+        loc = (
+            f"p.{h.page}"
+            if h.page
+            else f"slide {h.slide}"
+            if h.slide
+            else f"sheet {h.sheet}"
+            if h.sheet
+            else (h.heading_path or "")
+        )
         print(f"[{i}] {h.rerank_score or 0:.3f}  {h.file_name}  {loc}")
         print("    " + h.text[:200].replace("\n", " "))
     print("timings_ms: " + json.dumps({k: round(v, 1) for k, v in res.timings_ms.items()}))
@@ -192,11 +206,14 @@ def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
 
     roles = role_ids_for(settings, args.roles.split(","))
     factory = sessionmaker(bind=get_engine(settings), expire_on_commit=False)
-    pipe = QueryPipeline(settings, build_retriever(settings), factory,
-                         LocalStorage(settings.storage_root))
+    pipe = QueryPipeline(
+        settings, build_retriever(settings), factory, LocalStorage(settings.storage_root)
+    )
     a = pipe.answer(args.question, roles)
-    print(f"model={pipe.model_label} route={a.route} language={a.language} "
-          f"not_found={a.not_found} language_fix={a.language_fix}")
+    print(
+        f"model={pipe.model_label} route={a.route} language={a.language} "
+        f"not_found={a.not_found} language_fix={a.language_fix}"
+    )
     print(a.text)
     for s in a.sources:
         mark = "*" if s.n in a.cited else " "
@@ -248,6 +265,70 @@ def cmd_worker(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_seed_rbac(args: argparse.Namespace, settings: Settings) -> int:
+    """Create the permission catalogue and seeded roles (idempotent)."""
+    from app.services.rbac import seed_rbac
+
+    with session_scope(settings) as s:
+        seed_rbac(s)
+    print("permissions and seeded roles are present")
+    return 0
+
+
+def cmd_create_user(args: argparse.Namespace, settings: Settings) -> int:
+    """Create a user (first super admin, or scripted provisioning)."""
+    import getpass
+    import os
+
+    from app.core.security import hash_password, password_problems
+    from app.db.models import Role, User
+    from app.services.audit import audit
+    from app.services.rbac import seed_rbac
+
+    password = os.environ.get("RAG_NEW_USER_PASSWORD") or getpass.getpass("Initial password: ")
+    problems = password_problems(password, settings, args.username)
+    if problems:
+        print(f"password rejected: {problems}", file=sys.stderr)
+        return 2
+    roles = [r.strip() for r in args.roles.split(",") if r.strip()]
+    with session_scope(settings) as s:
+        seed_rbac(s)
+        if s.scalar(select(User).where(User.username == args.username)):
+            print(f"user {args.username!r} exists", file=sys.stderr)
+            return 1
+        found = list(s.scalars(select(Role).where(Role.name.in_(roles))))
+        if {r.name for r in found} != set(roles):
+            print(f"unknown roles: {sorted(set(roles) - {r.name for r in found})}", file=sys.stderr)
+            return 2
+        user = User(
+            username=args.username,
+            display_name=args.display_name or args.username,
+            password_hash=hash_password(password),
+            must_change_password=True,
+            roles=found,
+        )
+        s.add(user)
+        s.flush()
+        audit(
+            s,
+            "user_created",
+            username="cli",
+            target_type="user",
+            target_id=user.id,
+            details={"username": user.username, "roles": roles},
+        )
+    print(f"created {args.username} with roles {roles}")
+    return 0
+
+
+def cmd_api(args: argparse.Namespace, settings: Settings) -> int:
+    """Serve the API with uvicorn."""
+    import uvicorn
+
+    uvicorn.run("app.api.main:app", host=args.host, port=args.port, workers=1)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Entry point."""
     ap = argparse.ArgumentParser(prog="python -m app.cli")
@@ -273,6 +354,14 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("versions", help="list document versions")
     sub.add_parser("db-upgrade", help="apply database migrations")
     sub.add_parser("worker", help="run an ingestion worker")
+    sub.add_parser("seed-rbac", help="create permissions and seeded roles")
+    u = sub.add_parser("create-user", help="create a user (password from env or prompt)")
+    u.add_argument("username")
+    u.add_argument("--roles", required=True, help="comma-separated role names")
+    u.add_argument("--display-name", default="")
+    w = sub.add_parser("api", help="serve the HTTP API")
+    w.add_argument("--host", default="127.0.0.1")
+    w.add_argument("--port", type=int, default=8000)
     args = ap.parse_args(argv)
     settings = bootstrap()
     handlers = {
@@ -283,6 +372,9 @@ def main(argv: list[str] | None = None) -> int:
         "versions": cmd_versions,
         "db-upgrade": cmd_db_upgrade,
         "worker": cmd_worker,
+        "seed-rbac": cmd_seed_rbac,
+        "create-user": cmd_create_user,
+        "api": cmd_api,
     }
     return handlers[args.cmd](args, settings)
 

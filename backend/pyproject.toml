@@ -28,6 +28,11 @@ dependencies = [
     "onnxruntime==1.32.0",
     "duckdb==2.0.1",
     "qdrant-client==1.20.0",
+    "fastapi==0.163.2",
+    "uvicorn==0.54.0",
+    "argon2-cffi==25.1.0",
+    "pyjwt==2.15.1",
+    "python-multipart==0.0.33",
 ]
 
 [dependency-groups]

@@ -702,3 +702,92 @@ Evidence: `eval/reports/phase4_summary.md`, `answers_gemma4-26b_20261201` (first
    - Conclusion: no evidence that a 7B model reaches the pipeline's accuracy on this set.
      The server comparison (#19) should include a 12–14B model.
 6. **Condense history** uses `HISTORY_TURNS` messages; it was hard-coded to 6.
+
+## D-033 — Phase 5 backend API decisions (2026-12-01)
+
+Evidence: `docs/PHASE5_API.md`, `backend/tests/test_api.py`.
+
+1. **Dependencies** (pinned to releases at least 2 weeks old, all permissive licences):
+   - fastapi 0.163.2 (MIT) and starlette 1.10 (BSD-3)
+   - uvicorn 0.54.0 (BSD-3)
+   - argon2-cffi 25.1.0 (MIT)
+   - PyJWT 2.15.1 (MIT)
+   - python-multipart 0.0.33 (Apache-2.0)
+2. **Auth.**
+   - Passwords use argon2id (library defaults), rehashed on login when the parameters are
+     outdated. The password policy (length, character classes, not containing the username)
+     is enforced on create, reset and change.
+   - Access JWTs (HS256) last 30 minutes. Refresh tokens are stored server-side and rotate
+     on every use; reusing a rotated token revokes all of that user's refresh tokens.
+   - After `AUTH_LOCKOUT_THRESHOLD` failures the account locks for `AUTH_LOCKOUT_MINUTES`;
+     admins can unlock.
+   - New users get a temporary password and `must_change_password`.
+3. **RBAC** as specified, seeded idempotently at startup; the seed never removes
+   administrator grants.
+   - Added `view_evaluation`, so the auditor can read evaluation results without running
+     them.
+   - The roles table is the same one used for document visibility.
+4. **Document visibility in the API vs chat.**
+   - The API shows a document to holders of one of its roles, to its uploader (new
+     `documents.created_by`), and to holders of `view_all_documents_admin`.
+   - Chat retrieval stays stricter: only the user's roles, applied in the Qdrant query.
+   - Without the uploader rule, an uploader couldn't manage files uploaded with the default
+     `chat_user` visibility.
+   - Invisible documents and others' conversations return **404**, not 403, so their
+     existence isn't revealed.
+5. **Delete is a hard delete:** Qdrant points first, then derived files, the original (unless
+   another version shares it) and rows via `ON DELETE CASCADE`. Classified data must really
+   go. A soft-deleted copy would also block re-uploading the same file, because the SHA-256
+   duplicate check would still match it. The audit log keeps title, file names and actor.
+6. **Re-process** queues a version from a chosen stage (`parse` … `finalize`). Earlier stage
+   outputs are kept, and OCR and vision results come from the output cache.
+   - Page-level re-processing re-runs the whole version, because there is no per-unit
+     override yet. Limitation.
+7. **Chat streaming.** The SSE events are `conversation`, `queued` (position), `started`,
+   `answer` (the stored message with sources) or `error`, then `done`.
+   - Raw tokens are **not** streamed. The pipeline validates citations, runs the language
+     post-check and normalises "not found" before the user sees anything, so streaming
+     tokens would show text that may then be replaced.
+   - Revisit with the local vLLM if time to first token matters more than that guarantee.
+8. **Concurrency.** An in-process limiter allows `CONCURRENCY_CHAT_MAX_INFLIGHT` answers at a
+   time and `CONCURRENCY_CHAT_QUEUE_MAX` waiting (a full queue gives an `error: queue_full`
+   event).
+   - The in-flight count is mirrored to Redis (`chat:inflight`) so ingestion throttles
+     itself.
+   - The limit is per API process; run one uvicorn worker, because vLLM batches anyway.
+9. **History.**
+   - Titles are the first 80 characters of the first question; no extra LLM call.
+   - Condensing uses the last `HISTORY_TURNS` messages. A rolling summary of older turns
+     (§10) is **not implemented** yet. Limitation.
+   - Audit `question_asked` stores the character count only, never the text.
+10. **Citations open the source.**
+    - `GET /versions/{id}/locate?page|slide|sheet` returns the unit, with its text blocks
+      and PDF-point boxes plus the page size, for highlighting.
+    - `GET /units/{id}/image` returns the rendered page (PDFs), or the original for image
+      documents (TIFF and BMP converted to PNG).
+    - Office and text formats have **no page images** (only PDF pages were rendered in
+      Phase 2), so their citations show the extracted text with the passage highlighted.
+      Rendering Office pages through LibreOffice is an ingestion change left for later.
+11. **Evaluation page.**
+    - Sets of questions with must-contain values, expected files, expect-not-found and
+      roles. Runs go through the same pipeline and the **same grader** as the offline
+      evaluation (`app.evaluation.grading`).
+    - Runs execute in an API thread, one question at a time, and are saved after each
+      question. On API restart, unfinished runs are marked `interrupted`.
+    - There is no LLM faithfulness judge on page runs; numbers are checked against the
+      sources instead.
+12. **Settings page** edits five runtime keys:
+    - `default_document_roles`
+    - `ui_default_language`
+    - `digit_style`
+    - `history_turns`
+    - `admin_can_view_deleted_history`
+
+    Values are validated, stored in `app_settings`, applied immediately and audited.
+    Model, device and retrieval settings stay in env: a model swap is a config change plus
+    a restart.
+13. **CORS** is off unless `CORS_ORIGINS` is set (dev only); production serves the frontend
+    on the same origin.
+14. **Dev database.** The `rag` database was one migration behind
+    (`9c2d4e1f7a10`, incremental ingestion); applied while adding the Phase 5 migration
+    (`b15b3392f7e1`).

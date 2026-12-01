@@ -37,6 +37,10 @@ class Storage(Protocol):
         """Delete every key under ``prefix`` (used to clear derived files on re-processing)."""
         ...
 
+    def delete_original(self, key: str) -> None:
+        """Remove an original upload (only when its document is deleted)."""
+        ...
+
 
 class LocalStorage:
     """Storage on a local directory."""
@@ -87,6 +91,12 @@ class LocalStorage:
             shutil.rmtree(p)
         elif p.exists():
             p.unlink()
+
+    def delete_original(self, key: str) -> None:
+        """Remove an original upload (only when its document is deleted)."""
+        if not key.startswith("originals/"):
+            raise ValueError(f"not an original: {key!r}")
+        self._path(key).unlink(missing_ok=True)
 
 
 def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
