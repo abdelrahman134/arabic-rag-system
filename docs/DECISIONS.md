@@ -604,3 +604,45 @@ Evidence: `eval/reports/phase3_summary.md`.
 6. **Per-minute 429s that outlast the retries now count as ordinary failed calls**, not as
    an exhausted daily quota. The old behaviour opened the breaker for 15 minutes and
    skipped 7 documents' descriptions when two processes shared the free quota.
+
+## D-031 — Phase 4 generation decisions (2026-12-01)
+
+Evidence: `eval/reports/phase4_summary.md`, `answers_gemma4-26b_20261201` (first full run),
+`answers_gemma4-26b_v2_20261201` (after the fixes below).
+
+1. **Rerank threshold gates the query, not each hit.** If the top hit scores at least
+   `RETRIEVAL_RERANK_MIN_SCORE` (0.22), every hit scoring at least `RETRIEVAL_RERANK_KEEP_SCORE`
+   (0.01) is kept. The old per-hit cut dropped the second source of compare and
+   conflicting-source questions (q100, q131, q134, q135, q205).
+2. **Cross-lingual rescue.** When the top score is below the threshold and a translated query
+   exists, the first `RETRIEVAL_CROSS_LINGUAL_RESCORE` (10) candidates are reranked against the
+   translation and keep the max of the two scores. This fixed q111 and q113. q128 is still
+   wrong: its source is now kept, but the answer reads as "not stated".
+3. **SQL prompt v2** (`sql.v2.yaml`):
+   - excludes total rows;
+   - returns the identifying columns plus the compared value;
+   - uses descriptive aliases.
+
+   Results of 3 rows or fewer are given to the generator as `column = value` lines, so a
+   header such as "2025" is no longer read as the answer.
+4. **Compare retrieval** keeps up to 5 documents (2 sections each), up from 3.
+5. **Metadata answers** include the passage that matched for each document.
+6. **Dataset notes, labels unchanged:**
+   - q186 is labelled "unanswerable", but the staff directory lists 20 employees with
+     city = جدة, so the "wrong" answer is arguably right.
+   - q170 is labelled `table_calc` but routed to `fact`; the answer is correct.
+   - q100's must-contain check expects "4", and the answer writes "أربعة".
+   - q080's answer names the right project without its ID.
+7. **Free-tier artefacts, not model quality:**
+   - HTTP 503 "high demand";
+   - Gemma 4 sometimes returns only reasoning (q157);
+   - the judge model's breaker opened during one resumed segment, and the missing verdicts
+     were filled with `answer_eval --rejudge-missing`.
+8. **Only one candidate could be evaluated.**
+   - Groq returns 401 (no key), and `models.github.ai` returns a plain "OK" stub through the
+     proxy.
+   - The only Gemma models on the Gemini API are Gemma 4 26B-A4B and 31B, and neither fits
+     12 GB (26B-A4B Q4_K_M is about 17 GB).
+   - The Phase 4 numbers are therefore a full-precision stand-in. Choosing a model that fits
+     12 GB (for example Qwen3-8B / 14B AWQ, or Gemma 3 12B QAT) stays open until a backup key
+     is available or the GPU server is up. See GPU_REMEASURE #19.

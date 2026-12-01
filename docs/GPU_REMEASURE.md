@@ -25,6 +25,9 @@ add an item whenever a number in a report comes from CPU or from a remote endpoi
 | 16 | Rerank threshold `RETRIEVAL_RERANK_MIN_SCORE=0.22` (D-030 #1) | 3 | synthetic set, bge-reranker-v2-m3 fp32 on CPU | re-calibrate with the same model on GPU (fp16) / ONNX int8 and on real-document questions; check cross-lingual questions (D-030 #3) |
 | 17 | Rerank latency (30 candidates) | 3 | CPU only: p50 21.2 s, p95 24.4 s per query | ms/query on GPU (fp16) and on server CPU with ONNX int8; pick `RETRIEVAL_CANDIDATES` for the latency budget and re-run `retrieval_eval` |
 | 18 | Query translation and chunk descriptions | 3 | **remote, full precision**: Gemma 4 26B-A4B (free-tier Gemini API), translation p50 13.9 s | the production quantized local LLM: translation quality (re-run `retrieval_eval` both variants) and ms/query; description quality and ingestion time |
+| 19 | Generation LLM choice + answer quality (D-031 #8) | 4 | **remote, full precision**: Gemma 4 26B-A4B (does not fit 12 GB), judge Gemma 4 31B | 2-3 candidates that fit 12 GB, quantized (AWQ/GPTQ/Q4) on vLLM: re-run `eval.answer_eval` (same dataset, judge fixed) and compare accuracy, language match (≥98 %), not-found, citations, conflicting sources, leaks |
+| 20 | Answer latency | 4 | free-tier API: p50 29.4 s end to end, which includes ~15-21 s of CPU rerank and the hosted model's forced reasoning | p50/p95 time to first token and full answer on the GPU with concurrent users; also condense + route + SQL calls |
+| 21 | Text-to-SQL on the local model (D-031 #3) | 4 | Gemma 4 26B-A4B with sql v2 | SQL validity and correctness on the table_calc / table_fact questions with the quantized model; fallback-to-fact rate |
 
 Notes
 - GPU memory is reserved for vLLM in production (CLAUDE.md §12). OCR/VLM on the GPU is only

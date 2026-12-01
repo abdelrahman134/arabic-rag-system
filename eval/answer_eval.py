@@ -223,6 +223,8 @@ def run(args: argparse.Namespace, settings: Settings) -> dict[str, Any]:
                 selected.append(q)
                 seen[q.category.value] += 1
     role_cache: dict[str, list[int]] = {}
+    if args.rejudge_missing:
+        _rejudge_missing(args, settings, by_id, done, pipe, judge_client, factory, stats, partial)
     with partial.open("a", encoding="utf-8") as out:
         for i, q in enumerate(selected, 1):
             if q.id in done:
@@ -260,6 +262,55 @@ def run(args: argparse.Namespace, settings: Settings) -> dict[str, Any]:
     }
 
 
+def _rejudge_missing(
+    args: argparse.Namespace,
+    settings: Settings,
+    by_id: dict[str, EvalQuestion],
+    done: dict[str, dict[str, Any]],
+    pipe: QueryPipeline,
+    judge_client: EnrichmentClient,
+    factory: Any,
+    stats: Counter[str],
+    partial: Path,
+) -> None:
+    """Judge answered rows that have no judge verdict (e.g. the judge's breaker was open).
+
+    The answer is regenerated (LLM cache) only to recover its sources; the verdict is kept
+    only when the regenerated text is identical to the recorded answer.
+    """
+    missing = [
+        r
+        for r in done.values()
+        if r.get("judge") is None
+        and not r["not_found"]
+        and r["answer"]
+        and r["category"] != "chitchat"
+    ]
+    changed = 0
+    for row in missing:
+        q = by_id[row["id"]]
+        roles = role_ids_for(settings, [q.user_role or "chat_user"])
+        history = None
+        if q.follow_up_of and q.follow_up_of in by_id:
+            parent = by_id[q.follow_up_of]
+            history = [("user", parent.question), ("assistant", parent.expected_answer)]
+        a = pipe.answer(q.question, roles, history=history)
+        if a.text != row["answer"] or not a.sources:
+            stats["rejudge_answer_differs"] += 1
+            print(f"rejudge {row['id']}: regenerated answer differs, left unjudged", flush=True)
+            continue
+        jr = judge(judge_client, factory, a, stats)
+        if jr is not None:
+            row["judge"] = jr
+            changed += 1
+        print(f"rejudge {row['id']}: {jr}", flush=True)
+        partial.write_text(  # rewrite after each verdict so a stop loses nothing
+            "".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in done.values()),
+            "utf-8",
+        )
+    print(f"rejudged {changed}/{len(missing)}", flush=True)
+
+
 def _rate(rows: list[dict[str, Any]], key: str) -> str:
     vals = [r[key] for r in rows if r.get(key) is not None]
     return (
@@ -288,6 +339,10 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "false_refusals": sum(r["false_refusal"] for r in answerable),
         "language_match": sum(r["language_match"] for r in rows) / max(len(rows), 1),
         "faithfulness_judge": sup / (sup + uns) if sup + uns else None,
+        "judged_answers": len(judged),
+        "judgeable_answers": sum(
+            1 for r in rows if not r["not_found"] and r["answer"] and r["category"] != "chitchat"
+        ),
         "numbers_supported": nums_ok / nums if nums else None,
         "citation_file": sum(bool(r["citation_file_ok"]) for r in cited) / max(len(cited), 1),
         "citation_location": sum(bool(r["citation_loc_ok"]) for r in cited) / max(len(cited), 1),
@@ -323,7 +378,8 @@ def write(rep: dict[str, Any], label: str) -> Path:
         f'| correct "not found" | {s["not_found_correct"]:.1%} |',
         f'| false refusals (answerable answered "not found") | {s["false_refusals"]} |',
         f"| language match (target ≥ 98%) | {s['language_match']:.1%} |",
-        f"| faithfulness (judge: supported claims) | {(s['faithfulness_judge'] or 0):.1%} |",
+        f"| faithfulness (judge: supported claims; {s['judged_answers']}/"
+        f"{s['judgeable_answers']} answers judged) | {(s['faithfulness_judge'] or 0):.1%} |",
         f"| numbers in answers found in sources | {(s['numbers_supported'] or 0):.1%} |",
         f"| citation correct (file) | {s['citation_file']:.1%} |",
         f"| citation correct (file + location) | {s['citation_location']:.1%} |",
@@ -379,6 +435,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--collection", default=None)
     ap.add_argument("--judge-model", default="gemma-4-31b-it")
     ap.add_argument("--no-judge", action="store_true")
+    ap.add_argument(
+        "--rejudge-missing", action="store_true", help="judge resumed rows that lack a verdict"
+    )
     ap.add_argument("--per-category", type=int, default=0)
     args = ap.parse_args(argv)
     settings = Settings()
