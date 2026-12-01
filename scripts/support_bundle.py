@@ -40,7 +40,7 @@ SERVICES = (
     "redis",
     "qdrant",
 )
-_AR = "؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿"
+_AR = "\u0600-ۿݐ-ݿﭐ-﷿ﹰ-\ufeff"
 _RULES = [
     (re.compile(r"(['\"`])(?:(?!\1).){6,}?\1"), r"\1…\1"),  # quoted values
     (re.compile(rf"[{_AR}]+(?:[\s،؛.,:;!?()\-]+[{_AR}]+)*"), "[ar-text]"),

@@ -2,104 +2,121 @@
 
 What to do on the GPU server, in order, from `git clone` to the first admin login. The
 details behind each step are in [INSTALL.md](INSTALL.md). If a step fails, see
-[TROUBLESHOOTING.md](TROUBLESHOOTING.md) and run `make support-bundle`.
+[TROUBLESHOOTING.md](TROUBLESHOOTING.md), and run `make support-bundle` to get one file
+you can safely share.
 
-Time needed: about 2 hours of work, plus 5–6 hours of unattended benchmark and the
-downloads.
+Time needed: about 2 hours of work, plus about 1 unattended hour per model tested.
 
-Replace `rag.example.local` with your DNS name, and `10.20.0.0/16` and `10.20.5.0/24` with
-your users' and administrators' networks.
+Replace `rag.example.local` with your DNS name.
 
-## 1. Check the machine (10 min)
+## 1. Check the machine
 
 ```bash
 nvidia-smi
 ```
 
-Read the **Driver Version** on the first line.
-- **580 or newer:** go on.
-- **570–579:** use the CUDA 12 path (INSTALL §1.1). In step 3 run `make images CUDA12=1`,
-  and in step 5 benchmark only the llama.cpp candidates. Upgrading the driver is better.
-- **Older than 570:** upgrade the driver first.
+The first line must show **Driver Version 580 or newer**, which the CUDA 13.2 image needs.
+If it is older, upgrade the driver first (TROUBLESHOOTING #1).
 
 ```bash
 docker run --rm --gpus all nvidia/cuda:13.0.1-base-ubuntu24.04 nvidia-smi
 ```
 
-It must print the same GPU. If it does not, see TROUBLESHOOTING #3.
+It must print the same GPU. If it does not, see TROUBLESHOOTING #2.
 
-```bash
-docker compose version && git --version && uv --version && python3 -m venv --help >/dev/null && echo tools-ok
-```
-
-## 2. Get the code and the models (internet needed; 1–2 h of downloads)
+## 2. Code, models, images (internet needed; 1–2 h, mostly downloads)
 
 ```bash
 sudo mkdir -p /opt/rag && sudo chown "$USER" /opt/rag && git clone <repository-url> /opt/rag && cd /opt/rag
 ```
 
 ```bash
-make install && make models
+make install && make models && make corpus
 ```
 
 ```bash
-scripts/download_models.sh --only none --benchmark
+scripts/download_models.sh --only none --llm Qwen/Qwen3-8B-AWQ --llm Qwen/Qwen3-14B-AWQ
 ```
-
-The last command downloads every candidate LLM (about 40 GB). Gemma 3 12B is gated: accept
-its licence on Hugging Face and `export HF_TOKEN=…` in this shell first. Without the token
-that one candidate is skipped and the report says so.
-
-## 3. Build the images (30–60 min)
 
 ```bash
 make images
 ```
 
-## 4. Configure (10 min)
+`make corpus` writes the synthetic evaluation documents that `make benchmark-one` uses.
+
+## 3. Configure
 
 ```bash
 scripts/setup_server.sh --profile 12gb --server-name rag.example.local
 ```
 
 Copy your organisation's certificate and key over `data/tls/cert.pem` and
-`data/tls/key.pem` (certificate first, then the intermediates). Otherwise browsers warn
-about the self-signed certificate.
+`data/tls/key.pem` (certificate first, then the intermediates).
 
-## 5. Choose the model: `make benchmark-models` (unattended, about 1 h per candidate)
+## 4. Test each candidate model: `make benchmark-one` (about 1 h each, unattended)
 
-```bash
-make benchmark-models 2>&1 | tee data/benchmark.log
-```
+The production stack must be stopped while you test, because both use the GPU. The test
+runs in a separate, throw-away stack (`rag-bench`) with synthetic documents.
 
-Leave it running; `tmux` or `screen` is a good idea. If it stops, run the same command
-again: finished candidates are kept. Then open
-`eval/reports/benchmark_models_<date>.md` and read **Recommendation**.
+For each candidate in the table:
 
-| The report says | Do this |
+1. Put the candidate's lines into `.env`, replacing the existing ones.
+2. Run the test:
+
+   ```bash
+   make benchmark-one 2>&1 | tee -a data/benchmark.log
+   ```
+
+3. When it ends, read the new row in `eval/reports/server_models.md`.
+
+| Candidate | `.env` lines |
 |---|---|
-| "Use **X** … 12 GB is enough" | Copy the `.env` lines from the report into `.env`, replacing the existing ones. Go on to step 6. |
-| "**A 24 GB GPU is needed**" | Do not go live on this card. Order the 24 GB GPU. On it, run `scripts/setup_server.sh` with `--profile 24gb_plus` (move `.env` aside first) and repeat this step. |
-| "No candidate meets the quality gate (R1)" | Do not go live. Send the report (it holds no secrets) and decide on a larger model / 24 GB. |
-| A candidate shows "skipped" | Its model files are missing. Download them (step 2) and run `make benchmark-models` again: only the missing ones run. |
+| Qwen3-8B AWQ (start here) | `LLM_DIR=Qwen3-8B-AWQ`, `LLM_MODEL=qwen3-8b-awq`, `ENRICH_MODEL=qwen3-8b-awq`, `LLM_QUANTIZATION_LABEL=AWQ-int4`, `VLLM_MAX_NUM_SEQS=32`, `LLM_DISABLE_THINKING=true` |
+| Qwen3-14B AWQ | `LLM_DIR=Qwen3-14B-AWQ`, `LLM_MODEL=qwen3-14b-awq`, `ENRICH_MODEL=qwen3-14b-awq`, `LLM_QUANTIZATION_LABEL=AWQ-int4`, `VLLM_MAX_NUM_SEQS=16`, `LLM_DISABLE_THINKING=true` |
 
-When it is done, free the disk and the GPU:
+Keep `VLLM_GPU_MEMORY_UTILIZATION=0.85` and `VLLM_MAX_MODEL_LEN=8192` from the 12 GB
+profile.
+
+Each row records:
+- accuracy, language match, correct "not found", citations and leaks;
+- p50 and p95 at 50 users, and the error rate;
+- peak VRAM and the KV cache size;
+- ✓ or ✗ for each of the three #19 gates.
+
+If a gate fails, the reason is written under the row as an HTML comment. Open the `.md`
+file in a text editor to see it.
+
+## 5. Decide, using the #19 pass rules
+
+| Gate | Passes when |
+|---|---|
+| **R1 quality** | accuracy ≥ 93.6 %, language ≥ 98 %, correct not found ≥ 93 %, citations ≥ 95 %, 0 leaks |
+| **R2 latency** | p95 < 30 s at 50 users, errors ≤ 1 % |
+| **R3 fit** | no out-of-memory, KV cache ≥ 48,000 tokens |
+
+| Your rows show | Decision |
+|---|---|
+| One or more models with ✓ ✓ ✓ | **12 GB is enough.** Take the passing model with the highest accuracy; on a tie, the lower p95. Put its lines in `.env`, and set `CONCURRENCY_CHAT_MAX_INFLIGHT` to at most vLLM's "Maximum concurrency" (in `docker compose -p rag-bench logs vllm`). |
+| A model passes R1 but fails R2 or R3 | **A 24 GB GPU is needed** for that model. Do not go live on 12 GB with a model that fails R2/R3. |
+| No model passes R1 | **A larger model on a 24 GB GPU is needed.** Do not go live. Send `eval/reports/server_models.md` (it holds no secrets). |
+
+Write the decision into GPU_REMEASURE.md #19 ("Recommendation to record"). Then remove the
+test stack:
 
 ```bash
-python3 scripts/benchmark_models.py --report-only --clean
+docker compose -p rag-bench -f docker-compose.prod.yml down -v
 ```
 
-## 6. Start and check (15 min)
+## 6. Start and check
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d && make doctor
 ```
 
-Every line must be `OK`; the `egress` line becomes OK after step 9. The `gpu` line shows
-the driver and whether it is compatible. Fix any `FAIL` with TROUBLESHOOTING before going
-on.
+Every line must be `OK`. The `gpu` line shows the driver version and whether it is
+compatible. The `egress` line becomes OK after step 9.
 
-## 7. First administrator and first login (10 min)
+## 7. First administrator and first login
 
 ```bash
 docker compose -f docker-compose.prod.yml exec api python -m app.cli create-user admin --roles super_admin
@@ -112,46 +129,42 @@ Open `https://rag.example.local`, sign in as `admin` and set a new password. The
 
 ## 8. Load test on the real stack: `make load-test` (20 min)
 
-The benchmark already measured p95 at 50 users on the synthetic corpus. This run confirms
-it end to end, through nginx and TLS, on your documents. Write about 20 questions about
-the uploaded documents into `loadtest/my_questions.jsonl`, one
-`{"question": "…"}` per line. With the default synthetic questions, most answers would be
-"not found" and the timing would look too good.
+This confirms the step-4 latency end to end, through nginx and TLS, on your documents.
 
-```bash
-docker compose -f docker-compose.prod.yml exec api python -m app.cli create-user loadtest --roles chat_user
-```
+1. Write about 20 questions about the uploaded documents into
+   `loadtest/my_questions.jsonl`, one `{"question": "…"}` per line. With the default
+   synthetic questions, most answers would be "not found" and the timing would look too
+   good.
+2. Create the load-test user. Give it the roles of those documents if they are
+   restricted.
 
-Give `loadtest` access to the uploaded documents' roles if they are restricted.
+   ```bash
+   docker compose -f docker-compose.prod.yml exec api python -m app.cli create-user loadtest --roles chat_user
+   ```
 
-```bash
-LOADTEST_USERNAME=loadtest LOADTEST_PASSWORD='<the password>' LOADTEST_INSECURE=1 LOADTEST_QUESTIONS=loadtest/my_questions.jsonl make load-test HOST=https://rag.example.local
-```
+3. Run the test:
+
+   ```bash
+   LOADTEST_USERNAME=loadtest LOADTEST_PASSWORD='<the password>' LOADTEST_INSECURE=1 LOADTEST_QUESTIONS=loadtest/my_questions.jsonl make load-test HOST=https://rag.example.local
+   ```
 
 | Result | Do this |
 |---|---|
-| **PASS** (p95 < 30 s at 50 users, errors ≤ 1 %) | Write p50/p95 into GPU_REMEASURE.md #20, and deactivate the `loadtest` user (Admin → Users). |
-| **FAIL**, and the queue wait is most of the time | The GPU is saturated: take the next passing model in the benchmark report, or move to 24 GB (TROUBLESHOOTING #14). |
-| **FAIL** with errors | Run `make doctor`, then `docker compose -f docker-compose.prod.yml logs --tail 200 api`, then TROUBLESHOOTING #5, #6 and #12. |
+| **PASS** (p95 < 30 s, errors ≤ 1 %) | Write p50/p95 into GPU_REMEASURE.md #20, and deactivate `loadtest` (Admin → Users). |
+| **FAIL**, and the queue wait is most of the time | The GPU is saturated. Lower `CONCURRENCY_CHAT_MAX_INFLIGHT` only if errors appear; otherwise use the next passing model from step 5, or move to 24 GB (TROUBLESHOOTING #8). |
+| **FAIL** with errors | Run `make doctor`, then `docker compose -f docker-compose.prod.yml logs --tail 200 api`, then TROUBLESHOOTING #4 and #6. |
 
-## 9. Close the network (10 min)
+## 9. Close the network
 
 ```bash
 sudo scripts/firewall_ufw.sh --users 10.20.0.0/16 --admins 10.20.5.0/24
 ```
 
-```bash
-make doctor
-```
-
-The `egress` line must now be OK, and this command must fail:
-
-```bash
-curl -m 5 https://pypi.org
-```
+Use your own networks. Then run `make doctor`: `egress` must be OK. Finally,
+`curl -m 5 https://pypi.org` must fail.
 
 ## Afterwards
 
 - Add the nightly backup cron job (INSTALL §8).
-- Keep `eval/reports/benchmark_models_<date>.md` and the load-test summary with the
-  acceptance papers.
+- Keep `eval/reports/server_models.md` and the load-test summary with the acceptance
+  papers.

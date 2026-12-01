@@ -1016,3 +1016,46 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
    - building and installing the full bundle.
 
    These are the server acceptance steps (INSTALL §5–7, GPU_REMEASURE #19 / #20 / #22).
+
+## D-039 — Before the server: per-model benchmark, support bundle, log privacy (2026-12-01)
+
+1. **Choosing the model on the server is one model at a time: `make benchmark-one`.**
+   - It measures the model configured in `.env` in an isolated Compose project
+     (`rag-bench`, synthetic corpus).
+   - It runs the full answer evaluation, a 50-user / 10-minute load test, the `nvidia-smi`
+     peak and vLLM's KV cache size.
+   - It appends one row with R1/R2/R3 to `eval/reports/server_models.md`.
+   - The operator switches models in `.env` (SERVER_DAY.md step 4) and decides with the #19
+     rules.
+   - LLM chunk descriptions are off during the benchmark, so retrieval is identical for
+     every model. After the reranker they make no difference (D-030 #2).
+2. **Logs carry no content.**
+   - A `PrivacyFilter` on the root log handler covers every logger, libraries and uvicorn
+     included. It drops content-named fields, cuts quoted values, replaces Arabic runs,
+     strips URL query strings and scrubs exception messages (frames are kept).
+   - SQL bound parameters are hidden at the source (`hide_parameters=True`).
+   - `tests/test_log_privacy.py` pushes canary text through uploads, chat (English and
+     Arabic), failing answers, search, failed logins, evaluation runs, ingestion and a
+     failing SQL insert at DEBUG level. It asserts that no canary appears while IDs and
+     error types do, and it fails when the filter is removed.
+3. **`make support-bundle`.** It writes one text file with:
+   - versions, service states and the `doctor` report;
+   - `.env` with every PASSWORD / SECRET / KEY / TOKEN value replaced;
+   - TLS expiry and disk usage;
+   - the last 24 h of warnings and errors, scrubbed again.
+
+   It refuses to write if any secret value from `.env` appears in the output. It uses the
+   standard library only.
+4. **`doctor` checks the driver.** It reads the driver version
+   (`/proc/driver/nvidia/version`) and compares it with the backend's CUDA version (13.2 →
+   driver ≥ 580, Turing or newer) and the LLM runtime. It prints the version and
+   "compatible", or the reason it is not.
+5. **Deferred, "only if needed on the server"** (GPU_REMEASURE #19):
+   - the llama.cpp runtime profile;
+   - the CUDA 12 backend image;
+   - the all-candidates `make benchmark-models`;
+   - a clean-machine INSTALL rehearsal.
+
+   The code for the first three is in the repository but is not verified end to end.
+6. **The evaluation corpus stays out of git.** The secret scan blocks document files, so
+   `make corpus` regenerates it deterministically on the server (SERVER_DAY step 2).

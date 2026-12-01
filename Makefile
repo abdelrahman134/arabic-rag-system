@@ -5,7 +5,7 @@ UV_RUN := cd backend && uv run --frozen
 CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
-.PHONY: help install hooks secret-scan db-upgrade api openapi worker load-test doctor backup benchmark-models support-bundle images bundle frontend-install frontend-dev frontend-check models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
+.PHONY: help install hooks secret-scan db-upgrade api openapi worker load-test doctor backup benchmark-one benchmark-models support-bundle images bundle frontend-install frontend-dev frontend-check models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
         corpus verify-corpus dataset validate-dataset real-world-download real-world extraction-report cer-breakdown quality-damage-check subset full-eval
 
 help:  ## List targets
@@ -49,6 +49,9 @@ load-test:  ## Locust: USERS concurrent users for DURATION against HOST; p50/p95
 
 benchmark-models:  ## Choose the LLM on the server: every candidate's accuracy, p95 at 50 users, VRAM -> one report (hours)
 	python3 scripts/benchmark_models.py $(ARGS)
+
+benchmark-one:  ## Measure the LLM configured in .env: full evaluation + 50-user load test + VRAM -> row in eval/reports/server_models.md (~1 h)
+	python3 scripts/benchmark_one.py $(ARGS)
 
 support-bundle:  ## One shareable file for support: doctor, versions, config without secrets, recent errors
 	python3 scripts/support_bundle.py

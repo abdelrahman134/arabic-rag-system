@@ -110,3 +110,32 @@ def test_report_written_without_password(tmp_path: Path, monkeypatch: pytest.Mon
     assert "## Recommendation" in text and "LLM_MODEL=small" in text
     assert "CONCURRENCY_CHAT_MAX_INFLIGHT=18" in text and "gone" in text
     assert "secretvalue" not in md.with_suffix(".json").read_text("utf-8")
+
+
+def _one() -> Any:
+    spec1 = importlib.util.spec_from_file_location(
+        "benchmark_one", ROOT / "scripts" / "benchmark_one.py"
+    )
+    assert spec1 and spec1.loader
+    mod = importlib.util.module_from_spec(spec1)
+    spec1.loader.exec_module(mod)
+    return mod
+
+
+def test_benchmark_one_row(tmp_path: Path) -> None:
+    one = _one()
+    env_file = tmp_path / ".env"
+    env_file.write_text("# x\nLLM_MODEL=qwen3-8b-awq  # chosen\nLLM_DIR='Qwen3-8B-AWQ'\n", "utf-8")
+    cand = one.current_candidate(one.read_env(env_file))
+    assert cand["name"] == "qwen3-8b-awq" and cand["repo"].endswith("/Qwen3-8B-AWQ")
+    res = _res("qwen3-8b-awq", 0.95, 22.0) | {"vram_peak_mib": 11264, "model": "local/Qwen3-8B-AWQ"}
+    table = tmp_path / "server_models.md"
+    one.append_row(one.fmt_row(res, GATES, "RTX 12 GB"), table)
+    one.append_row(
+        one.fmt_row(_res("weak", 0.80, 40.0) | {"model": "local/W"}, GATES, "RTX"), table
+    )
+    text = table.read_text("utf-8")
+    assert text.startswith("# Models measured on the server")
+    row = next(ln for ln in text.splitlines() if ln.startswith("| 20") and "qwen3" in ln)
+    assert "95.0%" in row and "11.0 / 22.0" in row and "11.0 GB" in row and row.count("✓") == 3
+    assert "R1: accuracy 80.0% < 93.6%" in text

@@ -53,7 +53,7 @@ SENSITIVE_FIELDS = frozenset(
     }
 )
 MAX_FIELD = 300
-_AR = "؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿"
+_AR = "\u0600-ۿݐ-ݿﭐ-﷿ﹰ-\ufeff"
 _QUOTED = re.compile(r"(['\"`«“])(?:(?!\1).){6,}?(?:\1|['\"`»”])", re.S)
 _ARABIC_RUN = re.compile(rf"[{_AR}]+(?:[\s،؛.,:;!?()\-]+[{_AR}]+)*")
 _QUERY = re.compile(r"(/[^\s?\"]*)\?[^\s\"]*")

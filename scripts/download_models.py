@@ -116,7 +116,9 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--only", default=",".join(REGISTRY))
-    ap.add_argument("--llm", help="Hugging Face repo of the generation LLM to download too")
+    ap.add_argument(
+        "--llm", action="append", default=[], help="Hugging Face repo of an LLM (repeatable)"
+    )
     ap.add_argument("--gguf", action="append", default=[], help="repo:file.gguf (repeatable)")
     ap.add_argument(
         "--benchmark",
@@ -129,9 +131,9 @@ def main(argv: list[str] | None = None) -> int:
         for name in [n for n in args.only.split(",") if n and n != "none"]:
             print(f"downloading {name} ...")
             REGISTRY[name]()
-        if args.llm:
-            print(f"downloading LLM {args.llm} ...")
-            llm(args.llm)
+        for repo in args.llm:
+            print(f"downloading LLM {repo} ...")
+            llm(repo)
         if args.benchmark:
             import json
 

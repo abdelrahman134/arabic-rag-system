@@ -40,24 +40,14 @@ images in use.
 
 | Component | CUDA | Minimum NVIDIA driver (Linux) | GPU generations (compute capability) |
 |---|---|---|---|
-| Backend image, default (`make images`) | 13.2 (PyTorch 2.15.0+cu132) | **580** | Turing (7.5), Ampere (8.x), Ada (8.9), Hopper (9.0), Blackwell (10.x/12.x). CUDA 13 dropped Maxwell, Pascal and Volta |
-| Backend image, fallback (`make images CUDA12=1`, tag `-cu12`) | 12.6 (PyTorch 2.14.1+cu126) | **560** (525 works through CUDA minor-version compatibility, not tested here) | Maxwell (5.0) to Hopper (9.0). **No Blackwell**: use the default image there |
-| vLLM `v0.34.0` (`LLM_RUNTIME=vllm`) | 13.0 | **580** (datacenter GPUs with the `cuda-compat` package can use 535/550/570/575; not tested here) | Turing (7.5) and newer |
-| llama.cpp `server-cuda12-b12429` (`LLM_RUNTIME=llamacpp`) | 12.8 | **570** | Turing and newer tested by upstream; older cards: check the llama.cpp release notes |
+| Backend image (`make images`) | 13.2 (PyTorch 2.15.0+cu132) | **580** | Turing (7.5), Ampere (8.x), Ada (8.9), Hopper (9.0), Blackwell (10.x / 12.x). CUDA 13 dropped Maxwell, Pascal and Volta |
+| vLLM `v0.34.0` | 13.0 | **580** | Turing (7.5) and newer |
 
-What to run, by driver:
-- **580 or newer:** the defaults; every `make benchmark-models` candidate can run.
-- **570–579:** `make images CUDA12=1`, `RAG_BACKEND_IMAGE=rag-backend:<version>-cu12` in
-  `.env`, and only llama.cpp candidates (`LLM_RUNTIME=llamacpp`,
-  `COMPOSE_PROFILES=llamacpp`; run `make benchmark-models ARGS="--candidates
-  gemma-3-12b-qat,gemma-4-26b-a4b-offload,gemma-4-26b-a4b-gpu"`). Upgrading the driver is
-  simpler and keeps all options.
-- **Older than 570:** upgrade the driver (no bundled LLM server runs on it).
-
-`nvidia-smi` prints the driver version in its first line (`Driver Version: 580.xx`) and
-the highest CUDA version the driver supports (`CUDA Version: 13.x`). Build the bundle for
-the fallback with `scripts/build_offline_bundle.sh --cuda12 …` only if the server's
-driver cannot be upgraded.
+`nvidia-smi` prints the driver version in its first line. `make doctor` prints it too, with
+the backend's CUDA version and whether they are compatible
+(`gpu: OK driver 580.xx, backend CUDA 13.2 … compatible`, or `FAIL` with the reason).
+With an older driver, upgrade it. A CUDA 12 image variant exists only as a fallback, listed
+in [GPU_REMEASURE.md](GPU_REMEASURE.md) under "Only if needed on the server".
 
 ## 2. A. Air-gapped install (offline bundle)
 
@@ -119,9 +109,7 @@ email this file.
 
 | Setting | Value |
 |---|---|
-| `LLM_RUNTIME`, `COMPOSE_PROFILES` | `vllm` (default) or `llamacpp`; both must be the same value. Copy them from the `make benchmark-models` report |
-| `LLM_DIR` | (vLLM) folder under `models/llm/` holding the chosen model |
-| `LLM_GGUF` | (llama.cpp) file under `models/gguf/`; tune with `LLAMACPP_*` (context, parallel slots, `LLAMACPP_N_CPU_MOE` for CPU offload of MoE experts) |
+| `LLM_DIR` | folder under `models/llm/` holding the chosen model (chosen with `make benchmark-one`, [SERVER_DAY.md](SERVER_DAY.md)) |
 | `LLM_MODEL`, `ENRICH_MODEL` | the name the LLM server publishes it under (usually the same for both) |
 | `LLM_QUANTIZATION_LABEL` | e.g. `AWQ-int4` (shown in evaluation reports) |
 | `VLLM_GPU_MEMORY_UTILIZATION`, `VLLM_MAX_MODEL_LEN`, `VLLM_MAX_NUM_SEQS` | from the profile; tune with the decision guide |
