@@ -499,7 +499,8 @@ class Bench:
         for cand in self.cfg["candidates"]:
             if wanted and cand["name"] not in wanted:
                 continue
-            if cand["name"] in self.state["results"] and not self.args.force:
+            prev = self.state["results"].get(cand["name"])
+            if prev and not prev.get("skipped") and not self.args.force:
                 log(f"{cand['name']}: done earlier (use --force to repeat)")
                 continue
             log(f"=== candidate {cand['name']} ===")
@@ -720,6 +721,8 @@ def main() -> int:
     b = Bench(args)
     if args.report_only:
         write_report(b.state, b.settings, args.quick)
+        if args.clean:
+            b.compose(["down", "-v"], env=b.interp_env(None), check=False)
         return 0
     b.run_all()
     print()

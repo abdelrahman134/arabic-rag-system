@@ -5,7 +5,9 @@ This guide covers a production install on one server. There are two routes:
 - **B. Online:** for a staging server that may reach the internet.
 
 After installing, follow [ADMIN_GUIDE.en.md](ADMIN_GUIDE.en.md) /
-[ADMIN_GUIDE.ar.md](ADMIN_GUIDE.ar.md).
+[ADMIN_GUIDE.ar.md](ADMIN_GUIDE.ar.md). The day-of-install checklist is
+[SERVER_DAY.md](SERVER_DAY.md); when something fails, see
+[TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ## 1. Prerequisites
 
@@ -14,10 +16,11 @@ After installing, follow [ADMIN_GUIDE.en.md](ADMIN_GUIDE.en.md) /
 | OS | Ubuntu Server 22.04 / 24.04 LTS (any Linux with Docker works) |
 | CPU / RAM | 16+ cores recommended; **≥ 64 GB RAM** (100 GB planned): ingestion OCR, layout models, embeddings and LibreOffice run on the CPU |
 | GPU | NVIDIA, **12 GB minimum** (`profile_12gb`), 24 GB+ for larger models (`profile_24gb_plus`). Which one is needed is decided with [GPU_REMEASURE.md #19](GPU_REMEASURE.md) |
-| NVIDIA driver | recent enough for CUDA 13.x: `nvidia-smi` shows `CUDA Version: 13.x` (the backend image uses PyTorch built for CUDA 13.2, and vLLM needs a current driver) |
+| NVIDIA driver | **580 or newer** for the default images (CUDA 13); see [§1.1](#11-cuda-compatibility) for older drivers and GPUs |
 | Docker | Engine 27+ with the Compose v2 plugin, and the **NVIDIA Container Toolkit** (`docker info` lists the `nvidia` runtime) |
 | Disk | 200 GB+ free for the installation folder: images ≈ 25 GB, models ≈ 20–40 GB, plus documents, page images, indexes and backups (plan about 3× the size of the uploaded documents) |
 | Network | a DNS name for users (e.g. `rag.example.local`), a TLS certificate for it from your organisation's CA (a self-signed one is created otherwise), and no internet access (see §6) |
+| Tools | `git`, `make`, `openssl`, `curl`, `python3` (3.10+) with `python3-venv` (load test, benchmark, support bundle). Route B and building the bundle also need [uv](https://docs.astral.sh/uv/) (`make install` uses it to create `backend/.venv` with Python 3.12) |
 
 Check the GPU path before going further:
 
@@ -30,7 +33,31 @@ docker run --rm --gpus all nvidia/cuda:13.0.1-base-ubuntu24.04 nvidia-smi
 ```
 
 On an air-gapped server, skip the second command; the `gpu` check of `make doctor` confirms
-the same thing later.
+the same thing later. It reports the driver version and whether it is compatible with the
+images in use.
+
+### 1.1 CUDA compatibility
+
+| Component | CUDA | Minimum NVIDIA driver (Linux) | GPU generations (compute capability) |
+|---|---|---|---|
+| Backend image, default (`make images`) | 13.2 (PyTorch 2.15.0+cu132) | **580** | Turing (7.5), Ampere (8.x), Ada (8.9), Hopper (9.0), Blackwell (10.x/12.x). CUDA 13 dropped Maxwell, Pascal and Volta |
+| Backend image, fallback (`make images CUDA12=1`, tag `-cu12`) | 12.6 (PyTorch 2.14.1+cu126) | **560** (525 works through CUDA minor-version compatibility, not tested here) | Maxwell (5.0) to Hopper (9.0). **No Blackwell**: use the default image there |
+| vLLM `v0.34.0` (`LLM_RUNTIME=vllm`) | 13.0 | **580** (datacenter GPUs with the `cuda-compat` package can use 535/550/570/575; not tested here) | Turing (7.5) and newer |
+| llama.cpp `server-cuda12-b12429` (`LLM_RUNTIME=llamacpp`) | 12.8 | **570** | Turing and newer tested by upstream; older cards: check the llama.cpp release notes |
+
+What to run, by driver:
+- **580 or newer:** the defaults; every `make benchmark-models` candidate can run.
+- **570–579:** `make images CUDA12=1`, `RAG_BACKEND_IMAGE=rag-backend:<version>-cu12` in
+  `.env`, and only llama.cpp candidates (`LLM_RUNTIME=llamacpp`,
+  `COMPOSE_PROFILES=llamacpp`; run `make benchmark-models ARGS="--candidates
+  gemma-3-12b-qat,gemma-4-26b-a4b-offload,gemma-4-26b-a4b-gpu"`). Upgrading the driver is
+  simpler and keeps all options.
+- **Older than 570:** upgrade the driver (no bundled LLM server runs on it).
+
+`nvidia-smi` prints the driver version in its first line (`Driver Version: 580.xx`) and
+the highest CUDA version the driver supports (`CUDA Version: 13.x`). Build the bundle for
+the fallback with `scripts/build_offline_bundle.sh --cuda12 …` only if the server's
+driver cannot be upgraded.
 
 ## 2. A. Air-gapped install (offline bundle)
 
@@ -92,8 +119,10 @@ email this file.
 
 | Setting | Value |
 |---|---|
-| `LLM_DIR` | folder under `models/llm/` holding the chosen model |
-| `LLM_MODEL`, `ENRICH_MODEL` | the name vLLM serves it under (usually the same for both) |
+| `LLM_RUNTIME`, `COMPOSE_PROFILES` | `vllm` (default) or `llamacpp`; both must be the same value. Copy them from the `make benchmark-models` report |
+| `LLM_DIR` | (vLLM) folder under `models/llm/` holding the chosen model |
+| `LLM_GGUF` | (llama.cpp) file under `models/gguf/`; tune with `LLAMACPP_*` (context, parallel slots, `LLAMACPP_N_CPU_MOE` for CPU offload of MoE experts) |
+| `LLM_MODEL`, `ENRICH_MODEL` | the name the LLM server publishes it under (usually the same for both) |
 | `LLM_QUANTIZATION_LABEL` | e.g. `AWQ-int4` (shown in evaluation reports) |
 | `VLLM_GPU_MEMORY_UTILIZATION`, `VLLM_MAX_MODEL_LEN`, `VLLM_MAX_NUM_SEQS` | from the profile; tune with the decision guide |
 | `SERVER_NAME` | the DNS name users type |
@@ -115,7 +144,7 @@ the self-signed pair.
 cd /opt/rag && docker compose -f docker-compose.prod.yml up -d
 ```
 
-The first start takes several minutes while vLLM loads the model. The `migrate` service
+The first start takes several minutes while the LLM server loads the model. The `migrate` service
 applies the database schema and creates the roles.
 
 ```bash

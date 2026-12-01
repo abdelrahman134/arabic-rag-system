@@ -38,21 +38,62 @@ Run every candidate on the server and fill in one row each. The decision rules b
 the rows into a recommendation. Nothing in the "measured" columns is filled in yet. The
 VRAM column holds estimates until `nvidia-smi` and vLLM's startup log replace them.
 
-### How to measure (per candidate)
+### How to measure: `make benchmark-models` (automatic)
 
-1. **Serve it.**
-   - vLLM: `LLM_MODEL=<name>`, `VLLM_GPU_MEMORY_UTILIZATION=0.85`,
-     `VLLM_MAX_MODEL_LEN=8192`, with the reranker on the GPU (`profile_12gb`).
-   - llama.cpp for the offload case: `--n-gpu-layers` / `--n-cpu-moe`, `--parallel 8`,
-     `--ctx-size` 8192 × parallel.
-2. **Accuracy.** Run `python -m eval.answer_eval --label <name> --collection chunks_desc`
-   (the full 119 questions, judge fixed). Record accuracy, language match, correct
-   "not found", citation (file) and leaks.
-3. **Latency under load.** Run `make load-test USERS=50 DURATION=15m` (Locust, Phase 7) and
-   record p50/p95 time to the `answer` event, plus errors and queue-full events.
-4. **VRAM.** From `nvidia-smi` at peak load: total used, the KV-cache size vLLM reports at
-   start-up ("GPU KV cache size: N tokens"), its maximum concurrency at 8K, and the
-   reranker's share.
+On the server, after the install and before go-live:
+
+```bash
+make benchmark-models
+```
+
+`scripts/benchmark_models.py` (standard library only) does every step below for each
+candidate in `configs/benchmark_models.json`, then writes **one report**:
+`eval/reports/benchmark_models_<date>.md` (+ `.json`). It contains the table of this
+section filled in, the R1/R2/R3 verdicts, the recommendation (model, and "12 GB is enough"
+or "a 24 GB GPU is needed") and the `.env` lines to apply. It takes about 1 hour per
+candidate. Results are saved after each one, so a stopped run resumes where it stopped.
+
+1. **Isolation.** It uses a separate Compose project, `rag-bench`, with its own database,
+   index and storage, and its own API on `127.0.0.1:18000`. Production data and
+   containers are not touched, but the GPU is shared, so stop the production stack first
+   (`docker compose -f docker-compose.prod.yml stop`) or run it before go-live.
+2. **Corpus.** It ingests the synthetic evaluation corpus once.
+   - LLM chunk descriptions are off, so every candidate gets identical retrieval. After
+     the reranker, descriptions make no difference to retrieval (D-030 #2: 97.1 % either
+     way).
+   - Retrieval uses the production profile (`RETRIEVAL_CANDIDATES=20`, reranker on the
+     GPU).
+3. **Serve the candidate.** It switches the configuration by itself:
+   - vLLM (`LLM_DIR`, `VLLM_*`) or llama.cpp (`LLM_GGUF`, `LLAMACPP_*`, including
+     `LLAMACPP_N_CPU_MOE` for MoE expert offload), through `COMPOSE_PROFILES`;
+   - it then waits for health. An out-of-memory at start is recorded as an R3 failure.
+4. **Accuracy.** `eval.answer_eval` runs the full 119 questions with the same rule-based
+   grader as development (accuracy does not use the judge, so `--no-judge` is used). It
+   records accuracy, language match, correct "not found", citation (file) and leaks.
+5. **Latency under load.** Locust runs 50 users for 10 minutes (think time 20–60 s). It
+   records p50/p95 time to the complete answer, and the error rate.
+6. **VRAM and KV cache.** It samples the peak of `nvidia-smi` every 2 s during steps 4–5,
+   and reads vLLM's "GPU KV cache size" and "Maximum concurrency" from the server log (for
+   llama.cpp: the allocated context).
+
+Options:
+- `ARGS="--candidates a,b"` runs only some candidates.
+- `--force` repeats candidates that were already measured.
+- `--report-only` rebuilds the report from saved results.
+- `--clean` removes the `rag-bench` volumes at the end.
+- `--quick` is a 10-minute rehearsal (1 question per category, 3 users). It is not a basis
+  for a decision.
+
+Models must be downloaded first: `scripts/download_models.sh --benchmark`. The offline
+bundle already contains them. A candidate whose files are missing is reported as
+"skipped". Gemma 3 12B QAT is gated, so request access on Hugging Face before building the
+bundle.
+
+Manual equivalent, for one candidate:
+- set `LLM_RUNTIME`, `COMPOSE_PROFILES`, `LLM_DIR` / `LLM_GGUF` and `LLM_MODEL` in `.env`;
+- run `python -m eval.answer_eval --label <name> --collection chunks --no-judge`;
+- run `make load-test USERS=50 DURATION=15m`;
+- watch `nvidia-smi`.
 
 ### Decision rules
 
@@ -78,9 +119,9 @@ VRAM column holds estimates until `nvidia-smi` and vLLM's startup log replace th
 |---|---|---|---:|---:|---|---|---|---|---|---|---|---|---|---|
 | Qwen3-8B (Apache-2.0) | AWQ int4 | vLLM | ≈ 5.7 GB | ≈ 144 KB (36 layers × 8 KV heads × 128 × 2 × 2 B) | ≈ 3–3.5 GB ≈ 22K tokens (≈ 7 requests of 3K; ×2 with fp8 KV) | — | — | — | — | — | — | — | — | |
 | Qwen3-14B (Apache-2.0) | AWQ int4 | vLLM | ≈ 9.5 GB | ≈ 160 KB (40 layers) | **< 1 GB, ≈ 5K tokens**: likely fails R3 on 12 GB unless the reranker moves to CPU and KV is fp8 | — | — | — | — | — | — | — | — | |
-| Gemma 3 12B (Gemma licence) | QAT int4 | vLLM | ≈ 7–8 GB | large per layer (head dim 256), but 5 of 6 layers use a 1K sliding window; the saving depends on vLLM's sliding-window support | ≈ 2–3 GB | — | — | — | — | — | — | — | — | |
-| Gemma 4 26B-A4B (Gemma licence) | Q4_K_M GGUF | llama.cpp, MoE experts offloaded to CPU | ≈ 17 GB total; attention and shared weights on the GPU, experts in RAM | — | depends on the offload split | — (reference at full precision: **96.6 %**) | — (99.2 %) | — (100 %) | — (99.0 %) | — (0) | — | — | — | |
-| Gemma 4 26B-A4B on 24 GB (for comparison) | Q4 / AWQ | vLLM or llama.cpp, all on GPU | ≈ 17 GB | — | ≈ 3–4 GB at 0.9 of 24 GB | — | — | — | — | — | — | — | — | |
+| Gemma 3 12B (Gemma Terms of Use, gated) | QAT Q4_0 GGUF | llama.cpp, all on GPU | ≈ 7–8 GB | large per layer (head dim 256), but 5 of 6 layers use a 1K sliding window; the saving depends on vLLM's sliding-window support | ≈ 2–3 GB | — | — | — | — | — | — | — | — | |
+| Gemma 4 26B-A4B (Apache-2.0) | Q4_K_M GGUF | llama.cpp, MoE experts offloaded to CPU (`gemma-4-26b-a4b-offload`) | ≈ 17 GB total; attention and shared weights on the GPU, experts in RAM | — | depends on the offload split | — (reference at full precision: **96.6 %**) | — (99.2 %) | — (100 %) | — (99.0 %) | — (0) | — | — | — | |
+| Gemma 4 26B-A4B all on GPU (`gemma-4-26b-a4b-gpu`; fits only on 24 GB) | Q4_K_M GGUF | llama.cpp, all on GPU | ≈ 17 GB | — | ≈ 3–4 GB at 0.9 of 24 GB | — | — | — | — | — | — | — | — | |
 | *ALLaM 2 7B (Apache-2.0)* | *provider (Groq)* | *remote, 4K context* | — | — | — | *60.7 % (28-question subset)* | *100 %* | *100 %* | *47.6 %* | *0* | — | — | *fails R1* | *early warning only* |
 
 The KV estimates use the full-attention formula 2 × layers × KV heads × head dim × 2 bytes,

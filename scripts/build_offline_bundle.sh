@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Build the offline bundle for an air-gapped server (run on a machine WITH internet).
 #
-#   scripts/build_offline_bundle.sh --llm Qwen/Qwen3-8B-AWQ [--version 1.0.0] [--out bundle]
+#   scripts/build_offline_bundle.sh --llm Qwen/Qwen3-8B-AWQ [--version 1.0.0] [--out bundle] [--cuda12]
+#   --cuda12: backend with CUDA 12.6 for drivers 570-579 (image tag <version>-cu12;
+#             set RAG_BACKEND_IMAGE=rag-backend:<version>-cu12 in .env, docs/INSTALL.md 1.1)
 #
 # Contents of bundle/rag-<version>/:
 #   images/*.tar     every Docker image (docker save): backend (CUDA), frontend, postgres,
@@ -15,13 +17,14 @@
 # scripts/install_offline.sh from inside it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION=1.0.0; LLM=""; OUTROOT=bundle; SKIP_MODELS=0
+VERSION=1.0.0; LLM=""; OUTROOT=bundle; SKIP_MODELS=0; CUDA_ARGS=(); BACKEND_TAG=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --version) VERSION="$2"; shift 2 ;;
     --llm) LLM="$2"; shift 2 ;;
     --out) OUTROOT="$2"; shift 2 ;;
     --skip-model-download) SKIP_MODELS=1; shift ;;
+    --cuda12) CUDA_ARGS=(--cuda12); BACKEND_TAG="-cu12"; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -30,7 +33,7 @@ OUT="$(realpath -m "$OUTROOT/rag-$VERSION")"
 mkdir -p "$OUT/images" "$OUT/wheels"
 
 echo "1/5 application images"
-scripts/build_images.sh --version "$VERSION"
+scripts/build_images.sh --version "$VERSION" "${CUDA_ARGS[@]}"
 
 echo "2/5 third-party images"
 mapfile -t THIRD < <(grep -vE '^\s*(#|$)' configs/images.txt)
@@ -39,7 +42,7 @@ for img in "${THIRD[@]}"; do
 done
 
 echo "3/5 docker save"
-for img in "rag-backend:$VERSION" "rag-frontend:$VERSION" "${THIRD[@]}"; do
+for img in "rag-backend:$VERSION$BACKEND_TAG" "rag-frontend:$VERSION" "${THIRD[@]}"; do
   f="$OUT/images/$(echo "$img" | tr '/:' '__').tar"
   docker save -o "$f" "$img"
   echo "  $img -> $(du -h "$f" | cut -f1)"
