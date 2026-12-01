@@ -249,6 +249,19 @@ class ParsingSettings(BaseSettings):
     text_paragraph_max_lines: int = Field(default=40, gt=0)
 
 
+class RenderSettings(BaseSettings):
+    """Page images for Office formats (Word, PowerPoint, legacy, OpenDocument).
+
+    They are rendered to PDF with LibreOffice and every chunk is mapped to its page, so
+    citations open the page image with the passage highlighted.
+    """
+
+    model_config = _base_config("RENDER_")
+
+    office_enabled: bool = True
+    dpi: int = Field(default=110, ge=50, le=300)
+
+
 class QualitySettings(BaseSettings):
     """Extraction quality thresholds (CLAUDE.md §5.1 step 5). Calibrated with CER reports."""
 
@@ -353,6 +366,7 @@ class Settings(BaseSettings):
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
     qdrant: QdrantSettings = Field(default_factory=QdrantSettings)
     parsing: ParsingSettings = Field(default_factory=ParsingSettings)
+    render: RenderSettings = Field(default_factory=RenderSettings)
     quality: QualitySettings = Field(default_factory=QualitySettings)
     chunking: ChunkingSettings = Field(default_factory=ChunkingSettings)
     retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)

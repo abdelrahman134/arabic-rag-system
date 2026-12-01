@@ -1020,13 +1020,59 @@
     }
    }
   },
+  "/api/renders/{render_id}/image": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Render Image",
+    "description": "A rendered Office page.",
+    "operationId": "render_image_api_renders__render_id__image_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "render_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Render Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/versions/{version_id}/locate": {
    "get": {
     "tags": [
      "documents"
     ],
     "summary": "Locate Unit",
-    "description": "The unit a citation points at (page / slide / sheet of a version).",
+    "description": "The unit a citation points at.\n\nWith ``chunk`` ids (Office documents), the rendered page holding those chunks, with\ntheir lines to highlight; otherwise (or if they are not mapped) the page / slide /\nsheet unit of the version (extracted-text view for formats without page images).",
     "operationId": "locate_unit_api_versions__version_id__locate_get",
     "security": [
      {
@@ -1090,6 +1136,25 @@
         }
        ],
        "title": "Sheet"
+      }
+     },
+     {
+      "name": "chunk",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Chunk"
       }
      }
     ],
@@ -4137,6 +4202,13 @@
       "type": "boolean",
       "title": "Cited",
       "default": false
+     },
+     "chunk_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Chunk Ids"
      }
     },
     "type": "object",
@@ -4299,6 +4371,31 @@
        }
       ],
       "title": "Page H Pt"
+     },
+     "image_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Url"
+     },
+     "highlight": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Highlight"
      }
     },
     "type": "object",

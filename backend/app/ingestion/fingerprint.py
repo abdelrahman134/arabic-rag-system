@@ -71,6 +71,10 @@ STAGE_DEPENDENCIES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         ("retrieval", "ingestion/stages/indexing.py", "core/arabic.py"),
         ("embedding", "qdrant"),
     ),
+    "render": (
+        ("ingestion/stages/render.py", "ingestion/convert.py", "core/arabic.py"),
+        ("render",),
+    ),
     "finalize": (("ingestion/stages/finalize.py", "ingestion/stages/indexing.py"), ()),
 }
 

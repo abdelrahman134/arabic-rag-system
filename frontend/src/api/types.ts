@@ -22,6 +22,7 @@ export interface Source {
   heading_path: string | null;
   excerpt: string;
   cited: boolean;
+  chunk_ids?: string[];
 }
 
 export interface Feedback {
@@ -120,6 +121,9 @@ export interface Unit {
   blocks: Block[];
   page_w_pt: number | null;
   page_h_pt: number | null;
+  /** rendered Office page: where its image is, and the lines of the cited chunk(s) */
+  image_url?: string | null;
+  highlight?: number[] | null;
 }
 
 export interface UploadResult {

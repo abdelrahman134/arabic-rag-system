@@ -22,6 +22,7 @@ from app.ingestion.stages.finalize import FinalizeStage
 from app.ingestion.stages.indexing import ChunkStage, EmbedStage, EnrichStage, promote_in_index
 from app.ingestion.stages.parse import ParseStage
 from app.ingestion.stages.quality import QualityStage
+from app.ingestion.stages.render import RenderStage
 from app.ingestion.stages.tables import TablesStage
 from app.retrieval.embeddings import Embedder, build_embedder
 from app.retrieval.index import QdrantIndex, make_client
@@ -84,6 +85,7 @@ def build_stages(settings: Settings) -> list[Stage]:
         ChunkStage(embedder),
         EnrichStage(_enricher(settings)),
         EmbedStage(embedder, index),
+        RenderStage(),
         FinalizeStage(on_promote=promote_in_index(index)),
     ]
 

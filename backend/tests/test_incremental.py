@@ -58,6 +58,7 @@ def test_factory_order_matches_stage_order() -> None:
     from app.ingestion.stages.indexing import ChunkStage, EmbedStage, EnrichStage
     from app.ingestion.stages.parse import ParseStage
     from app.ingestion.stages.quality import QualityStage
+    from app.ingestion.stages.render import RenderStage
     from app.ingestion.stages.tables import TablesStage
 
     classes = [
@@ -67,6 +68,7 @@ def test_factory_order_matches_stage_order() -> None:
         ChunkStage,
         EnrichStage,
         EmbedStage,
+        RenderStage,
         FinalizeStage,
     ]
     assert tuple(c.name for c in classes) == STAGE_ORDER

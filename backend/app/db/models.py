@@ -259,7 +259,29 @@ class Chunk(Base):
     line_end: Mapped[int | None] = mapped_column(Integer)
     is_table: Mapped[bool] = mapped_column(Boolean, default=False)
     quality_score: Mapped[float | None] = mapped_column(Float)
+    # page of the rendered PDF (Office formats) holding this chunk, and the indexes of the
+    # page's text blocks that belong to it (citation highlight); None = not mapped
+    render_page: Mapped[int | None] = mapped_column(Integer)
+    render_blocks: Mapped[list[int] | None] = mapped_column(JSONType)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class PageRender(Base):
+    """A page image of an Office document rendered to PDF (citation viewer, preview)."""
+
+    __tablename__ = "page_renders"
+    __table_args__ = (UniqueConstraint("version_id", "page_no"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE")
+    )
+    page_no: Mapped[int] = mapped_column(Integer)
+    image_key: Mapped[str] = mapped_column(Text)
+    width_pt: Mapped[float] = mapped_column(Float)
+    height_pt: Mapped[float] = mapped_column(Float)
+    # text lines with boxes in PDF points, origin top-left: [{"text", "bbox": [x0,y0,x1,y1]}]
+    blocks: Mapped[list[dict[str, Any]]] = mapped_column(JSONType, default=list)
 
 
 class TableRecord(Base):

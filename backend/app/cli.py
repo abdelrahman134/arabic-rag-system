@@ -265,6 +265,49 @@ def cmd_worker(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_render(args: argparse.Namespace, settings: Settings) -> int:
+    """Run only the render stage (Office page images + chunk mapping) on stored versions.
+
+    For versions ingested before the stage existed; new uploads get it in the pipeline.
+    The version status is not changed.
+    """
+    from collections import Counter as _Counter
+
+    from sqlalchemy.orm import sessionmaker
+
+    from app.db.session import get_engine
+    from app.ingestion.pipeline import StageContext
+    from app.ingestion.stages.render import RENDERED, RenderStage
+
+    stage = RenderStage()
+    storage = LocalStorage(settings.storage_root)
+    factory = sessionmaker(bind=get_engine(settings), expire_on_commit=False)
+    totals: _Counter[str] = _Counter()
+    with factory() as s:
+        ids = [
+            v.id
+            for v in s.scalars(select(DocumentVersion).order_by(DocumentVersion.file_name))
+            if v.file_type.lower() in RENDERED
+            and (not args.only or any(fnmatch(v.file_name, pat) for pat in args.only))
+        ]
+    for vid in ids:
+        with factory() as s:
+            v = s.get(DocumentVersion, vid)
+            assert v is not None
+            ctx = StageContext(s, settings, storage, v)
+            stage.reset(ctx)
+            stage.run(ctx)
+            s.commit()
+            r = (v.file_metadata or {}).get("render", {})
+            totals.update(ctx.stats)
+            print(
+                f"{r.get('status', '-'):7} pages={r.get('pages', 0):3} "
+                f"mapped={r.get('mapped', 0)}/{r.get('chunks', 0)}  {v.file_name}"
+            )
+    print(json.dumps(dict(totals)))
+    return 0
+
+
 def cmd_seed_rbac(args: argparse.Namespace, settings: Settings) -> int:
     """Create the permission catalogue and seeded roles (idempotent)."""
     from app.services.rbac import seed_rbac
@@ -355,6 +398,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("db-upgrade", help="apply database migrations")
     sub.add_parser("worker", help="run an ingestion worker")
     sub.add_parser("seed-rbac", help="create permissions and seeded roles")
+    rr = sub.add_parser("render", help="render Office page images and map chunks (only)")
+    rr.add_argument("--only", nargs="*", help="only these file names (glob patterns)")
     u = sub.add_parser("create-user", help="create a user (password from env or prompt)")
     u.add_argument("username")
     u.add_argument("--roles", required=True, help="comma-separated role names")
@@ -373,6 +418,7 @@ def main(argv: list[str] | None = None) -> int:
         "db-upgrade": cmd_db_upgrade,
         "worker": cmd_worker,
         "seed-rbac": cmd_seed_rbac,
+        "render": cmd_render,
         "create-user": cmd_create_user,
         "api": cmd_api,
     }

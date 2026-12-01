@@ -26,6 +26,7 @@ export function CitationViewer({ source, onClose }: { source: Source | null; onC
     setError(null);
     setLoading(true);
     const q = new URLSearchParams();
+    for (const c of source.chunk_ids ?? []) q.append("chunk", c);
     if (source.page) q.set("page", String(source.page));
     else if (source.slide) q.set("slide", String(source.slide));
     else if (source.sheet) q.set("sheet", source.sheet);
@@ -35,7 +36,7 @@ export function CitationViewer({ source, onClose }: { source: Source | null; onC
         if (cancelled) return;
         setUnit(u);
         if (u.has_image) {
-          url = await blobUrl(`/units/${u.id}/image`);
+          url = await blobUrl(u.image_url ?? `/units/${u.id}/image`);
           if (!cancelled) setImg(url);
         }
       } catch (e) {
@@ -50,14 +51,26 @@ export function CitationViewer({ source, onClose }: { source: Source | null; onC
     };
   }, [source]);
 
+  const rendered = !!unit?.image_url; // Office page rendered at ingestion
+  // boxes on the image: PDF blocks (PDF pages) or rendered lines (Office pages)
   const blocks = useMemo(() => {
     if (!unit) return [];
     if (unit.blocks.length) return unit.blocks;
     return unit.markdown.split(/\n{2,}/).map((text) => ({ kind: "paragraph", text, bbox: null }));
   }, [unit]);
-  const hits = useMemo(
-    () => (source && blocks.length ? new Set(matchBlocks(blocks.map((b) => b.text), source.excerpt)) : new Set<number>()),
-    [blocks, source],
+  const hits = useMemo(() => {
+    if (unit?.highlight) return new Set(unit.highlight); // mapped at ingestion
+    return source && blocks.length ? new Set(matchBlocks(blocks.map((b) => b.text), source.excerpt)) : new Set<number>();
+  }, [blocks, source, unit]);
+  // text panel: for rendered Office pages the parser's text (PDF line text of Arabic can be
+  // in visual order), highlighted by matching the excerpt
+  const textBlocks = useMemo(
+    () => (rendered && unit ? unit.markdown.split(/\n+/).filter((x) => x.trim()).map((text) => ({ kind: "paragraph", text, bbox: null })) : blocks),
+    [rendered, unit, blocks],
+  );
+  const textHits = useMemo(
+    () => (rendered && source ? new Set(matchBlocks(textBlocks.map((b) => b.text), source.excerpt)) : hits),
+    [rendered, source, textBlocks, hits],
   );
 
   if (!source) return null;
@@ -120,12 +133,12 @@ export function CitationViewer({ source, onClose }: { source: Source | null; onC
                 {source.excerpt}
               </pre>
             ) : null}
-            {blocks.map((b, i) => (
+            {textBlocks.map((b, i) => (
               <p
                 key={i}
                 dir="auto"
-                className={`whitespace-pre-wrap rounded px-2 py-1 ${hits.has(i) ? "bg-yellow-200" : ""}`}
-                data-highlighted={hits.has(i) || undefined}
+                className={`whitespace-pre-wrap rounded px-2 py-1 ${textHits.has(i) ? "bg-yellow-200" : ""}`}
+                data-highlighted={textHits.has(i) || undefined}
               >
                 {b.text}
               </p>

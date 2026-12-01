@@ -904,3 +904,66 @@ def test_image_documents_serve_the_original(env: Env) -> None:
     img = env.client.get(f"/api/units/{unit_id}/image", headers=env.h("chat"))
     assert img.status_code == 200 and img.headers["content-type"] == "image/png"
     assert env.client.get(f"/api/units/{unit_id}/image", headers=env.h("aud")).status_code == 404
+
+
+def test_citation_opens_rendered_office_page(env: Env) -> None:
+    import io
+
+    from PIL import Image
+
+    from app.db.models import Chunk, ChunkKind, PageRender
+
+    r = env.client.post(
+        "/api/documents",
+        files=[("files", ("policy.docx", b"PK fake", "application/octet-stream"))],
+        headers=env.h("up"),
+    )
+    vid = r.json()[0]["version_id"]
+    unit_id = _make_ready(env, vid)
+    png = io.BytesIO()
+    Image.new("RGB", (10, 10), "white").save(png, format="PNG")
+    with session_scope(env.settings) as s:
+        key = f"derived/{vid}/renders/2.png"
+        Path(env.settings.storage_root, key).parent.mkdir(parents=True, exist_ok=True)
+        Path(env.settings.storage_root, key).write_bytes(png.getvalue())
+        pr = PageRender(
+            version_id=uuid.UUID(vid),
+            page_no=2,
+            image_key=key,
+            width_pt=595,
+            height_pt=842,
+            blocks=[{"text": "a", "bbox": [1, 2, 3, 4]}, {"text": "b", "bbox": [1, 5, 3, 8]}],
+        )
+        mapped = Chunk(
+            version_id=uuid.UUID(vid),
+            unit_id=uuid.UUID(unit_id),
+            kind=ChunkKind.CHILD,
+            ordinal=1,
+            text="b",
+            render_page=2,
+            render_blocks=[1],
+        )
+        unmapped = Chunk(
+            version_id=uuid.UUID(vid),
+            unit_id=uuid.UUID(unit_id),
+            kind=ChunkKind.CHILD,
+            ordinal=2,
+            text="c",
+        )
+        s.add_all([pr, mapped, unmapped])
+        s.flush()
+        ids = (str(mapped.id), str(unmapped.id))
+    u = env.client.get(
+        f"/api/versions/{vid}/locate?chunk={ids[1]}&chunk={ids[0]}", headers=env.h("chat")
+    ).json()
+    assert u["page"] == 2 and u["highlight"] == [1] and u["image_url"].startswith("/renders/")
+    assert u["page_w_pt"] == 595 and [b["text"] for b in u["blocks"]] == ["a", "b"]
+    img = env.client.get(f"/api/{u['image_url'].lstrip('/')}", headers=env.h("chat"))
+    assert img.status_code == 200 and img.headers["content-type"] == "image/png"
+    assert (
+        env.client.get(f"/api/{u['image_url'].lstrip('/')}", headers=env.h("aud")).status_code
+        == 404
+    )
+    # an unmapped chunk falls back to the unit (extracted-text view)
+    u2 = env.client.get(f"/api/versions/{vid}/locate?chunk={ids[1]}", headers=env.h("chat")).json()
+    assert u2["image_url"] is None and u2["id"] == unit_id

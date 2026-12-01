@@ -59,6 +59,7 @@ class SourceOut(BaseModel):
     heading_path: str | None = None
     excerpt: str = ""
     cited: bool = False
+    chunk_ids: list[str] = Field(default_factory=list)
 
 
 class FeedbackOut(BaseModel):
@@ -174,6 +175,7 @@ def _sources(answer: Any) -> list[dict[str, Any]]:
             heading_path=s.heading_path,
             excerpt=s.text[:EXCERPT_CHARS],
             cited=s.n in cited,
+            chunk_ids=list(s.chunk_ids)[:20],
         ).model_dump()
         for s in answer.sources
     ]

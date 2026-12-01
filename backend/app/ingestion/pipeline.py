@@ -98,6 +98,7 @@ _ENTRY_STATUS = {
     "chunk": VersionStatus.PARSING,
     "enrich": VersionStatus.CHUNKING,
     "embed": VersionStatus.CHUNKING,
+    "render": VersionStatus.EMBEDDING,
     "finalize": VersionStatus.EMBEDDING,
 }
 

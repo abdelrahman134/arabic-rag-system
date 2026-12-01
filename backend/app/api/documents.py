@@ -11,7 +11,17 @@ from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
@@ -20,15 +30,18 @@ from sqlalchemy.orm import Session
 from app.api.deps import DB, AppSettings, CurrentUser, User_, require
 from app.api.services import Services
 from app.db.models import (
+    Chunk,
     Document,
     DocumentRole,
     DocumentVersion,
     IngestJob,
+    PageRender,
     Role,
     Unit,
     VersionStatus,
 )
 from app.ingestion.fingerprint import STAGE_ORDER
+from app.ingestion.stages.render import RENDERED
 from app.services.audit import audit
 from app.services.document_admin import delete_document, mark_for_reprocess, set_visibility
 from app.services.documents import RegisterOutcome, ensure_roles, register_file
@@ -144,6 +157,10 @@ class UnitOut(BaseModel):
     blocks: list[dict[str, Any]] = Field(default_factory=list)
     page_w_pt: float | None = None
     page_h_pt: float | None = None
+    # set when the unit view is a rendered Office page: where to fetch the image, and the
+    # indexes of the blocks that belong to the cited chunk(s)
+    image_url: str | None = None
+    highlight: list[int] | None = None
 
 
 IMAGE_TYPES = {
@@ -278,7 +295,19 @@ def _enqueue(svc: Services, db: Session, results: list[UploadResult]) -> None:
             svc.enqueue(r.version_id)
 
 
-def _unit_out(u: Unit) -> UnitOut:
+def _unit_render(db: Session, u: Unit) -> PageRender | None:
+    """The rendered page of an Office unit (slide number, or approximate Word page)."""
+    page_no = u.slide or u.page
+    if page_no is None or u.version.file_type.lower() not in RENDERED:
+        return None
+    return db.scalar(
+        select(PageRender).where(
+            PageRender.version_id == u.version_id, PageRender.page_no == page_no
+        )
+    )
+
+
+def _unit_out(u: Unit, db: Session | None = None) -> UnitOut:
     return UnitOut(
         id=u.id,
         ordinal=u.ordinal,
@@ -291,7 +320,9 @@ def _unit_out(u: Unit) -> UnitOut:
         quality_score=u.quality_score,
         quality_flags=dict(u.quality_flags or {}),
         needs_review=u.needs_review,
-        has_image=bool(u.image_key) or u.version.file_type in IMAGE_TYPES,
+        has_image=bool(u.image_key)
+        or u.version.file_type in IMAGE_TYPES
+        or (db is not None and _unit_render(db, u) is not None),
         markdown=u.markdown,
         blocks=[
             {"kind": b.get("kind"), "text": b.get("text", ""), "bbox": b.get("bbox")}
@@ -365,7 +396,7 @@ def get_document(doc_id: uuid.UUID, db: DB, cu: User_) -> DocumentDetail:
 def version_units(version_id: uuid.UUID, db: DB, cu: User_) -> list[UnitOut]:
     """Extracted text per unit with quality, for the side-by-side preview."""
     v = _version_or_404(db, cu, version_id)
-    return [_unit_out(u) for u in v.units]
+    return [_unit_out(u, db) for u in v.units]
 
 
 @router.get("/versions/{version_id}/original")
@@ -386,6 +417,8 @@ def unit_image(unit_id: uuid.UUID, db: DB, cu: User_, svc: Svc) -> Response:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="image_not_found")
     if u.image_key:
         path, media = svc.storage.local_path(u.image_key), "image/png"
+    elif (r := _unit_render(db, u)) is not None:  # Office unit: its rendered page / slide
+        path, media = svc.storage.local_path(r.image_key), "image/png"
     elif u.version.file_type in IMAGE_TYPES:  # an image document: the original is the page
         path, media = (
             svc.storage.local_path(u.version.storage_key),
@@ -405,6 +438,72 @@ def unit_image(unit_id: uuid.UUID, db: DB, cu: User_, svc: Svc) -> Response:
     return FileResponse(path, media_type=media)
 
 
+def _render_out(r: PageRender, unit: Unit | None, highlight: list[int] | None) -> UnitOut:
+    return UnitOut(
+        id=unit.id if unit else uuid.UUID(int=r.id),
+        ordinal=unit.ordinal if unit else r.page_no,
+        unit_type="page",
+        page=r.page_no,
+        slide=unit.slide if unit else None,
+        sheet=None,
+        heading_path=unit.heading_path if unit else None,
+        extraction_path=unit.extraction_path.value if unit else "direct",
+        quality_score=unit.quality_score if unit else None,
+        quality_flags=dict(unit.quality_flags or {}) if unit else {},
+        needs_review=unit.needs_review if unit else False,
+        has_image=True,
+        # the parser's text (logical order); the PDF lines below are only for the boxes
+        markdown=unit.markdown if unit else "\n".join(b["text"] for b in r.blocks),
+        blocks=[{"kind": "line", "text": b["text"], "bbox": b["bbox"]} for b in r.blocks],
+        page_w_pt=r.width_pt,
+        page_h_pt=r.height_pt,
+        image_url=f"/renders/{r.id}/image",
+        highlight=highlight,
+    )
+
+
+def _locate_rendered(db: Session, v: DocumentVersion, chunk_ids: list[str]) -> UnitOut | None:
+    """The rendered page of the first mapped chunk, highlighting every cited chunk on it."""
+    ids = []
+    for c in chunk_ids[:20]:
+        try:
+            ids.append(uuid.UUID(c))
+        except ValueError:
+            continue
+    chunks = [
+        c
+        for c in db.scalars(select(Chunk).where(Chunk.id.in_(ids), Chunk.version_id == v.id))
+        if c.render_page is not None
+    ]
+    if not chunks:
+        return None
+    chunks.sort(key=lambda c: ids.index(c.id))
+    page_no = chunks[0].render_page
+    r = db.scalar(
+        select(PageRender).where(PageRender.version_id == v.id, PageRender.page_no == page_no)
+    )
+    if r is None:
+        return None
+    lines = sorted({i for c in chunks if c.render_page == page_no for i in (c.render_blocks or [])})
+    unit = db.get(Unit, chunks[0].unit_id) if chunks[0].unit_id else None
+    return _render_out(r, unit, lines)
+
+
+@router.get("/renders/{render_id}/image")
+def render_image(render_id: int, db: DB, cu: User_, svc: Svc) -> FileResponse:
+    """A rendered Office page."""
+    r = db.get(PageRender, render_id)
+    if r is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="image_not_found")
+    v = db.get(DocumentVersion, r.version_id)
+    if v is None or not can_see(cu, v.document):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="image_not_found")
+    path = svc.storage.local_path(r.image_key)
+    if not path.exists():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="image_missing")
+    return FileResponse(path, media_type="image/png")
+
+
 @router.get("/versions/{version_id}/locate", response_model=UnitOut)
 def locate_unit(
     version_id: uuid.UUID,
@@ -413,18 +512,28 @@ def locate_unit(
     page: int | None = None,
     slide: int | None = None,
     sheet: str | None = None,
+    chunk: Annotated[list[str] | None, Query()] = None,
 ) -> UnitOut:
-    """The unit a citation points at (page / slide / sheet of a version)."""
+    """The unit a citation points at.
+
+    With ``chunk`` ids (Office documents), the rendered page holding those chunks, with
+    their lines to highlight; otherwise (or if they are not mapped) the page / slide /
+    sheet unit of the version (extracted-text view for formats without page images).
+    """
     v = _version_or_404(db, cu, version_id)
+    if chunk:
+        rendered = _locate_rendered(db, v, chunk)
+        if rendered is not None:
+            return rendered
     for u in v.units:
         if (
             (page is not None and u.page == page)
             or (slide is not None and u.slide == slide)
             or (sheet is not None and u.sheet == sheet)
         ):
-            return _unit_out(u)
+            return _unit_out(u, db)
     if v.units and page is None and slide is None and sheet is None:
-        return _unit_out(v.units[0])  # whole-file sources (text, single image)
+        return _unit_out(v.units[0], db)  # whole-file sources (text, single image)
     raise HTTPException(status.HTTP_404_NOT_FOUND, detail="unit_not_found")
 
 

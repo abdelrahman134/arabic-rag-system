@@ -874,3 +874,49 @@ Evidence: `docs/PHASE6_FRONTEND.md`, `docs/screenshots/`.
 
    API tests cover the cookie flags, missing or forged CSRF, idle expiry, reuse detection,
    logout revocation and other sessions ending on password change.
+
+## D-036 — Page images for Word and PowerPoint citations (2026-12-01, owner request)
+
+1. **New ingestion stage `render`** (between `embed` and `finalize`), for
+   `.docx/.doc/.odt/.rtf/.docm` and `.pptx/.ppt/.odp/.pptm`.
+   - Word files are converted to PDF with LibreOffice after accepting tracked changes, the
+     same view the parser uses; legacy Word files go through `.docx` first. Presentations
+     are converted directly.
+   - Each page is rendered to PNG (`RENDER_DPI`, default 110) and stored with its text
+     lines and their boxes (pdfium text rectangles merged per line, in points, origin
+     top-left). Rows go to the `page_renders` table.
+2. **Chunk to page mapping.**
+   - A chunk is placed on the page that holds at least 50 % of its distinct words (the
+     §6-normalised tokens; reversed tokens count too, because pdfium returns some Arabic
+     words in visual order). Chunks with fewer than 3 distinct words are not placed.
+   - The highlight is every line of that page whose words are at least 60 % in the chunk.
+     Results are stored on the chunk (`render_page`, `render_blocks`).
+   - Image-only slides fall back to their slide number when the page count equals the
+     slide count, and are shown without a box.
+   - A chunk that cannot be mapped keeps `render_page = NULL`, and its citation falls back
+     to the extracted-text view.
+3. **Citations.**
+   - Answer sources now store their `chunk_ids`.
+   - `GET /versions/{id}/locate?chunk=…` returns the rendered page of the first mapped
+     chunk, with the lines of every cited chunk on that page, plus `image_url`
+     (`/renders/{id}/image`).
+   - The text panel shows the parser's text (logical order) highlighted by text matching.
+     The pdfium line text is used only for the boxes, because Arabic PDF line text can be in
+     visual order.
+   - The document preview also shows the rendered page for Word sections (approximate page)
+     and slides.
+   - Answers stored before this change have no chunk ids and keep the text view.
+4. **Corpus result** (`python -m app.cli render` runs only this stage on stored versions):
+   - all 17 Office files rendered in 14 s on the dev CPU;
+   - 129 of 131 chunks mapped;
+   - every slide chunk landed on its own slide (32/32);
+   - Word chunks agree with the parser's approximate page.
+
+   Live check: an Arabic DOCX and an English PPTX citation opened the page image with the
+   passage boxed (`docs/screenshots/17_docx_citation.png`, `18_pptx_citation.png`).
+5. **Rendering never fails a version.** A LibreOffice error is recorded in
+   `file_metadata.render`, and the citations use the text view.
+6. **Settings** are in their own `RENDER_` group (`RENDER_OFFICE_ENABLED`, `RENDER_DPI`),
+   so turning rendering on or changing the DPI re-runs only this stage, not parsing.
+   **Not measured:** render time per page for large documents on the server (LibreOffice,
+   CPU); added to GPU_REMEASURE #7 (ingestion time).
