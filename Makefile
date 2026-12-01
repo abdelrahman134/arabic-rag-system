@@ -5,7 +5,7 @@ UV_RUN := cd backend && uv run --frozen
 CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
-.PHONY: help install hooks secret-scan db-upgrade api openapi worker load-test doctor backup images bundle frontend-install frontend-dev frontend-check models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
+.PHONY: help install hooks secret-scan db-upgrade api openapi worker load-test doctor backup benchmark-models support-bundle images bundle frontend-install frontend-dev frontend-check models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
         corpus verify-corpus dataset validate-dataset real-world-download real-world extraction-report cer-breakdown quality-damage-check subset full-eval
 
 help:  ## List targets
@@ -47,6 +47,12 @@ load-test:  ## Locust: USERS concurrent users for DURATION against HOST; p50/p95
 	loadtest/.venv/bin/locust -f loadtest/locustfile.py --headless -H $(HOST) -u $(USERS) -r $(SPAWN) -t $(DURATION) --csv loadtest/results/run_$$(date +%Y%m%d_%H%M) --only-summary
 	loadtest/.venv/bin/python loadtest/report.py $$(ls -t loadtest/results/*_stats.csv | head -1 | sed 's/_stats.csv//')
 
+benchmark-models:  ## Choose the LLM on the server: every candidate's accuracy, p95 at 50 users, VRAM -> one report (hours)
+	python3 scripts/benchmark_models.py $(ARGS)
+
+support-bundle:  ## One shareable file for support: doctor, versions, config without secrets, recent errors
+	python3 scripts/support_bundle.py
+
 doctor:  ## Health check: configuration, services, models, LLM, network (in the api container when it runs)
 	@if docker compose -f docker-compose.prod.yml ps --services --status running 2>/dev/null | grep -qx api; then \
 	  docker compose -f docker-compose.prod.yml exec api python -m app.cli doctor; \
@@ -55,8 +61,8 @@ doctor:  ## Health check: configuration, services, models, LLM, network (in the 
 backup:  ## Backup database, vectors, documents and settings to data/backups/<timestamp>
 	scripts/backup.sh
 
-images:  ## Build the backend (CUDA) and frontend images; CPU=1 for a CPU-only backend
-	scripts/build_images.sh $(if $(CPU),--cpu)
+images:  ## Build backend (CUDA 13.2) + frontend images; CUDA12=1 for the CUDA 12.6 fallback, CPU=1 for CPU-only
+	scripts/build_images.sh $(if $(CPU),--cpu) $(if $(CUDA12),--cuda12)
 
 bundle:  ## Offline bundle for an air-gapped server: images + models + deploy files (LLM_REPO=...)
 	scripts/build_offline_bundle.sh $(if $(LLM_REPO),--llm $(LLM_REPO))

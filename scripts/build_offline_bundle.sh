@@ -6,10 +6,10 @@
 # Contents of bundle/rag-<version>/:
 #   images/*.tar     every Docker image (docker save): backend (CUDA), frontend, postgres,
 #                    valkey, qdrant, vllm
-#   models/          all model weights + MANIFEST.json (sizes, SHA-256)
+#   models/          all model weights incl. every benchmark candidate + MANIFEST.json
 #   wheels/          Python wheels for the load test (locust), installable without internet
 #   deploy files     docker-compose.prod.yml, configs/, scripts/, docs/, loadtest/,
-#                    Makefile, eval/datasets (load-test questions)
+#                    Makefile, eval/ (evaluation code, dataset, synthetic corpus)
 #   SHA256SUMS       checksums of everything, verified by scripts/install_offline.sh
 # Copy the folder to the server (disk / approved transfer), then run
 # scripts/install_offline.sh from inside it.
@@ -26,7 +26,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ -n "$LLM" ]] || echo "warning: no --llm given; the bundle has no generation model (add it later)" >&2
-OUT="$OUTROOT/rag-$VERSION"
+OUT="$(realpath -m "$OUTROOT/rag-$VERSION")"
 mkdir -p "$OUT/images" "$OUT/wheels"
 
 echo "1/5 application images"
@@ -47,7 +47,7 @@ done
 
 echo "4/5 models"
 if [[ $SKIP_MODELS == 0 ]]; then
-  backend/.venv/bin/python scripts/download_models.py ${LLM:+--llm "$LLM"}
+  backend/.venv/bin/python scripts/download_models.py ${LLM:+--llm "$LLM"} --benchmark
 else
   backend/.venv/bin/python scripts/download_models.py --manifest-only
 fi
@@ -56,7 +56,11 @@ cp -a models/. "$OUT/models/"
 
 echo "5/5 deploy files and load-test wheels"
 cp -a docker-compose.prod.yml Makefile README.md configs scripts docs loadtest "$OUT/"
-mkdir -p "$OUT/eval/datasets" && cp eval/datasets/synthetic_v1.jsonl "$OUT/eval/datasets/"
+# evaluation code, dataset and synthetic corpus (make benchmark-models, the load test)
+mkdir -p "$OUT/eval"
+( cd eval && find . -type f ! -path './reports/*' ! -path './real_world/files/*' ! -path '*/__pycache__/*' -print0 \
+    | xargs -0 -I{} cp --parents {} "$OUT/eval/" )
+mkdir -p "$OUT/eval/reports"
 python3 -m pip download -q -d "$OUT/wheels" -r loadtest/requirements.txt \
   --only-binary=:all: --python-version 3.12 --platform manylinux2014_x86_64 \
   --platform manylinux_2_28_x86_64 --platform any

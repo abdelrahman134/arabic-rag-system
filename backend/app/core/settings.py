@@ -353,6 +353,10 @@ class Settings(BaseSettings):
     ui_default_language: Literal["ar", "en"] = "ar"
     admin_can_view_deleted_history: bool = False
     upload_max_mb: int = Field(default=200, gt=0)
+    # which server runs the generation LLM (docker-compose.prod.yml profile of the same
+    # name; both answer at http://llm:8000/v1): vllm (default) or llamacpp (GGUF, can
+    # offload part of a model to the CPU; CUDA 12 image for older drivers)
+    llm_runtime: Literal["vllm", "llamacpp"] = "vllm"
     # "hard": delete removes everything at once. "trash": hidden from search at once,
     # restorable for trash_retention_days, then deleted permanently.
     document_delete_mode: Literal["hard", "trash"] = "hard"

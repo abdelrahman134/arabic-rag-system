@@ -1,7 +1,10 @@
 # syntax=docker/dockerfile:1
 # Backend image: API, ingestion worker and CLI (one image, different commands).
-#   docker build -t rag-backend:<version> backend/                         (GPU: CUDA torch)
+#   docker build -t rag-backend:<version> backend/                    (default: CUDA 13.2)
+#   docker build --build-arg TORCH_FLAVOR=cu126 -t rag-backend:<version>-cu12 backend/
+#                                                       (fallback: CUDA 12.6, older drivers)
 #   docker build --build-arg TORCH_FLAVOR=cpu -t rag-backend:<version>-cpu backend/
+# Driver / GPU requirements per flavour: docs/INSTALL.md, "CUDA compatibility".
 # Model weights are NOT in the image: they are mounted read-only at /models.
 FROM python:3.12.15-slim-bookworm
 
@@ -44,15 +47,25 @@ RUN --mount=type=secret,id=ca,required=false,mode=0444 \
     uv sync --frozen --no-dev --no-install-project
 # declared here (not at the top) so a CPU and a GPU build share every earlier layer
 ARG TORCH_FLAVOR=cu132
-# GPU build: swap the CPU torch from the lock for the CUDA build of the same release;
-# every other package stays at its locked version (constraints).
+# GPU build: swap the CPU torch from the lock for a CUDA build; every other package stays
+# at its locked version (constraints).
+#   cu132 (default): torch 2.15.0 (= the lock), CUDA 13.2: driver >= 580, Turing or newer
+#   cu126 (fallback): torch 2.15.0 has no CUDA 12 wheel, so the previous release 2.14.1
+#                     with CUDA 12.6: driver >= 560 (>= 525 with minor-version
+#                     compatibility), Maxwell to Hopper (not Blackwell)
 RUN --mount=type=secret,id=ca,required=false,mode=0444 \
     if [ -f /run/secrets/ca ]; then export SSL_CERT_FILE=/run/secrets/ca; fi; \
+    case "$TORCH_FLAVOR" in \
+      cpu) ;; \
+      cu132) TORCH=2.15.0; VISION=0.29.1 ;; \
+      cu126) TORCH=2.14.1; VISION=0.29.1 ;; \
+      *) echo "unsupported TORCH_FLAVOR=$TORCH_FLAVOR (cpu, cu132, cu126)" >&2; exit 1 ;; \
+    esac; \
     if [ "$TORCH_FLAVOR" != "cpu" ]; then \
       uv export --frozen --no-dev --no-hashes --no-emit-project \
         | grep -vE '^(torch|torchvision)==' > /tmp/constraints.txt \
       && uv pip install --python /app/.venv/bin/python --reinstall \
-           "torch==2.15.0+${TORCH_FLAVOR}" "torchvision==0.29.1+${TORCH_FLAVOR}" \
+           "torch==${TORCH}+${TORCH_FLAVOR}" "torchvision==${VISION}+${TORCH_FLAVOR}" \
            --constraint /tmp/constraints.txt \
            --index-url "https://download.pytorch.org/whl/${TORCH_FLAVOR}" \
            --extra-index-url https://pypi.org/simple \
@@ -63,7 +76,8 @@ RUN --mount=type=secret,id=ca,required=false,mode=0444 \
 COPY alembic.ini ./
 COPY app ./app
 # (no second `uv sync`: it would put the locked CPU torch back; the app runs from /app)
-RUN mkdir -p /data/storage && chown -R rag:rag /data
+RUN mkdir -p /data/storage && chown -R rag:rag /data \
+ && echo "$TORCH_FLAVOR" > /app/TORCH_FLAVOR
 
 ENV PATH="/app/.venv/bin:$PATH" \
     STORAGE_ROOT=/data/storage \

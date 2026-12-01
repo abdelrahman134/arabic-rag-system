@@ -142,6 +142,14 @@ def check_models(s: Settings, deep: bool = False) -> tuple[str, str]:
 
 
 def check_llm(s: Settings) -> tuple[str, str]:
+    import os
+
+    profiles = os.environ.get("COMPOSE_PROFILES_SEEN")
+    if profiles is not None and s.llm_runtime not in profiles.split(","):
+        return FAIL, (
+            f"LLM_RUNTIME={s.llm_runtime} but COMPOSE_PROFILES={profiles!r}: set both to the "
+            "same runtime in .env, then docker compose up -d"
+        )
     base = (s.llm.base_url or "").rstrip("/")
     if not base:
         return FAIL, "LLM_BASE_URL is not set"
@@ -151,7 +159,7 @@ def check_llm(s: Settings) -> tuple[str, str]:
     if s.llm.model not in names:
         shown = ", ".join(names[:5]) + (" …" if len(names) > 5 else "")
         return FAIL, f"LLM endpoint up but does not serve LLM_MODEL={s.llm.model} ({shown})"
-    return OK, f"LLM endpoint serves {s.llm.model}"
+    return OK, f"LLM endpoint ({s.llm_runtime}) serves {s.llm.model}"
 
 
 def check_tools(s: Settings) -> tuple[str, str]:
@@ -164,17 +172,89 @@ def check_tools(s: Settings) -> tuple[str, str]:
     return OK, f"{', '.join(need)} installed"
 
 
+# Minimum NVIDIA driver (Linux) per component, and supported GPU compute capabilities.
+# Backend CUDA 13.x and vLLM v0.34.0 (CUDA 13.0) need the R580 driver or newer; CUDA 13
+# dropped Maxwell, Pascal and Volta (compute capability < 7.5). The CUDA 12 fallback
+# (backend CUDA 12.6 + llama.cpp CUDA 12.8 image) needs R570+ and supports Maxwell to
+# Hopper (5.0-9.0; no Blackwell). docs/INSTALL.md "CUDA compatibility".
+MIN_DRIVER = {"backend13": 580, "backend12": 560, "vllm": 580, "llamacpp": 570}
+CAPABILITY = {"13": ((7, 5), (12, 9)), "12": ((5, 0), (9, 0))}
+
+
+def driver_version(path: Path = Path("/proc/driver/nvidia/version")) -> str | None:
+    """NVIDIA kernel driver version (visible in containers given a GPU), e.g. 580.65.06."""
+    import re
+
+    if not path.exists():
+        return None
+    m = re.search(r"Kernel Module(?:\s+for\s+\S+)?\s+(\d+\.\d+(?:\.\d+)?)", path.read_text())
+    return m.group(1) if m else None
+
+
+def cuda_compatibility(
+    driver: str | None,
+    backend_cuda: str | None,
+    runtime: str,
+    capability: tuple[int, int] | None,
+) -> list[str]:
+    """Problems that stop the GPU stack (empty = compatible)."""
+    problems = []
+    if driver is None:
+        return ["no NVIDIA driver visible (is the GPU passed to the container?)"]
+    major = int(driver.split(".")[0])
+    if backend_cuda:
+        key = "backend13" if backend_cuda.startswith("13") else "backend12"
+        if major < MIN_DRIVER[key]:
+            fix = (
+                "build the CUDA 12 image (make images CUDA12=1) or upgrade the driver"
+                if key == "backend13"
+                else "upgrade the driver"
+            )
+            need = MIN_DRIVER[key]
+            problems.append(f"backend CUDA {backend_cuda} needs driver >= {need} ({driver}): {fix}")
+        lo, hi = CAPABILITY["13" if backend_cuda.startswith("13") else "12"]
+        if capability is not None and not (lo <= capability <= hi):
+            cc = f"{capability[0]}.{capability[1]}"
+            hint = (
+                "use the CUDA 12 image (Maxwell/Pascal/Volta)"
+                if capability < lo
+                else "use the CUDA 13 image (Blackwell)"
+            )
+            problems.append(
+                f"GPU compute capability {cc} not supported by CUDA {backend_cuda}: {hint}"
+            )
+    if major < MIN_DRIVER[runtime]:
+        alt = " or use LLM_RUNTIME=llamacpp (driver >= 570)" if runtime == "vllm" else ""
+        problems.append(
+            f"LLM runtime {runtime} needs driver >= {MIN_DRIVER[runtime]} (have {driver}){alt}"
+        )
+    return problems
+
+
 def check_gpu(s: Settings) -> tuple[str, str]:
-    if s.reranker.device.value != "cuda":
-        return OK, f"reranker on {s.reranker.device.value} (no GPU needed in this process)"
     import torch
 
-    if not torch.cuda.is_available():
-        return FAIL, "RERANKER_DEVICE=cuda but no GPU is visible to this process"
+    driver = driver_version()
+    backend_cuda = torch.version.cuda
+    if driver is None and s.reranker.device.value != "cuda":
+        return (
+            OK,
+            f"no GPU here (reranker on {s.reranker.device.value}); torch CUDA {backend_cuda}",
+        )
+    capability = torch.cuda.get_device_capability(0) if torch.cuda.is_available() else None
+    problems = cuda_compatibility(driver, backend_cuda, s.llm_runtime, capability)
+    if s.reranker.device.value == "cuda" and not torch.cuda.is_available():
+        problems.append("RERANKER_DEVICE=cuda but torch sees no GPU in this container")
+    summary = f"driver {driver}, backend CUDA {backend_cuda}, LLM runtime {s.llm_runtime}"
+    if problems:
+        return FAIL, summary + ": " + "; ".join(problems)
     free, total = torch.cuda.mem_get_info()
+    name = torch.cuda.get_device_name(0)
+    cc = f"{capability[0]}.{capability[1]}" if capability else "?"
     return (
         OK,
-        f"{torch.cuda.get_device_name(0)}: {free / 2**30:.1f} of {total / 2**30:.1f} GiB free",
+        f"{name} (compute {cc}), {summary}: compatible; "
+        f"{free / 2**30:.1f} of {total / 2**30:.1f} GiB free",
     )
 
 

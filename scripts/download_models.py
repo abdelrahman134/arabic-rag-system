@@ -8,6 +8,9 @@ Usage:
     python scripts/download_models.py                       # every model below
     python scripts/download_models.py --only embedding,reranker
     python scripts/download_models.py --llm Qwen/Qwen3-8B-AWQ   # + the generation LLM
+    python scripts/download_models.py --gguf \
+        bartowski/google_gemma-4-26B-A4B-it-GGUF:google_gemma-4-26B-A4B-it-Q4_K_M.gguf
+                                                             # + a GGUF file for llama.cpp
     python scripts/download_models.py --manifest-only        # just (re)write MANIFEST.json
 
 The LLM is chosen on the GPU server (docs/GPU_REMEASURE.md #19), so it is a parameter:
@@ -70,6 +73,16 @@ def llm(repo: str) -> None:
     _hf(repo, MODELS / "llm" / repo.split("/")[-1])
 
 
+def gguf(spec: str) -> None:
+    """One GGUF file for llama.cpp (``repo:file``) into models/gguf/<file>."""
+    from huggingface_hub import hf_hub_download
+
+    repo, _, filename = spec.partition(":")
+    if not filename.endswith(".gguf"):
+        raise SystemExit(f"--gguf expects repo:file.gguf, got {spec!r}")
+    hf_hub_download(repo, filename, local_dir=str(MODELS / "gguf"))
+
+
 def write_manifest() -> int:
     """Size + SHA-256 of every model file (verification after copying to the server)."""
     import hashlib
@@ -104,6 +117,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--only", default=",".join(REGISTRY))
     ap.add_argument("--llm", help="Hugging Face repo of the generation LLM to download too")
+    ap.add_argument("--gguf", action="append", default=[], help="repo:file.gguf (repeatable)")
+    ap.add_argument(
+        "--benchmark",
+        action="store_true",
+        help="also every candidate of configs/benchmark_models.json (make benchmark-models)",
+    )
     ap.add_argument("--manifest-only", action="store_true", help="only write MANIFEST.json")
     args = ap.parse_args(argv)
     if not args.manifest_only:
@@ -113,6 +132,19 @@ def main(argv: list[str] | None = None) -> int:
         if args.llm:
             print(f"downloading LLM {args.llm} ...")
             llm(args.llm)
+        if args.benchmark:
+            import json
+
+            cfg = json.loads((ROOT / "configs" / "benchmark_models.json").read_text("utf-8"))
+            for cand in cfg["candidates"]:
+                print(f"downloading benchmark candidate {cand['name']} ...")
+                try:
+                    llm(cand["repo"]) if cand["runtime"] == "vllm" else gguf(cand["gguf"])
+                except Exception as exc:  # gated repos need access approval first
+                    print(f"  skipped {cand['name']}: {type(exc).__name__}: {exc}")
+        for spec in args.gguf:
+            print(f"downloading GGUF {spec} ...")
+            gguf(spec)
     print(f"MANIFEST.json: {write_manifest()} files")
     print(f"models in {MODELS}")
     return 0

@@ -19,11 +19,13 @@ x-backend: &backend
     POSTGRES_PORT: "5432"
     REDIS_URL: redis://redis:6379/0
     QDRANT_URL: http://qdrant:6333
-    LOCAL_MODEL_HOSTS: vllm
+    # vLLM or llama.cpp (COMPOSE_PROFILES / LLM_RUNTIME) answer under the alias "llm"
+    LOCAL_MODEL_HOSTS: llm
     LLM_PROVIDER: local
-    LLM_BASE_URL: http://vllm:8000/v1
+    LLM_BASE_URL: http://llm:8000/v1
     ENRICH_PROVIDER: local
-    ENRICH_BASE_URL: http://vllm:8000/v1
+    ENRICH_BASE_URL: http://llm:8000/v1
+    COMPOSE_PROFILES_SEEN: ${COMPOSE_PROFILES:-}
     EMBEDDING_LOCAL_PATH: /models/embedding/bge-m3
     RERANKER_LOCAL_PATH: /models/reranker/bge-reranker-v2-m3
     OCR_LOCAL_PATH: /models/ocr/nuqta-arabic-ocr-0.8b
@@ -86,12 +88,14 @@ services:
       <<: *hc
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q ' 200 ' <&3"]
 
+  # ---- generation LLM: exactly one of these runs (COMPOSE_PROFILES=vllm | llamacpp) ----
   vllm:
+    profiles: [vllm]
     image: ${VLLM_IMAGE:-vllm/vllm-openai:v0.34.0}
     restart: unless-stopped
     command:
-      - --model=/models/llm/${LLM_DIR:?set LLM_DIR (folder under models/llm)}
-      - --served-model-name=${LLM_MODEL:?set LLM_MODEL}
+      - --model=/models/llm/${LLM_DIR:-UNSET}
+      - --served-model-name=${LLM_MODEL:-UNSET}
       - --gpu-memory-utilization=${VLLM_GPU_MEMORY_UTILIZATION:-0.85}
       - --max-model-len=${VLLM_MAX_MODEL_LEN:-8192}
       - --max-num-seqs=${VLLM_MAX_NUM_SEQS:-32}
@@ -103,7 +107,8 @@ services:
       DO_NOT_TRACK: "1"
     volumes: [./models:/models:ro]
     ipc: host
-    networks: [internal]
+    networks:
+      internal: { aliases: [llm] }
     deploy:
       resources:
         reservations:
@@ -112,6 +117,36 @@ services:
       <<: *hc
       start_period: 600s  # loading weights + CUDA graphs
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+
+  # llama.cpp: GGUF models, part of the model can stay in system RAM (MoE experts on the
+  # CPU with LLAMACPP_N_CPU_MOE), CUDA 12.8 image (NVIDIA driver >= 570).
+  llamacpp:
+    profiles: [llamacpp]
+    image: ${LLAMACPP_IMAGE:-ghcr.io/ggml-org/llama.cpp:server-cuda12-b12429}
+    restart: unless-stopped
+    command:
+      - --model=/models/gguf/${LLM_GGUF:-UNSET}
+      - --alias=${LLM_MODEL:-UNSET}
+      - --host=0.0.0.0
+      - --port=8000
+      - --ctx-size=${LLAMACPP_CTX_TOTAL:-65536}       # shared by all slots: 8 x 8192
+      - --parallel=${LLAMACPP_PARALLEL:-8}
+      - --n-gpu-layers=${LLAMACPP_N_GPU_LAYERS:-999}
+      - --n-cpu-moe=${LLAMACPP_N_CPU_MOE:-0}          # MoE layers whose experts stay on CPU
+      - --threads=${LLAMACPP_THREADS:-16}
+      - --jinja
+      - --no-webui
+    volumes: [./models:/models:ro]
+    networks:
+      internal: { aliases: [llm] }
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+    healthcheck:
+      <<: *hc
+      start_period: 600s
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8000/health"]
 
   migrate:
     <<: *backend
@@ -123,7 +158,8 @@ services:
     command: ["python", "-m", "app.cli", "api", "--host", "0.0.0.0", "--port", "8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
-      vllm: { condition: service_healthy }
+      vllm: { condition: service_healthy, required: false }
+      llamacpp: { condition: service_healthy, required: false }
     deploy:
       resources:
         reservations:  # the reranker runs on the GPU (profile_12gb)

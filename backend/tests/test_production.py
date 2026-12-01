@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from app.core.production import enforce_production, production_problems
@@ -71,3 +73,40 @@ def test_doctor_runs_every_check(db_settings: Settings, capsys: pytest.CaptureFi
     code = report(results)
     out = capsys.readouterr().out
     assert "ok," in out and code == (1 if any(r.status == FAIL for r in results) else 0)
+
+
+def test_driver_version_parsing(tmp_path: Path) -> None:
+    from app.doctor import driver_version
+
+    f = tmp_path / "version"
+    f.write_text(
+        "NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.65.06  Sun Jul 27 06:54:38 UTC 2025\\n"
+    )
+    assert driver_version(f) == "580.65.06"
+    f.write_text(
+        "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  575.57.08  Release Build\\n"
+    )
+    assert driver_version(f) == "575.57.08"
+    assert driver_version(tmp_path / "missing") is None
+
+
+@pytest.mark.parametrize(
+    ("driver", "cuda", "runtime", "cc", "ok"),
+    [
+        ("580.65.06", "13.2", "vllm", (8, 9), True),  # Ada, current driver
+        ("575.57.08", "13.2", "vllm", (8, 6), False),  # driver too old for CUDA 13
+        ("575.57.08", "12.6", "llamacpp", (8, 6), True),  # the CUDA 12 fallback
+        ("575.57.08", "12.6", "vllm", (8, 6), False),  # vLLM image is CUDA 13
+        ("550.120", "12.6", "llamacpp", (8, 6), False),  # llama.cpp image needs 570
+        ("580.65.06", "13.2", "vllm", (7, 0), False),  # Volta: CUDA 13 dropped it
+        ("580.65.06", "12.6", "llamacpp", (7, 0), True),  # Volta on the fallback
+        ("580.65.06", "12.6", "llamacpp", (12, 0), False),  # Blackwell needs CUDA 13
+        (None, "13.2", "vllm", None, False),
+    ],
+)
+def test_cuda_compatibility(
+    driver: str | None, cuda: str, runtime: str, cc: tuple[int, int] | None, ok: bool
+) -> None:
+    from app.doctor import cuda_compatibility
+
+    assert (cuda_compatibility(driver, cuda, runtime, cc) == []) is ok

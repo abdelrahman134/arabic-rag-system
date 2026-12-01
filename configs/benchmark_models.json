@@ -1,0 +1,97 @@
+{
+  "_comment": [
+    "Candidates for `make benchmark-models` (docs/GPU_REMEASURE.md #19). Each candidate is",
+    "served in turn, answers the full evaluation set (119 questions), then takes a load test,",
+    "while GPU memory is sampled. Candidates whose files are missing are skipped (listed in",
+    "the report). Download them with `scripts/download_models.sh --only none --benchmark`.",
+    "Licences were checked on the model cards (2026-12-01)."
+  ],
+  "settings": {
+    "users": 50,
+    "spawn_rate": 5,
+    "duration": "10m",
+    "think_s": "20-60",
+    "gates": {
+      "accuracy": 0.936,
+      "language_match": 0.98,
+      "not_found_correct": 0.93,
+      "citation_file": 0.95,
+      "permission_leaks": 0,
+      "p95_s": 30.0,
+      "max_error_rate": 0.01,
+      "kv_tokens_min": 48000
+    },
+    "_gates_comment": "R1 quality = accuracy within 3 points of the Gemma 4 26B-A4B reference (96.6 %) + language + not found + citations + no leaks; R2 = p95 < 30 s at 50 users with <= 1 % errors; R3 = no out-of-memory and KV cache for 16 x 3K-token requests (vLLM)."
+  },
+  "candidates": [
+    {
+      "name": "qwen3-8b-awq",
+      "licence": "Apache-2.0",
+      "runtime": "vllm",
+      "repo": "Qwen/Qwen3-8B-AWQ",
+      "env": {
+        "VLLM_GPU_MEMORY_UTILIZATION": "0.85",
+        "VLLM_MAX_MODEL_LEN": "8192",
+        "VLLM_MAX_NUM_SEQS": "32",
+        "LLM_QUANTIZATION_LABEL": "AWQ-int4",
+        "LLM_DISABLE_THINKING": "true",
+        "ENRICH_DISABLE_THINKING": "true"
+      }
+    },
+    {
+      "name": "qwen3-14b-awq",
+      "licence": "Apache-2.0",
+      "runtime": "vllm",
+      "repo": "Qwen/Qwen3-14B-AWQ",
+      "env": {
+        "VLLM_GPU_MEMORY_UTILIZATION": "0.85",
+        "VLLM_MAX_MODEL_LEN": "8192",
+        "VLLM_MAX_NUM_SEQS": "16",
+        "LLM_QUANTIZATION_LABEL": "AWQ-int4",
+        "LLM_DISABLE_THINKING": "true",
+        "ENRICH_DISABLE_THINKING": "true"
+      }
+    },
+    {
+      "name": "gemma-3-12b-qat",
+      "licence": "Gemma Terms of Use (gated: request access on Hugging Face first)",
+      "runtime": "llamacpp",
+      "gguf": "google/gemma-3-12b-it-qat-q4_0-gguf:gemma-3-12b-it-q4_0.gguf",
+      "env": {
+        "LLAMACPP_PARALLEL": "8",
+        "LLAMACPP_CTX_TOTAL": "65536",
+        "LLAMACPP_N_GPU_LAYERS": "999",
+        "LLAMACPP_N_CPU_MOE": "0",
+        "LLM_QUANTIZATION_LABEL": "QAT-Q4_0"
+      }
+    },
+    {
+      "name": "gemma-4-26b-a4b-offload",
+      "licence": "Apache-2.0",
+      "runtime": "llamacpp",
+      "gguf": "bartowski/google_gemma-4-26B-A4B-it-GGUF:google_gemma-4-26B-A4B-it-Q4_K_M.gguf",
+      "_comment": "12 GB: attention and shared weights on the GPU, the experts of every MoE layer in system RAM (LLAMACPP_N_CPU_MOE=99). Lower it on bigger GPUs.",
+      "env": {
+        "LLAMACPP_PARALLEL": "8",
+        "LLAMACPP_CTX_TOTAL": "65536",
+        "LLAMACPP_N_GPU_LAYERS": "999",
+        "LLAMACPP_N_CPU_MOE": "99",
+        "LLM_QUANTIZATION_LABEL": "Q4_K_M (experts on CPU)"
+      }
+    },
+    {
+      "name": "gemma-4-26b-a4b-gpu",
+      "licence": "Apache-2.0",
+      "runtime": "llamacpp",
+      "gguf": "bartowski/google_gemma-4-26B-A4B-it-GGUF:google_gemma-4-26B-A4B-it-Q4_K_M.gguf",
+      "_comment": "Everything on the GPU: expected to run out of memory on 12 GB (recorded as an R3 failure); on 24 GB this is the row that matters.",
+      "env": {
+        "LLAMACPP_PARALLEL": "8",
+        "LLAMACPP_CTX_TOTAL": "65536",
+        "LLAMACPP_N_GPU_LAYERS": "999",
+        "LLAMACPP_N_CPU_MOE": "0",
+        "LLM_QUANTIZATION_LABEL": "Q4_K_M"
+      }
+    }
+  ]
+}

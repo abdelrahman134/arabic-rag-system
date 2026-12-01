@@ -14,7 +14,8 @@ from app.core.settings import Settings, get_settings
 
 @lru_cache(maxsize=4)
 def _engine(url: str) -> Engine:
-    return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=5)
+    # hide_parameters: SQL errors never carry bound values (document text, questions)
+    return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=5, hide_parameters=True)
 
 
 def get_engine(settings: Settings | None = None) -> Engine:

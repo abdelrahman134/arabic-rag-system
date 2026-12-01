@@ -524,7 +524,8 @@ def cmd_api(args: argparse.Namespace, settings: Settings) -> int:
     """Serve the API with uvicorn."""
     import uvicorn
 
-    uvicorn.run("app.api.main:app", host=args.host, port=args.port, workers=1)
+    # log_config=None: uvicorn keeps our logging (JSON + privacy filter, app.core.logging)
+    uvicorn.run("app.api.main:app", host=args.host, port=args.port, workers=1, log_config=None)
     return 0
 
 

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Build the two application images.
-#   scripts/build_images.sh [--version 1.0.0] [--cpu]
-# --cpu builds the backend with CPU-only torch (tests / machines without a GPU).
+#   scripts/build_images.sh [--version 1.0.0] [--cuda12 | --cpu]
+# default: backend with CUDA 13.2 torch (NVIDIA driver >= 580, Turing or newer GPU)
+# --cuda12: CUDA 12.6 fallback (driver >= 560, or >= 525 with compatibility; tag -cu12)
+# --cpu:    CPU-only torch (tests / machines without a GPU; tag -cpu)
 # Behind a proxy, export HTTPS_PROXY (and CA_BUNDLE=/path/ca.pem for TLS inspection).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -10,6 +12,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --version) VERSION="$2"; shift 2 ;;
     --cpu) FLAVOR=cpu; SUFFIX="-cpu"; shift ;;
+    --cuda12) FLAVOR=cu126; SUFFIX="-cu12"; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done

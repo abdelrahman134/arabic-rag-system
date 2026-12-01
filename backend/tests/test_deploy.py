@@ -57,7 +57,18 @@ def test_production_template_is_safe() -> None:
 
 
 def test_models_are_mounted_read_only() -> None:
-    for name in ("api", "worker", "vllm"):
+    for name in ("api", "worker", "vllm", "llamacpp"):
         svc = COMPOSE["services"][name]
         vols = svc.get("volumes") or COMPOSE["x-backend"]["volumes"]
         assert "./models:/models:ro" in vols, name
+
+
+def test_llm_runtimes_are_profiles_behind_one_alias() -> None:
+    svcs = COMPOSE["services"]
+    for name in ("vllm", "llamacpp"):
+        assert svcs[name]["profiles"] == [name]
+        assert svcs[name]["networks"]["internal"]["aliases"] == ["llm"]
+    env = COMPOSE["x-backend"]["environment"]
+    assert env["LLM_BASE_URL"] == "http://llm:8000/v1" and env["LOCAL_MODEL_HOSTS"] == "llm"
+    deps = svcs["api"]["depends_on"]
+    assert deps["vllm"]["required"] is False and deps["llamacpp"]["required"] is False
