@@ -9,7 +9,7 @@ import { Button, ErrorText, Field, Input } from "../components/ui";
 
 export function Login() {
   const { t } = useTranslation();
-  const { login } = useAuth();
+  const { login, signedOutReason } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<unknown>(null);
@@ -36,6 +36,11 @@ export function Login() {
           <LanguageToggle />
         </div>
         <p className="text-sm text-slate-600">{t("login.intro")}</p>
+        {signedOutReason === "session_expired" ? (
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">
+            {t("login.session_expired")}
+          </p>
+        ) : null}
         <Field label={t("login.username")}>
           <Input autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required dir="ltr" />
         </Field>

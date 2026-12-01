@@ -27,6 +27,7 @@ function withAuth(permissions: string[], ui: ReactNode) {
   const value: AuthState = {
     me: me(permissions),
     loading: false,
+    signedOutReason: null,
     config: { ui_default_language: "ar", digit_style: "western" },
     login: vi.fn(),
     logout: vi.fn(),

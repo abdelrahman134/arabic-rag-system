@@ -1,13 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
-import { api, ensureFresh, tokens } from "../api/client";
+import { api, ensureFresh, serverLogout, tokens } from "../api/client";
 import type { Me } from "../api/types";
 import { applyLanguage, storedLanguage } from "../i18n";
 
 export interface AuthState {
   me: Me | null;
   loading: boolean;
+  /** why the user was signed out (e.g. session_expired), shown on the login page */
+  signedOutReason: string | null;
   config: { ui_default_language: "ar" | "en"; digit_style: "western" | "arabic_indic" };
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -20,6 +22,7 @@ export const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
+  const [signedOutReason, setSignedOutReason] = useState<string | null>(null);
   const [config, setConfig] = useState<AuthState["config"]>({
     ui_default_language: "ar",
     digit_style: "western",
@@ -32,14 +35,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    tokens.onLogout(() => setMe(null));
+    tokens.onLogout((reason) => {
+      setMe(null);
+      setSignedOutReason(reason);
+    });
     void (async () => {
       try {
         const cfg = await api<AuthState["config"]>("/config");
         setConfig(cfg);
         if (!storedLanguage()) applyLanguage(cfg.ui_default_language);
         else applyLanguage(storedLanguage() ?? cfg.ui_default_language);
-        if (tokens.refreshToken() && (await ensureFresh())) await reload();
+        if (tokens.maybeSignedIn() && (await ensureFresh())) await reload();
       } catch {
         /* not logged in or API down: show the login page */
       } finally {
@@ -50,22 +56,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (username: string, password: string) => {
-      const t = await api<{ access_token: string; refresh_token: string }>("/auth/login", {
+      const t = await api<{ access_token: string }>("/auth/login", {
         json: { username, password },
       });
-      tokens.set(t.access_token, t.refresh_token);
+      tokens.set(t.access_token);
+      setSignedOutReason(null);
       await reload();
     },
     [reload],
   );
 
   const logout = useCallback(async () => {
-    const rt = tokens.refreshToken();
     try {
-      if (rt) await api("/auth/logout", { json: { refresh_token: rt } });
+      await serverLogout();
     } finally {
-      tokens.clear();
       setMe(null);
+      setSignedOutReason(null);
     }
   }, []);
 
@@ -73,13 +79,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       me,
       loading,
+      signedOutReason,
       config,
       login,
       logout,
       reload,
       can: (p: string) => !!me?.permissions.includes(p),
     }),
-    [me, loading, config, login, logout, reload],
+    [me, loading, signedOutReason, config, login, logout, reload],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

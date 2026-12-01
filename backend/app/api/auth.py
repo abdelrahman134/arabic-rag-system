@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import contextlib
+import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import jwt
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select, update
+from sqlalchemy import select
 
 from app.api.deps import DB, AppSettings, User_, client_ip
 from app.core.security import (
@@ -20,8 +23,9 @@ from app.core.security import (
     verify_password,
 )
 from app.core.settings import Settings
-from app.db.models import RefreshToken, User
+from app.db.models import AuthSession, RefreshToken, User
 from app.services.audit import audit
+from app.services.sessions import SessionInvalid, check_session, revoke
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -34,18 +38,13 @@ class LoginIn(BaseModel):
 
 
 class TokenOut(BaseModel):
-    """Issued tokens."""
+    """The access token (kept in memory by the UI). The refresh token is only ever sent
+    as an httpOnly cookie; ``csrf_token`` must accompany refresh and logout."""
 
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
     expires_in: int
-
-
-class RefreshIn(BaseModel):
-    """A refresh token."""
-
-    refresh_token: str
+    csrf_token: str
 
 
 class MeOut(BaseModel):
@@ -74,16 +73,75 @@ class ProfileIn(BaseModel):
     display_name: str | None = Field(default=None, max_length=200)
 
 
-def _issue(db: DB, settings: Settings, user: User) -> TokenOut:
-    pair = issue_tokens(settings, user.id)
-    db.add(RefreshToken(jti=pair.refresh_jti, user_id=user.id, expires_at=pair.refresh_expires))
-    return TokenOut(
-        access_token=pair.access, refresh_token=pair.refresh, expires_in=pair.access_expires_in
+REFRESH_COOKIE = "rag_refresh"
+CSRF_COOKIE = "rag_csrf"
+CSRF_HEADER = "X-CSRF-Token"
+REFRESH_PATH = "/api/auth"
+
+
+def _set_cookies(response: Response, settings: Settings, refresh: str, csrf: str) -> None:
+    """Session cookies (no Max-Age/Expires): the browser drops them when it closes."""
+    secure = settings.auth.cookie_secure
+    response.set_cookie(
+        REFRESH_COOKIE,
+        refresh,
+        httponly=True,
+        secure=secure,
+        samesite="strict",
+        path=REFRESH_PATH,
+    )
+    # readable by our pages (double-submit); useless to another site (SameSite=Strict)
+    response.set_cookie(
+        CSRF_COOKIE, csrf, httponly=False, secure=secure, samesite="strict", path="/"
     )
 
 
+def _clear_cookies(response: Response, settings: Settings) -> None:
+    secure = settings.auth.cookie_secure
+    response.delete_cookie(
+        REFRESH_COOKIE, path=REFRESH_PATH, secure=secure, httponly=True, samesite="strict"
+    )
+    response.delete_cookie(CSRF_COOKIE, path="/", secure=secure, samesite="strict")
+
+
+def _issue(
+    db: DB, settings: Settings, user: User, session_id: uuid.UUID, response: Response
+) -> TokenOut:
+    pair = issue_tokens(settings, user.id, session_id)
+    db.add(
+        RefreshToken(
+            jti=pair.refresh_jti,
+            user_id=user.id,
+            session_id=session_id,
+            expires_at=pair.refresh_expires,
+        )
+    )
+    _set_cookies(response, settings, pair.refresh, pair.csrf)
+    return TokenOut(
+        access_token=pair.access, expires_in=pair.access_expires_in, csrf_token=pair.csrf
+    )
+
+
+def _refresh_claims(request: Request, settings: Settings) -> dict[str, Any]:
+    """Validated refresh claims from the cookie, with the CSRF header checked."""
+    token = request.cookies.get(REFRESH_COOKIE)
+    if not token:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="not_authenticated")
+    try:
+        claims = decode_token(settings, token, "refresh")
+    except jwt.InvalidTokenError as exc:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid_token") from exc
+    header = request.headers.get(CSRF_HEADER, "")
+    expected = str(claims.get("csrf", ""))
+    if not expected or not secrets.compare_digest(header, expected):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="csrf_failed")
+    return claims
+
+
 @router.post("/login", response_model=TokenOut)
-def login(body: LoginIn, request: Request, db: DB, settings: AppSettings) -> TokenOut:
+def login(
+    body: LoginIn, request: Request, response: Response, db: DB, settings: AppSettings
+) -> TokenOut:
     """Username/password login. Repeated failures lock the account for a while."""
     now = datetime.now(UTC)
     ip = client_ip(request)
@@ -112,47 +170,62 @@ def login(body: LoginIn, request: Request, db: DB, settings: AppSettings) -> Tok
     user.last_login_at = now
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
+    session = AuthSession(user_id=user.id, ip=ip)
+    db.add(session)
+    db.flush()
     audit(db, "login", user=user, ip=ip)
-    return _issue(db, settings, user)
+    return _issue(db, settings, user, session.id, response)
 
 
 @router.post("/refresh", response_model=TokenOut)
-def refresh(body: RefreshIn, db: DB, settings: AppSettings) -> TokenOut:
-    """Rotate: the presented refresh token is revoked and a new pair issued."""
-    try:
-        claims = decode_token(settings, body.refresh_token, "refresh")
-    except jwt.InvalidTokenError as exc:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid_token") from exc
+def refresh(request: Request, response: Response, db: DB, settings: AppSettings) -> TokenOut:
+    """New access token from the refresh cookie (rotated). Needs the CSRF header.
+
+    Presenting an already-rotated refresh token (theft or replay) ends the session.
+    """
+    claims = _refresh_claims(request, settings)
     row = db.get(RefreshToken, str(claims.get("jti", "")))
-    if row is None or row.revoked_at is not None:
-        if row is not None:  # reuse of a rotated token: revoke the whole family
-            db.execute(
-                update(RefreshToken)
-                .where(RefreshToken.user_id == row.user_id, RefreshToken.revoked_at.is_(None))
-                .values(revoked_at=datetime.now(UTC))
-            )
-            db.commit()
+    if row is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid_token")
+    if row.revoked_at is not None:
+        session = db.get(AuthSession, row.session_id) if row.session_id else None
+        if session is None or session.revoked_at is not None:
+            # the session already ended (idle, logout, password change)
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="session_expired")
+        revoke(db, session.id, "token_reuse")  # a rotated token replayed: end the session
+        db.commit()
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid_token")
     user = db.get(User, row.user_id)
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="inactive_user")
     if user.locked_until and user.locked_until > datetime.now(UTC):
         raise HTTPException(status.HTTP_423_LOCKED, detail="account_locked")
+    try:
+        session = check_session(db, settings, claims.get("sid"), user.id)
+    except SessionInvalid as exc:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=exc.reason) from exc
     row.revoked_at = datetime.now(UTC)
-    return _issue(db, settings, user)
+    return _issue(db, settings, user, session.id, response)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(body: RefreshIn, db: DB, settings: AppSettings, cu: User_) -> None:
-    """Revoke the given refresh token (the access token expires on its own)."""
+def logout(request: Request, db: DB, settings: AppSettings) -> Response:
+    """End the session (refresh cookie + CSRF header) and clear the cookies."""
+    out = Response(status_code=status.HTTP_204_NO_CONTENT)
     try:
-        claims = decode_token(settings, body.refresh_token, "refresh")
-    except jwt.InvalidTokenError:
-        return
-    row = db.get(RefreshToken, str(claims.get("jti", "")))
-    if row is not None and row.user_id == cu.id and row.revoked_at is None:
-        row.revoked_at = datetime.now(UTC)
-    audit(db, "logout", user=cu.user)
+        claims = _refresh_claims(request, settings)
+    except HTTPException as exc:
+        if exc.status_code == status.HTTP_403_FORBIDDEN:
+            raise
+        _clear_cookies(out, settings)  # no valid session: just clear what the browser has
+        return out
+    with contextlib.suppress(ValueError):
+        revoke(db, uuid.UUID(str(claims.get("sid"))), "logout")
+    user = db.get(User, uuid.UUID(str(claims["sub"])))
+    if user is not None:
+        audit(db, "logout", user=user, ip=client_ip(request))
+    _clear_cookies(out, settings)
+    return out
 
 
 @router.get("/me", response_model=MeOut)
@@ -194,9 +267,13 @@ def change_password(body: PasswordIn, db: DB, settings: AppSettings, cu: User_) 
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=problems)
     u.password_hash = hash_password(body.new_password)
     u.must_change_password = False
-    db.execute(
-        update(RefreshToken)
-        .where(RefreshToken.user_id == u.id, RefreshToken.revoked_at.is_(None))
-        .values(revoked_at=datetime.now(UTC))
-    )
+    # other browsers are signed out; this one keeps its session
+    for sid in db.scalars(
+        select(AuthSession.id).where(
+            AuthSession.user_id == u.id,
+            AuthSession.revoked_at.is_(None),
+            AuthSession.id != cu.session_id,
+        )
+    ):
+        revoke(db, sid, "password_changed")
     audit(db, "password_changed", user=u)

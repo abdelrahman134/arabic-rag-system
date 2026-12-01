@@ -302,6 +302,11 @@ class AuthSettings(BaseSettings):
     jwt_secret: SecretStr = SecretStr("")
     access_token_minutes: int = Field(default=30, gt=0)
     refresh_token_days: int = Field(default=7, gt=0)
+    # sign-out after this long without any request (0 disables the idle check)
+    idle_timeout_minutes: int = Field(default=30, ge=0)
+    # Secure cookies need HTTPS (browsers also accept them on http://localhost). Only turn
+    # this off for automated tests over plain HTTP.
+    cookie_secure: bool = True
     lockout_threshold: int = Field(default=5, gt=0)
     lockout_minutes: int = Field(default=15, gt=0)
     password_min_length: int = Field(default=12, ge=8)

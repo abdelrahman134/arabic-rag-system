@@ -53,18 +53,8 @@
      "auth"
     ],
     "summary": "Refresh",
-    "description": "Rotate: the presented refresh token is revoked and a new pair issued.",
+    "description": "New access token from the refresh cookie (rotated). Needs the CSRF header.\n\nPresenting an already-rotated refresh token (theft or replay) ends the session.",
     "operationId": "refresh_api_auth_refresh_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/RefreshIn"
-       }
-      }
-     },
-     "required": true
-    },
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -72,16 +62,6 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/TokenOut"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -95,38 +75,13 @@
      "auth"
     ],
     "summary": "Logout",
-    "description": "Revoke the given refresh token (the access token expires on its own).",
+    "description": "End the session (refresh cookie + CSRF header) and clear the cookies.",
     "operationId": "logout_api_auth_logout_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/RefreshIn"
-       }
-      }
-     },
-     "required": true
-    },
     "responses": {
      "204": {
       "description": "Successful Response"
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
      }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ]
+    }
    }
   },
   "/api/auth/me": {
@@ -3661,20 +3616,6 @@
     "title": "ProfileIn",
     "description": "Editable profile fields."
    },
-   "RefreshIn": {
-    "properties": {
-     "refresh_token": {
-      "type": "string",
-      "title": "Refresh Token"
-     }
-    },
-    "type": "object",
-    "required": [
-     "refresh_token"
-    ],
-    "title": "RefreshIn",
-    "description": "A refresh token."
-   },
    "ReprocessIn": {
     "properties": {
      "from_stage": {
@@ -4215,10 +4156,6 @@
       "type": "string",
       "title": "Access Token"
      },
-     "refresh_token": {
-      "type": "string",
-      "title": "Refresh Token"
-     },
      "token_type": {
       "type": "string",
       "title": "Token Type",
@@ -4227,16 +4164,20 @@
      "expires_in": {
       "type": "integer",
       "title": "Expires In"
+     },
+     "csrf_token": {
+      "type": "string",
+      "title": "Csrf Token"
      }
     },
     "type": "object",
     "required": [
      "access_token",
-     "refresh_token",
-     "expires_in"
+     "expires_in",
+     "csrf_token"
     ],
     "title": "TokenOut",
-    "description": "Issued tokens."
+    "description": "The access token (kept in memory by the UI). The refresh token is only ever sent\nas an httpOnly cookie; ``csrf_token`` must accompany refresh and logout."
    },
    "UnitOut": {
     "properties": {

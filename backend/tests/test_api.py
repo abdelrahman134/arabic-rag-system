@@ -131,11 +131,13 @@ USERS = {
 @pytest.fixture
 def env(db_settings: Settings, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Env]:
     monkeypatch.setenv("AUTH_JWT_SECRET", "test-secret-" + "x" * 40)
+    monkeypatch.setenv("AUTH_COOKIE_SECURE", "false")  # TestClient talks plain HTTP
     settings = Settings()
     with session_scope(settings) as s:
         s.execute(
             text(
                 "TRUNCATE users, user_roles, role_permissions, permissions, refresh_tokens, "
+                "auth_sessions, "
                 "conversations, messages, feedback, audit_log, eval_sets, eval_items, eval_runs, "
                 "app_settings CASCADE"
             )
@@ -205,33 +207,119 @@ def test_health_and_config(env: Env) -> None:
     assert env.client.get("/api/openapi.json").status_code == 200
 
 
+def _browser(env: Env) -> TestClient:
+    """A separate client = a separate browser (own cookie jar)."""
+    return TestClient(env.client.app)
+
+
+def _login(c: TestClient, user: str = "chat", password: str = PASSWORD) -> dict[str, Any]:
+    r = c.post("/api/auth/login", json={"username": user, "password": password})
+    assert r.status_code == 200, r.text
+    body: dict[str, Any] = r.json()
+    return body
+
+
 def test_login_me_refresh_logout(env: Env) -> None:
-    c = env.client
-    r = c.post("/api/auth/login", json={"username": "chat", "password": PASSWORD}).json()
+    c = _browser(env)
+    r = _login(c)
+    assert "refresh_token" not in r  # never in the body: httpOnly cookie only
+    assert c.cookies.get("rag_csrf") == r["csrf_token"]
     me = c.get("/api/auth/me", headers={"Authorization": f"Bearer {r['access_token']}"}).json()
     assert me["roles"] == ["chat_user"] and "chat" in me["permissions"]
     assert "manage_users" not in me["permissions"]
-    r2 = c.post("/api/auth/refresh", json={"refresh_token": r["refresh_token"]})
-    assert r2.status_code == 200
-    # the rotated token cannot be reused; reuse revokes the whole family
+    old_refresh = c.cookies.get("rag_refresh")
+    r2 = c.post("/api/auth/refresh", headers={"X-CSRF-Token": r["csrf_token"]})
+    assert r2.status_code == 200 and r2.json()["access_token"]
+    assert c.cookies.get("rag_refresh") != old_refresh  # rotated
+    # replaying the rotated cookie (stolen copy) ends the whole session
+    thief = _browser(env)
+    thief.cookies.set("rag_refresh", old_refresh or "", path="/api/auth")
     assert (
-        c.post("/api/auth/refresh", json={"refresh_token": r["refresh_token"]}).status_code == 401
-    )
-    assert (
-        c.post("/api/auth/refresh", json={"refresh_token": r2.json()["refresh_token"]}).status_code
+        thief.post("/api/auth/refresh", headers={"X-CSRF-Token": r["csrf_token"]}).status_code
         == 401
     )
-    r3 = c.post("/api/auth/login", json={"username": "chat", "password": PASSWORD}).json()
-    h = {"Authorization": f"Bearer {r3['access_token']}"}
     assert (
-        c.post(
-            "/api/auth/logout", json={"refresh_token": r3["refresh_token"]}, headers=h
-        ).status_code
-        == 204
+        c.post("/api/auth/refresh", headers={"X-CSRF-Token": r2.json()["csrf_token"]}).status_code
+        == 401
     )
+    h = {"Authorization": f"Bearer {r2.json()['access_token']}"}
+    assert c.get("/api/auth/me", headers=h).status_code == 401  # session revoked
+    # logout ends the session at once (access tokens stop working) and clears cookies
+    c2 = _browser(env)
+    r3 = _login(c2)
+    h3 = {"Authorization": f"Bearer {r3['access_token']}"}
     assert (
-        c.post("/api/auth/refresh", json={"refresh_token": r3["refresh_token"]}).status_code == 401
+        c2.post("/api/auth/logout", headers={"X-CSRF-Token": r3["csrf_token"]}).status_code == 204
     )
+    assert c2.get("/api/auth/me", headers=h3).json()["detail"] == "session_expired"
+    assert not c2.cookies.get("rag_refresh")
+    assert (
+        c2.post("/api/auth/refresh", headers={"X-CSRF-Token": r3["csrf_token"]}).status_code == 401
+    )
+
+
+def test_cookie_flags(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    env.settings.auth.cookie_secure = True
+    try:
+        r = env.client.post("/api/auth/login", json={"username": "chat", "password": PASSWORD})
+    finally:
+        env.settings.auth.cookie_secure = False
+    cookies = {h.split("=", 1)[0]: h.lower() for h in r.headers.get_list("set-cookie")}
+    refresh, csrf = cookies["rag_refresh"], cookies["rag_csrf"]
+    assert "httponly" in refresh and "secure" in refresh and "samesite=strict" in refresh
+    assert "path=/api/auth" in refresh
+    assert "httponly" not in csrf and "secure" in csrf and "samesite=strict" in csrf
+    for c in (refresh, csrf):  # session cookies: gone when the browser closes
+        assert "max-age" not in c and "expires" not in c
+
+
+def test_csrf_required(env: Env) -> None:
+    c = _browser(env)
+    r = _login(c)
+    assert c.post("/api/auth/refresh").status_code == 403
+    assert (
+        c.post("/api/auth/refresh", headers={"X-CSRF-Token": "forged"}).json()["detail"]
+        == "csrf_failed"
+    )
+    assert c.post("/api/auth/logout", headers={"X-CSRF-Token": "forged"}).status_code == 403
+    # a token from another session does not fit this cookie
+    other = _login(_browser(env))
+    assert (
+        c.post("/api/auth/refresh", headers={"X-CSRF-Token": other["csrf_token"]}).status_code
+        == 403
+    )
+    assert c.post("/api/auth/refresh", headers={"X-CSRF-Token": r["csrf_token"]}).status_code == 200
+    assert _browser(env).post("/api/auth/refresh").json()["detail"] == "not_authenticated"
+
+
+def test_idle_timeout(env: Env) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from app.db.models import AuthSession
+
+    c = _browser(env)
+    r = _login(c)
+    h = {"Authorization": f"Bearer {r['access_token']}"}
+    assert c.get("/api/auth/me", headers=h).status_code == 200
+    idle = env.settings.auth.idle_timeout_minutes
+    with session_scope(env.settings) as s:
+        for a in s.scalars(select(AuthSession).where(AuthSession.revoked_at.is_(None))):
+            a.last_seen_at = datetime.now(UTC) - timedelta(minutes=idle + 1)
+    assert c.get("/api/auth/me", headers=h).json()["detail"] == "session_expired"
+    assert c.post("/api/auth/refresh", headers={"X-CSRF-Token": r["csrf_token"]}).status_code == 401
+    with session_scope(env.settings) as s:
+        assert s.scalars(select(AuthSession.revoked_reason)).all().count("idle") >= 1
+
+
+def test_password_change_ends_other_sessions(env: Env) -> None:
+    a, b = _browser(env), _browser(env)
+    ra, rb = _login(a), _login(b)
+    ha = {"Authorization": f"Bearer {ra['access_token']}"}
+    hb = {"Authorization": f"Bearer {rb['access_token']}"}
+    body = {"current_password": PASSWORD, "new_password": "An0ther-Good-One"}
+    assert a.post("/api/auth/password", json=body, headers=ha).status_code == 204
+    assert a.get("/api/auth/me", headers=ha).status_code == 200  # this browser stays in
+    assert b.get("/api/auth/me", headers=hb).json()["detail"] == "session_expired"
 
 
 def test_unauthenticated_and_bad_token(env: Env) -> None:

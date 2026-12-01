@@ -1,7 +1,8 @@
-// HTTP client for the backend API (/api). Access token in memory, refresh token in
-// sessionStorage (cleared when the tab closes). A 401 triggers one refresh + retry.
-
-const REFRESH_KEY = "rag.refresh";
+// HTTP client for the backend API (/api).
+// * access token: in memory only (gone on reload; restored with one refresh call);
+// * refresh token: httpOnly, Secure, SameSite=Strict session cookie set by the API;
+// * CSRF: refresh/logout send the X-CSRF-Token header, copied from the rag_csrf cookie.
+// A 401 triggers one refresh + retry.
 
 export class ApiError extends Error {
   constructor(
@@ -24,57 +25,57 @@ export class ApiError extends Error {
 
 let accessToken: string | null = null;
 let refreshing: Promise<boolean> | null = null;
-let onLogout: (() => void) | null = null;
+let onLogout: ((reason: string) => void) | null = null;
 
-function safeSession(): Storage | null {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
+export function csrfToken(): string | null {
+  const m = document.cookie.match(/(?:^|;\s*)rag_csrf=([^;]+)/);
+  return m?.[1] ? decodeURIComponent(m[1]) : null;
 }
 
 export const tokens = {
-  set(access: string, refresh: string) {
+  set(access: string) {
     accessToken = access;
-    safeSession()?.setItem(REFRESH_KEY, refresh);
   },
   clear() {
     accessToken = null;
-    safeSession()?.removeItem(REFRESH_KEY);
   },
-  refreshToken(): string | null {
-    return safeSession()?.getItem(REFRESH_KEY) ?? null;
+  /** A sign-in may exist (the CSRF cookie is present); a refresh call will tell. */
+  maybeSignedIn(): boolean {
+    return csrfToken() !== null;
   },
   hasAccess(): boolean {
     return accessToken !== null;
   },
-  onLogout(fn: () => void) {
+  onLogout(fn: (reason: string) => void) {
     onLogout = fn;
   },
 };
 
-interface TokenOut {
-  access_token: string;
-  refresh_token: string;
-}
-
 async function refresh(): Promise<boolean> {
-  const rt = tokens.refreshToken();
-  if (!rt) return false;
+  const csrf = csrfToken();
+  if (!csrf) return false;
   const r = await fetch("/api/auth/refresh", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh_token: rt }),
+    credentials: "same-origin",
+    headers: { "X-CSRF-Token": csrf },
   });
   if (!r.ok) {
     tokens.clear();
+    let reason = "session_expired";
+    try {
+      reason = String(((await r.json()) as { detail?: unknown }).detail ?? reason);
+    } catch {
+      /* not JSON */
+    }
+    lastRefreshError = reason;
     return false;
   }
-  const t = (await r.json()) as TokenOut;
-  tokens.set(t.access_token, t.refresh_token);
+  const t = (await r.json()) as { access_token: string };
+  tokens.set(t.access_token);
   return true;
 }
+
+let lastRefreshError = "session_expired";
 
 /** Refresh once even when several requests hit 401 together. */
 export function ensureFresh(): Promise<boolean> {
@@ -82,6 +83,14 @@ export function ensureFresh(): Promise<boolean> {
     refreshing = null;
   });
   return refreshing;
+}
+
+/** End the server session and clear the cookies. */
+export async function serverLogout(): Promise<void> {
+  const csrf = csrfToken();
+  tokens.clear();
+  if (!csrf) return;
+  await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", headers: { "X-CSRF-Token": csrf } });
 }
 
 export interface RequestOptions {
@@ -106,10 +115,11 @@ async function raw(path: string, opts: RequestOptions, retry = true): Promise<Re
     headers,
     body,
     signal: opts.signal,
+    credentials: "same-origin",
   });
-  if (r.status === 401 && retry && tokens.refreshToken()) {
+  if (r.status === 401 && retry && path !== "/auth/login") {
     if (await ensureFresh()) return raw(path, opts, false);
-    onLogout?.();
+    onLogout?.(lastRefreshError);
   }
   if (!r.ok) {
     let detail: unknown = r.statusText;

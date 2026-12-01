@@ -73,25 +73,42 @@ class TokenPair:
     refresh_jti: str
     refresh_expires: datetime
     access_expires_in: int
+    csrf: str
 
 
-def issue_tokens(settings: Settings, user_id: uuid.UUID) -> TokenPair:
-    """A short-lived access token and a long-lived, revocable refresh token."""
+def issue_tokens(
+    settings: Settings, user_id: uuid.UUID, session_id: uuid.UUID, csrf: str | None = None
+) -> TokenPair:
+    """A short-lived access token and a revocable refresh token, both bound to a session.
+
+    The refresh token also carries the CSRF token; refresh/logout must present the same
+    value in a header (it is readable only by our own pages, from a SameSite cookie).
+    """
     now = datetime.now(UTC)
     access_ttl = timedelta(minutes=settings.auth.access_token_minutes)
     refresh_exp = now + timedelta(days=settings.auth.refresh_token_days)
     jti = secrets.token_hex(16)
+    csrf = csrf or secrets.token_urlsafe(24)
+    sid = str(session_id)
     access = jwt.encode(
-        {"sub": str(user_id), "typ": "access", "iat": now, "exp": now + access_ttl},
+        {"sub": str(user_id), "sid": sid, "typ": "access", "iat": now, "exp": now + access_ttl},
         _secret(settings),
         algorithm=ALGORITHM,
     )
     refresh = jwt.encode(
-        {"sub": str(user_id), "typ": "refresh", "jti": jti, "iat": now, "exp": refresh_exp},
+        {
+            "sub": str(user_id),
+            "sid": sid,
+            "typ": "refresh",
+            "jti": jti,
+            "csrf": csrf,
+            "iat": now,
+            "exp": refresh_exp,
+        },
         _secret(settings),
         algorithm=ALGORITHM,
     )
-    return TokenPair(access, refresh, jti, refresh_exp, int(access_ttl.total_seconds()))
+    return TokenPair(access, refresh, jti, refresh_exp, int(access_ttl.total_seconds()), csrf)
 
 
 def decode_token(settings: Settings, token: str, typ: str) -> dict[str, Any]:

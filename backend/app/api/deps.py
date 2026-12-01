@@ -18,6 +18,7 @@ from app.core.settings import Settings
 from app.db.models import User
 from app.db.session import get_engine
 from app.services.rbac import user_permissions, user_role_ids
+from app.services.sessions import SessionInvalid, check_session
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -48,6 +49,7 @@ class CurrentUser:
     user: User
     permissions: set[str]
     role_ids: list[int]
+    session_id: uuid.UUID | None = None
 
     @property
     def id(self) -> uuid.UUID:
@@ -89,9 +91,13 @@ def current_user(
     user = db.get(User, user_id)
     if user is None or not user.is_active:
         raise _unauthorized("inactive_user")
+    try:
+        session = check_session(db, settings, claims.get("sid"), user.id)
+    except SessionInvalid as exc:
+        raise _unauthorized(exc.reason) from exc
     if user.locked_until and user.locked_until > datetime.now(UTC):
         raise _unauthorized("account_locked")
-    return CurrentUser(user, user_permissions(db, user.id), user_role_ids(user))
+    return CurrentUser(user, user_permissions(db, user.id), user_role_ids(user), session.id)
 
 
 def require(*permissions: str, any_of: bool = False) -> Callable[..., CurrentUser]:

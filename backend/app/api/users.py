@@ -15,6 +15,7 @@ from app.core.security import hash_password, password_problems
 from app.db.models import DocumentRole, Permission, Role, User, UserRole
 from app.services.audit import audit
 from app.services.rbac import SEED_ROLES, role_permissions, set_role_permissions
+from app.services.sessions import revoke_all
 
 router = APIRouter(tags=["users"])
 Users = Annotated[CurrentUser, Depends(require("manage_users"))]
@@ -179,6 +180,8 @@ def update_user(user_id: uuid.UUID, body: UserPatch, db: DB, cu: Users) -> UserO
         )
     if body.is_active is not None and body.is_active != u.is_active:
         u.is_active = body.is_active
+        if not body.is_active:
+            revoke_all(db, u.id, "deactivated")
         audit(
             db,
             "user_activated" if body.is_active else "user_deactivated",
@@ -207,6 +210,7 @@ def reset_password(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=problems)
     u.password_hash = hash_password(body.password)
     u.must_change_password = True
+    revoke_all(db, u.id, "password_reset")
     audit(db, "password_reset", user=cu.user, target_type="user", target_id=u.id)
 
 

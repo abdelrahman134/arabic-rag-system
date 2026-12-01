@@ -838,3 +838,39 @@ Evidence: `docs/PHASE6_FRONTEND.md`, `docs/screenshots/`.
    - No production nginx config or Dockerfile yet; the frontend is served by Vite in dev.
    - The admin user tables are horizontally scrollable on phones; secondary columns are
      hidden below `sm`/`md`.
+
+## D-035 — Browser sessions: httpOnly cookie, CSRF, idle timeout (2026-12-01, owner request)
+
+1. **The refresh token is only in a cookie.**
+   - `rag_refresh` is `HttpOnly; Secure; SameSite=Strict; Path=/api/auth`, with no
+     `Max-Age` or `Expires`: a session cookie, so closing the browser signs the user out.
+   - It never appears in a response body. The access token (30 minutes) lives in memory
+     only; a page reload restores it with one refresh call.
+2. **CSRF uses a double submit bound to the token.**
+   - `rag_csrf` is a readable `Secure; SameSite=Strict` session cookie. Refresh and logout
+     must send its value in `X-CSRF-Token`, and it must equal the `csrf` claim inside the
+     refresh token, so a token from another session fails.
+   - All other endpoints authenticate with the bearer access token, which browsers never
+     attach on their own, so they are not CSRF-prone.
+3. **Server-side sessions** (`auth_sessions`; access and refresh tokens carry `sid`).
+   - Every authenticated request checks the session. `last_seen_at` is written at most once
+     a minute.
+   - `AUTH_IDLE_TIMEOUT_MINUTES` (default 30) revokes an idle session, and the UI returns to
+     the login page with an "inactivity" notice.
+   - Logout revokes the session at once, so outstanding access tokens stop working too.
+   - A password change signs out the user's other sessions. An admin password reset or
+     deactivation signs out all of them.
+   - Replaying a rotated refresh token while the session is alive is treated as theft and
+     ends the session.
+4. **`AUTH_COOKIE_SECURE`** (default true) exists only so automated tests can run over plain
+   HTTP. Browsers accept Secure cookies on `http://localhost` in development; production is
+   HTTPS behind nginx (Phase 7).
+5. **Verified** in Chromium on the live stack:
+   - cookie flags as above, and the refresh cookie unreadable from JavaScript;
+   - no tokens in local or session storage;
+   - a reload stays signed in, and a new browser is signed out;
+   - after the 1-minute idle test setting, the user is returned to login with the notice;
+   - logout then reload is signed out, with no cookies left.
+
+   API tests cover the cookie flags, missing or forged CSRF, idle expiry, reuse detection,
+   logout revocation and other sessions ending on password change.
