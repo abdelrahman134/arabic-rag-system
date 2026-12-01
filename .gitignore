@@ -36,3 +36,6 @@ eval/reports/tmp/
 .vscode/
 *.bundle
 eval/reports/*.partial.jsonl
+loadtest/.venv/
+loadtest/results/
+bundle/

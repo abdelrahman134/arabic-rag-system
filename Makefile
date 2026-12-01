@@ -5,7 +5,7 @@ UV_RUN := cd backend && uv run --frozen
 CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
-.PHONY: help install hooks secret-scan db-upgrade api openapi worker frontend-install frontend-dev frontend-check models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
+.PHONY: help install hooks secret-scan db-upgrade api openapi worker load-test doctor backup images bundle frontend-install frontend-dev frontend-check models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
         corpus verify-corpus dataset validate-dataset real-world-download real-world extraction-report cer-breakdown quality-damage-check subset full-eval
 
 help:  ## List targets
@@ -36,6 +36,30 @@ secret-scan:  ## Scan tracked files and full git history for credentials
 
 hooks:  ## Install the pre-commit secret scan for this clone
 	git config core.hooksPath .githooks
+
+HOST ?= https://localhost
+USERS ?= 50
+SPAWN ?= 5
+DURATION ?= 15m
+load-test:  ## Locust: USERS concurrent users for DURATION against HOST; p50/p95 vs the 30 s target
+	@test -d loadtest/.venv || (python3 -m venv loadtest/.venv && loadtest/.venv/bin/pip install -q $${WHEELS:+--no-index --find-links $$WHEELS} -r loadtest/requirements.txt)
+	mkdir -p loadtest/results
+	loadtest/.venv/bin/locust -f loadtest/locustfile.py --headless -H $(HOST) -u $(USERS) -r $(SPAWN) -t $(DURATION) --csv loadtest/results/run_$$(date +%Y%m%d_%H%M) --only-summary
+	loadtest/.venv/bin/python loadtest/report.py $$(ls -t loadtest/results/*_stats.csv | head -1 | sed 's/_stats.csv//')
+
+doctor:  ## Health check: configuration, services, models, LLM, network (in the api container when it runs)
+	@if docker compose -f docker-compose.prod.yml ps --services --status running 2>/dev/null | grep -qx api; then \
+	  docker compose -f docker-compose.prod.yml exec api python -m app.cli doctor; \
+	else cd backend && uv run --frozen python -m app.cli doctor; fi
+
+backup:  ## Backup database, vectors, documents and settings to data/backups/<timestamp>
+	scripts/backup.sh
+
+images:  ## Build the backend (CUDA) and frontend images; CPU=1 for a CPU-only backend
+	scripts/build_images.sh $(if $(CPU),--cpu)
+
+bundle:  ## Offline bundle for an air-gapped server: images + models + deploy files (LLM_REPO=...)
+	scripts/build_offline_bundle.sh $(if $(LLM_REPO),--llm $(LLM_REPO))
 
 frontend-install:  ## Install the frontend's pinned npm packages
 	cd frontend && npm ci

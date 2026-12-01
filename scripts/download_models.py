@@ -4,7 +4,15 @@ Models are mounted from local paths at runtime and never downloaded at startup
 (CLAUDE.md §12). Hugging Face authentication, if needed, is supplied by the environment
 (network secret / HF_TOKEN); this script never reads, prints or stores a token.
 
-Usage: python scripts/download_models.py [--only docling,...]
+Usage:
+    python scripts/download_models.py                       # every model below
+    python scripts/download_models.py --only embedding,reranker
+    python scripts/download_models.py --llm Qwen/Qwen3-8B-AWQ   # + the generation LLM
+    python scripts/download_models.py --manifest-only        # just (re)write MANIFEST.json
+
+The LLM is chosen on the GPU server (docs/GPU_REMEASURE.md #19), so it is a parameter:
+it goes to models/llm/<repo name>, which vLLM mounts read-only. ``MANIFEST.json`` records
+the size and SHA-256 of every file; ``make doctor`` and the offline install verify it.
 """
 
 from __future__ import annotations
@@ -57,6 +65,31 @@ def reranker() -> None:
     _hf("BAAI/bge-reranker-v2-m3", MODELS / "reranker" / "bge-reranker-v2-m3")
 
 
+def llm(repo: str) -> None:
+    """The generation LLM (licence checked per candidate: GPU_REMEASURE #19)."""
+    _hf(repo, MODELS / "llm" / repo.split("/")[-1])
+
+
+def write_manifest() -> int:
+    """Size + SHA-256 of every model file (verification after copying to the server)."""
+    import hashlib
+    import json
+
+    files = {}
+    for f in sorted(MODELS.rglob("*")):
+        if not f.is_file() or f.name == "MANIFEST.json" or ".cache" in f.parts:
+            continue
+        h = hashlib.sha256()
+        with f.open("rb") as fh:
+            while block := fh.read(1 << 20):
+                h.update(block)
+        files[str(f.relative_to(MODELS))] = {"size": f.stat().st_size, "sha256": h.hexdigest()}
+    (MODELS / "MANIFEST.json").write_text(
+        json.dumps({"files": files}, indent=1, sort_keys=True), "utf-8"
+    )
+    return len(files)
+
+
 REGISTRY = {
     "docling": docling,
     "nuqta": nuqta,
@@ -70,10 +103,17 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--only", default=",".join(REGISTRY))
+    ap.add_argument("--llm", help="Hugging Face repo of the generation LLM to download too")
+    ap.add_argument("--manifest-only", action="store_true", help="only write MANIFEST.json")
     args = ap.parse_args(argv)
-    for name in args.only.split(","):
-        print(f"downloading {name} ...")
-        REGISTRY[name]()
+    if not args.manifest_only:
+        for name in [n for n in args.only.split(",") if n and n != "none"]:
+            print(f"downloading {name} ...")
+            REGISTRY[name]()
+        if args.llm:
+            print(f"downloading LLM {args.llm} ...")
+            llm(args.llm)
+    print(f"MANIFEST.json: {write_manifest()} files")
     print(f"models in {MODELS}")
     return 0
 

@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import uuid
+import warnings
 from collections.abc import Sequence
 from typing import Any
 
@@ -30,7 +31,11 @@ BOOL_FIELDS = ("is_latest",)
 def make_client(settings: Settings) -> QdrantClient:
     """Qdrant client from settings."""
     key = settings.qdrant.api_key.get_secret_value() or None
-    return QdrantClient(url=settings.qdrant.url, api_key=key, timeout=60)
+    with warnings.catch_warnings():
+        # Qdrant is reached over the internal Docker network (no TLS inside the host);
+        # the key still keeps other containers / processes out.
+        warnings.filterwarnings("ignore", message="Api key is used with an insecure connection")
+        return QdrantClient(url=settings.qdrant.url, api_key=key, timeout=60)
 
 
 class QdrantIndex:
@@ -138,6 +143,29 @@ class QdrantIndex:
             ),
             wait=True,
         )
+
+    def switch_alias(self) -> str | None:
+        """Point the alias at this collection in one atomic operation; return the old one."""
+        aliases = {a.alias_name: a.collection_name for a in self.client.get_aliases().aliases}
+        old = aliases.get(self.alias)
+        ops: list[Any] = []
+        if old is not None:
+            ops.append(
+                models.DeleteAliasOperation(delete_alias=models.DeleteAlias(alias_name=self.alias))
+            )
+        ops.append(
+            models.CreateAliasOperation(
+                create_alias=models.CreateAlias(
+                    collection_name=self.collection, alias_name=self.alias
+                )
+            )
+        )
+        self.client.update_collection_aliases(change_aliases_operations=ops)
+        return old
+
+    def count(self) -> int:
+        """Points in this collection."""
+        return self.client.count(self.collection, exact=True).count
 
     def count_version(self, version_id: uuid.UUID) -> int:
         """Number of points of a version."""

@@ -258,59 +258,67 @@ class EmbedStage:
 
     def run(self, ctx: StageContext) -> None:
         """Embed children and upsert with full payload (is_latest follows the version)."""
-        v = ctx.version
-        set_status(v, VersionStatus.EMBEDDING)
-        doc = ctx.session.get(Document, v.document_id)
-        assert doc is not None
-        role_ids = sorted(r.id for r in doc.roles)
-        children = ctx.session.scalars(
-            select(Chunk)
-            .where(Chunk.version_id == v.id, Chunk.kind == ChunkKind.CHILD)
-            .order_by(Chunk.ordinal)
-        ).all()
-        texts = [
-            "\n".join(x for x in (c.context_header, c.description or "", c.text) if x)
-            for c in children
-        ]
-        vectors = self.embedder.embed(texts) if texts else []
-        now = datetime.now(UTC).isoformat()
-        avg_len = ctx.settings.qdrant.bm25_avg_len
-        points = []
-        for c, text, vec in zip(children, texts, vectors, strict=True):
-            idx, vals = document_vector(text, avg_len)
-            points.append(
-                {
-                    "id": c.id,
-                    "dense": vec,
-                    "sparse_indices": idx,
-                    "sparse_values": vals,
-                    "payload": {
-                        "chunk_id": str(c.id),
-                        "document_id": str(doc.id),
-                        "version_id": str(v.id),
-                        "is_latest": bool(v.is_latest),
-                        "file_name": v.file_name,
-                        "file_type": v.file_type,
-                        "page": c.page,
-                        "slide": c.slide,
-                        "sheet": c.sheet,
-                        "heading_path": c.heading_path,
-                        "language": c.language,
-                        "allowed_role_ids": role_ids,
-                        "parent_id": str(c.parent_id) if c.parent_id else None,
-                        "created_at": now,
-                        "quality_score": c.quality_score,
-                        "line_start": c.line_start,
-                        "line_end": c.line_end,
-                        "is_table": c.is_table,
-                        "text": c.text,
-                        "context_header": c.context_header,
-                        "description_status": c.description_status,
-                    },
-                }
-            )
+        set_status(ctx.version, VersionStatus.EMBEDDING)
+        points = version_points(ctx.session, ctx.settings, ctx.version, self.embedder)
         self.index.upsert(points)
         ctx.stats["points"] += len(points)
+
+
+def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> list[dict[str, Any]]:
+    """Qdrant points (dense + sparse + payload) for a version's child chunks.
+
+    Shared by the embed stage and ``reembed-all`` (which rebuilds a whole collection from
+    stored text without re-parsing). Trashed documents get no roles (D-037).
+    """
+    doc = session.get(Document, v.document_id)
+    assert doc is not None
+    role_ids = [] if doc.deleted_at is not None else sorted(r.id for r in doc.roles)
+    children = session.scalars(
+        select(Chunk)
+        .where(Chunk.version_id == v.id, Chunk.kind == ChunkKind.CHILD)
+        .order_by(Chunk.ordinal)
+    ).all()
+    texts = [
+        "\n".join(x for x in (c.context_header, c.description or "", c.text) if x) for c in children
+    ]
+    vectors = embedder.embed(texts) if texts else []
+    now = datetime.now(UTC).isoformat()
+    avg_len = settings.qdrant.bm25_avg_len
+    points = []
+    for c, text, vec in zip(children, texts, vectors, strict=True):
+        idx, vals = document_vector(text, avg_len)
+        points.append(
+            {
+                "id": c.id,
+                "dense": vec,
+                "sparse_indices": idx,
+                "sparse_values": vals,
+                "payload": {
+                    "chunk_id": str(c.id),
+                    "document_id": str(doc.id),
+                    "version_id": str(v.id),
+                    "is_latest": bool(v.is_latest),
+                    "file_name": v.file_name,
+                    "file_type": v.file_type,
+                    "page": c.page,
+                    "slide": c.slide,
+                    "sheet": c.sheet,
+                    "heading_path": c.heading_path,
+                    "language": c.language,
+                    "allowed_role_ids": role_ids,
+                    "parent_id": str(c.parent_id) if c.parent_id else None,
+                    "created_at": now,
+                    "quality_score": c.quality_score,
+                    "line_start": c.line_start,
+                    "line_end": c.line_end,
+                    "is_table": c.is_table,
+                    "text": c.text,
+                    "context_header": c.context_header,
+                    "description_status": c.description_status,
+                },
+            }
+        )
+    return points
 
 
 def promote_in_index(index: QdrantIndex):  # type: ignore[no-untyped-def]

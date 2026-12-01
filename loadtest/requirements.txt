@@ -1,0 +1,2 @@
+# Load test only (runs on the server or an admin PC; not part of the application).
+locust==2.47.0

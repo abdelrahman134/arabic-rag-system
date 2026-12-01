@@ -308,6 +308,136 @@ def cmd_render(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_reembed_all(args: argparse.Namespace, settings: Settings) -> int:
+    """Re-embed every indexed version into a NEW collection, then switch the alias.
+
+    Uses the stored chunk text (never re-parses files) and the embedding model configured
+    now (``EMBEDDING_*``). Searches keep using the old collection until the switch, which
+    is one atomic alias operation. Pause ingestion workers while it runs; afterwards set
+    ``QDRANT_COLLECTION`` to the new name and restart api/worker (``make doctor`` checks).
+    """
+    from sqlalchemy.orm import sessionmaker
+
+    from app.db.models import VersionStatus
+    from app.db.session import get_engine
+    from app.ingestion.factory import _embedder
+    from app.ingestion.stages.indexing import version_points
+    from app.retrieval.index import QdrantIndex, make_client
+
+    target = args.collection
+    client = make_client(settings)
+    if target in {c.name for c in client.get_collections().collections}:
+        print(f"collection {target!r} exists; choose a new name", file=sys.stderr)
+        return 2
+    embedder = _embedder(settings)
+    index = QdrantIndex(client, settings.qdrant.collection_alias, target, embedder.dim)
+    aliases = {a.alias_name: a.collection_name for a in client.get_aliases().aliases}
+    old = aliases.get(settings.qdrant.collection_alias)
+    # create the collection without touching the live alias
+    index.alias = f"{target}__building"
+    index.ensure()
+    index.alias = settings.qdrant.collection_alias
+    factory = sessionmaker(bind=get_engine(settings), expire_on_commit=False)
+    with factory() as s:
+        ids = [
+            v.id
+            for v in s.scalars(
+                select(DocumentVersion).where(
+                    DocumentVersion.is_latest.is_(True),
+                    DocumentVersion.status.in_([VersionStatus.READY, VersionStatus.NEEDS_REVIEW]),
+                )
+            )
+        ]
+    total = 0
+    for n, vid in enumerate(ids, 1):
+        with factory() as s:
+            v = s.get(DocumentVersion, vid)
+            assert v is not None
+            points = version_points(s, settings, v, embedder)
+        index.upsert(points)
+        total += len(points)
+        print(f"[{n}/{len(ids)}] {len(points):5} points  {v.file_name}", flush=True)
+    if args.dry_run:
+        print(f"built {target} ({total} points); alias NOT switched (--dry-run)")
+        return 0
+    if index.count() != total:
+        print(
+            f"point count mismatch ({index.count()} != {total}); alias NOT switched",
+            file=sys.stderr,
+        )
+        return 1
+    from qdrant_client import models as qm
+
+    client.update_collection_aliases(
+        change_aliases_operations=[
+            qm.DeleteAliasOperation(delete_alias=qm.DeleteAlias(alias_name=f"{target}__building"))
+        ]
+    )
+    index.switch_alias()
+    print(f"alias {settings.qdrant.collection_alias!r}: {old} -> {target} ({total} points)")
+    print(
+        f"now set QDRANT_COLLECTION={target} in .env and restart api and worker; "
+        f"delete {old} once answers are checked"
+    )
+    return 0
+
+
+def cmd_doctor(args: argparse.Namespace, settings: Settings) -> int:
+    """Health check of this installation (read-only)."""
+    from app.doctor import report, run
+
+    return report(run(settings, deep=args.deep))
+
+
+def cmd_qdrant_snapshot(args: argparse.Namespace, settings: Settings) -> int:
+    """Snapshot every collection (files appear in Qdrant's snapshots folder) + aliases.
+
+    Writes ``qdrant_backup.json`` ({collection: snapshot file name, aliases}) to ``out``.
+    """
+    from app.retrieval.index import make_client
+
+    c = make_client(settings)
+    out: dict[str, Any] = {"collections": {}, "aliases": {}}
+    for col in c.get_collections().collections:
+        snap = c.create_snapshot(col.name, wait=True)
+        assert snap is not None
+        out["collections"][col.name] = snap.name
+        print(f"snapshot {col.name}: {snap.name}")
+    out["aliases"] = {a.alias_name: a.collection_name for a in c.get_aliases().aliases}
+    Path(args.out).mkdir(parents=True, exist_ok=True)
+    (Path(args.out) / "qdrant_backup.json").write_text(json.dumps(out, indent=1), "utf-8")
+    return 0
+
+
+def cmd_qdrant_restore(args: argparse.Namespace, settings: Settings) -> int:
+    """Recover collections from snapshots in Qdrant's snapshots folder, then the aliases."""
+    from qdrant_client import models as qm
+
+    from app.retrieval.index import make_client
+
+    meta = json.loads((Path(args.backup) / "qdrant_backup.json").read_text("utf-8"))
+    c = make_client(settings)
+    for col, snap in meta["collections"].items():
+        c.recover_snapshot(
+            col, location=f"file://{args.snapshots_dir.rstrip('/')}/{col}/{snap}", wait=True
+        )
+        print(f"restored {col} ({c.count(col, exact=True).count} points)")
+    ops: list[Any] = [
+        qm.CreateAliasOperation(create_alias=qm.CreateAlias(collection_name=col, alias_name=a))
+        for a, col in meta["aliases"].items()
+    ]
+    existing = {a.alias_name for a in c.get_aliases().aliases}
+    ops = [
+        qm.DeleteAliasOperation(delete_alias=qm.DeleteAlias(alias_name=a))
+        for a in meta["aliases"]
+        if a in existing
+    ] + ops
+    if ops:
+        c.update_collection_aliases(change_aliases_operations=ops)
+    print(f"aliases: {meta['aliases']}")
+    return 0
+
+
 def cmd_purge_trash(args: argparse.Namespace, settings: Settings) -> int:
     """Permanently delete documents whose trash retention has passed (also hourly in the API)."""
     from app.ingestion.factory import build_index
@@ -424,7 +554,23 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("db-upgrade", help="apply database migrations")
     sub.add_parser("worker", help="run an ingestion worker")
     sub.add_parser("seed-rbac", help="create permissions and seeded roles")
+    dr = sub.add_parser("doctor", help="check configuration, services, models and network")
+    dr.add_argument("--deep", action="store_true", help="also hash model files (slow)")
+    qs = sub.add_parser("qdrant-snapshot", help="snapshot all collections (backup)")
+    qs.add_argument("out", help="folder for qdrant_backup.json")
+    qr = sub.add_parser("qdrant-restore", help="recover collections from snapshots (restore)")
+    qr.add_argument("backup", help="folder with qdrant_backup.json")
+    qr.add_argument(
+        "--snapshots-dir",
+        default="/qdrant/snapshots",
+        help="snapshots folder as seen by the Qdrant server",
+    )
     sub.add_parser("purge-trash", help="delete documents whose trash retention has passed")
+    re_ = sub.add_parser(
+        "reembed-all", help="re-embed all chunks into a new collection, switch alias"
+    )
+    re_.add_argument("collection", help="new physical collection name, e.g. chunks_bge-m3_v2")
+    re_.add_argument("--dry-run", action="store_true", help="build it but do not switch the alias")
     rr = sub.add_parser("render", help="render Office page images and map chunks (only)")
     rr.add_argument("--only", nargs="*", help="only these file names (glob patterns)")
     u = sub.add_parser("create-user", help="create a user (password from env or prompt)")
@@ -446,6 +592,10 @@ def main(argv: list[str] | None = None) -> int:
         "worker": cmd_worker,
         "seed-rbac": cmd_seed_rbac,
         "purge-trash": cmd_purge_trash,
+        "doctor": cmd_doctor,
+        "qdrant-snapshot": cmd_qdrant_snapshot,
+        "qdrant-restore": cmd_qdrant_restore,
+        "reembed-all": cmd_reembed_all,
         "render": cmd_render,
         "create-user": cmd_create_user,
         "api": cmd_api,

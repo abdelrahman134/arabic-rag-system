@@ -1,0 +1,7 @@
+# Third-party images of the production stack (docker-compose.prod.yml), exact tags.
+# The offline bundle saves these plus rag-backend / rag-frontend. Keep in sync with the
+# compose file (a test checks it).
+postgres:16.16-bookworm
+valkey/valkey:9.2.1-trixie
+qdrant/qdrant:v1.20.2
+vllm/vllm-openai:v0.34.0

@@ -945,3 +945,74 @@ Evidence: `docs/PHASE6_FRONTEND.md`, `docs/screenshots/`.
 5. **Tests:** trash, the immediate exclusion (index roles emptied, SQL tables gone, 404s),
    `in_trash` on re-upload, restore, permanent delete, and purge only after the retention
    period.
+
+## D-038 — Phase 7: delivery, hardening, operations (2026-12-01)
+
+Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRADE.
+
+1. **Production guard.** With `APP_ENV=production` the API and worker refuse to start when
+   any of these hold:
+   - `ALLOW_REMOTE_MODELS=true`;
+   - a JWT secret shorter than 32 characters or containing a placeholder;
+   - a database password shorter than 16 characters or containing a placeholder;
+   - `AUTH_COOKIE_SECURE=false`.
+
+   `make doctor` reports the same checks plus warnings (CORS, debug logs, idle timeout 0).
+2. **No egress by construction.** Every container is on a Docker network with
+   `internal: true`; only nginx is also on `edge` and publishes 443/80. The host firewall
+   (`scripts/firewall_ufw.sh`, INSTALL §6) denies outgoing by default. Docker-published
+   ports bypass ufw, so the guide binds them to the LAN address. `doctor` checks egress:
+   FAIL in production if the internet is reachable.
+3. **Images.**
+   - Backend: python 3.12.15-slim-bookworm, uv 0.11.32, LibreOffice nogui, Tesseract
+     ara+eng, OFL fonts with Arabic coverage, non-root uid 10001, HF/telemetry offline.
+   - **CUDA flavour (default) or `--cpu`.** The lock pins CPU torch. The GPU build swaps in
+     `torch 2.15.0+cu132` with `torchvision 0.29.1+cu132` (0.29.2 has no CUDA wheel); every
+     other package is held at its locked version with a constraints file. A second
+     `uv sync` would put CPU torch back, so the image has none. Needs an NVIDIA driver
+     with CUDA 13.x.
+   - Frontend: node 22.23.5 build stage, then nginx 1.30.6. It sets HSTS, a CSP
+     (`script-src 'self'`; `style-src 'unsafe-inline'` only for React style attributes),
+     nosniff, DENY and Referrer-Policy, and proxies SSE without buffering.
+   - Base images are pinned to tags at least 2 weeks old.
+   - Building behind a TLS-inspecting proxy: BuildKit secret `ca` (mounted 0444 so apt's
+     sandbox user can read it, used only in network steps, never stored) plus the standard
+     proxy build arguments. Debian sources are switched to HTTPS.
+4. **Production compose** (`docker-compose.prod.yml`, project `rag-prod`, so it can never
+   share volumes with the dev stack `rag`).
+   - The `migrate` one-shot service applies migrations and the RBAC seed before the API
+     starts.
+   - vLLM: `HF_HUB_OFFLINE`, no usage stats, served model name `LLM_MODEL`.
+   - The API reserves the GPU too, because the reranker runs there (D-032).
+   - Models are mounted read-only.
+   - Third-party images are listed once in `configs/images.txt`; a test keeps it equal to
+     the compose file.
+5. **Operations commands:**
+   - `doctor`, `reembed-all <collection>`: builds a new collection from stored text and
+     switches the alias atomically; refuses an existing name and a count mismatch. Tested
+     with `--dry-run`: 116 points, same as the live collection.
+   - `qdrant-snapshot` / `qdrant-restore`, `purge-trash`, `render`.
+   - Scripts: `setup_server.sh`, `build_images.sh`, `build_offline_bundle.sh`,
+     `install_offline.sh`, `backup.sh`, `restore.sh`, `firewall_ufw.sh`.
+   - `make load-test` / `doctor` / `backup` / `images` / `bundle`.
+6. **Models.** `scripts/download_models.py --llm <repo>` adds the chosen LLM. `MANIFEST.json`
+   records the size and SHA-256 of every file; `doctor` checks sizes (`--deep` hashes) and
+   the offline install checks sizes after copying. The bundle's `SHA256SUMS` covers
+   everything.
+7. **Backups.** PostgreSQL (`pg_dump -Fc`), Qdrant snapshots per collection plus aliases,
+   the storage tarball (originals, page images, DuckDB), `.env` and TLS, plus
+   `SHA256SUMS`. The restore stops the application, restores everything, recovers the
+   collections and aliases, and runs `doctor`; the previous storage is kept as
+   `storage.old`. Tested end to end (PHASE7_DELIVERY).
+8. **Load test.** Locust 2.47.0 (MIT), outside the application.
+   - Each simulated user has its own session and asks questions from the eval set or the
+     client's JSONL with a 20–60 s think time.
+   - "chat: answer" is the time to the SSE `answer` event, queue included.
+   - `report.py` prints PASS when p95 < 30 s and failures ≤ 1 %.
+   - The offline bundle carries Locust wheels.
+9. **Not done here (no GPU, limited disk):**
+   - a run of the real stack with vLLM;
+   - p95 at 50 users;
+   - building and installing the full bundle.
+
+   These are the server acceptance steps (INSTALL §5–7, GPU_REMEASURE #19 / #20 / #22).
