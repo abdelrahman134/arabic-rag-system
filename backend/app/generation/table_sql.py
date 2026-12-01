@@ -57,7 +57,11 @@ def permitted_tables(
         .join(DocumentVersion, DocumentVersion.id == TableRecord.version_id)
         .join(Document, Document.id == DocumentVersion.document_id)
         .join(DocumentRole, DocumentRole.document_id == Document.id)
-        .where(DocumentVersion.is_latest.is_(True), DocumentRole.role_id.in_(role_ids))
+        .where(
+            DocumentVersion.is_latest.is_(True),
+            DocumentRole.role_id.in_(role_ids),
+            Document.deleted_at.is_(None),  # trashed documents are out of answers at once
+        )
     )
     out: dict[str, PermittedTable] = {}
     for t, v in session.execute(q).all():

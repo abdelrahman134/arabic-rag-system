@@ -920,3 +920,28 @@ Evidence: `docs/PHASE6_FRONTEND.md`, `docs/screenshots/`.
    so turning rendering on or changing the DPI re-runs only this stage, not parsing.
    **Not measured:** render time per page for large documents on the server (LibreOffice,
    CPU); added to GPU_REMEASURE #7 (ingestion time).
+
+## D-037 — `DOCUMENT_DELETE_MODE`: hard (default) or trash (2026-12-01, owner request)
+
+1. **`hard`** (default) keeps the Phase 5 behaviour: index points, files and rows are removed
+   at once.
+2. **`trash`:**
+   - The document gets `deleted_at` and `deleted_by`. Its Qdrant payloads get
+     `allowed_role_ids = []`, so no role's search can match it **from that moment**.
+   - Text-to-SQL skips its tables (`Document.deleted_at IS NULL` in `permitted_tables`).
+   - Lists, details, units, page images, originals and new versions all return 404.
+   - The visibility rows stay in PostgreSQL. **Restore** puts the payload roles back (no
+     re-embedding) and the document is searchable again with its previous visibility.
+   - `DELETE …?permanent=true` empties one document from the trash at once.
+   - After `TRASH_RETENTION_DAYS` (default 30) the document is deleted permanently, as in
+     hard mode. This runs at API start and hourly (and `python -m app.cli purge-trash`),
+     and is audited as `document_purged` by "system".
+   - Re-uploading a file that is in the trash returns `in_trash`, not `duplicate`, so the
+     user knows to restore it.
+3. **Permissions.** Trash list, restore and permanent delete need `delete_document`, plus
+   the usual visibility (role, uploader, or `view_all_documents_admin`).
+4. **Audit actions:** `document_trashed`, `document_restored`, `document_deleted`
+   (`from_trash`) and `document_purged`.
+5. **Tests:** trash, the immediate exclusion (index roles emptied, SQL tables gone, 404s),
+   `in_trash` on re-upload, restore, permanent delete, and purge only after the retention
+   period.

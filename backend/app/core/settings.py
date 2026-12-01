@@ -353,6 +353,10 @@ class Settings(BaseSettings):
     ui_default_language: Literal["ar", "en"] = "ar"
     admin_can_view_deleted_history: bool = False
     upload_max_mb: int = Field(default=200, gt=0)
+    # "hard": delete removes everything at once. "trash": hidden from search at once,
+    # restorable for trash_retention_days, then deleted permanently.
+    document_delete_mode: Literal["hard", "trash"] = "hard"
+    trash_retention_days: int = Field(default=30, ge=1, le=3650)
     # Browser origins allowed to call the API directly (dev: the Vite server). In
     # production the frontend is served by nginx on the same origin, so this stays empty.
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)

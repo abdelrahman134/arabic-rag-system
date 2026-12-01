@@ -10,7 +10,12 @@ export interface AuthState {
   loading: boolean;
   /** why the user was signed out (e.g. session_expired), shown on the login page */
   signedOutReason: string | null;
-  config: { ui_default_language: "ar" | "en"; digit_style: "western" | "arabic_indic" };
+  config: {
+    ui_default_language: "ar" | "en";
+    digit_style: "western" | "arabic_indic";
+    document_delete_mode?: "hard" | "trash";
+    trash_retention_days?: number;
+  };
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   reload: () => Promise<void>;

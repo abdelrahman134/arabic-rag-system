@@ -967,3 +967,67 @@ def test_citation_opens_rendered_office_page(env: Env) -> None:
     # an unmapped chunk falls back to the unit (extracted-text view)
     u2 = env.client.get(f"/api/versions/{vid}/locate?chunk={ids[1]}", headers=env.h("chat")).json()
     assert u2["image_url"] is None and u2["id"] == unit_id
+
+
+def test_trash_mode(env: Env) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from app.api.main import purge_trash_once
+    from app.db.models import TableRecord
+    from app.generation.table_sql import permitted_tables
+
+    c = env.client
+    env.settings.document_delete_mode = "trash"
+    try:
+        res = _upload(env, "up", "policy.txt", b"Leave notice is 14 days.").json()[0]
+        doc_id, vid = res["document_id"], res["version_id"]
+        _make_ready(env, vid)
+        with session_scope(env.settings) as s:
+            s.add(TableRecord(version_id=uuid.UUID(vid), duckdb_table=f"{vid[:8]}_t", columns=[]))
+        roles = c.get(f"/api/documents/{doc_id}", headers=env.h("root")).json()["roles"]
+        assert c.get("/api/config").json()["document_delete_mode"] == "trash"
+
+        assert c.delete(f"/api/documents/{doc_id}", headers=env.h("up")).status_code == 204
+        assert env.index.roles[uuid.UUID(doc_id)] == []  # out of search at once
+        assert env.index.deleted == []  # nothing destroyed yet
+        assert c.get("/api/documents", headers=env.h("root")).json()["total"] == 0
+        assert c.get(f"/api/documents/{doc_id}", headers=env.h("root")).status_code == 404
+        assert c.get(f"/api/versions/{vid}/units", headers=env.h("root")).status_code == 404
+        with session_scope(env.settings) as s:
+            all_roles = [r.id for r in s.scalars(select(Role))]
+            assert permitted_tables(s, all_roles) == []  # no SQL answers from it either
+        t = c.get("/api/documents-trash", headers=env.h("up")).json()
+        assert [x["id"] for x in t] == [doc_id] and t[0]["deleted_by"] == "up"
+        assert c.get("/api/documents-trash", headers=env.h("chat")).status_code == 403
+        again = _upload(env, "up", "copy.txt", b"Leave notice is 14 days.").json()[0]
+        assert again["outcome"] == "in_trash" and again["document_id"] == doc_id
+
+        assert c.post(f"/api/documents/{doc_id}/restore", headers=env.h("chat")).status_code == 403
+        r = c.post(f"/api/documents/{doc_id}/restore", headers=env.h("up"))
+        assert r.status_code == 200 and r.json()["roles"] == roles
+        assert env.index.roles[uuid.UUID(doc_id)]  # visible again with its roles
+        assert c.get(f"/api/documents/{doc_id}", headers=env.h("chat")).status_code == 200
+        assert c.post(f"/api/documents/{doc_id}/restore", headers=env.h("up")).status_code == 404
+
+        # empty from trash now
+        c.delete(f"/api/documents/{doc_id}", headers=env.h("up"))
+        assert (
+            c.delete(f"/api/documents/{doc_id}?permanent=true", headers=env.h("up")).status_code
+            == 204
+        )
+        assert env.index.deleted and c.get("/api/documents-trash", headers=env.h("up")).json() == []
+
+        # purge after the retention period
+        res2 = _upload(env, "up", "other.txt", b"Fleet cards renew quarterly.").json()[0]
+        c.delete(f"/api/documents/{res2['document_id']}", headers=env.h("up"))
+        assert purge_trash_once(c.app) == 0  # too recent
+        with session_scope(env.settings) as s:
+            d = s.get(Document, uuid.UUID(res2["document_id"]))
+            assert d is not None
+            d.deleted_at = datetime.now(UTC) - timedelta(days=env.settings.trash_retention_days + 1)
+        assert purge_trash_once(c.app) == 1
+        with session_scope(env.settings) as s:
+            assert s.get(Document, uuid.UUID(res2["document_id"])) is None
+        assert _audit(env.settings, "document_purged") and _audit(env.settings, "document_restored")
+    finally:
+        env.settings.document_delete_mode = "hard"

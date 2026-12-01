@@ -7,7 +7,7 @@ import io
 import shutil
 import tempfile
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -38,12 +38,19 @@ from app.db.models import (
     PageRender,
     Role,
     Unit,
+    User,
     VersionStatus,
 )
 from app.ingestion.fingerprint import STAGE_ORDER
 from app.ingestion.stages.render import RENDERED
 from app.services.audit import audit
-from app.services.document_admin import delete_document, mark_for_reprocess, set_visibility
+from app.services.document_admin import (
+    delete_document,
+    mark_for_reprocess,
+    restore_document,
+    set_visibility,
+    trash_document,
+)
 from app.services.documents import RegisterOutcome, ensure_roles, register_file
 
 router = APIRouter(tags=["documents"])
@@ -188,16 +195,19 @@ def can_see(cu: CurrentUser, doc: Document) -> bool:
     )
 
 
-def _doc_or_404(db: Session, cu: CurrentUser, doc_id: uuid.UUID) -> Document:
+def _doc_or_404(
+    db: Session, cu: CurrentUser, doc_id: uuid.UUID, *, trashed: bool = False
+) -> Document:
+    """A visible document; trashed ones only when ``trashed`` (trash view, restore)."""
     doc = db.get(Document, doc_id)
-    if doc is None or not can_see(cu, doc):
+    if doc is None or not can_see(cu, doc) or (doc.deleted_at is not None) != trashed:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="document_not_found")
     return doc
 
 
 def _version_or_404(db: Session, cu: CurrentUser, version_id: uuid.UUID) -> DocumentVersion:
     v = db.get(DocumentVersion, version_id)
-    if v is None or not can_see(cu, v.document):
+    if v is None or not can_see(cu, v.document) or v.document.deleted_at is not None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="version_not_found")
     return v
 
@@ -279,6 +289,14 @@ def _store_upload(
     doc = db.get(Document, res.document_id)
     if doc is not None and doc.created_by is None and res.outcome != RegisterOutcome.DUPLICATE:
         doc.created_by = uploader
+    if res.outcome == RegisterOutcome.DUPLICATE and doc is not None and doc.deleted_at:
+        return UploadResult(  # same file is in the trash: restore it instead
+            file_name=name,
+            outcome="in_trash",
+            document_id=res.document_id,
+            version_id=res.version_id,
+            version_no=res.version_no,
+        )
     return UploadResult(
         file_name=name,
         outcome=res.outcome.value,
@@ -345,7 +363,7 @@ def list_documents(
     offset: int = 0,
 ) -> DocumentPage:
     """Documents the user can see (all of them with ``view_all_documents_admin``)."""
-    stmt = select(Document)
+    stmt = select(Document).where(Document.deleted_at.is_(None))
     if not cu.can("view_all_documents_admin"):
         stmt = stmt.where(
             or_(
@@ -413,7 +431,7 @@ def version_original(version_id: uuid.UUID, db: DB, cu: User_, svc: Svc) -> File
 def unit_image(unit_id: uuid.UUID, db: DB, cu: User_, svc: Svc) -> Response:
     """Rendered page / slide image (what the citation opens)."""
     u = db.get(Unit, unit_id)
-    if u is None or not can_see(cu, u.version.document):
+    if u is None or not can_see(cu, u.version.document) or u.version.document.deleted_at:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="image_not_found")
     if u.image_key:
         path, media = svc.storage.local_path(u.image_key), "image/png"
@@ -496,7 +514,7 @@ def render_image(render_id: int, db: DB, cu: User_, svc: Svc) -> FileResponse:
     if r is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="image_not_found")
     v = db.get(DocumentVersion, r.version_id)
-    if v is None or not can_see(cu, v.document):
+    if v is None or not can_see(cu, v.document) or v.document.deleted_at is not None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="image_not_found")
     path = svc.storage.local_path(r.image_key)
     if not path.exists():
@@ -668,11 +686,46 @@ def change_visibility(
     return _doc_out(db, d)
 
 
+class TrashedOut(DocumentOut):
+    """A document in the trash, with when it will be purged."""
+
+    deleted_at: datetime
+    purge_at: datetime
+    deleted_by: str | None
+
+
 @router.delete("/documents/{doc_id}", status_code=status.HTTP_204_NO_CONTENT)
-def remove_document(doc_id: uuid.UUID, db: DB, svc: Svc, cu: Deleter) -> None:
-    """Delete a document and everything derived from it."""
-    d = _doc_or_404(db, cu, doc_id)
+def remove_document(
+    doc_id: uuid.UUID,
+    db: DB,
+    settings: AppSettings,
+    svc: Svc,
+    cu: Deleter,
+    permanent: bool = False,
+) -> None:
+    """Delete a document.
+
+    ``DOCUMENT_DELETE_MODE=hard``: removed at once with everything derived from it.
+    ``trash``: hidden from search at once and restorable for ``TRASH_RETENTION_DAYS``;
+    ``permanent=true`` on a trashed document empties it from the trash now.
+    """
+    d = _doc_or_404(db, cu, doc_id, trashed=permanent)
     title, files = d.title, [v.file_name for v in d.versions]
+    if settings.document_delete_mode == "trash" and not permanent:
+        trash_document(db, svc.index(), d, cu.id)
+        audit(
+            db,
+            "document_trashed",
+            user=cu.user,
+            target_type="document",
+            target_id=doc_id,
+            details={
+                "title": title,
+                "files": files,
+                "retention_days": settings.trash_retention_days,
+            },
+        )
+        return
     n = delete_document(db, svc.storage, svc.index(), d)
     audit(
         db,
@@ -680,8 +733,46 @@ def remove_document(doc_id: uuid.UUID, db: DB, svc: Svc, cu: Deleter) -> None:
         user=cu.user,
         target_type="document",
         target_id=doc_id,
-        details={"title": title, "files": files, "versions": n},
+        details={"title": title, "files": files, "versions": n, "from_trash": permanent},
     )
+
+
+@router.get("/documents-trash", response_model=list[TrashedOut])
+def trash(db: DB, settings: AppSettings, cu: Deleter) -> list[TrashedOut]:
+    """Trashed documents the user can see, oldest first."""
+    rows = db.scalars(
+        select(Document).where(Document.deleted_at.is_not(None)).order_by(Document.deleted_at)
+    )
+    out = []
+    for d in rows:
+        if not can_see(cu, d) or d.deleted_at is None:
+            continue
+        by = db.get(User, d.deleted_by) if d.deleted_by else None
+        out.append(
+            TrashedOut(
+                **_doc_out(db, d).model_dump(),
+                deleted_at=d.deleted_at,
+                purge_at=d.deleted_at + timedelta(days=settings.trash_retention_days),
+                deleted_by=by.username if by else None,
+            )
+        )
+    return out
+
+
+@router.post("/documents/{doc_id}/restore", response_model=DocumentOut)
+def restore(doc_id: uuid.UUID, db: DB, svc: Svc, cu: Deleter) -> DocumentOut:
+    """Bring a trashed document back (searchable again with its previous visibility)."""
+    d = _doc_or_404(db, cu, doc_id, trashed=True)
+    restore_document(db, svc.index(), d)
+    audit(
+        db,
+        "document_restored",
+        user=cu.user,
+        target_type="document",
+        target_id=d.id,
+        details={"title": d.title},
+    )
+    return _doc_out(db, d)
 
 
 @router.post("/versions/{version_id}/reprocess", response_model=VersionOut)

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { api, blobUrl, download } from "../api/client";
-import type { DocumentDetail, DocumentSummary, Page, RoleRow, Unit, UploadResult, Version } from "../api/types";
+import type { DocumentDetail, DocumentSummary, Page, RoleRow, TrashedDocument, Unit, UploadResult, Version } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { Badge, Button, Card, Dialog, Empty, ErrorText, Field, Input, PageTitle, Pager, Select, Spinner } from "../components/ui";
 import { formatBytes, formatDate } from "../lib/format";
@@ -93,7 +93,7 @@ function UploadDialog({ open, onClose, onDone }: { open: boolean; onClose: () =>
             {results.map((r, i) => (
               <li key={i} className="flex justify-between gap-2">
                 <span dir="auto" className="truncate">{r.file_name}</span>
-                <Badge tone={r.outcome === "rejected" ? "red" : r.outcome === "duplicate" ? "amber" : "green"}>{t(`upload.${r.outcome}`)}</Badge>
+                <Badge tone={r.outcome === "rejected" ? "red" : r.outcome === "duplicate" || r.outcome === "in_trash" ? "amber" : "green"}>{t(`upload.${r.outcome}`)}</Badge>
               </li>
             ))}
           </ul>
@@ -106,15 +106,60 @@ function UploadDialog({ open, onClose, onDone }: { open: boolean; onClose: () =>
   );
 }
 
+function TrashDialog({ open, onClose, onChange }: { open: boolean; onClose: () => void; onChange: () => void }) {
+  const { t, i18n } = useTranslation();
+  const [items, setItems] = useState<TrashedDocument[]>([]);
+  const [error, setError] = useState<unknown>(null);
+  const load = useCallback(() => {
+    api<TrashedDocument[]>("/documents-trash").then(setItems).catch(setError);
+  }, []);
+  useEffect(() => {
+    if (open) load();
+  }, [open, load]);
+  async function act(path: string, method: string) {
+    setError(null);
+    try {
+      await api(path, { method });
+      load();
+      onChange();
+    } catch (e) {
+      setError(e);
+    }
+  }
+  return (
+    <Dialog open={open} title={t("trash.title")} onClose={onClose}>
+      <ErrorText error={error} />
+      {!items.length ? <Empty>{t("trash.empty")}</Empty> : null}
+      <ul className="space-y-2">
+        {items.map((d) => (
+          <li key={d.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+            <div className="font-medium" dir="auto">{d.title}</div>
+            <div className="mt-1 text-xs text-slate-500">
+              {t("trash.deleted", { by: d.deleted_by ?? "—" })} <bdi>{formatDate(d.deleted_at, i18n.language)}</bdi> · {t("trash.purge_on")} <bdi>{formatDate(d.purge_at, i18n.language)}</bdi>
+            </div>
+            <div className="mt-2 flex gap-2">
+              <Button variant="secondary" onClick={() => void act(`/documents/${d.id}/restore`, "POST")}>{t("trash.restore")}</Button>
+              <Button variant="danger" onClick={() => { if (window.confirm(t("trash.confirm_permanent", { title: d.title }))) void act(`/documents/${d.id}?permanent=true`, "DELETE"); }}>
+                {t("trash.delete_now")}
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Dialog>
+  );
+}
+
 export function Documents() {
   const { t, i18n } = useTranslation();
-  const { can } = useAuth();
+  const { can, config } = useAuth();
   const [page, setPage] = useState<Page<DocumentSummary>>({ items: [], total: 0 });
   const [q, setQ] = useState("");
   const [state, setState] = useState("");
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState<unknown>(null);
   const [upload, setUpload] = useState(false);
+  const [trashOpen, setTrashOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const limit = 25;
 
@@ -145,7 +190,16 @@ export function Documents() {
 
   return (
     <div>
-      <PageTitle actions={can("upload_document") ? <Button onClick={() => setUpload(true)}>{t("documents.upload")}</Button> : null}>
+      <PageTitle
+        actions={
+          <>
+            {can("delete_document") && config.document_delete_mode === "trash" ? (
+              <Button variant="secondary" onClick={() => setTrashOpen(true)}>{t("trash.title")}</Button>
+            ) : null}
+            {can("upload_document") ? <Button onClick={() => setUpload(true)}>{t("documents.upload")}</Button> : null}
+          </>
+        }
+      >
         {t("nav.documents")}
       </PageTitle>
       <div className="mb-3 flex flex-wrap gap-2">
@@ -181,6 +235,7 @@ export function Documents() {
       </ul>
       <Pager total={page.total} limit={limit} offset={offset} onChange={setOffset} />
       <UploadDialog open={upload} onClose={() => setUpload(false)} onDone={() => void load()} />
+      <TrashDialog open={trashOpen} onClose={() => setTrashOpen(false)} onChange={() => void load()} />
     </div>
   );
 }
@@ -226,7 +281,7 @@ export function DocumentPage() {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
-  const { can } = useAuth();
+  const { can, config } = useAuth();
   const [doc, setDoc] = useState<DocumentDetail | null>(null);
   const [version, setVersion] = useState<string | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
@@ -299,7 +354,7 @@ export function DocumentPage() {
               </>
             ) : null}
             {can("delete_document") ? (
-              <Button variant="danger" onClick={() => { if (window.confirm(t("documents.confirm_delete", { title: doc.title }))) void api(`/documents/${doc.id}`, { method: "DELETE" }).then(() => navigate("/documents")).catch(setError); }}>
+              <Button variant="danger" onClick={() => { if (window.confirm(config.document_delete_mode === "trash" ? t("documents.confirm_trash", { title: doc.title, days: config.trash_retention_days ?? 30 }) : t("documents.confirm_delete", { title: doc.title }))) void api(`/documents/${doc.id}`, { method: "DELETE" }).then(() => navigate("/documents")).catch(setError); }}>
                 {t("common.delete")}
               </Button>
             ) : null}

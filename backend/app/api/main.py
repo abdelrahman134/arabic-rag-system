@@ -5,6 +5,7 @@ All routes are under ``/api``; OpenAPI docs at ``/api/docs``.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -23,9 +24,45 @@ from app.core.bootstrap import bootstrap
 from app.core.settings import Settings, get_settings
 from app.db.models import EvalRun
 from app.db.session import get_engine
+from app.services.audit import audit
+from app.services.document_admin import purge_expired
 from app.services.rbac import seed_rbac
 
 logger = logging.getLogger(__name__)
+
+
+PURGE_EVERY_S = 3600
+
+
+def purge_trash_once(app: FastAPI) -> int:
+    """Permanently delete documents whose trash retention has passed (audited)."""
+    settings: Settings = app.state.settings
+    svc: Services = app.state.services
+    with sessionmaker(bind=get_engine(settings), expire_on_commit=False)() as s:
+        done = purge_expired(s, svc.storage, svc.index(), settings.trash_retention_days)
+        for doc_id, title in done:
+            audit(
+                s,
+                "document_purged",
+                username="system",
+                target_type="document",
+                target_id=doc_id,
+                details={"title": title, "retention_days": settings.trash_retention_days},
+            )
+        s.commit()
+    return len(done)
+
+
+async def _purge_loop(app: FastAPI) -> None:
+    """At start and then hourly; failures are logged and retried next time."""
+    while True:
+        try:
+            n = await asyncio.to_thread(purge_trash_once, app)
+            if n:
+                logger.info("trash purged", extra={"documents": n})
+        except Exception:
+            logger.exception("trash purge failed")
+        await asyncio.sleep(PURGE_EVERY_S)
 
 
 def create_app(settings: Settings | None = None, services: Services | None = None) -> FastAPI:
@@ -47,7 +84,9 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
                 .values(status="interrupted", error="API restarted during the run")
             )
             s.commit()
+        purger = asyncio.create_task(_purge_loop(app))
         yield
+        purger.cancel()
 
     app = FastAPI(
         title="Arabic/English RAG knowledge assistant",

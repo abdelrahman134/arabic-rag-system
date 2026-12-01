@@ -308,6 +308,32 @@ def cmd_render(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_purge_trash(args: argparse.Namespace, settings: Settings) -> int:
+    """Permanently delete documents whose trash retention has passed (also hourly in the API)."""
+    from app.ingestion.factory import build_index
+    from app.services.audit import audit
+    from app.services.document_admin import purge_expired
+
+    with session_scope(settings) as s:
+        done = purge_expired(
+            s,
+            LocalStorage(settings.storage_root),
+            build_index(settings),
+            settings.trash_retention_days,
+        )
+        for doc_id, title in done:
+            audit(
+                s,
+                "document_purged",
+                username="cli",
+                target_type="document",
+                target_id=doc_id,
+                details={"title": title},
+            )
+    print(f"purged {len(done)} document(s)")
+    return 0
+
+
 def cmd_seed_rbac(args: argparse.Namespace, settings: Settings) -> int:
     """Create the permission catalogue and seeded roles (idempotent)."""
     from app.services.rbac import seed_rbac
@@ -398,6 +424,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("db-upgrade", help="apply database migrations")
     sub.add_parser("worker", help="run an ingestion worker")
     sub.add_parser("seed-rbac", help="create permissions and seeded roles")
+    sub.add_parser("purge-trash", help="delete documents whose trash retention has passed")
     rr = sub.add_parser("render", help="render Office page images and map chunks (only)")
     rr.add_argument("--only", nargs="*", help="only these file names (glob patterns)")
     u = sub.add_parser("create-user", help="create a user (password from env or prompt)")
@@ -418,6 +445,7 @@ def main(argv: list[str] | None = None) -> int:
         "db-upgrade": cmd_db_upgrade,
         "worker": cmd_worker,
         "seed-rbac": cmd_seed_rbac,
+        "purge-trash": cmd_purge_trash,
         "render": cmd_render,
         "create-user": cmd_create_user,
         "api": cmd_api,

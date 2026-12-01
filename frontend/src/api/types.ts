@@ -249,3 +249,9 @@ export interface SettingsPage {
   };
   effective: Record<string, unknown>;
 }
+
+export interface TrashedDocument extends DocumentSummary {
+  deleted_at: string;
+  purge_at: string;
+  deleted_by: string | null;
+}

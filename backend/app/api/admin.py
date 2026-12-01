@@ -354,4 +354,9 @@ def put_settings(
 def public_config(request: Request) -> dict[str, Any]:
     """Unauthenticated UI bootstrap values."""
     s: Settings = request.app.state.settings
-    return {"ui_default_language": s.ui_default_language, "digit_style": s.digit_style}
+    return {
+        "ui_default_language": s.ui_default_language,
+        "digit_style": s.digit_style,
+        "document_delete_mode": s.document_delete_mode,
+        "trash_retention_days": s.trash_retention_days,
+    }

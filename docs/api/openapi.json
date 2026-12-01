@@ -837,7 +837,7 @@
      "documents"
     ],
     "summary": "Remove Document",
-    "description": "Delete a document and everything derived from it.",
+    "description": "Delete a document.\n\n``DOCUMENT_DELETE_MODE=hard``: removed at once with everything derived from it.\n``trash``: hidden from search at once and restorable for ``TRASH_RETENTION_DAYS``;\n``permanent=true`` on a trashed document empties it from the trash now.",
     "operationId": "remove_document_api_documents__doc_id__delete",
     "security": [
      {
@@ -853,6 +853,16 @@
        "type": "string",
        "format": "uuid",
        "title": "Doc Id"
+      }
+     },
+     {
+      "name": "permanent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Permanent"
       }
      }
     ],
@@ -1276,6 +1286,86 @@
       }
      }
     },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/documents-trash": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Trash",
+    "description": "Trashed documents the user can see, oldest first.",
+    "operationId": "trash_api_documents_trash_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TrashedOut"
+         },
+         "type": "array",
+         "title": "Response Trash Api Documents Trash Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/documents/{doc_id}/restore": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Restore",
+    "description": "Bring a trashed document back (searchable again with its previous visibility).",
+    "operationId": "restore_api_documents__doc_id__restore_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "doc_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Doc Id"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -4250,6 +4340,97 @@
     ],
     "title": "TokenOut",
     "description": "The access token (kept in memory by the UI). The refresh token is only ever sent\nas an httpOnly cookie; ``csrf_token`` must accompany refresh and logout."
+   },
+   "TrashedOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "roles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Roles"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "versions_count": {
+      "type": "integer",
+      "title": "Versions Count"
+     },
+     "latest": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/VersionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "newest": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/VersionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "deleted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Deleted At"
+     },
+     "purge_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Purge At"
+     },
+     "deleted_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deleted By"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "roles",
+     "created_at",
+     "updated_at",
+     "versions_count",
+     "latest",
+     "newest",
+     "deleted_at",
+     "purge_at",
+     "deleted_by"
+    ],
+    "title": "TrashedOut",
+    "description": "A document in the trash, with when it will be purged."
    },
    "UnitOut": {
     "properties": {

@@ -6,6 +6,7 @@ The vector index is passed in (a ``QdrantIndex`` in production, a fake in tests)
 from __future__ import annotations
 
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
 from sqlalchemy import delete, select
@@ -88,3 +89,42 @@ def mark_for_reprocess(session: Session, version: DocumentVersion, from_stage: s
     job.completed_stage = STAGE_ORDER[i - 1] if i else None
     job.finished_at = None
     session.flush()
+
+
+def trash_document(
+    session: Session, index: VectorIndex, doc: Document, user_id: uuid.UUID | None
+) -> None:
+    """Soft delete: hidden from search at once (no role may read its chunks), restorable.
+
+    The visibility rows stay in PostgreSQL so a restore can put them back; only the
+    Qdrant payloads are emptied. Text-to-SQL and document lists skip trashed documents.
+    """
+    doc.deleted_at = datetime.now(UTC)
+    doc.deleted_by = user_id
+    session.flush()
+    index.set_roles(doc.id, [])
+
+
+def restore_document(session: Session, index: VectorIndex, doc: Document) -> None:
+    """Undo a trash: visibility payloads come back from the stored roles."""
+    doc.deleted_at = None
+    doc.deleted_by = None
+    session.flush()
+    index.set_roles(doc.id, sorted(r.id for r in doc.roles))
+
+
+def purge_expired(
+    session: Session, storage: Storage, index: VectorIndex, retention_days: int
+) -> list[tuple[uuid.UUID, str]]:
+    """Permanently delete documents trashed more than ``retention_days`` ago."""
+    cutoff = datetime.now(UTC) - timedelta(days=retention_days)
+    expired = list(
+        session.scalars(
+            select(Document).where(Document.deleted_at.is_not(None), Document.deleted_at < cutoff)
+        )
+    )
+    done = []
+    for d in expired:
+        done.append((d.id, d.title))
+        delete_document(session, storage, index, d)
+    return done
