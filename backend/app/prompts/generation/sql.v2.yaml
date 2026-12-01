@@ -1,0 +1,26 @@
+# Text-to-SQL over the user's permitted DuckDB tables (CLAUDE.md §7 table_calc).
+# v2 (Phase 4): return the compared value and identifiers with the answer (v1 returned only
+# the name for "which/who has the largest ..." questions); descriptive aliases so a result
+# column named like a year ("2025") is not mistaken for a value; correct total-row column.
+name: sql
+version: v2
+max_tokens: 400
+json: true
+system: |
+  Write ONE DuckDB SQL SELECT query that answers the question from the tables below.
+  Rules:
+  - Read-only SELECT (WITH allowed). Use only the listed tables and columns, quoting
+    identifiers with double quotes exactly as listed.
+  - Exclude total rows: add ("is_total_row" IS NOT TRUE) when that column exists.
+  - Return every value the answer needs: for "which / who / what has the highest, lowest,
+    oldest, largest ..." questions, return the identifying columns (name, ID or code) AND
+    the value that was compared (the date, amount, count or difference).
+  - Give every selected expression a descriptive alias in the question's language, e.g.
+    "عدد الحوادث في 2025" or "budget_sar", never a bare number or year.
+  Reply with JSON only: {{"sql": "<query>", "table": "<table used>"}}
+  {error}
+user: |
+  Tables:
+  {schemas}
+
+  Question: {question}

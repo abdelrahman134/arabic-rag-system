@@ -47,6 +47,8 @@ NOT_FOUND = {
     "en": "This information was not found in the available documents.",
 }
 LANG_NAME = {"ar": "Arabic", "en": "English"}
+# Prompt versions in use (others: v1). Changing a version changes the LLM cache key.
+PROMPT_VERSIONS = {"sql": "v2"}
 ROUTES = {"fact", "summary", "compare", "table_calc", "metadata", "chitchat"}
 _CITE = re.compile(r"\[(\d{1,2})\]")
 _CHITCHAT = re.compile(
@@ -156,7 +158,7 @@ class QueryPipeline:
         self.llm = llm or EnrichmentClient(settings, section="llm")
         self.stats: Counter[str] = stats if stats is not None else Counter()
         self.prompts: dict[str, PromptTemplate] = {
-            n: load_prompt("generation", n)
+            n: load_prompt("generation", n, PROMPT_VERSIONS.get(n, "v1"))
             for n in (
                 "answer_ar",
                 "answer_en",
@@ -371,6 +373,10 @@ class QueryPipeline:
         t0 = time.perf_counter()
         res = self.retriever.search(standalone, roles, top_k=10)
         relevant = list(dict.fromkeys(h.document_id for h in res.hits))
+        # the passage that matched: a summary need not mention the asked term (q191)
+        passage: dict[str, str] = {}
+        for h in res.hits:
+            passage.setdefault(h.document_id, h.text[:600])
         with self.session_factory() as s:
             q = (
                 select(Document, DocumentVersion)
@@ -397,6 +403,7 @@ class QueryPipeline:
                         f"Title: {d.title}\nFile: {v.file_name} ({v.file_type})\n"
                         f"Added: {v.created_at:%Y-%m-%d}\n"
                         f"Summary: {e.get('summary') or '-'}\nKeywords: {e.get('keywords') or '-'}"
+                        f"\nMatching passage: {passage.get(str(d.id), '-')}"
                     ),
                 )
             )

@@ -100,3 +100,33 @@ def test_filter_shape() -> None:
     f = permission_filter([2, 5])
     keys = {c.key for c in f.must}  # type: ignore[union-attr]
     assert keys == {"is_latest", "allowed_role_ids"}
+
+
+def test_threshold_gates_query_not_each_hit(qdrant_index: Any) -> None:
+    """Once the best hit passes min_score, a weaker second source is kept (compare)."""
+    client, index = qdrant_index
+    index.upsert([_point("contract قيمة العقد", [1], True),
+                  _point("procedure حد الشراء المباشر", [1], True),
+                  _point("noise نص غير ذي صلة", [1], True)])
+    r = Retriever(Settings(), client, _Embedder(),
+                  _Reranker({"contract": 0.7, "procedure": 0.05, "noise": 0.001}),
+                  lambda: None, collection=index.alias)  # type: ignore[arg-type,return-value]
+    res = r.search("قارن", [1], min_score=0.22, expand=False)
+    assert [h.file_name for h in res.hits] == ["contract.pdf", "procedure.pdf"]
+
+
+def test_cross_lingual_rescue_uses_translation(qdrant_index: Any) -> None:
+    """Below the threshold, candidates are re-scored against the translated query."""
+    client, index = qdrant_index
+    index.upsert([_point("policy MFA is mandatory for remote access", [1], True)])
+
+    class _ByQuery(_Reranker):
+        def score(self, query: str, passages: Sequence[str]) -> list[float]:
+            return [0.9 if query.startswith("When") else 0.03 for _ in passages]
+
+    r = Retriever(Settings(), client, _Embedder(), _ByQuery({}),
+                  lambda: None, collection=index.alias)  # type: ignore[arg-type,return-value]
+    r.translator = lambda q, lang: "When is MFA mandatory?"  # type: ignore[assignment]
+    res = r.search("متى تكون المصادقة متعددة العوامل إلزامية؟", [1], min_score=0.22, expand=False)
+    assert [h.file_name for h in res.hits] == ["policy.pdf"]
+    assert "rescored against the translated query" in res.notes

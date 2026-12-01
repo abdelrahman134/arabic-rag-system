@@ -128,7 +128,17 @@ def _duckdb_key(version_id: str) -> str:
 
 
 def format_result(res: dict[str, Any], max_rows: int = 50) -> str:
-    """Result table as text for the answer prompt."""
+    """Result table as text for the answer prompt.
+
+    Up to 3 rows are written as ``column = value`` pairs, one row per line, so a column
+    named like a value (a year such as "2025") cannot be read as the result itself.
+    """
+    if len(res["rows"]) <= 3:
+        return "\n".join(
+            "; ".join(f"{c} = {'' if v is None else v}" for c, v in zip(res["columns"], r,
+                                                                     strict=True))
+            for r in res["rows"]
+        ) or "(no rows)"
     lines = [" | ".join(str(c) for c in res["columns"])]
     for r in res["rows"][:max_rows]:
         lines.append(" | ".join("" if v is None else str(v) for v in r))

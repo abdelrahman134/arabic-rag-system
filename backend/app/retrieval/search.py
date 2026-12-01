@@ -185,7 +185,25 @@ class Retriever:
             for h, s in zip(candidates, scores, strict=True):
                 h.rerank_score = s
             ranked = sorted(candidates, key=lambda h: h.rerank_score or 0.0, reverse=True)
-            hits = [h for h in ranked if (h.rerank_score or 0.0) >= min_score][:top_k]
+            if translation and (ranked[0].rerank_score or 0.0) < min_score:
+                # Cross-lingual rescue: the reranker scores question/source pairs in two
+                # languages low (Phase 3: right chunk at rank 1 with 0.02-0.06). Only when
+                # the query would otherwise be "not found", re-score the best candidates
+                # against the translated query and keep the higher score.
+                head = ranked[: cfg.cross_lingual_rescore]
+                again = self.reranker.score(translation, [h.passage() for h in head])
+                for h, s2 in zip(head, again, strict=True):
+                    h.rerank_score = max(h.rerank_score or 0.0, s2)
+                ranked = sorted(candidates, key=lambda h: h.rerank_score or 0.0, reverse=True)
+                notes.append("rescored against the translated query")
+            # min_score decides "not found" (is anything relevant at all?); once the best
+            # hit passes it, further hits only need keep_score: the second document of a
+            # comparison or a conflicting source often scores far below the first.
+            if ranked and (ranked[0].rerank_score or 0.0) >= min_score:
+                floor = min(min_score, cfg.rerank_keep_score)
+                hits = [h for h in ranked if (h.rerank_score or 0.0) >= floor][:top_k]
+            else:
+                hits = []
         else:
             hits = candidates[:top_k]
         t["rerank"] = (time.perf_counter() - t0) * 1000

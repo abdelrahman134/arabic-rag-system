@@ -268,8 +268,14 @@ class RetrievalSettings(BaseSettings):
     # keeps 99/102 answerable questions and drops 12/15 must-refuse ones. Re-calibrate
     # on the GPU server and on real documents (docs/GPU_REMEASURE.md #16).
     rerank_min_score: float = Field(default=0.22, ge=0.0, le=1.0)
+    # Further hits (after the best one passed rerank_min_score) are kept down to this score
+    # (Phase 4: compare / conflicting-source questions lost their second source at 0.22).
+    rerank_keep_score: float = Field(default=0.01, ge=0.0, le=1.0)
     rrf_k: int = Field(default=60, gt=0)
     cross_lingual_expansion: bool = True
+    # candidates re-scored against the translated query when the best score is below
+    # rerank_min_score (0 disables the rescue)
+    cross_lingual_rescore: int = Field(default=10, ge=0)
     verification_enabled: bool = False
 
 
