@@ -117,7 +117,7 @@ def set_role_permissions(session: Session, role: Role, names: list[str]) -> None
     perms = {p.name: p for p in session.scalars(select(Permission))}
     unknown = sorted(set(names) - set(perms))
     if unknown:
-        raise ValueError(f"unknown permissions: {unknown}")
+        raise ValueError(f"unknown_permissions:{unknown}")
     for rp in session.scalars(select(RolePermission).where(RolePermission.role_id == role.id)):
         session.delete(rp)
     session.flush()

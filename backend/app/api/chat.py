@@ -383,7 +383,7 @@ def delete_conversation(conv_id: uuid.UUID, db: DB, cu: DeleteHistory) -> None:
 def give_feedback(message_id: uuid.UUID, body: FeedbackIn, db: DB, cu: Chatter) -> FeedbackOut:
     """Thumbs up/down on an answer in one of the user's own conversations."""
     if body.rating == 0:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="rating_must_be_1_or_-1")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="invalid_rating")
     m = db.get(Message, message_id)
     if m is None or m.role != "assistant":
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="message_not_found")

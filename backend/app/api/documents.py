@@ -449,7 +449,9 @@ def upload_documents(
     try:
         ensure_roles(db, role_names, create=False)
     except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"unknown_roles:{exc}"
+        ) from exc
     results = []
     for f in files:
         name = Path(f.filename or "upload").name

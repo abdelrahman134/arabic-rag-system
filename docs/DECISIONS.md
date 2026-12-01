@@ -791,3 +791,50 @@ Evidence: `docs/PHASE5_API.md`, `backend/tests/test_api.py`.
 14. **Dev database.** The `rag` database was one migration behind
     (`9c2d4e1f7a10`, incremental ingestion); applied while adding the Phase 5 migration
     (`b15b3392f7e1`).
+
+## D-034 — Phase 6 frontend decisions (2026-12-01)
+
+Evidence: `docs/PHASE6_FRONTEND.md`, `docs/screenshots/`.
+
+1. **Stack and versions.** All pinned to releases at least 2 weeks old:
+   - react / react-dom 19.3.1, react-router-dom 7.18.5
+   - i18next 27.1.3, react-i18next 18.0.2
+   - vite 8.3.8, @vitejs/plugin-react 6.3.0, tailwindcss 4.3.5
+   - typescript 7.0.2, vitest 5.1.0
+
+   `@vitejs/plugin-react` declares a malformed optional peer range that crashes npm's
+   resolver, so `.npmrc` sets `legacy-peer-deps=true`. The lock file pins the tree, and
+   `npm ci` reproduces it. Production dependencies are all MIT or Apache-2.0
+   (`scripts/check-licenses.mjs`).
+2. **No external assets.** System font stack (Segoe UI, Noto Sans Arabic, Tahoma, …), no web
+   fonts and no CDN, because production is air-gapped.
+3. **Tokens.**
+   - The access token lives in memory; the refresh token in `sessionStorage`, so closing the
+     tab ends the session.
+   - A 401 triggers one shared refresh, then a retry.
+   - Trade-off: a token in `sessionStorage` is readable by injected script. The app renders
+     no HTML from the server (answers go through a renderer that builds React elements, never
+     `innerHTML`), and the strict CSP planned for nginx in Phase 7 reduces that risk. An
+     httpOnly-cookie refresh flow is an option if the client's security review asks for it.
+4. **Streaming** uses `fetch` with a `ReadableStream` SSE parser, because `EventSource`
+   cannot POST or send headers. The UI shows the queue position and progress, then the
+   validated answer (D-033 #7).
+5. **Direction.**
+   - The page `dir` follows the UI language.
+   - Each message gets its own direction from its detected language.
+   - User-entered text uses `dir="auto"`; numbers and dates inside RTL text are isolated with
+     `<bdi>`.
+   - Answer digits follow `DIGIT_STYLE` (converted in code, never by the LLM), and citation
+     numbers are left unchanged.
+6. **Citation highlighting.** The excerpt is matched to unit blocks by normalised word
+   overlap (diacritics, alef/yaa/taa-marbuta folded), because chunk text is not a
+   byte-exact slice of the page. The PDF boxes come from block bounding boxes in PDF points,
+   scaled to the image.
+7. **Translation completeness is enforced** by `check-i18n.mjs` in `make check`: identical
+   key sets, known keys only, no hard-coded JSX text. API errors are stable codes, mapped
+   to `errors.<code>`. Some free-text details were turned into codes for this, for example
+   `unknown_permissions:…`, `invalid_setting:<key>` and `invalid_rating`.
+8. **Limitations, left for Phase 7:**
+   - No production nginx config or Dockerfile yet; the frontend is served by Vite in dev.
+   - The admin user tables are horizontally scrollable on phones; secondary columns are
+     hidden below `sm`/`md`.

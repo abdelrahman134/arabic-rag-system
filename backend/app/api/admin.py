@@ -259,18 +259,19 @@ def _validate(db: Session, key: str, raw: Any) -> Any:
     kind = EDITABLE[key]
     value: Any = raw
     if (kind is int and isinstance(raw, bool)) or not isinstance(raw, kind):
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"{key}: expected {kind.__name__}"
-        )
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"invalid_setting:{key}")
     if key in _CHOICES and value not in _CHOICES[key]:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"{key}: one of {sorted(_CHOICES[key])}"
-        )
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"invalid_setting:{key}")
     if key == "history_turns" and not 0 <= value <= 50:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="history_turns: 0-50")
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, detail="invalid_setting:history_turns"
+        )
     if key == "default_document_roles":
         if not value or not all(isinstance(v, str) for v in value):
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="roles required")
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="invalid_setting:default_document_roles",
+            )
         known = set(db.scalars(select(Role.name).where(Role.name.in_(value))))
         if known != set(value):
             raise HTTPException(

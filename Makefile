@@ -5,7 +5,7 @@ UV_RUN := cd backend && uv run --frozen
 CORPUS_DIR ?= eval/corpus
 SEED ?= 20261129
 
-.PHONY: help install hooks secret-scan db-upgrade api openapi worker models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
+.PHONY: help install hooks secret-scan db-upgrade api openapi worker frontend-install frontend-dev frontend-check models parse-check ocr-benchmark tables-check lint format typecheck test license-check check up down ps logs \
         corpus verify-corpus dataset validate-dataset real-world-download real-world extraction-report cer-breakdown quality-damage-check subset full-eval
 
 help:  ## List targets
@@ -37,7 +37,16 @@ secret-scan:  ## Scan tracked files and full git history for credentials
 hooks:  ## Install the pre-commit secret scan for this clone
 	git config core.hooksPath .githooks
 
-check: lint typecheck license-check secret-scan test  ## Everything CI would run
+frontend-install:  ## Install the frontend's pinned npm packages
+	cd frontend && npm ci
+
+frontend-dev:  ## Vite dev server on :5173 (proxies /api to :8000)
+	cd frontend && npx vite
+
+frontend-check:  ## Frontend: types, tests, i18n completeness, licences, production build
+	cd frontend && npx tsc -b && npx vitest run && node scripts/check-i18n.mjs && node scripts/check-licenses.mjs > /dev/null && npx vite build --logLevel warn
+
+check: lint typecheck license-check secret-scan test frontend-check  ## Everything CI would run
 
 up:  ## Start data services and wait until healthy
 	docker compose up -d --wait

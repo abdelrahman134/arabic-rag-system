@@ -88,7 +88,7 @@ def _items_ok(items: list[ItemIn]) -> None:
         if it.expect_not_found and (it.must_contain or it.expected_files):
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail=f"item {i}: not-found items have no expected values or files",
+                detail=f"not_found_item_has_values:{i + 1}",
             )
 
 

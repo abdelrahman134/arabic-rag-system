@@ -1,0 +1,247 @@
+// Shapes of API responses (mirrors backend/app/api/*.py response models).
+
+export interface Me {
+  id: string;
+  username: string;
+  display_name: string;
+  roles: string[];
+  permissions: string[];
+  ui_language: "ar" | "en" | null;
+  must_change_password: boolean;
+}
+
+export interface Source {
+  n: number;
+  kind: string;
+  file_name: string;
+  version_id: string;
+  document_id: string;
+  page: number | null;
+  slide: number | null;
+  sheet: string | null;
+  heading_path: string | null;
+  excerpt: string;
+  cited: boolean;
+}
+
+export interface Feedback {
+  rating: number;
+  comment: string;
+}
+
+export interface Message {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  language: string | null;
+  route: string | null;
+  not_found: boolean;
+  sources: Source[];
+  error: string | null;
+  created_at: string;
+  latency_ms: number | null;
+  feedback: Feedback | null;
+}
+
+export interface Conversation {
+  id: string;
+  title: string;
+  language: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted: boolean;
+  user_id: string | null;
+  username: string | null;
+  messages_count: number | null;
+}
+
+export interface ConversationDetail extends Conversation {
+  messages: Message[];
+}
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+}
+
+export interface Version {
+  id: string;
+  version_no: number;
+  file_name: string;
+  file_type: string;
+  size_bytes: number;
+  status: string;
+  status_reason: string | null;
+  is_latest: boolean;
+  unit_count: number | null;
+  needs_review_units: number;
+  languages: string[];
+  created_at: string;
+  processed_at: string | null;
+  stage: string | null;
+  error: string | null;
+}
+
+export interface DocumentSummary {
+  id: string;
+  title: string;
+  roles: string[];
+  created_at: string;
+  updated_at: string;
+  versions_count: number;
+  latest: Version | null;
+  newest: Version | null;
+}
+
+export interface DocumentDetail extends DocumentSummary {
+  versions: Version[];
+}
+
+export interface Block {
+  kind: string | null;
+  text: string;
+  bbox: number[] | null;
+}
+
+export interface Unit {
+  id: string;
+  ordinal: number;
+  unit_type: string;
+  page: number | null;
+  slide: number | null;
+  sheet: string | null;
+  heading_path: string | null;
+  extraction_path: string;
+  quality_score: number | null;
+  quality_flags: Record<string, unknown>;
+  needs_review: boolean;
+  has_image: boolean;
+  markdown: string;
+  blocks: Block[];
+  page_w_pt: number | null;
+  page_h_pt: number | null;
+}
+
+export interface UploadResult {
+  file_name: string;
+  outcome: string;
+  document_id: string | null;
+  version_id: string | null;
+  version_no: number | null;
+  error: string | null;
+}
+
+export interface UserRow {
+  id: string;
+  username: string;
+  display_name: string;
+  roles: string[];
+  is_active: boolean;
+  locked_until: string | null;
+  must_change_password: boolean;
+  created_at: string;
+  last_login_at: string | null;
+}
+
+export interface RoleRow {
+  id: number;
+  name: string;
+  description: string;
+  permissions: string[];
+  users: number;
+  documents: number;
+  seeded: boolean;
+}
+
+export interface PermissionRow {
+  name: string;
+  description: string;
+}
+
+export interface AuditRow {
+  id: number;
+  at: string;
+  username: string;
+  action: string;
+  target_type: string | null;
+  target_id: string | null;
+  details: Record<string, unknown>;
+  ip: string | null;
+}
+
+export interface FeedbackRow {
+  id: number;
+  at: string;
+  username: string;
+  rating: number;
+  comment: string;
+  question: string;
+  answer: string;
+  conversation_id: string;
+  message_id: string;
+}
+
+export interface Usage {
+  days: number;
+  questions: number;
+  active_users: number;
+  not_found_rate: number | null;
+  error_rate: number | null;
+  latency_s: { p50: number | null; p95: number | null };
+  languages: Record<string, number>;
+  feedback: { up: number; down: number };
+  per_day: { date: string; questions: number; not_found: number; errors: number; users: number }[];
+  documents: { total: number; versions_by_status: Record<string, number> };
+  users: { total: number; active: number };
+}
+
+export interface EvalItem {
+  id?: number;
+  question: string;
+  expected_answer: string;
+  must_contain: string[];
+  expected_files: string[];
+  expect_not_found: boolean;
+  role_names: string[];
+}
+
+export interface EvalRun {
+  id: string;
+  set_id: string;
+  status: string;
+  model: string | null;
+  started_at: string;
+  finished_at: string | null;
+  summary: Record<string, number | null>;
+  error: string | null;
+  progress: number;
+  total: number;
+}
+
+export interface EvalRunDetail extends EvalRun {
+  rows: Record<string, unknown>[];
+}
+
+export interface EvalSet {
+  id: string;
+  name: string;
+  description: string;
+  created_at: string;
+  items_count: number;
+  last_run: EvalRun | null;
+}
+
+export interface EvalSetDetail extends EvalSet {
+  items: EvalItem[];
+}
+
+export interface SettingsPage {
+  editable: {
+    default_document_roles: string[];
+    ui_default_language: "ar" | "en";
+    digit_style: "western" | "arabic_indic";
+    history_turns: number;
+    admin_can_view_deleted_history: boolean;
+  };
+  effective: Record<string, unknown>;
+}
