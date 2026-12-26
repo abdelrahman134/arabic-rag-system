@@ -28,7 +28,9 @@ _MONTH_NAMES = (
 )
 MONTH = {n: i for i, names in enumerate(_MONTH_NAMES, 1) for n in names}
 _M = "|".join(sorted(map(re.escape, MONTH), key=len, reverse=True))
-_B, _E = r"(?<![\w])", r"(?![\w])"
+# Arabic joins one-letter words to the next token ("و60", "ب27.5"): only Latin letters and
+# digits make a number part of a longer code.
+_B, _E = r"(?<![A-Za-z0-9_])", r"(?![A-Za-z0-9_])"
 _DATES = (
     ("ymd", re.compile(rf"{_B}(\d{{4}})[-/](\d{{1,2}})[-/](\d{{1,2}}){_E}")),
     ("dmy", re.compile(rf"{_B}(\d{{1,2}})[/](\d{{1,2}})[/](\d{{4}}){_E}")),
@@ -42,6 +44,12 @@ _DATES = (
     ("My", re.compile(rf"(?<![A-Za-z])({_M})[,،]?\s+(\d{{4}}){_E}", re.I)),
     ("ym", re.compile(rf"{_B}(\d{{4}})-(\d{{1,2}})(?![-\d\w])")),
     ("M", re.compile(rf"(?<![A-Za-z])(?!may\b|mar\b|sep\b)({_M}){_E}", re.I)),
+)
+#: "27.5, 33.0" or "27.5N 33.0E": both parts need decimals or a hemisphere letter
+_COORDS = re.compile(
+    r"(?<![\d.])(-?\d{1,2}(?:\.\d+)?)\s*°?\s*([NS])?\s*[,،/ ]\s*"
+    r"(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([EW])?(?![\d.]*\d)(?![A-Za-z])",
+    re.I,
 )
 _RECORD = re.compile(r"\b[a-z]+(?:_[a-z]+)*:[A-Za-z0-9][A-Za-z0-9:.\-]*", re.I)
 
@@ -59,6 +67,8 @@ class Slots:
     #: months named without a year (1-12)
     bare_months: list[int] = field(default_factory=list)
     numbers: list[float] = field(default_factory=list)
+    #: latitude, longitude pairs in question order
+    coords: list[tuple[float, float]] = field(default_factory=list)
     #: identifiers replaced by spaces, dates by DATE, numbers by NUM
     masked: str = ""
     #: only identifiers and dates removed (names and numbers still readable)
@@ -97,7 +107,10 @@ def numbers_in(text: str) -> list[float]:
     """Free-standing numbers, in order."""
     return [
         float(x.replace(",", ""))
-        for x in re.findall(r"(?<![\w.])\d+(?:,\d{3})*(?:\.\d+)?(?![\w])", text)
+        for x in re.findall(
+            r"(?<![A-Za-z0-9_.])\d+(?:,\d{3})*(?:\.\d+)?(?=(?:km|nm|h|hrs?|min)\b|(?![A-Za-z0-9_]))",
+            text,
+        )
     ]
 
 
@@ -126,6 +139,18 @@ def extract(question: str) -> Slots:
 
         q = pat.sub(date, q)
     s.dates = [d for _, d in sorted(found)]
+
+    def coord(m: re.Match[str]) -> str:
+        lat, ns, lon, ew = float(m.group(1)), m.group(2), float(m.group(3)), m.group(4)
+        lat = -lat if (ns or "").lower() == "s" else lat
+        lon = -lon if (ew or "").lower() == "w" else lon
+        exact = ("." in m.group(1) and "." in m.group(3)) or (ns and ew)
+        if not exact or abs(lat) > 90 or abs(lon) > 180:
+            return m.group(0)
+        s.coords.append((lat, lon))
+        return " PLACE "
+
+    q = _COORDS.sub(coord, q)
 
     def ident(m: re.Match[str]) -> str:
         v = m.group(0)

@@ -24,6 +24,7 @@ from app.understanding.entities import EntityIndex, Identity, Linked, norm
 from app.understanding.examples import Example, ExampleIndex, diverse
 from app.understanding.layer import DATASETS
 from app.understanding.meaning import Meaning, json_schema
+from app.understanding.relations import RELATION_FIELDS
 from app.understanding.slots import DIGITS, Slots, extract
 
 logger = logging.getLogger(__name__)
@@ -200,6 +201,8 @@ def fill(e: Example, slots: Slots, linked: Linked) -> Meaning | None:
     names = list(dict.fromkeys(m.text for m in linked.mentions))
     if len(names) != len(d.get("vessels", [])) or len(slots.records) != len(theirs.records):
         return None
+    if len(slots.coords) != len(theirs.coords):
+        return None
     if len(slots.dates) != len(theirs.dates) or slots.bare_months:
         return None
     if names:
@@ -313,6 +316,14 @@ def check(
     if m.last_days:
         m.date_from = m.date_to = None
 
+    # ---- place
+    if slots.coords:
+        m.area = [v for pair in slots.coords[:2] for v in pair]
+        if m.metric != "in_area":
+            unmet.append("the coordinates are not used (metric in_area)")
+    elif not (previous and previous.metric == m.metric == "in_area" and m.area == previous.area):
+        m.area = []
+
     # ---- numbers
     pool = [float(m.limit or 0), float(m.last_days or 0)]
     for c in m.filters:
@@ -327,7 +338,7 @@ def check(
         f = DATASETS[m.dataset or "positions"].fields.get(c.field)
         if (
             c.field != "gap_hours"
-            and c.field != "id"
+            and c.field not in ("id", *RELATION_FIELDS)
             and f is None
             and not any(c.field in d.fields for d in DATASETS.values())
         ):

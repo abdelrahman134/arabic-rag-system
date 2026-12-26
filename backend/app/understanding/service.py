@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.generation.answer_state import MISSING_INPUT, NO_MATCH, NOT_PERMITTED, OUT_OF_COVERAGE
 from app.services.rbac import ssb_role_ids
 from app.services.storage import LocalStorage
-from app.understanding.answer import describe, understood, write
+from app.understanding.answer import WHICH_VESSEL, describe, understood, write
 from app.understanding.examples import ExampleIndex
 from app.understanding.execute import Outcome, month_year, run
 from app.understanding.meaning import Meaning
@@ -38,10 +38,6 @@ _STATE = {
     "clarify": MISSING_INPUT,
 }
 
-WHICH_VESSEL = {
-    "en": "Which vessel do you mean? Please give its name, MMSI or IMO number.",
-    "ar": "أي سفينة تقصد؟ اذكر اسمها أو رقم MMSI أو رقم IMO من فضلك.",
-}
 UNREADABLE = {
     "en": "I could not work out exactly what you are asking about the vessel data, so I did not "
     "guess. Please name the vessel, what you want to know (for example speed, distance, gaps or "
@@ -104,8 +100,6 @@ class Understanding:
                     timings_ms=t,
                     public={"domain": p.meaning.domain},
                 )
-            if p.meaning.metric == "other":
-                return Understood(p.meaning, p.source, timings_ms=t, public=describe(p.meaning))
             t0 = time.perf_counter()
             out = self._respond(p, store, lang)
             t["compute"] = (time.perf_counter() - t0) * 1000

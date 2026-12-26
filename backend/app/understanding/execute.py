@@ -15,6 +15,7 @@ from rapidfuzz import fuzz, process
 from app.understanding.entities import Identity, norm
 from app.understanding.layer import COUNTRIES, DATASETS, Dataset
 from app.understanding.meaning import Condition, Meaning
+from app.understanding.relations import RELATION_FIELDS, RELATIONS, run_relation
 from app.understanding.slots import MONTH
 from app.understanding.store import Store, q
 
@@ -42,6 +43,8 @@ class Outcome:
     sql: str = ""
     params: list[Any] = field(default_factory=list)
     truncated: int = 0  # rows not shown
+    #: limits a relation used (radius, minutes); always stated in the answer
+    limits: dict[str, float] = field(default_factory=dict)
 
 
 class Cannot(Exception):
@@ -132,7 +135,9 @@ class _Query:
         self.where: list[str] = []
         self.params: list[Any] = []
         self.gap: list[Condition] = []
+        self.near: dict[str, float] = {}
         self._vessels()
+        self._own = len(self.where), len(self.params)  # conditions on the vessels come first
         self._time()
         for c in m.filters:
             self._filter(c)
@@ -176,6 +181,11 @@ class _Query:
                 raise Cannot("filter", f"gap {c.op} {c.value}")
             self.gap.append(c)
             return
+        if c.field in RELATION_FIELDS:
+            if self.m.metric not in RELATIONS:
+                raise Cannot("filter", f"{c.field} {c.op} {c.value}")
+            self.near[c.field] = _number(c.value)
+            return
         if c.field == "id":
             self.where.append("lower(id) = lower(?)")
             self.params.append(c.value)
@@ -206,6 +216,13 @@ class _Query:
 
     def base(self) -> str:
         return f"(SELECT * FROM {q(self.d.name)}{self.clause})"
+
+    def everyone(self) -> tuple[str, list[Any]]:
+        """The same rows without the vessel condition, and their parameters."""
+        n, k = self._own
+        rest = self.where[n:]
+        clause = f" WHERE {' AND '.join(rest)}" if rest else ""
+        return f"(SELECT * FROM {q(self.d.name)}{clause})", self.params[k:]
 
     def steps(self) -> str:
         """Positions with the time and distance since the vessel's previous position."""
@@ -285,6 +302,12 @@ def normalise(m: Meaning, vessels: list[Identity], store: Store) -> Meaning:
         )
         if computed and m.dataset in ("tracked", "positions"):
             m.dataset = "positions"
+    if m.metric in RELATIONS:
+        if m.metric in ("gap_cause", "around_events", "identity_conflicts") or (
+            m.metric == "nearby" and not m.record_id
+        ):
+            m.dataset = "positions"
+        return m
     if m.dataset == "positions" and m.metric not in (
         "records",
         "vessels",
@@ -378,6 +401,8 @@ def _run(x: _Query) -> Outcome:
         rows = store.rows(sql, x.params)
         return Outcome("ok" if rows else "empty", m, rows=rows, sql=sql, params=x.params, **extra)
 
+    if m.metric in RELATIONS:
+        return run_relation(x)
     if m.record_id:
         if "id" not in {r[0] for r in store.con.execute(f"DESCRIBE {q(d.name)}").fetchall()}:
             raise Cannot("filter", m.record_id)

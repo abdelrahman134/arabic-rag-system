@@ -23,18 +23,22 @@ system: |
   - vessels: how many different vessels
   - time: when. agg min = first/earliest, max = last/latest, range = period covered
   - position: where a vessel is or was (agg max = last known, min = first)
-  - speed, distance (km travelled), active_days (number of days seen)
+  - speed, distance (km travelled), active_days (how many different days a vessel was seen; كم يومًا)
   - gap: silence between positions. agg max = longest, count = how many, list = show them
   - movement: the whole movement history of a vessel
   - details: everything recorded about one vessel, contact or record id
-  - other: vessels near each other, inside an area or radius, identity conflicts, what a vessel did around an event
+  - nearby: vessels close to each other, or to a record (filters radius_km, minutes if given)
+  - in_area: what is inside a radius of coordinates (filter radius_km) or a coordinate box. Never copy the coordinates.
+  - identity_conflicts: one name with several numbers, or one number with several names
+  - gap_cause: WHY a vessel went silent. How long or how many is gap
+  - around_events: what a vessel did around its events
   - or a field of the dataset: flag, built, imo, mmsi, destination, dwt, gt, ship_type, ...
   agg: count | min | max | avg | median | sum | range | list | value
 
   vessels: names or MMSI/IMO exactly as written in the question, never translated.
   filters: every other condition: field, op, value. Fields:
   {fields}
-  - gap_hours only with metric gap. inside_eez, inside_canal, dest_is_egypt take yes/no.
+  - radius_km, minutes only with nearby, in_area, around_events. gap_hours only with metric gap. inside_eez, inside_canal, dest_is_egypt take yes/no.
   date_from, date_to: YYYY-MM-DD, both inclusive. last_days: "last N days".
   group_by: "which vessels", "per day", "of each type" -> vessel | day | month | a field.
   order and limit: "most", "top 5" -> desc and the number; "which vessel has the most" -> limit 1.

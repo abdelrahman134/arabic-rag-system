@@ -276,8 +276,12 @@ METRICS: dict[str, tuple[str, str]] = {
     "active_days": ("days with positions", "أيام الظهور"),
     "movement": ("movement history", "سجل الحركة"),
     "details": ("details", "التفاصيل"),
-    #: answered by the specialised geographic/identity code, not by the compiler
-    "other": ("vessel data", "بيانات السفن"),
+    # relations between rows (relations.py)
+    "nearby": ("vessels near each other", "السفن المتقاربة"),
+    "in_area": ("presence in an area", "الوجود داخل منطقة"),
+    "identity_conflicts": ("shared names or numbers", "تعارض الأسماء أو الأرقام"),
+    "gap_cause": ("cause of the AIS gap", "سبب انقطاع AIS"),
+    "around_events": ("activity around events", "النشاط حول الأحداث"),
 }
 
 UNITS = {

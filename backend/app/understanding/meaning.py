@@ -8,12 +8,15 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.understanding.layer import DATASETS, METRICS
+from app.understanding.relations import RELATION_FIELDS, RELATIONS
 
 Domain = Literal["vessel_data", "documents", "library", "chitchat"]
 Agg = Literal["count", "min", "max", "avg", "median", "sum", "range", "list", "value"]
 Op = Literal["=", "!=", ">", ">=", "<", "<="]
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-FILTER_FIELDS = sorted({f for d in DATASETS.values() for f in d.fields} | {"gap_hours", "id"})
+FILTER_FIELDS = sorted(
+    {f for d in DATASETS.values() for f in d.fields} | {"gap_hours", "id", *RELATION_FIELDS}
+)
 GROUPS = [
     "vessel",
     "day",
@@ -75,6 +78,8 @@ class Meaning(BaseModel):
     limit: int | None = Field(default=None, ge=1, le=1000)
     compare: bool = False
     record_id: str | None = None
+    #: [lat, lon] or [lat, lon, lat, lon]; read from the text by code, never by the LLM
+    area: list[float] = Field(default_factory=list, max_length=4)
     confidence: Literal["high", "low"] = "high"
     #: "vessel" when the question points to a vessel ("its speed") that nothing names
     missing_info: str | None = None
@@ -110,18 +115,21 @@ class Meaning(BaseModel):
         # A date column of the table and "time" are the same thing for the table's own clock.
         if m.metric in (None, "", "count"):
             m.metric = "records"
-        if m.record_id and not m.vessels:
+        if m.record_id and not m.vessels and m.metric != "nearby":
             m.metric, m.agg = "details", None
         if m.metric in ("records", "vessels", "active_days") and m.agg not in ("list",):
             m.agg = "count"
         if m.metric == "distance":
             m.agg = "sum"
-        if m.metric in ("details", "movement", "other"):
+        if m.metric in ("details", "movement", *RELATIONS):
             m.agg = None
         if m.metric == "gap" and m.agg in (None, "value"):
             m.agg = "list"
         if m.metric == "position":
             m.agg = "min" if m.agg == "min" else "max"
+        if m.metric in RELATIONS:
+            m.group_by = m.order = None
+            return m
         if len(m.vessels) > 1 and not m.group_by:
             m.compare = True
         if m.compare and len(m.vessels) < 2:

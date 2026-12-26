@@ -12,7 +12,11 @@ from app.understanding.entities import Identity
 from app.understanding.execute import DEFAULT_GAP_HOURS, LIST_LIMIT, Outcome
 from app.understanding.layer import DATASETS, METRICS, UNITS, value_label
 from app.understanding.meaning import Meaning
+from app.understanding.relations import RELATION_FIELDS, RELATIONS
 from app.understanding.store import Store
+
+#: sentence, column heads, rows, caution
+_Table = tuple[str, list[str], list[list[str]], str]
 
 DECIMALS = 2  # one display precision for every computed quantity (D-33-2)
 _AGG_LABEL = {
@@ -35,6 +39,12 @@ _GROUP = {
     "vessel": ("Vessel", "السفينة"),
     "day": ("Day", "اليوم"),
     "month": ("Month", "الشهر"),
+}
+
+
+WHICH_VESSEL = {
+    "en": "Which vessel do you mean? Please give its name, MMSI or IMO number.",
+    "ar": "أي سفينة تقصد؟ اذكر اسمها أو رقم MMSI أو رقم IMO من فضلك.",
 }
 
 
@@ -118,6 +128,8 @@ class Writer:
     def filters(self) -> list[str]:
         out = []
         for c in self.m.filters:
+            if c.field in RELATION_FIELDS:
+                continue  # stated by the relation itself
             if c.field == "gap_hours":
                 op = {
                     ">": ("longer than", "أطول من"),
@@ -221,7 +233,12 @@ class Writer:
     def note(self) -> str:
         """One coverage line for data with a clock."""
         c = self.o.coverage
-        if not c or not c.get("first") or self.m.metric in ("time", "details") or self.m.record_id:
+        if (
+            not c
+            or not c.get("first")
+            or self.m.metric in ("time", "details", *RELATIONS)
+            or self.m.record_id
+        ):
             return ""
         if self.d.name in ("tracked", "contacts", "military"):  # registers, not observations
             return ""
@@ -290,6 +307,15 @@ class Writer:
                 "guess an answer.",
                 f"القيمة «{detail}» غير موجودة في بيانات {label}، لذلك لم أخمّن إجابة.",
             ),
+            "vessel": (WHICH_VESSEL["en"], WHICH_VESSEL["ar"]),
+            "area": (
+                "Which place? Please give coordinates, for example 27.5, 33.0, and a radius in km.",
+                "أي مكان تقصد؟ اذكر الإحداثيات، مثل 27.5, 33.0، ونصف القطر بالكيلومتر من فضلك.",
+            ),
+            "radius": (
+                "Within how many kilometres of that point?",
+                "ضمن كم كيلومترًا من هذه النقطة؟",
+            ),
             "metric": (
                 f"The data on {label} does not contain what you asked for.",
                 f"بيانات {label} لا تتضمن ما سألت عنه.",
@@ -347,6 +373,8 @@ class Writer:
 
     def _ok(self) -> tuple[str, str]:
         m, rows = self.m, self.o.rows
+        if m.metric in RELATIONS:
+            return self._relation()
         r = rows[0]
         if m.record_id or m.metric == "details":
             return self._details()
@@ -722,6 +750,164 @@ class Writer:
             if n > LIST_LIMIT
             else ""
         )
+
+    def _relation(self) -> tuple[str, str]:
+        head, cols, rows, caution = getattr(self, "_rel_" + (self.m.metric or ""))()
+        body = self.table(cols, rows[:LIST_LIMIT]) if rows else ""
+        if len(rows) > LIST_LIMIT:
+            body += self.t(
+                f"\n\nThe first {LIST_LIMIT} are shown.", f"\n\nيظهر أول {LIST_LIMIT} فقط."
+            )
+        return head, "\n\n".join(x for x in (body, caution) if x)
+
+    def _limits(self) -> str:
+        km, mins = self.o.limits.get("radius_km"), self.o.limits.get("minutes")
+        parts = []
+        if km is not None:
+            parts.append(self.t(f"within {number(km)} km", f"ضمن {number(km)} كم"))
+        if mins is not None:
+            parts.append(self.t(f"within {number(mins)} minutes", f"خلال {number(mins)} دقيقة"))
+        return self.t(" and ", " و").join(parts)
+
+    def _rel_nearby(self) -> _Table:
+        rows, near = self.o.rows, self._limits()
+        when_near = self.t("Time of closest point", "وقت أقرب نقطة")
+        km = self.t("Closest distance (km)", "أقرب مسافة (كم)")
+        fixes = self.t("Position pairs", "أزواج المواقع")
+        caution = self.t(
+            "Being close in time and place does not prove contact.",
+            "التقارب في الزمان والمكان لا يثبت حدوث اتصال.",
+        )
+        if self.m.record_id:
+            rid = self.m.record_id
+            head = self.t(
+                f"{len(rows)} vessels had positions {near} of {rid}{self.scope()}.",
+                f"عدد السفن التي لها مواقع {near} من {rid}{self.scope()}: {len(rows)}.",
+            )
+            body = [[self.who(r["mmsi"]), number(r["km"]), when(r["time"])] for r in rows]
+            return head, [self.t("Vessel", "السفينة"), km, when_near], body, ""
+        head = self.t(
+            f"{len(rows)} pairs of vessels were {near} of each other{self.scope()}.",
+            f"عدد أزواج السفن المتقاربة {near}{self.scope()}: {len(rows)}.",
+        )
+        cols = [self.t("Vessels", "السفينتان"), km, when_near, fixes]
+        body = [
+            [
+                f"{self.who(r['a_mmsi'])} / {self.who(r['b_mmsi'])}",
+                number(r["km"]),
+                when(r["time"]),
+                number(r["pairs"]),
+            ]
+            for r in rows
+        ]
+        return head, cols, body, caution if rows else ""
+
+    def _rel_in_area(self) -> _Table:
+        rows, a = self.o.rows, self.m.area
+        n = sum(r["n"] for r in rows)
+        if len(a) == 2:
+            km = number(self.o.limits["radius_km"])
+            place = self.t(
+                f"within {km} km of {a[0]:g}, {a[1]:g}", f"ضمن {km} كم من {a[0]:g}, {a[1]:g}"
+            )
+        else:
+            box = f"{a[0]:g}, {a[1]:g} / {a[2]:g}, {a[3]:g}"
+            place = self.t(f"in the box {box}", f"داخل المستطيل {box}")
+        word = self.rows_word(n)
+        ships = [r for r in rows if r["mmsi"] is not None]
+        head = self.t(
+            f"{number(n)} {word} {place}{self.scope()}", f"{number(n)} {word} {place}{self.scope()}"
+        )
+        if not self.d.vessel_id or not ships:
+            return head + ".", [], [], ""
+        head += self.t(f", from {len(ships)} vessels.", f"، لعدد {len(ships)} من السفن.")
+        cols = [
+            self.t("Vessel", "السفينة"),
+            self.t("Count", "العدد"),
+            self.t("First", "الأول"),
+            self.t("Last", "الأخير"),
+        ]
+        return (
+            head,
+            cols,
+            [
+                [self.who(r["mmsi"]), number(r["n"]), when(r["first"]), when(r["last"])]
+                for r in ships
+            ],
+            "",
+        )
+
+    def _rel_identity_conflicts(self) -> _Table:
+        rows = self.o.rows
+        names = sum(r["shared"] == "name" for r in rows)
+        nums = len(rows) - names
+        head = self.t(
+            f"{names} names are used with more than one MMSI, and {nums} MMSI numbers with more "
+            f"than one name{self.scope()}.",
+            f"أسماء مستخدمة مع أكثر من رقم MMSI: {names}، وأرقام MMSI مستخدمة مع أكثر من اسم: "
+            f"{nums}{self.scope()}.",
+        )
+        cols = [self.t("Name or MMSI", "الاسم أو MMSI"), self.t("Appears with", "يظهر مع")]
+        note = self.t(
+            "The same name does not prove that it is the same vessel.",
+            "تطابق الاسم لا يثبت أنها السفينة نفسها.",
+        )
+        return head, cols, [[r["value"], r["others"]] for r in rows], note if rows else ""
+
+    def _rel_gap_cause(self) -> _Table:
+        who, rows = self.vessels(), self.o.rows
+        if not rows:
+            return (
+                self.t(
+                    f"No AIS gap can be measured for {who}: there are fewer than two positions.",
+                    f"لا يمكن قياس أي فجوة AIS للسفينة {who}: يوجد أقل من موقعين.",
+                ),
+                [],
+                [],
+                "",
+            )
+        r = rows[0]
+        return (
+            self.t(
+                f"The data does not record why {who} was silent. Its longest gap was "
+                f"{number(r['gap_hours'])} hours, {when(r['from'])} to {when(r['to'])}.",
+                f"لا تسجل البيانات سبب انقطاع السفينة {who}. أطول فجوة كانت "
+                f"{number(r['gap_hours'])} ساعة، من {when(r['from'])} إلى {when(r['to'])}.",
+            ),
+            [],
+            [],
+            self.t(
+                "A gap can come from weak reception, equipment, or a transmitter switched off; "
+                "the positions alone cannot tell which.",
+                "قد تنتج الفجوة عن ضعف الاستقبال أو عطل في الجهاز أو إيقاف الإرسال، ولا يمكن تحديد "
+                "السبب من المواقع وحدها.",
+            ),
+        )
+
+    def _rel_around_events(self) -> _Table:
+        rows = self.o.rows
+        head = self.t(
+            f"{len(rows)} events are recorded for {self.vessels()}. AIS fixes {self._limits()} "
+            "before or after each:",
+            f"عدد الأحداث المسجلة للسفينة {self.vessels()}: {len(rows)}. نقاط AIS {self._limits()} "
+            "قبل كل حدث أو بعده:",
+        )
+        cols = [
+            self.t("Event", "الحدث"),
+            self.t("Time", "الوقت"),
+            self.t("AIS fixes", "نقاط AIS"),
+            self.t("Average speed (knots)", "متوسط السرعة (عقدة)"),
+        ]
+        body = [
+            [
+                value_label("events", "kind", r["kind"], self.lang),
+                when(r["time"]),
+                number(r["n"]),
+                number(r["speed"]) if r["speed"] is not None else "—",
+            ]
+            for r in rows
+        ]
+        return head, cols, body, ""
 
 
 def write(out: Outcome, store: Store, lang: str) -> str:
