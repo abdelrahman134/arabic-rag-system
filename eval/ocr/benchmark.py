@@ -32,7 +32,6 @@ from eval.ocr.pages import KINDS, PER_KIND, Page, make
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "eval" / "reports" / "phase33" / "ocr"
-REAL = ROOT / "eval" / "ocr" / "real"
 VARIANTS = ("before", "dpi", "layout", "layout+denoise", "layout+light")
 _NUM = re.compile(r"\d+(?:[.,/:٫٬]\d+)*")
 
@@ -40,6 +39,17 @@ _NUM = re.compile(r"\d+(?:[.,/:٫٬]\d+)*")
 def pages() -> list[tuple[str, int]]:
     """Every page id, kinds interleaved so that a partial run is balanced."""
     return [(k, i) for i in range(PER_KIND) for k in KINDS]
+
+
+def real_page(i: int) -> Page:
+    """Scan ``i`` of ``eval.ocr.real_scans``."""
+    from eval.ocr.real_scans import CACHE
+    from eval.ocr.real_scans import pages as scans
+
+    x = scans()[i]
+    blocks = [b for b in x["text"].split("\n\n") if b.strip()]
+    with Image.open(CACHE / x["file"]) as im:
+        return Page(f"real_{i}", "real", im.convert("RGB"), blocks or [x["text"]])
 
 
 def digits(text: str) -> Counter[str]:
@@ -79,12 +89,16 @@ def order_score(blocks: list[str], text: str) -> float:
     return sum(a is not None and b is not None and a < b for a, b in pairs) / max(1, len(pairs))
 
 
-def read(engine: Any, image: Image.Image, variant: str, max_pixels: int) -> list[dict[str, Any]]:
+def read(
+    engine: Any, image: Image.Image, variant: str, max_pixels: int, *, real: bool = False
+) -> list[dict[str, Any]]:
     """Blocks of one page the way ``variant`` reads it."""
     from app.ingestion import page_layout as pl
 
     if variant == "before":
-        small = image.resize((round(image.width * 2 / 3), round(image.height * 2 / 3)))
+        # 200 dpi, then reduced to the pixel limit (real scans only reach the limit)
+        k = 2 / 3 if real is False else min(1.0, (max_pixels / (image.width * image.height)) ** 0.5)
+        small = image.resize((round(image.width * k), round(image.height * k)))
         return [{"kind": "paragraph", "text": engine.read(small).text}]
     if variant == "dpi":
         return [{"kind": "paragraph", "text": engine.read(image).text}]
@@ -128,14 +142,19 @@ def run(a: argparse.Namespace) -> None:
     )
     k, n = map(int, a.shard.split("/"))
     start = time.time()
-    for kind, i in [x for x in pages() if not a.kinds or x[0] in a.kinds.split(",")][k::n]:
-        if f"{kind}_{i}" in done or i >= a.per_kind:
+    todo = [x for x in pages() if not a.kinds or x[0] in a.kinds.split(",")]
+    if a.kinds == "real":
+        from eval.ocr.real_scans import pages as scans
+
+        todo = [("real", i) for i in range(len(scans()))]
+    for kind, i in todo[k::n]:
+        if f"{kind}_{i}" in done or (i >= a.per_kind and kind != "real"):
             continue
         if a.max_seconds and time.time() - start > a.max_seconds:
             break
-        p = make(kind, i)
+        p = real_page(i) if kind == "real" else make(kind, i)
         t0 = time.perf_counter()
-        blocks = read(engine, p.image, a.variant, s.ocr.max_pixels)
+        blocks = read(engine, p.image, a.variant, s.ocr.max_pixels, real=kind == "real")
         row = {"page": p.pid, "kind": kind, "s": round(time.perf_counter() - t0, 1)}
         with path.open("a", encoding="utf-8") as f:
             f.write(
@@ -152,7 +171,8 @@ def report() -> None:
         rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
         groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for r in rows:
-            groups["all"].append(r)
+            if r["kind"] != "real":  # real scans are always reported on their own
+                groups["all"].append(r)
             groups[r["kind"]].append(r)
         table[path.stem] = {
             g: {"n": len(rs)}
@@ -162,7 +182,7 @@ def report() -> None:
     (OUT / "summary.json").write_text(json.dumps(table, indent=1) + "\n")
     for name, groups in table.items():
         print("\n" + name)
-        for g in ("all", *KINDS):
+        for g in ("all", *KINDS, "real"):
             if g in groups:
                 print(f"  {g:9}", "  ".join(f"{m}={v:g}" for m, v in groups[g].items()))
 

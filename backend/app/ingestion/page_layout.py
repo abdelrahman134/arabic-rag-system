@@ -18,7 +18,8 @@ from PIL import Image, ImageFilter, ImageOps
 Array = np.ndarray[Any, Any]
 
 ANALYSIS_WIDTH = 1000  # pixels used to look for structure
-MIN_SKEW, MAX_SKEW = 0.2, 5.0  # degrees
+# degrees. Turning a page blurs it a little: at 0.4 it cost more than it gave, from 1.5 it helps
+MIN_SKEW, MAX_SKEW = 0.7, 5.0
 MAX_CELLS = 400
 MIN_COLUMN_LINES = 3
 
@@ -46,6 +47,9 @@ def ink(im: Image.Image) -> Array:
 
 def skew_angle(im: Image.Image) -> float:
     """Degrees to rotate the page counter-clockwise so that text lines are level."""
+    # Only the middle of the page: the dark edge of a scanned book is no text line.
+    w, h = im.size
+    im = im.crop((int(0.12 * w), int(0.1 * h), int(0.88 * w), int(0.9 * h)))
     k = min(1.0, ANALYSIS_WIDTH / im.width)
     small = im.convert("L").resize((int(im.width * k), int(im.height * k)))
     page = Image.fromarray((ink(small) * 255).astype(np.uint8))
