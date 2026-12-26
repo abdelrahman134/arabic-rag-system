@@ -20,7 +20,7 @@ system: |
 
   metric = the quantity asked for:
   - records: how many rows (fixes, events, contacts, sightings...)
-  - vessels: how many different vessels
+  - vessels: how many different vessels in one dataset (in the positions, among the contacts...)
   - time: when. agg min = first/earliest, max = last/latest, range = period covered
   - position: where a vessel is or was (agg max = last known, min = first)
   - speed, distance (km travelled), active_days (how many different days a vessel was seen; كم يومًا)
@@ -34,7 +34,7 @@ system: |
   - around_events: what a vessel did around its events
   - about the register as a whole (no dataset, no filters; page: the page number if given):
     all_vessels, list_names, list_mmsi, list_imo (also invalid ones), unique_vessels, confirmed (identities), name_only, identity_conflicts, in_several_tables, tables_of (which datasets hold this vessel), source_records (the records behind a vessel or number), completeness, datasets (which datasets exist)
-  - or a field of the dataset: flag, built, imo, mmsi, destination, dwt, gt, ship_type, ...
+  - or a field of the dataset: flag, built, imo, mmsi (Maritime Mobile Service Identity, المعرف البحري المتنقل), destination, dwt, gt, ship_type, ...
   agg: count | min | max | avg | median | sum | range | list | value
 
   vessels: names or MMSI/IMO exactly as written in the question, never translated.

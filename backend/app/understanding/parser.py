@@ -260,7 +260,15 @@ def check(
     # ---- vessels
     vessels: list[str] = []
     used: set[int] = set()
-    for v in m.vessels:
+    # {"field": "mmsi", "value": "<name>"} names the vessel; it is not a constraint of its own
+    named = [
+        c.value
+        for c in m.filters
+        if c.field in ("mmsi", "imo", "name")
+        and c.op == "="
+        and any(norm(x.text) == norm(c.value) for x in linked.mentions)
+    ]
+    for v in dict.fromkeys([*m.vessels, *named]):
         ids = {_key(i) for i in index.by_id.get(v, []) or index.name_matches(v)}
         hit = next(
             (
@@ -289,6 +297,8 @@ def check(
         if not in_filter and (x.how in ("id", "exact", "unknown") or not vessels):
             vessels.append(x.text)
     m.vessels = list(dict.fromkeys(vessels))
+    if m.vessels and m.missing_info == "vessel":
+        m.missing_info = None
     for x in linked.mentions:
         if x.matches:
             known[x.text] = x.matches

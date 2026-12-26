@@ -238,3 +238,21 @@ def test_a_place_already_used_is_not_asked_for_again() -> None:
         p, calls = parser(json.dumps(raw))
         r = p.parse(question, _places(fixture_index()))
         assert r.meaning and not r.unmet and len(calls) == 1 and len(r.meaning.filters) == 1
+
+
+def test_a_vessel_written_as_an_identifier_filter_is_the_vessel(index: EntityIndex) -> None:
+    raw = {
+        "domain": "vessel_data", "dataset": "events", "metric": "records", "agg": "count",
+        "filters": [{"field": "mmsi", "value": "PEARL KARIM"}], "missing_info": "vessel",
+    }  # fmt: skip
+    p, calls = parser(json.dumps(raw))
+    r = p.parse("ما مجموع التنبيهات التي لها علاقة بالسفينة PEARL KARIM عندكم؟", index)
+    assert r.meaning and len(calls) == 1
+    assert (r.meaning.vessels, r.meaning.filters, r.meaning.missing_info) == (
+        ["PEARL KARIM"], [], None,
+    )  # fmt: skip
+
+
+def test_an_absurd_limit_is_no_limit() -> None:
+    m = Meaning.model_validate({"domain": "vessel_data", "metric": "gap", "limit": 10**15})
+    assert m.limit is None

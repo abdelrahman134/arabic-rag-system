@@ -88,6 +88,12 @@ class Meaning(BaseModel):
     #: "vessel" when the question points to a vessel ("its speed") that nothing names
     missing_info: str | None = None
 
+    @field_validator("limit", mode="before")
+    @classmethod
+    def _limit(cls, v: Any) -> Any:
+        """Small models sometimes write "all" as a huge number (or 0)."""
+        return None if isinstance(v, int) and not 1 <= v <= 1000 else v
+
     @field_validator("dataset")
     @classmethod
     def _dataset(cls, v: str | None) -> str | None:
