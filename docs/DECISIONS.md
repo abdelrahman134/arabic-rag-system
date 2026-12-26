@@ -1404,7 +1404,7 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 ## D-33-6 - OCR reads regions, not whole pages (2026-12-26)
 
 - **What:** pages are rendered at `OCR_RENDER_DPI`, straightened, cut into right-to-left columns and read table cell by table cell (`OCR_LAYOUT`). `python -m app.cli reocr NEW_COLLECTION` reads scanned documents again into a separate collection.
-- **Evidence:** `eval/reports/phase33/ocr/summary.json` (63 synthetic pages, Tesseract). Nuqta is not measured on the full set here.
+- **Evidence:** `eval/reports/phase33/ocr/summary.json` (63 synthetic pages, Tesseract: character error 0.570 to 0.101, table cells 0 to 80 %). With Nuqta 0.8B, 6 synthetic and 3 real pages were read on the CPU: text was already about 99 % right and did not change; table cells went from 0 to 98 % on the one table page.
 
 ## D-33-7 - Verified examples come from people (2026-12-26)
 
@@ -1438,3 +1438,8 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 
 - **What:** when a question read as a vessel question cannot be used and names no vessel, id or place, ordinary documents (never the vessel files) are searched. If the best passage is a sure match (0.22) the question is answered as a document question; otherwise the user is asked back as before.
 - **Why:** "أين مواقف الزوار؟" (visitor parking) and "recordable incidents in 2025" were taken for vessel questions. Both found their document (0.33 and 0.81); eight vague vessel questions such as "ما أقصى سرعة لها؟" found none.
+
+## D-33-13 - `arabic_corruption_guard`: recommended on, after a check on real documents (2026-12-26)
+
+- **Measured:** no false alarm on 64 clean Wikipedia articles and 2 corpus texts; every damaged version of them (letters without dots, Persian letters, split words) was flagged.
+- **Decision:** the default stays off. The sample holds only modern standard Arabic; turn it on after checking that it flags none of the good documents on the real server.

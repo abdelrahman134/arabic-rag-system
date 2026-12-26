@@ -98,7 +98,7 @@
     "rate": 0.727
    }
   },
-  "label": "old system, Qwen3-8B Q4 local CPU",
+  "label": "old system, Qwen3-8B Q4_K_M local CPU",
   "candidate": "unknown",
   "questions": "document_validation_questions_p33.jsonl",
   "sealed": false

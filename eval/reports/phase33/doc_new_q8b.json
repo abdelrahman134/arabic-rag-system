@@ -14,7 +14,7 @@
   "unsupported_negative_answers": 0,
   "unsupported_sentences": 11,
   "unsupported_sentence_rate": 0.282,
-  "permission_leaks": 1,
+  "permission_leaks": 0,
   "p50_s": 56.4,
   "p95_s": 135.477,
   "p99_s": 135.477,
@@ -100,7 +100,7 @@
     "rate": 0.909
    }
   },
-  "label": "new system, Qwen3-8B Q4 local CPU",
+  "label": "new system, Qwen3-8B Q4_K_M local CPU",
   "candidate": "unknown",
   "questions": "document_validation_questions_p33.jsonl",
   "sealed": false
@@ -812,7 +812,7 @@
    "n_sources": 2,
    "citations_valid": true,
    "language_match": true,
-   "permission_leak": true,
+   "permission_leak": false,
    "seconds": 62.845,
    "route": "metadata",
    "text": "The scope of the staff directory is not explicitly mentioned in the provided documents. The document titled \"staff_directory.xlsx\" lists employee details such as job numbers, names, departments, ranks, cities, and appointment dates, but it does not specify the scope of the directory [1].",

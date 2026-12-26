@@ -12,8 +12,8 @@ Decisions: `docs/DECISIONS.md` D-33-*. Checks on the real computer:
 | 0 Clean-up, fair evaluation, synthetic SSB fixture | done |
 | 1 All seven SSB tables, direct bilingual answers | done |
 | 2 One understanding step, regex routing deleted | done |
-| 3 Arabic document retrieval | @@P3@@ |
-| 4 OCR | layout reading done and measured with Tesseract; Nuqta on the full set needs a GPU |
+| 3 Arabic document retrieval | done: relevance gate corrected; stems, translated dense search and more candidates measured and left out |
+| 4 OCR | done; Nuqta measured on 9 pages only (CPU), the full set needs a GPU |
 | 5 Time budget, chat screen, feedback review | done |
 
 ## How a question is answered now
@@ -36,4 +36,21 @@ JSON -> `parser.check` (nothing written may be dropped; one repair; else ask bac
 
 ## Open
 
-@@OPEN@@
+- Everything in `docs/PHASE33_NEEDS_MY_COMPUTER.md`: SSB-25, Inventory-36, question bank, document
+  sets, Nuqta 4B, re-reading the real scans.
+- Pushing was refused (no write access for the session), so there is no pull request yet.
+- Below target on held-out vessel questions: English meaning accuracy 86 % and consistency 82 %
+  (target 90 %).
+- Not fixed: a question that needs an outdated document version (search holds only the latest one).
+- The Arabic questions were not reviewed by a native speaker.
+- Word lists that remain do not route: `_LIST_TABLE` (more passages for list questions) and
+  `_sql_family_ok`, `_MULTI_PART`, `_DOC_TOPIC` (guards in the document lanes).
+
+## Results (Qwen3-8B Q4_K_M on CPU, synthetic data)
+
+| Set | Old English | New English | Old Arabic | New Arabic |
+|---|---|---|---|---|
+| Vessel questions, held-out, same 20 | 3/10 | 9/10 | 2/10 | 10/10 |
+| Vessel questions, held-out, 100 | not run | 45/50 | not run | 46/50 |
+| Document questions, validation, 20 | 7/10 | 8/10 | 9/10 | 10/10 |
+| Evidence found, held-out facts | 13/17 | 15/17 | 12/17 | 14/17 |
