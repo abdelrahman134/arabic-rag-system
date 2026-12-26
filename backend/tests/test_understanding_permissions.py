@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Base, Document, DocumentVersion, Role, TableRecord, VersionStatus
 from app.ingestion.stages.tables import duckdb_key
 from app.services.storage import LocalStorage
-from app.ssb.query import load_ssb_tables
+from app.ssb.tables import load_ssb_tables
 from app.understanding.execute import run
 from app.understanding.layer import DATASETS
 from app.understanding.meaning import Meaning

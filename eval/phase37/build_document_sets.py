@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arabic_questions import AR_QUESTIONS, MIXED_EVERY  # noqa: E402
+from arabic_questions import AR_QUESTIONS, MIXED_EVERY
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]

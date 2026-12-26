@@ -3,7 +3,7 @@
 Writes ``backend/app/ssb/dataset_catalog.json``: one entry per dataset family
 with its source file, format, sample/source counts, cap, languages, timestamp,
 coordinate and identifier fields, canonical/derived status, duplicate origin and
-provenance. The runtime inventory (``app.ssb.query.dataset_inventory``) merges
+provenance. The runtime inventory (``app.ssb.datasets.dataset_inventory``) merges
 this catalogue with what is actually ingested in the RAG registry.
 
     python eval/ssb/build_dataset_catalog.py ["D:\\Rag project\\CHINA\\SSB-RAG-Sample"]

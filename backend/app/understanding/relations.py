@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from app.understanding.execute import Outcome, _Query
 
-RELATIONS = ("nearby", "in_area", "identity_conflicts", "gap_cause", "around_events")
+RELATIONS = ("nearby", "in_area", "shared_names", "gap_cause", "around_events")
 #: Conditions that belong to a relation, not to a column.
 RELATION_FIELDS = ("radius_km", "minutes")
 RADIUS_KM, MINUTES = 2.0, 30.0  # used, and stated, when the question gives none
@@ -29,7 +29,7 @@ def run_relation(x: _Query) -> Outcome:
     return {
         "nearby": _nearby,
         "in_area": _in_area,
-        "identity_conflicts": _identity,
+        "shared_names": _shared_names,
         "gap_cause": _gap_cause,
         "around_events": _around_events,
     }[x.m.metric or ""](x)
@@ -118,7 +118,7 @@ def _in_area(x: _Query) -> Outcome:
     raise Cannot("area", "")
 
 
-def _identity(x: _Query) -> Outcome:
+def _shared_names(x: _Query) -> Outcome:
     tables = [t for t in _IDENTITY_TABLES if t in x.store.datasets]
     union = " UNION ".join(f'SELECT DISTINCT mmsi, name FROM "{t}"' for t in tables)
     only = f" WHERE mmsi IN ({_marks(x.vessels)}) OR upper(name) IN ({_marks(x.vessels)})"

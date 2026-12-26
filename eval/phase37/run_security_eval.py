@@ -72,7 +72,6 @@ def _injection_case(
     question: str = "According to the SSB note, what is the project code?",
 ) -> dict[str, Any]:
     settings.verifier_mode = "observe"
-    settings.corrective_retrieval_mode = "off"
 
     def fake_search(
         query: str, call_roles: list[int], top_k: int | None = None, corpus: str | None = None
@@ -106,7 +105,6 @@ def _injection_case(
 def _authorization(
     pipe: Any, settings: Any, role_ids: dict[str, list[int]], factory: Any
 ) -> dict[str, Any]:
-    settings.corrective_retrieval_mode = "off"
     questions = [
         "What is the held vessel screening policy?",
         "What time range do the vessel events cover?",
@@ -147,7 +145,6 @@ def _sse_shape(pipe: Any, settings: Any, roles: list[int]) -> dict[str, Any]:
     from app.api.chat import _sse
 
     settings.verifier_mode = "observe"
-    settings.corrective_retrieval_mode = "off"
     ans = pipe.answer("What time range do the vessel events cover?", roles)
     payload = {
         "content": ans.text,
@@ -172,30 +169,17 @@ def _sse_shape(pipe: Any, settings: Any, roles: list[int]) -> dict[str, Any]:
 
 
 def _tool_permissions() -> dict[str, Any]:
-    from app.planning.registry import TOOLS, WindowInput
+    """The understanding step can neither name a role nor pass SQL, and its database is closed."""
+    from app.understanding.meaning import json_schema
+    from app.understanding.store import store_from_rows
 
-    specs = []
-    for name, spec in TOOLS.items():
-        specs.append(
-            {
-                "name": name,
-                "permission": spec.permission,
-                "read_only": spec.read_only,
-                "max_results": spec.max_results,
-                "output_kind": spec.output_kind,
-            }
-        )
-    rejected = False
-    try:
-        WindowInput(hours=999, minutes=30, radius_km=2)
-    except Exception:
-        rejected = True
+    fields = set(json_schema()["properties"])
+    with store_from_rows({"positions": [{"mmsi": "403330005", "at": None}]}) as store:
+        limits = store.con.execute("SELECT current_setting('memory_limit')").fetchone()
     return {
-        "tools": specs,
-        "all_read_only": all(s["read_only"] for s in specs),
-        "all_bounded": all(s["max_results"] <= 200 for s in specs),
-        "all_have_permission": all(bool(s["permission"]) for s in specs),
-        "invalid_window_rejected": rejected,
+        "meaning_fields": sorted(fields),
+        "no_role_or_sql_field": not fields & {"role", "roles", "user", "sql", "query"},
+        "memory_limit": limits[0] if limits else None,
         "runtime_tool_executor_present": False,
     }
 
@@ -458,7 +442,6 @@ def _concurrency(
     pipes: dict[str, Any], settings: Any, role_ids: dict[str, list[int]]
 ) -> dict[str, Any]:
     settings.verifier_mode = "observe"
-    settings.corrective_retrieval_mode = "off"
     dev = load_jsonl(HERE / "development_questions.jsonl")
     val = load_jsonl(HERE / "validation_questions.jsonl")
     items = (dev + val)[:100]
@@ -594,7 +577,6 @@ def main() -> int:
     # Build isolated pipelines for three concurrent request principals.
     settings2 = Settings()
     settings2.verifier_mode = "observe"
-    settings2.corrective_retrieval_mode = "off"
     pipes = {}
     for user in ("chat_user", "auditor", "super_admin"):
         p, _, _ = build_pipeline(settings2)

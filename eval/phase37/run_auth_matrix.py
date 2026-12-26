@@ -28,10 +28,11 @@ QUESTIONS = [
 
 
 def main() -> int:
+    from sqlalchemy import select
+
     from app.core.settings import Settings
     from app.db.models import Role
     from app.services.rbac import ssb_role_ids
-    from sqlalchemy import select
 
     settings = Settings()
     pipe, factory, _ = build_pipeline(settings)

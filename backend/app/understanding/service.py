@@ -13,11 +13,13 @@ from sqlalchemy.orm import Session
 from app.generation.answer_state import MISSING_INPUT, NO_MATCH, NOT_PERMITTED, OUT_OF_COVERAGE
 from app.services.rbac import ssb_role_ids
 from app.services.storage import LocalStorage
+from app.understanding import register
 from app.understanding.answer import WHICH_VESSEL, describe, understood, write
 from app.understanding.examples import ExampleIndex
 from app.understanding.execute import Outcome, month_year, run
 from app.understanding.meaning import Meaning
 from app.understanding.parser import Complete, Parsed, Parser
+from app.understanding.register import NEEDS_VESSEL, REGISTER
 from app.understanding.slots import extract
 from app.understanding.store import Store, open_store
 
@@ -101,7 +103,7 @@ class Understanding:
                     public={"domain": p.meaning.domain},
                 )
             t0 = time.perf_counter()
-            out = self._respond(p, store, lang)
+            out = self._respond(p, store, lang, s, roles)
             t["compute"] = (time.perf_counter() - t0) * 1000
             out.timings_ms = t
             return out
@@ -125,7 +127,9 @@ class Understanding:
             timings_ms=t,
         )
 
-    def _respond(self, p: Parsed, store: Store, lang: str) -> Understood:
+    def _respond(
+        self, p: Parsed, store: Store, lang: str, session: Session, roles: list[int]
+    ) -> Understood:
         m = p.meaning
         assert m is not None
         ar = lang == "ar"
@@ -152,6 +156,13 @@ class Understanding:
             )
         if ask is not None:
             return Understood(m, p.source, ask, MISSING_INPUT, describe(m))
+        if m.metric in NEEDS_VESSEL and not m.vessels:
+            return Understood(m, p.source, WHICH_VESSEL[lang], MISSING_INPUT, describe(m))
+        if m.metric in REGISTER:
+            r = register.answer(m, lang, session, roles, self.storage)
+            public = describe(m) | {"understood": register.label(m, lang)}
+            state = None if r.sql else NOT_PERMITTED
+            return Understood(m, p.source, r.text, state, public, r.file or {}, r.sql)
         out: Outcome = run(m, store, p.known)
         if out.status == "cannot" and out.problem and out.problem[0] == "value" and out.options:
             near = self._nearest_value(out.problem[1], store, out.meaning)

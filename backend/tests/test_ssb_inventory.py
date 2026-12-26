@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
 from app.ssb.inventory import (
     Inventory,
     Observation,
@@ -16,7 +14,6 @@ from app.ssb.inventory import (
     normalize_mmsi,
     normalize_name,
     observe,
-    parse_request,
     parse_vessel_key,
     render,
     write_export,
@@ -229,78 +226,9 @@ def test_invalid_identifiers_are_shown_separately() -> None:
 
 
 # --------------------------------------------------------------------- routing
-@pytest.mark.parametrize(
-    ("question", "kind"),
-    [
-        ("Show all available vessel names in the SSB data.", "names"),
-        ("Show all available MMSI numbers.", "mmsi"),
-        ("Show all available IMO numbers.", "imo"),
-        ("How many unique vessels are represented in the ingested SSB data?", "counts"),
-        ("Which datasets contain information about MSC LEA II?", "vessel_datasets"),
-        ("Which records contain MMSI 636018325?", "records"),
-        ("Which vessels have confirmed identifiers?", "confirmed"),
-        ("Which records mention a vessel by name without establishing its identity?", "name_only"),
-        ("Are there conflicting identifiers associated with a vessel?", "conflicts"),
-        ("How many records were examined, and how complete is the inventory?", "coverage"),
-        ("Which vessel records appear in multiple datasets?", "multi_dataset"),
-        ("Show the evidence and source records supporting MSC LEA II's identity.", "evidence"),
-        ("اعرض جميع أسماء السفن المتاحة في بيانات SSB.", "names"),
-        ("اعرض جميع أرقام MMSI.", "mmsi"),
-        ("اعرض جميع أرقام IMO.", "imo"),
-        ("كم عدد السفن الفريدة الموجودة في البيانات؟", "counts"),
-        (
-            "ما مجموعات البيانات التي تحتوي على معلومات عن هذه السفينة MSC LEA II؟",
-            "vessel_datasets",
-        ),
-        ("ما السفن التي تم تأكيد هويتها؟", "confirmed"),
-        ("ما السفن التي ورد ذكرها بالاسم فقط؟", "name_only"),
-        ("هل توجد تعارضات في هوية السفن أو أرقامها؟", "conflicts"),
-    ],
-)
-def test_inventory_questions_are_recognised(question: str, kind: str) -> None:
-    req = parse_request(question)
-    assert req is not None and req["kind"] == kind
-
-
-@pytest.mark.parametrize(
-    "question",
-    [
-        "How many vessels are tracked?",
-        "How many distinct MMSI identifiers are in the AIS fixes?",
-        "What MMSI and IMO identifiers are associated with the vessel MSC LEA II?",
-        "Show me the movement history of vessel MSC LEA II during December 2026.",
-        "Which vessels were recorded within 5 km of 31.9, 34.4?",
-        "What is the position of MMSI 999999999?",
-        "Which events can be associated with MSC LEA II?",
-        "What datasets are included in the SSB sample?",
-        "Which datasets contain vessel information?",
-        "What data is available for MSC LEA II?",
-    ],
-)
-def test_non_inventory_questions_are_not_stolen(question: str) -> None:
-    assert parse_request(question) is None
-
-
-def test_unauthorized_role_gets_no_counts() -> None:
-    from app.ssb.inventory import answer
-
-    out = answer(
-        "Show all available MMSI numbers.",
-        "en",
-        object(),  # type: ignore[arg-type]  # not used: no roles means no rows
-        [],
-        object(),  # type: ignore[arg-type]
-    )
-    assert out is not None
-    assert "No SSB structured records" in out.text
-    assert "MMSI" not in out.text
 
 
 # ---------------------------------------------------------------------- export
-def test_all_vessels_request_is_recognised_in_both_languages() -> None:
-    for q in ("Show all available SSB vessels", "اعرض جميع السفن المتاحة في SSB"):
-        req = parse_request(q)
-        assert req is not None and req["kind"] == "all_vessels", q
 
 
 def test_all_vessels_renders_categories_and_explicit_page() -> None:

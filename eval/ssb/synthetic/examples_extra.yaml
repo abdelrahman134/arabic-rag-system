@@ -1,7 +1,7 @@
 # Development examples for the domains the paraphrase set barely covers. Development only;
 # Arabic not yet reviewed by a native speaker. {q, lang, m}
 - {group: x_lib_list, m: {domain: library}, en: ["Which documents do you have about procurement?", "List all the files I can access."], ar: ["ما المستندات المتوفرة عن المشتريات؟", "عندك ملفات إيه عن الموارد البشرية؟"]}
-- {group: x_lib_data, m: {domain: library}, en: ["What datasets are available?", "What kind of vessel data do you hold?"], ar: ["ما مجموعات البيانات المتاحة؟", "وش البيانات اللي عندكم عن السفن؟"]}
+- {group: x_lib_data, m: {metric: datasets}, en: ["What datasets are available?", "What kind of vessel data do you hold?"], ar: ["ما مجموعات البيانات المتاحة؟", "وش البيانات اللي عندكم عن السفن؟"]}
 - {group: x_lib_mention, m: {domain: library}, en: ["Which files mention the Jeddah branch?"], ar: ["أي ملفات تذكر فرع جدة؟"]}
 - {group: x_chat_hi, m: {domain: chitchat}, en: ["Hello, how are you?", "Thanks a lot!"], ar: ["السلام عليكم", "شكرًا جزيلًا", "إزيك؟"]}
 - {group: x_doc_who, m: {domain: documents, task: fact}, en: ["Who approves purchases above the limit?", "Who is the project manager?"], ar: ["من يعتمد المشتريات التي تتجاوز الحد؟", "مين مدير المشروع؟"]}
@@ -20,6 +20,21 @@
 - {group: r_area, m: {metric: in_area, dataset: positions, filters: ["radius_km<=10"]}, en: ["Which vessels were within 10 km of 27.5, 33.0?", "Ships seen in a 10 km radius around 27.5, 33.0"], ar: ["ما السفن الموجودة ضمن 10 كم من 27.5, 33.0؟", "اعرض السفن التي مرت في دائرة نصف قطرها 10 كم حول 27.5, 33.0"]}
 - {group: r_area_events, m: {metric: in_area, dataset: events, filters: ["radius_km<=50"]}, en: ["How many vessel events happened within 50 km of 29.9, 32.5?"], ar: ["كم حدثًا للسفن وقع ضمن 50 كم من 29.9, 32.5؟"]}
 - {group: r_box, m: {metric: in_area, dataset: positions}, en: ["Which vessels were inside the box 27.0, 32.5 to 28.0, 34.0?"], ar: ["ما السفن داخل المستطيل 27.0, 32.5 إلى 28.0, 34.0؟"]}
-- {group: r_ident, m: {metric: identity_conflicts, dataset: positions}, en: ["Which names are used by more than one MMSI?", "Are there vessels with conflicting identities?", "Does any MMSI appear under several names?"], ar: ["ما الأسماء المستخدمة مع أكثر من رقم MMSI؟", "هل توجد سفن هوياتها متعارضة؟", "هل يظهر رقم MMSI واحد بأكثر من اسم؟"]}
+- {group: r_shared, m: {metric: shared_names}, en: ["Which names are used by more than one MMSI?", "Does any MMSI appear under several names?"], ar: ["ما الأسماء المستخدمة مع أكثر من رقم MMSI؟", "هل يظهر رقم MMSI واحد بأكثر من اسم؟"]}
 - {group: r_cause, m: {metric: gap_cause, dataset: positions, vessels: ["GULF FALCON"]}, en: ["Why did GULF FALCON stop transmitting?", "Did GULF FALCON switch off its AIS on purpose?"], ar: ["لماذا انقطع إرسال السفينة GULF FALCON؟", "هل أغلقت GULF FALCON جهاز AIS عمدًا؟"]}
 - {group: r_events, m: {metric: around_events, dataset: positions, vessels: ["AMAL 7"]}, en: ["What was AMAL 7 doing around its events?", "Link the events of AMAL 7 with its AIS track"], ar: ["ماذا كانت تفعل السفينة AMAL 7 وقت وقوع أحداثها؟", "اربط أحداث AMAL 7 بمسارها"]}
+# The register as a whole (register.py)
+- {group: g_conflicts, m: {metric: identity_conflicts}, en: ["Are there vessels with conflicting identities?", "Which IMO numbers belong to two different MMSI?"], ar: ["هل توجد سفن هوياتها متعارضة؟", "فيه سفن بياناتها التعريفية متضاربة؟"]}
+- {group: g_all, m: {metric: all_vessels}, en: ["Give me the full vessel list", "Show me every ship you know"], ar: ["أعطني قائمة السفن كاملة", "وريني كل السفن اللي عندك"]}
+- {group: g_names, m: {metric: list_names}, en: ["What are the names of the ships in the database?", "How many different ship names do you have?"], ar: ["ما أسماء السفن الموجودة في قاعدة البيانات؟", "كم اسم سفينة مختلف لديكم؟"]}
+- {group: g_names_page, m: {metric: list_names, page: 3}, en: ["Vessel names, page 3 please"], ar: ["أسماء السفن الصفحة 3"]}
+- {group: g_mmsi, m: {metric: list_mmsi}, en: ["Give me the MMSI numbers in the data", "Are any MMSI numbers malformed?"], ar: ["ما أرقام MMSI الموجودة في البيانات؟", "هل توجد أرقام MMSI غير صحيحة؟"]}
+- {group: g_imo, m: {metric: list_imo}, en: ["Give me the IMO numbers in the data", "How many valid IMO numbers are there?"], ar: ["ما أرقام IMO الموجودة في البيانات؟", "كم رقم IMO صحيحًا لديكم؟"]}
+- {group: g_unique, m: {metric: unique_vessels}, en: ["How many separate ships are there across all the data?"], ar: ["كم سفينة مختلفة لدينا في كل البيانات؟"]}
+- {group: g_confirmed, m: {metric: confirmed}, en: ["Which ships have a confirmed identity?"], ar: ["ما السفن ذات الهوية المؤكدة؟"]}
+- {group: g_name_only, m: {metric: name_only}, en: ["Which ships do we know only by name, without a number?"], ar: ["ما السفن التي نعرفها بالاسم فقط دون رقم؟"]}
+- {group: g_multi, m: {metric: in_several_tables}, en: ["Which ships show up in two or more datasets?"], ar: ["ما السفن التي تظهر في أكثر من جدول؟"]}
+- {group: g_tables, m: {metric: tables_of, vessels: ["GULF FALCON"]}, en: ["Where in the data does GULF FALCON appear?", "Which datasets have something on GULF FALCON?"], ar: ["في أي جداول تظهر السفينة GULF FALCON؟", "ما مجموعات البيانات التي فيها معلومات عن GULF FALCON؟"]}
+- {group: g_source, m: {metric: source_records, vessels: ["GULF FALCON"]}, en: ["What records prove who GULF FALCON is?", "Show the raw source rows for GULF FALCON"], ar: ["ما السجلات التي تثبت هوية GULF FALCON؟"]}
+- {group: g_complete, m: {metric: completeness}, en: ["How complete is the vessel data and how many rows were checked?"], ar: ["ما مدى اكتمال بيانات السفن وكم سجلًا فُحص؟"]}
+- {group: g_datasets, m: {metric: datasets}, en: ["Which datasets are missing or not loaded?"], ar: ["ما البيانات التي لم تُحمّل بعد؟"]}

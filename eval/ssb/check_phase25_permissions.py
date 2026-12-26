@@ -16,7 +16,7 @@ from app.api.services import production_services
 from app.core.settings import Settings
 from app.db.models import Role
 from app.db.session import get_engine
-from app.ssb.query import load_ssb_tables
+from app.ssb.tables import load_ssb_tables
 
 SSB_Q = "How many distinct MMSI identifiers are in the AIS fixes?"
 RESTRICTED_Q = "Which departments will be merged in 2027?"

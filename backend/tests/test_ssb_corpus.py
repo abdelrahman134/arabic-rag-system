@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from app.core.corpus import corpus_of
-from app.generation.pipeline import corpus_hint
 from app.retrieval.search import permission_filter
 
 
@@ -24,9 +23,3 @@ def test_permission_filter_corpus_is_inside_the_role_filter() -> None:
     assert "main" in main and "IsEmpty" in main
 
 
-def test_corpus_hint_is_conservative() -> None:
-    assert corpus_hint("Which MMSI belongs to this vessel?") == "ssb"
-    assert corpus_hint("What is Egypt's IMF quota in SDR?") == "main"
-    # ambiguous: words that exist in both corpora
-    assert corpus_hint("What did the Houthi report say about TARANIS?") is None
-    assert corpus_hint("What is the capital of Japan?") is None

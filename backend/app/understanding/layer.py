@@ -279,7 +279,7 @@ METRICS: dict[str, tuple[str, str]] = {
     # relations between rows (relations.py)
     "nearby": ("vessels near each other", "السفن المتقاربة"),
     "in_area": ("presence in an area", "الوجود داخل منطقة"),
-    "identity_conflicts": ("shared names or numbers", "تعارض الأسماء أو الأرقام"),
+    "shared_names": ("names or MMSI numbers used twice", "الأسماء أو الأرقام المكررة"),
     "gap_cause": ("cause of the AIS gap", "سبب انقطاع AIS"),
     "around_events": ("activity around events", "النشاط حول الأحداث"),
 }

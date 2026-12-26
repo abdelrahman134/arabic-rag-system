@@ -25,7 +25,6 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 def build_pipeline(settings: Any):
     """Return (pipeline, factory, role_ids) for the configured chat user."""
-    from sqlalchemy.orm import sessionmaker
 
     from app.core.settings import Settings
     from app.db.models import Role
@@ -61,8 +60,7 @@ _STOP = {
     "from", "has", "have", "how", "in", "is", "it", "its", "of", "on", "or", "that",
     "the", "their", "there", "this", "to", "was", "were", "what", "which", "with",
     "كم", "ما", "ماذا", "هل", "في", "من", "على", "إلى", "عن", "مع", "هذا", "هذه",
-    "ذلك", "التي", "الذي", "تم", "كان", "كانت", "سفينة", "السفينة", "عدد", "عدد",
-    "نقاط", "نقطة", "مسجلة", "المسجلة", "بيانات", "البيانات", "وت", "و", "أو",
+    "ذلك", "التي", "الذي", "تم", "كان", "كانت", "سفينة", "السفينة", "عدد", "نقاط", "نقطة", "مسجلة", "المسجلة", "بيانات", "البيانات", "وت", "و", "أو",
 }
 
 

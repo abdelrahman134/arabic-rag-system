@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.no_rerank:
             pipe.retriever.reranker = None
         roles = role_ids_for(s, ["chat_user"])
-        if s.understanding_mode != "off" and args.split.startswith("dev"):
+        if args.split.startswith("dev"):
             # The example bank holds the development questions: hide the asked group.
             group = {x["q"]: x["id"] for x in todo}
             pipe.understanding().skip = group.get

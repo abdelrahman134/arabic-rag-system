@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.evaluation.numbermatch import present, phrase_present
+from app.evaluation.numbermatch import phrase_present, present
 
 
 @pytest.mark.parametrize(

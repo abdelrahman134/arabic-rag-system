@@ -392,20 +392,6 @@ class Settings(BaseSettings):
     # Phase 3.7/3.8 staged behaviour (development candidate defaults, not a
     # production configuration). A mode is enabled only after its gates pass.
     verifier_mode: Literal["off", "observe", "enforce"] = "observe"
-    corrective_retrieval_mode: Literal["off", "shadow", "on"] = "shadow"
-    #: SSB planner: "fast" = deterministic fast path only (measured better than the
-    #: LLM planner on the SSB-25 set), "llm" = fast path + LLM plan fallback, "off".
-    ssb_planner_mode: Literal["off", "fast", "llm"] = "fast"
-    #: Phase 33 understanding step: "on" answers with it, "shadow" runs it beside the old
-    #: routing and only logs whether the two agree, "off" keeps the old routing.
-    understanding_mode: Literal["off", "shadow", "on"] = "off"
-    # Bounded all-vessel proximity discovery (AIS fixes only).
-    ssb_proximity_window_hours: float = Field(default=24.0, gt=0)
-    ssb_proximity_max_window_hours: float = Field(default=168.0, gt=0)
-    ssb_proximity_delta_minutes: float = Field(default=30.0, gt=0)
-    ssb_proximity_radius_km: float = Field(default=2.0, gt=0)
-    ssb_proximity_max_results: int = Field(default=20, gt=0)
-    ssb_proximity_max_candidates: int = Field(default=200_000, gt=0)
     admin_can_view_deleted_history: bool = False
     upload_max_mb: int = Field(default=200, gt=0)
     # which server runs the generation LLM (docker-compose.prod.yml profile of the same

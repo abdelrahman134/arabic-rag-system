@@ -145,17 +145,16 @@ def main() -> int:
         print(f"written {out}")
         return 0
 
+    from scoring import score
     from sqlalchemy import select
+    from sqlalchemy.orm import sessionmaker
+    from validate_question_bank import Sources, verify
 
     from app.api.services import production_services
     from app.core.language import detect_language
     from app.core.settings import Settings
     from app.db.models import Role
     from app.db.session import get_engine
-    from sqlalchemy.orm import sessionmaker
-
-    from scoring import score
-    from validate_question_bank import Sources, verify
 
     expected_map: dict[str, Any] = {}
     if args.expected:

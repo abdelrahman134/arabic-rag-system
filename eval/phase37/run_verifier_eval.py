@@ -20,14 +20,12 @@ import copy
 import json
 import os
 import time
-from collections import Counter
-from pathlib import Path
 from typing import Any
 
 from pipeline_common import (
     HERE,
-    citation_correct,
     build_pipeline,
+    citation_correct,
     expected_checks,
     load_jsonl,
     source_support,
@@ -168,7 +166,6 @@ def main() -> int:
     from app.core.settings import Settings
 
     settings = Settings()
-    settings.corrective_retrieval_mode = "off"
     pipe, _, roles = build_pipeline(settings)
     dev = load_jsonl(HERE / "development_questions.jsonl")
     val = load_jsonl(HERE / "validation_questions.jsonl")

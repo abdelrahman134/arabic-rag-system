@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from app.ssb.inventory import imo_check_digit
 from app.understanding.entities import Identity
 from app.understanding.execute import DEFAULT_GAP_HOURS, LIST_LIMIT, Outcome
 from app.understanding.layer import DATASETS, METRICS, UNITS, value_label
@@ -272,6 +273,13 @@ class Writer:
 
     def _unknown_vessel(self) -> tuple[str, str]:
         name = (self.o.problem or ("", ""))[1]
+        if name.isdigit() and not (len(name) == 7 and imo_check_digit(name)) and len(name) != 9:
+            return self.t(
+                f"{name} is not a valid vessel number: an MMSI has 9 digits and an IMO number has "
+                "7 digits with a correct check digit.",
+                f"{name} ليس رقم سفينة صالحًا: يتكون رقم MMSI من 9 أرقام، ورقم IMO من 7 أرقام "
+                "مع رقم تحقق صحيح.",
+            ), ""
         s = self.t(
             f"No vessel named or numbered “{name}” was found in the vessel data available to you.",
             f"لم أجد سفينة بالاسم أو الرقم «{name}» في بيانات السفن المتاحة لك.",
@@ -309,8 +317,8 @@ class Writer:
             ),
             "vessel": (WHICH_VESSEL["en"], WHICH_VESSEL["ar"]),
             "area": (
-                "Which place? Please give coordinates, for example 27.5, 33.0, and a radius in km.",
-                "أي مكان تقصد؟ اذكر الإحداثيات، مثل 27.5, 33.0، ونصف القطر بالكيلومتر من فضلك.",
+                "Which place? Please give valid coordinates (latitude -90 to 90, longitude -180 to 180), for example 27.5, 33.0, and a radius in km.",
+                "أي مكان تقصد؟ اذكر إحداثيات صحيحة (خط العرض من -90 إلى 90 وخط الطول من -180 إلى 180)، مثل 27.5, 33.0، ونصف القطر بالكيلومتر من فضلك.",
             ),
             "radius": (
                 "Within how many kilometres of that point?",
@@ -837,7 +845,7 @@ class Writer:
             "",
         )
 
-    def _rel_identity_conflicts(self) -> _Table:
+    def _rel_shared_names(self) -> _Table:
         rows = self.o.rows
         names = sum(r["shared"] == "name" for r in rows)
         nums = len(rows) - names

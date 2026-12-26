@@ -1,6 +1,6 @@
 """Read-only DuckDB over the SSB tables the caller may read.
 
-Permission is decided in SQL for every request (:func:`app.ssb.query.permitted_ssb_tables`);
+Permission is decided in SQL for every request (:func:`app.ssb.tables.permitted_ssb_tables`);
 only the files that query returns are attached, READ_ONLY. A table that is not returned does
 not exist for this connection. The name index and distinct values are cached per set of
 table versions, never per user.
@@ -175,7 +175,7 @@ def _open(
 @contextmanager
 def open_store(session: Session, roles: list[int], storage: LocalStorage) -> Iterator[Store]:
     """Store over exactly the SSB tables ``roles`` may read."""
-    from app.ssb.query import permitted_ssb_tables
+    from app.ssb.tables import permitted_ssb_tables
 
     by_key = {d.document_key: d.name for d in DATASETS.values()}
     con = duckdb.connect(":memory:")

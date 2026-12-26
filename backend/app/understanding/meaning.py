@@ -8,6 +8,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.understanding.layer import DATASETS, METRICS
+from app.understanding.register import REGISTER
 from app.understanding.relations import RELATION_FIELDS, RELATIONS
 
 Domain = Literal["vessel_data", "documents", "library", "chitchat"]
@@ -39,8 +40,10 @@ GROUPS = [
         }
     ),
 ]
-METRIC_NAMES = sorted(METRICS) + sorted(
-    {f for d in DATASETS.values() for f in d.fields} - set(METRICS)
+METRIC_NAMES = (
+    sorted(METRICS)
+    + list(REGISTER)
+    + sorted({f for d in DATASETS.values() for f in d.fields} - set(METRICS))
 )
 
 
@@ -78,6 +81,7 @@ class Meaning(BaseModel):
     limit: int | None = Field(default=None, ge=1, le=1000)
     compare: bool = False
     record_id: str | None = None
+    page: int | None = Field(default=None, ge=1, le=10000)
     #: [lat, lon] or [lat, lon, lat, lon]; read from the text by code, never by the LLM
     area: list[float] = Field(default_factory=list, max_length=4)
     confidence: Literal["high", "low"] = "high"
@@ -110,6 +114,19 @@ class Meaning(BaseModel):
         m = self.model_copy(deep=True)
         if m.domain != "vessel_data":
             return Meaning(domain=m.domain, task=m.task, confidence=m.confidence)
+        if m.metric in REGISTER:
+            return Meaning(
+                domain=m.domain,
+                metric=m.metric,
+                vessels=m.vessels,
+                page=m.page,
+                filters=m.filters,
+                date_from=m.date_from,
+                date_to=m.date_to,
+                confidence=m.confidence,
+                missing_info=m.missing_info,
+            )
+        m.page = None
         ds = m.dataset or "positions"
         m.dataset = ds
         # A date column of the table and "time" are the same thing for the table's own clock.
@@ -180,6 +197,7 @@ def json_schema() -> dict[str, Any]:
             "order": {"type": "string", "enum": ["asc", "desc"]},
             "limit": {"type": "integer"},
             "record_id": {"type": "string"},
+            "page": {"type": "integer"},
             "confidence": {"type": "string", "enum": ["high", "low"]},
             "missing_info": {"type": "string", "enum": ["vessel"]},
         },

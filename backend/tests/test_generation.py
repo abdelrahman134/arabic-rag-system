@@ -106,15 +106,6 @@ def _pipe(replies: dict[str, list[str | None]]) -> tuple[gp.QueryPipeline, _Fake
     return p, llm
 
 
-def test_route_rules_and_llm() -> None:
-    p, llm = _pipe({"router": ['{"route": "table_calc"}', '{"route": "fact"}', "not json"]})
-    assert p._route("السلام عليكم، شكراً لمساعدتك") == "chitchat"
-    assert llm.calls == []  # greetings never reach the LLM
-    assert p._route("كم عدد موظفي تقنية المعلومات؟") == "table_calc"
-    assert p._route("Which documents mention the travel policy?") == "metadata"  # rule hint
-    assert p._route("ما هي المدة؟") == "fact"  # invalid JSON -> fact
-
-
 def test_language_post_check_regenerates_then_translates() -> None:
     p, llm = _pipe({"answer_en": ["Annual leave is 30 days [1]."], "translate_answer": []})
     text, fix = p._language_check(

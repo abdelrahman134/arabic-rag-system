@@ -150,7 +150,7 @@ def main() -> int:
         t0 = time.perf_counter()
         try:
             ans = pipeline.answer(item["question"], roles)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             out.append(
                 {
                     **item,

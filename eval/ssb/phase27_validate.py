@@ -23,7 +23,7 @@ import uuid
 
 from qdrant_client import QdrantClient
 from sqlalchemy import select
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import sessionmaker
 
 from app.api.deps import CurrentUser
 from app.api.documents import can_see
@@ -34,7 +34,7 @@ from app.db.models import Document, DocumentVersion, Role, User
 from app.db.session import get_engine
 from app.retrieval.search import permission_filter
 from app.services.rbac import role_permissions, ssb_role_ids
-from app.ssb.query import dataset_inventory
+from app.ssb.datasets import dataset_inventory
 
 ROLES = ("super_admin", "admin", "chat_user", "ssb", "auditor")
 EN_Q = "How many AIS fixes are recorded for MSC LEA II?"

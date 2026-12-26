@@ -2,11 +2,7 @@
 
     python eval/ssb/run_inventory_eval.py --role chat_user --label inventory_chat_user
 
-Calls the deterministic SSB layer (``app.ssb.query.compute``) directly - no
-LLM, no vector search - with one real role, and scores machine-checkable
-expectations: required phrases, numbers, regexes, forbidden text and
-abstention. Expected values come from the stored source tables, never from the
-answer under test.
+Asks the understanding service (LLM parse, then deterministic answer) as the pipeline does.
 """
 
 from __future__ import annotations
@@ -26,8 +22,9 @@ from app.core.settings import Settings
 from app.db.models import Role
 from app.db.session import get_engine
 from app.evaluation.numbermatch import phrase_present, present
+from app.generation.pipeline import QueryPipeline
+from app.retrieval.build import build_retriever
 from app.services.storage import LocalStorage
-from app.ssb.query import compute
 
 HERE = Path(__file__).parent
 
@@ -62,12 +59,7 @@ def _score(item: dict[str, Any], result: Any) -> dict[str, Any]:
         "question": item["question"],
         "expected": item.get("expected", ""),
         "answer": text,
-        "source": {
-            "file": result.source_file if result is not None else "",
-            "version": result.source_version if result is not None else "",
-            "document": result.source_document if result is not None else "",
-            "sheet": result.source_sheet if result is not None else "",
-        },
+        "source": result.file if result is not None else {},
         "checks": checks,
         "passed": all(c["ok"] for c in checks) if checks else bool(text.strip()),
     }
@@ -90,15 +82,19 @@ def main() -> int:
         items = [i for i in items if i["id"] in keep]
     settings = Settings()
     factory = sessionmaker(bind=get_engine(settings))
+    service = QueryPipeline(
+        settings, build_retriever(settings), factory, LocalStorage(settings.storage_root)
+    ).understanding()
     with factory() as session:
         role = session.scalar(select(Role).where(Role.name == args.role))
         if role is None:
             raise SystemExit(f"role {args.role} not found")
-        storage = LocalStorage(settings.storage_root)
         out = []
         for item in items:
             t0 = time.perf_counter()
-            result = compute(item["question"], item.get("lang", "en"), [role.id], session, storage)
+            result = service.ask(item["question"], item.get("lang", "en"), [role.id], [])
+            if result.text is None:  # read as a document question
+                result = None
             scored = _score(item, result)
             scored["seconds"] = round(time.perf_counter() - t0, 2)
             out.append(scored)

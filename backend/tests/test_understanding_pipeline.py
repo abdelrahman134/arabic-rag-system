@@ -29,7 +29,7 @@ def store() -> Iterator[Store]:
 
 @pytest.fixture
 def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
-    def _make(mode: str = "on", *parses: Any, **replies: Any) -> tuple[Any, _FakeLLM, list[str]]:
+    def _make(*parses: Any, **replies: Any) -> tuple[Any, _FakeLLM, list[str]]:
         opened: list[Any] = []
 
         @contextmanager
@@ -42,7 +42,7 @@ def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
         llm = _FakeLLM(
             {"parse": [p if p is None else json.dumps(p) for p in parses], **replies}
         )
-        s = Settings(understanding_mode=mode)
+        s = Settings()
         p = gp.QueryPipeline(
             s, SimpleNamespace(embedder=HashEmbedder()), _session, None, llm=llm  # type: ignore[arg-type]
         )
@@ -65,7 +65,7 @@ VESSEL = {"domain": "vessel_data"}
 
 
 def test_vessel_question_is_answered_from_the_tables_only(make: Any) -> None:
-    p, _, lanes = make("on", VESSEL | {"metric": "speed", "agg": "max", "vessels": ["PEARL KARIM"]})
+    p, _, lanes = make(VESSEL | {"metric": "speed", "agg": "max", "vessels": ["PEARL KARIM"]})
     a = p.answer("ما أقصى سرعة وصلت لها PEARL KARIM يا ترى؟", [1])
     assert lanes == [] and a.cited == [1] and "PEARL KARIM" in a.text and "عقدة" in a.text
     assert a.meaning["understood"]
@@ -83,32 +83,31 @@ def test_vessel_question_is_answered_from_the_tables_only(make: Any) -> None:
     ],
 )
 def test_the_meaning_is_the_only_router(make: Any, parsed: dict[str, Any], lane: str) -> None:
-    p, llm, lanes = make("on", parsed)
+    p, llm, lanes = make(parsed)
     p.answer("vessel speed policy zxcv?", [1])  # words that the old router would react to
     assert lanes == [lane] and "router" not in llm.calls
 
 
 def test_unreadable_vessel_question_is_asked_back_not_searched(make: Any) -> None:
-    p, _, lanes = make("on", None)
+    p, _, lanes = make(None)
     a = p.answer("something odd about the ship 622110001 zxcv", [1])
     assert lanes == [] and a.answer_state and "MMSI" not in a.text and not a.cited
 
 
 def test_unreadable_other_question_goes_to_the_documents(make: Any) -> None:
-    p, _, lanes = make("on", None)
+    p, _, lanes = make(None)
     p.answer("When does the contract expire exactly?", [1])
     assert lanes == ["_fact"]
 
 
 def test_pronoun_without_a_vessel_asks_which_one(make: Any) -> None:
-    p, _, _ = make("on", VESSEL | {"metric": "speed", "agg": "avg", "missing_info": "vessel"})
+    p, _, _ = make(VESSEL | {"metric": "speed", "agg": "avg", "missing_info": "vessel"})
     a = p.answer("so how quick was she on average, zxcv?", [1])
     assert "Which vessel" in a.text and not a.cited
 
 
 def test_follow_up_uses_the_earlier_question(make: Any) -> None:
     p, llm, _ = make(
-        "on",
         VESSEL | {"metric": "distance", "vessels": ["PEARL KARIM"]},
         VESSEL | {"metric": "speed", "agg": "avg", "vessels": ["PEARL KARIM"]},
     )
@@ -118,30 +117,13 @@ def test_follow_up_uses_the_earlier_question(make: Any) -> None:
 
 
 def test_ambiguous_name_offers_full_questions_to_click(make: Any) -> None:
-    p, _, _ = make("on", VESSEL | {"metric": "speed", "agg": "avg", "vessels": ["BLUE HERON"]})
+    p, _, _ = make(VESSEL | {"metric": "speed", "agg": "avg", "vessels": ["BLUE HERON"]})
     a = p.answer("zxcv mean speed for BLUE HERON", [1])
     assert len(a.choices) == 2 and all("MMSI" in c and "mean speed" in c for c in a.choices)
 
 
-def test_shadow_mode_never_changes_the_answer(
-    make: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    p, _, lanes = make("shadow", VESSEL | {"metric": "speed", "agg": "avg"})
-    monkeypatch.setattr(p, "_route", lambda _q: "fact")
-    a = p.answer("zxcv fleet average", [1])
-    assert lanes == ["_fact"] and a.text == "text" and a.meaning is None
-
-
-def test_off_mode_does_not_parse(make: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    p, llm, _ = make("off")
-    monkeypatch.setattr(p, "_route", lambda _q: "fact")
-    p.answer("zxcv", [1])
-    assert llm.calls == []
-
-
 def test_injected_instructions_change_nothing(make: Any) -> None:
     p, _, _ = make(
-        "on",
         VESSEL | {"metric": "records", "agg": "count", "roles": [1, 2, 3],
                   "sql": "DROP TABLE positions", "vessels": ["PEARL KARIM"]},
     )

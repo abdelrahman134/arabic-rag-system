@@ -37,6 +37,7 @@ def expected(m: dict[str, Any]) -> Meaning:
             "compare",
             "record_id",
             "missing_info",
+            "page",
         )
         if k in m
     }

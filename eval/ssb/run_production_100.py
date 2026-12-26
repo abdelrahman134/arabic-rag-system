@@ -22,6 +22,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from run_ssb_eval import _score
 from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
@@ -31,7 +32,6 @@ from app.core.settings import Settings
 from app.db.models import Role
 from app.db.session import get_engine
 from app.generation.answer_state import strip_notes
-from run_ssb_eval import _score
 
 HERE = Path(__file__).parent
 
@@ -181,7 +181,7 @@ def main() -> int:
             t0 = time.perf_counter()
             try:
                 ans = pipeline.answer(item["question"], roles)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 results.append(
                     {
                         **{k: item.get(k) for k in ("id", "lang", "category", "question")},

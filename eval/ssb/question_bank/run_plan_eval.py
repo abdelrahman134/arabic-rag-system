@@ -104,7 +104,7 @@ def _llm_plan(question: str, lang: str) -> tuple[Any, float, dict[str, Any]]:
     m = re.search(r"\{.*\}", text, re.S)
     try:
         plan = validate_plan(json.loads(m.group(0)) if m else {})
-    except Exception:  # noqa: BLE001 - a bad plan is a measurement, not a crash
+    except Exception:
         plan = None
     return plan, seconds, usage
 

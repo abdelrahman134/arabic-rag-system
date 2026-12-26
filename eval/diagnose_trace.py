@@ -16,14 +16,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
-from sqlalchemy.orm import sessionmaker
-
 from app.api.services import production_services
 from app.core.language import detect_language
 from app.core.settings import Settings
-from app.db.models import Role
-from app.db.session import get_engine
 from app.generation import pipeline as P
 from app.generation.table_sql import permitted_tables
 from app.retrieval import search as S
@@ -58,7 +53,7 @@ def main() -> int:
     q = args.question
     trace: dict[str, Any] = {"question": q, "roles": roles}
     trace["language"] = detect_language(q)
-    trace["route"] = pipe._route(q)
+    trace["meaning"] = pipe.understanding().ask(q, trace["language"] or "ar", roles, []).public
 
     # --- retrieval (the same search the route performs) -------------------------
     t0 = time.perf_counter()

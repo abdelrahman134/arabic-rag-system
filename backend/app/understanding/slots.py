@@ -47,7 +47,7 @@ _DATES = (
 )
 #: "27.5, 33.0" or "27.5N 33.0E": both parts need decimals or a hemisphere letter
 _COORDS = re.compile(
-    r"(?<![\d.])(-?\d{1,2}(?:\.\d+)?)\s*°?\s*([NS])?\s*[,،/ ]\s*"
+    r"(?<![\d.])(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([NS])?\s*[,،/ ]\s*"
     r"(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([EW])?(?![\d.]*\d)(?![A-Za-z])",
     re.I,
 )
@@ -145,8 +145,10 @@ def extract(question: str) -> Slots:
         lat = -lat if (ns or "").lower() == "s" else lat
         lon = -lon if (ew or "").lower() == "w" else lon
         exact = ("." in m.group(1) and "." in m.group(3)) or (ns and ew)
-        if not exact or abs(lat) > 90 or abs(lon) > 180:
+        if not exact:
             return m.group(0)
+        if abs(lat) > 90 or abs(lon) > 180:
+            return " PLACE "  # read as a place; the answer asks for valid coordinates
         s.coords.append((lat, lon))
         return " PLACE "
 
@@ -163,6 +165,14 @@ def extract(question: str) -> Slots:
         s.invalid_ids.append(v)
         return " VESSEL "
 
+    def labelled(m: re.Match[str]) -> str:
+        v = m.group(2)
+        if len(v) in (7, 9):
+            return m.group(0)
+        s.invalid_ids.append(v)
+        return f"{m.group(1)} VESSEL "
+
+    q = re.sub(r"(\b(?:MMSI|IMO))\D{0,3}(\d{5,12})(?!\d)", labelled, q, flags=re.I)
     q = re.sub(r"(?<![\d.,])(?:\d{9}|\d{7})(?![\d.,]*\d)", ident, q)
     s.residual = re.sub(r"\s+", " ", q.replace("\x01", " DATE ").replace("\x02", " DATE ")).strip()
     s.numbers = numbers_in(s.residual)

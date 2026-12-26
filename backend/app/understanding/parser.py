@@ -24,6 +24,7 @@ from app.understanding.entities import EntityIndex, Identity, Linked, norm
 from app.understanding.examples import Example, ExampleIndex, diverse
 from app.understanding.layer import DATASETS
 from app.understanding.meaning import Meaning, json_schema
+from app.understanding.register import REGISTER
 from app.understanding.relations import RELATION_FIELDS
 from app.understanding.slots import DIGITS, Slots, extract
 
@@ -221,7 +222,7 @@ def fill(e: Example, slots: Slots, linked: Linked) -> Meaning | None:
         for f in d.get("filters", []):
             if _same_number(f["value"], a):
                 f["value"], hit = f"{b:g}", True
-        for k in ("limit", "last_days"):
+        for k in ("limit", "last_days", "page"):
             if d.get(k) == a:
                 d[k], hit = int(b), True
         if not hit:
@@ -324,8 +325,13 @@ def check(
     elif not (previous and previous.metric == m.metric == "in_area" and m.area == previous.area):
         m.area = []
 
+    if m.metric in REGISTER:  # whole-register answers cannot be narrowed
+        unmet += [f"{c.field} {c.op} {c.value} cannot be applied to {m.metric}" for c in m.filters]
+        if m.date_from or m.date_to:
+            unmet.append(f"the date cannot be applied to {m.metric}")
+
     # ---- numbers
-    pool = [float(m.limit or 0), float(m.last_days or 0)]
+    pool = [float(m.limit or 0), float(m.last_days or 0), float(m.page or 0)]
     for c in m.filters:
         with contextlib.suppress(ValueError):
             pool.append(float(c.value))

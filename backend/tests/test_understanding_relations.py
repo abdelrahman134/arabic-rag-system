@@ -120,14 +120,14 @@ def test_events_in_a_radius(store: Store) -> None:
     assert sum(r["n"] for r in out.rows) == want
 
 
-def test_identity_conflicts(store: Store) -> None:
+def test_shared_names(store: Store) -> None:
     names, numbers = defaultdict(set), defaultdict(set)
     for t in ("vessels", "area_contacts", "ais_contacts"):
         for r in RAW[t]:
             if r["name"] and r["mmsi"]:
                 names[r["name"].upper()].add(str(r["mmsi"]))
                 numbers[str(r["mmsi"])].add(r["name"].upper())
-    out = ask(store, metric="identity_conflicts")
+    out = ask(store, metric="shared_names")
     got = {(r["shared"], r["value"]) for r in out.rows}
     assert got == {("name", k) for k, v in names.items() if len(v) > 1} | {
         ("mmsi", k) for k, v in numbers.items() if len(v) > 1

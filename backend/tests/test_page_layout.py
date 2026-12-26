@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from PIL import Image, ImageDraw
 
+from app.core.settings import Settings
 from app.ingestion.page_layout import analyse, deskew, ink, read_page, strips
 from app.ingestion.quality import unconfirmed_numbers
 
@@ -97,6 +98,9 @@ def test_unconfirmed_numbers() -> None:
     assert unconfirmed_numbers(text, "1284 on 12/11/2026 for 1250") == ["1234"]
 
 
+@pytest.mark.skipif(
+    not Path(Settings().ingestion.docling_artifacts_path).exists(), reason="layout models missing"
+)
 def test_scanned_pdf_is_read_at_the_ocr_resolution(db_settings: Any, tmp_path: Path) -> None:
     """OCR_RENDER_DPI=300 existed but was never used: pages came in at 200 dpi."""
     from tests.test_quality import CLEAN_AR, StubOCR

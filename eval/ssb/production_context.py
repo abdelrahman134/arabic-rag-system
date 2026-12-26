@@ -10,14 +10,15 @@ from __future__ import annotations
 import json
 
 from sqlalchemy import text
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import sessionmaker
 
 from app.api.services import production_services
 from app.core.settings import Settings
-from app.db.models import Role
 from app.db.session import get_engine
 from app.ssb import structured as S
-from app.ssb.query import _vessels, dataset_inventory, load_ssb_tables
+from app.ssb.datasets import dataset_inventory
+from app.ssb.tables import load_ssb_tables
+from app.ssb.tables import vessels as _vessels
 
 NAMED = ("MSC LEA II", "SEAPEAK CREOLE", "JW KANCHANA", "MAERSK KARACHI")
 

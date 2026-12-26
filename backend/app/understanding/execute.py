@@ -303,7 +303,7 @@ def normalise(m: Meaning, vessels: list[Identity], store: Store) -> Meaning:
         if computed and m.dataset in ("tracked", "positions"):
             m.dataset = "positions"
     if m.metric in RELATIONS:
-        if m.metric in ("gap_cause", "around_events", "identity_conflicts") or (
+        if m.metric in ("gap_cause", "around_events", "shared_names") or (
             m.metric == "nearby" and not m.record_id
         ):
             m.dataset = "positions"

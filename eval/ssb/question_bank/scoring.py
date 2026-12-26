@@ -78,7 +78,7 @@ def _kind(key: str) -> str:
         return "distance_km"
     if "sog" in k or "speed" in k or "knots" in k:
         return "speed"
-    if "hour" in k or "h" == k or "max_gap" in k:
+    if "hour" in k or k == "h" or "max_gap" in k:
         return "hours"
     if any(x in k for x in ("count", "fixes", "records", "total", "n")):
         return "count"

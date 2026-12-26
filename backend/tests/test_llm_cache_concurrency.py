@@ -38,7 +38,7 @@ def test_concurrent_cache_writes_are_idempotent(db_settings) -> None:  # type: i
                     output="same output",
                 )
                 session.commit()
-        except BaseException as exc:  # noqa: BLE001 - collected and asserted below
+        except BaseException as exc:
             errors.append(exc)
 
     threads = [threading.Thread(target=worker) for _ in range(2)]

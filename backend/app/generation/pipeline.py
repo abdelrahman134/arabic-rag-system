@@ -1,7 +1,7 @@
 """Query pipeline after authentication (CLAUDE.md §7 steps 2-8, §6, §8).
 
-condense (follow-ups) -> detect language (code) -> route (rule hints + LLM JSON) ->
-route handler (retrieval / summary / compare / text-to-SQL / metadata / chitchat) ->
+detect language (code) -> understand (app.understanding: one checked meaning; vessel data is
+answered there) -> condense (document follow-ups) -> handler (retrieval / summary / compare / text-to-SQL / metadata / chitchat) ->
 answer with numbered sources -> citation check -> language post-check.
 
 Rules enforced in code, not left to the LLM:
@@ -35,7 +35,6 @@ from app.core.textutils import is_repeat, line_tokens
 from app.db.models import Chunk, Document, DocumentRole, DocumentVersion, Unit
 from app.generation.answer_state import (
     CONFLICTING_IDENTITY,
-    MISSING_INPUT,
     NOT_RETRIEVED,
     RELATIONSHIP_UNESTABLISHED,
     has_refusal,
@@ -67,13 +66,6 @@ from app.services.storage import Storage
 from app.tables.extract import STRUCTURE_MIN
 
 logger = logging.getLogger(__name__)
-CANNOT_COMPUTE = {
-    "ar": "فهمت أن السؤال عن بيانات السفن، لكن لا يمكنني حسابه من البيانات المتاحة. "
-    "اذكر السفينة والقيمة المطلوبة (مثل السرعة أو المسافة أو عدد النقاط).",
-    "en": "I understood this as a question about the vessel data, but I cannot compute it from the "
-    "available data. Please name the vessel and the value you need (for example speed, distance "
-    "or number of fixes).",
-}
 NOT_FOUND = {
     "ar": "لم يتم العثور على هذه المعلومة في المستندات المتاحة.",
     "en": "This information was not found in the available documents.",
@@ -85,12 +77,10 @@ LANG_NAME = {"ar": "Arabic", "en": "English"}
 # Prompt versions in use (others: v1). Changing a version changes the LLM cache key.
 PROMPT_VERSIONS = {
     "sql": "v2",
-    "router": "v2",
     "answer_ar": "v6",
     "answer_en": "v6",
     "completeness": "v1",
     "premise": "v1",
-    "ssb_plan": "v1",
 }
 ROUTES = {"fact", "summary", "compare", "table_calc", "metadata", "chitchat"}
 #: A source chunk is suspect below this extraction quality score, or when its unit's
@@ -129,255 +119,13 @@ _NON_MENTION = re.compile(
     r"(لا|لم)\s+(يذكر|تذكر|يرد|ترد|يتضمن|تتضمن|يتناول|تتناول)|غير مذكور|لا يوجد ذكر",
     re.IGNORECASE,
 )
-_CHITCHAT = re.compile(
-    r"^\W*(السلام عليكم|مرحبا|أهلا|اهلا|شكرا|شكراً|صباح الخير|مساء الخير|hi|hello|hey|thanks|"
-    r"thank you|good (morning|evening)|bye|مع السلامة)\W*$",
-    re.IGNORECASE,
-)
-_CHITCHAT_PREFIX = re.compile(
-    r"^\W*(السلام عليكم|مرحبا|أهلا|اهلا|شكرا|شكراً|صباح الخير|مساء الخير|hi|hello|hey|thanks|"
-    r"thank you|good (morning|evening)|bye|مع السلامة)",
-    re.IGNORECASE,
-)
 
 
-def _is_small_talk(q: str) -> bool:
-    """A greeting/thanks, optionally followed by a short polite tail.
-
-    The anchored form alone missed "السلام عليكم، شكراً لمساعدتك" and sent it to
-    the router. A short tail (≤3 words, no digits, no document words) stays small
-    talk; "thanks, now summarize the budget" does not.
-    """
-    text = q.strip()
-    if len(text.split()) > 8:
-        return False
-    if _CHITCHAT.match(text):
-        return True
-    m = _CHITCHAT_PREFIX.match(text)
-    if not m:
-        return False
-    rest = text[m.end() :]
-    return len(rest.split()) <= 3 and not re.search(r"\d", rest) and not _DOC_QUESTION.search(rest)
-
-
-#: Source-family hints for corpus-aware retrieval. Only terms that are strongly
-#: specific to one corpus are listed: words that exist in both (Houthi, Yemen,
-#: TARANIS, Egypt, ships in the Houthi report) stay ambiguous on purpose.
-_SSB_HINT = re.compile(
-    r"\b(ssb|mmsi|imo|ais|hull|fixes|telegram|map[- ]event|drone|thermal|ukmto|"
-    r"sighting|sightings|screening|vessel[- ]event|area contact|tracked vessel)\b|"
-    r"(تليجرام|طائرة مسيرة|الرصد الحراري|إحداثيات|تتبع السفن)",
-    re.IGNORECASE,
-)
-#: Structured SSB intents: these are computed, never generated free-form.
-#: Dataset-discovery questions are answered from the document registry.
-_DATASET_HINT = re.compile(
-    r"\b(datasets?|data sets?|inventory|derived|duplicates?|operational metadata)\b|"
-    r"\b(which|what)\s+data\b|\bdata available\b|"
-    r"(مجموعات البيانات|البيانات المتاحة|المخزون)",
-    re.IGNORECASE,
-)
-_SSB_INTENT = re.compile(
-    r"movement|history|track|\bfix(es)?\b|distance|speed|\bgaps?\b|nearby|proximity|"
-    r"near each other|close to|how many|first|last|visit|activity|per day|"
-    r"mention|sighting|vessel called|find the vessel|(?:which|what)\s+vessel|"
-    r"vessel\s+(?:has|called|named)|\bhave\s+(?:mmsi|imo)\b|"
-    r"all (available )?(ssb )?(vessels?|ships?)|جميع السفن|كل السفن|"
-    r"السفينة المسماة|ابحث عن السفينة|أي سفينة|ما السفينة|السفينة ذات|ذات\s+(?:mmsi|imo)|"
-    r"where (was|is)|positions?|associated|linked|bounding box|within \d+\s*km|"
-    r"time range|time coverage|period covered|covered period|what range|"
-    r"red sea|gulf|suez|bab el|mediterranean|inside|derived|duplicates?|inventory|"
-    r"operational metadata|"
-    r"(حركة|تتبع|مسار|نقاط|مسافة|سرعة|فجوة|فجوات|انقطاع|رصد|قريب|بالقرب|كم عدد|أول|آخر|أحدث|احدث|زار|النشاط|"
-    r"الفترة الزمنية|التغطية الزمنية|ما هي تغطية|ما النطاق الزمني|"
-    r"أين|اين|مواقع|مرتبط|متصلة|داخل|البحر|خليج|قناة)",
-    re.IGNORECASE,
-)
-_MAIN_HINT = re.compile(
-    r"\b(imf|egp|sdr|quota|udhr|primary balance|gdp|inflation|fiscal|budget|nspo|airtravel|"
-    r"performance criteria|memorandum|public business sector)\b|"
-    r"(صندوق النقد|الحصة|الإعلان العالمي|حقوق الإنسان|الموازنة|الناتج المحلي|التضخم|الميزان الأولي)",
-    re.IGNORECASE,
-)
-#: Unambiguous maritime nouns: with a structured intent these questions do not
-#: need the router LLM. Generic words ("records", "coverage", "first") are not
-#: enough on their own, so a budget/document question is never caught here.
-_SSB_STRONG = re.compile(
-    r"\b(vessels?|ships?|mmsi|imo|ais|fix(es)?|ssb|maritime|sightings?|tracked)\b|"
-    r"(سفينة|السفينة|السفن|إحداثيات|المتتبعة|الملاحية|البحرية)",
-    re.IGNORECASE,
-)
-
-
-def structured_fast_path(question: str) -> bool:
-    """True when the route is unambiguous from the question alone (no LLM call).
-
-    Requires an unambiguous maritime noun AND a structured intent, and excludes
-    narrative/document questions: "what does the report say about our vessels"
-    is a reading question, not a table query.
-    """
-    q = question or ""
-    return bool(
-        _SSB_STRONG.search(q)
-        and _SSB_INTENT.search(q)
-        and not _NARRATIVE_HINT.search(q)
-        and not _DOC_QUESTION.search(q)
-    )
-
-
-def corpus_hint(question: str) -> str | None:
-    """Which source family a question targets, when it clearly targets one."""
-    from app.core.corpus import MAIN, SSB
-
-    ssb = bool(_SSB_HINT.search(question or ""))
-    main = bool(_MAIN_HINT.search(question or ""))
-    if ssb == main:  # both or neither: search every corpus fairly
-        return None
-    return SSB if ssb else MAIN
-
-
-#: Narrow, explicit user restrictions. Inferred routing hints may be broadened
-#: by corrective retrieval; an explicit "only these documents" instruction may
-#: never be. "Main" here means the non-SSB knowledge base.
-_EXPLICIT_CORPUS = re.compile(
-    r"\b(?:in|from|within|inside|using|restrict(?:ed)?\s+.{0,40}\bto)\s+"
-    r"(?:the\s+)?([\w\- ]{2,40}?)\s+"
-    r"(?:documents?|dataset|data|files?|records?|corpus)\b|"
-    r"\bonly\s+(?:the\s+)?([\w\- ]{2,40}?)\s+"
-    r"(?:documents?|dataset|data|files?|records?|corpus)\b|"
-    r"([\w\- ]{2,40}?)\s+(?:documents?|dataset|data|files?|records?|corpus)\s+only\b|"
-    r"(?:في|ضمن|داخل|من)\s+(?:مستندات|بيانات|سجلات|ملفات)?\s*([\w\- ]{2,40}?)\s*"
-    r"(?:فقط|وحدها)",
-    re.IGNORECASE,
-)
-_EXPLICIT_SSB = re.compile(r"\b(?:ssb|maritime)\b", re.IGNORECASE)
-
-
-def explicit_corpus_restriction(question: str) -> str | None:
-    """Return a corpus family only when the user explicitly limited the search."""
-    from app.core.corpus import MAIN, SSB
-
-    match = _EXPLICIT_CORPUS.search(question or "")
-    if not match:
-        # Arabic often places "only" before the family, e.g. "فقط في SSB".
-        if re.search(r"(?:فقط|وحدها).{0,30}\bSSB\b", question or "", re.IGNORECASE):
-            return SSB
-        return None
-    families = " ".join(g for g in match.groups() if g)
-    return SSB if _EXPLICIT_SSB.search(families) else MAIN
-
-
-_METADATA = re.compile(
-    r"(ما|ماهي|ما هي) (المستندات|الملفات|الوثائق)|أي (المستندات|الملفات)|"
-    r"\b(which|what) (documents|files)\b|\buploaded\b|تم رفع",
-    re.IGNORECASE,
-)
-# Content questions about a document/report must never be routed to chitchat.
-_DOC_QUESTION = re.compile(
-    r"(التقرير|المستند|الوثيقة|الملف|السياسة|العقد|اللائحة|المحضر|الدليل|المذكرة|"
-    r"policy|report|document|contract|memo|minutes|regulation)",
-    re.IGNORECASE,
-)
-# Narrative questions ("what does the report say about X") are answered from
-# passages, not by running SQL on a table that happens to share a word.
-_NARRATIVE_HINT = re.compile(
-    r"\bwhat does\b.{0,80}\b(say|state|report|describe)\b|\baccording to\b|"
-    r"ما الذي يقول|ماذا يقول|وفقا|وفقًا|حسب التقرير",
-    re.IGNORECASE,
-)
-#: A question that only makes sense with a supplied referent ("this news item").
-_DEICTIC = re.compile(
-    r"\bthis (news item|news|document|report|record|article|message|item|table|vessel)\b|"
-    r"\bthat vessel in the (document|news item|report|record)\b|"
-    r"هذا (المستند|السجل|الخبر|التقرير|المقطع|الوثيقة|الجدول)|هذه (السفينة|الوثيقة)|"
-    r"السفينة المذكورة في",
-    re.IGNORECASE,
-)
-#: An identifier or an explicit vessel name in the question itself is a referent.
-#: Name tokens are 2+ uppercase characters so ordinary sentence words ("What")
-#: are never mistaken for a vessel name.
-_EXPLICIT_ID = re.compile(r"\b\d{7,9}\b|\b[A-Z0-9]{2,}(?:[ .-][A-Z0-9]{2,})+\b")
-INSUFFICIENT_REFERENT = {
-    "en": (
-        "INSUFFICIENT REFERENT: no news item, document or record was provided, and no "
-        "vessel name or MMSI/IMO is given. Provide the item (or its vessel name/identifier). "
-        "A name alone would be a lead, never a confirmed identity."
-    ),
-    "ar": (
-        "مرجع غير كافٍ: لم يُقدَّم الخبر أو المستند أو السجل، ولم يُذكر اسم سفينة أو "
-        "MMSI/IMO. قدّم العنصر (أو اسم السفينة/المعرّف). الاسم وحده مؤشر محتمل وليس هوية مؤكدة."
-    ),
-}
 CONTEXT_LIMITED = {
     "en": "Note: the answer uses {n} of {total} retrieved sources; the rest were dropped "
     "to fit the context limit.",
     "ar": "ملاحظة: الإجابة تستخدم {n} من {total} مصدرًا مسترجعًا؛ أُسقط الباقي لتجاوز حد السياق.",
 }
-
-
-_IDENTITY_DEICTIC = re.compile(
-    r"this vessel|that vessel|هذه السفينة|السفينة المذكورة|this mmsi|this imo|"
-    r"\bits (mmsi|imo|identity|vessel)\b|هويتها|معرفها",
-    re.IGNORECASE,
-)
-_IDENTITY_INTENT = re.compile(
-    r"\bwhich (mmsi|imo)\b|\bbelongs to the vessel\b|\bidentify the vessel\b|"
-    r"\bwhat (is )?(its|the) (mmsi|imo)\b|\bwhat (mmsi|imo)\b|"
-    r"ما هو (mmsi|imo)|ما الـ?(mmsi|imo)|ما (mmsi|imo)|أي سفينة|هوية السفينة",
-    re.IGNORECASE,
-)
-_VESSEL_FOLLOWUP = re.compile(
-    r"\bits\b|\bthis vessel\b|\bthat vessel\b|هذه السفينة|سجلها|موقعها|هويتها",
-    re.IGNORECASE,
-)
-
-
-def _history_referent(history: list[tuple[str, str]] | None) -> str | None:
-    """An exact MMSI/IMO the *user* supplied earlier - never the assistant's text.
-
-    Assistant messages are LLM output (possibly a summary), so they are never
-    treated as identity evidence. An ambiguous or name-only mention yields
-    nothing and the follow-up is clarified again.
-    """
-    from app.ssb.inventory import imo_check_digit
-
-    for who, text in reversed(history or []):
-        if str(who).lower() not in ("user", "human"):
-            continue
-        for m in re.finditer(r"\b(\d{9})\b|\b(\d{7})\b", text or ""):
-            value = m.group(1) or m.group(2)
-            if m.group(1) or imo_check_digit(value or ""):
-                return value
-    return None
-
-
-def _missing_referent(question: str, history: list[tuple[str, str]] | None) -> bool:
-    """True when a deictic question has no trustworthy referent.
-
-    Identity claims ("which MMSI belongs to ...") need an exact identifier
-    supplied by the user earlier; document/record references may be resolved by
-    condensation when any history exists.
-    """
-    if _EXPLICIT_ID.search(question):
-        return False
-    vessel_followup = bool(_VESSEL_FOLLOWUP.search(question)) and any(
-        str(who).lower() in ("user", "human")
-        and re.search(r"vessel|ship|mmsi|imo|سفينة|السفينة", text or "", re.IGNORECASE)
-        for who, text in history or []
-    )
-    if (
-        not _DEICTIC.search(question)
-        and not _IDENTITY_DEICTIC.search(question)
-        and not vessel_followup
-    ):
-        return False
-    if _IDENTITY_DEICTIC.search(question) or _IDENTITY_INTENT.search(question):
-        return _history_referent(history) is None
-    if vessel_followup:
-        # A vessel follow-up after a name-only turn is clarified again: a name is
-        # never promoted to identity by a later turn.
-        return _history_referent(history) is None
-    return not history
 
 
 # List/table/"all cases between years" questions need more passages than a fact lookup.
@@ -498,8 +246,6 @@ class Answer:
     verification: dict[str, Any] | None = None
     #: Coverage/limitations statements that are safe for the caller to see.
     coverage: list[str] | None = None
-    #: Bounded corrective-retrieval trace (not raw evidence).
-    corrective: dict[str, Any] | None = None
     #: How the question was understood (public form, no SQL) and clickable clarifications.
     meaning: dict[str, Any] | None = None
     choices: list[str] = field(default_factory=list)
@@ -529,13 +275,11 @@ class QueryPipeline:
                 "answer_ar",
                 "answer_en",
                 "condense",
-                "router",
                 "sql",
                 "chitchat",
                 "translate_answer",
                 "completeness",
                 "premise",
-                "ssb_plan",
             )
         }
 
@@ -543,7 +287,7 @@ class QueryPipeline:
     # Answer A/B (Qwen3-8B-AWQ, Dec 2026): no-think answers were equal or better, never
     # emptied by hidden reasoning, and far fewer runs hit the token limit. Answer calls
     # therefore use no-think too; the LLM client still retries on length/empty output.
-    _NO_THINK = {"router", "condense", "chitchat", "translate_answer", "answer_ar", "answer_en", "ssb_plan"}
+    _NO_THINK = {"condense", "chitchat", "translate_answer", "answer_ar", "answer_en"}
 
     def _call(
         self, name: str, values: dict[str, str], *, no_think: bool | None = None
@@ -568,72 +312,11 @@ class QueryPipeline:
         previous_language: str | None = None,
     ) -> Answer:
         """Full pipeline for one question."""
-        t: dict[str, float] = {}
-        t0 = time.perf_counter()
         lang = detect_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
-        mode = self.settings.understanding_mode
-        u = self._understand(question, lang, role_ids, history) if mode != "off" else None
-        if mode == "on" and u is not None and u.meaning is not None:
-            return self._answer_understood(u, question, lang, role_ids, history)
-        standalone = question
-        if history:
-            hist = "\n".join(
-                f"{who}: {text}" for who, text in history[-max(self.settings.history_turns, 1) :]
-            )
-            text, _ = self._call(
-                "condense",
-                {"history": hist, "question": question, "language_name": LANG_NAME[lang]},
-            )
-            if text and text.strip():
-                standalone = text.strip().splitlines()[0]
-        t["condense"] = (time.perf_counter() - t0) * 1000
-        if _missing_referent(question, history) or _missing_referent(standalone, history):
-            # A deictic question without the item it refers to cannot be answered:
-            # retrieving a random vessel table and picking an identity is forbidden.
-            return Answer(
-                question,
-                standalone,
-                lang,
-                "fact",
-                INSUFFICIENT_REFERENT[lang],
-                True,
-                [],
-                [],
-                answer_state=MISSING_INPUT,
-            )
-
-        t0 = time.perf_counter()
-        route = self._route(standalone)
-        t["route"] = (time.perf_counter() - t0) * 1000
-
-        handler = {
-            "chitchat": self._chitchat,
-            "table_calc": self._table_calc,
-            "metadata": self._metadata,
-            "summary": self._summary,
-            "compare": self._compare,
-        }.get(route, self._fact)
-        ans = handler(question, standalone, lang, role_ids, t)
-        ans.route = route if ans.route == "" else ans.route
-        if u is not None:
-            self._log_shadow(u, ans)
-        ans.timings_ms = {**t, "total": sum(t.values())}
-        ans = self._identity_post_check(ans, role_ids)
-        return self._verify(ans, standalone)
-
-    # ------------------------------------------------------------------ understanding
-    def _understand(
-        self, question: str, lang: str, roles: list[int], history: list[tuple[str, str]] | None
-    ) -> Any:
-        """One parse of the question; None when the step itself fails (never the answer)."""
         earlier = [text for who, text in history or [] if who == "user"]
-        try:
-            return self.understanding().ask(question, lang, roles, earlier)
-        except Exception:
-            if self.settings.understanding_mode == "on":
-                raise
-            logger.exception("understanding step failed (shadow)")
-            return None
+        u = self.understanding().ask(question, lang, role_ids, earlier)
+        return self._answer_understood(u, question, lang, role_ids, history)
+
 
     def understanding(self) -> Any:
         """The understanding service (created on first use)."""
@@ -656,7 +339,7 @@ class QueryPipeline:
         self, u: Any, question: str, lang: str, roles: list[int],
         history: list[tuple[str, str]] | None,
     ) -> Answer:
-        """Answer from the structured meaning: the only router when the mode is ``on``."""
+        """Answer from the structured meaning, which is the only router."""
         t: dict[str, float] = dict(u.timings_ms)
         m = u.meaning
         if u.text is not None:
@@ -677,21 +360,15 @@ class QueryPipeline:
             t0 = time.perf_counter()
             standalone = self._condense(question, history, lang)
             t["condense"] = (time.perf_counter() - t0) * 1000
-        if m.domain == "vessel_data":  # metric "other": geographic / identity computations
-            ans = self._ssb_structured(question, standalone, lang, roles, direct=True) or Answer(
-                question, standalone, lang, "vessel_data", CANNOT_COMPUTE[lang], True, [], [],
-                answer_state=MISSING_INPUT,
-            )
-        else:
-            name = {"library": "metadata", "chitchat": "chitchat"}.get(m.domain) or {
-                "summary": "summary", "compare": "compare", "table": "table_calc",
-            }.get(m.task, "fact")
-            handler = {
-                "metadata": self._metadata, "chitchat": self._chitchat, "summary": self._summary,
-                "compare": self._compare, "table_calc": self._table_calc,
-            }.get(name, self._fact)
-            ans = handler(question, standalone, lang, roles, t)
-            ans.route = ans.route or name
+        name = {"library": "metadata", "chitchat": "chitchat"}.get(m.domain) or {
+            "summary": "summary", "compare": "compare", "table": "table_calc",
+        }.get(m.task, "fact")
+        handler = {
+            "metadata": self._metadata, "chitchat": self._chitchat, "summary": self._summary,
+            "compare": self._compare, "table_calc": self._table_calc,
+        }.get(name, self._fact)
+        ans = handler(question, standalone, lang, roles, t)
+        ans.route = ans.route or name
         ans.meaning = u.public
         ans.timings_ms = {**t, "total": sum(t.values())}
         ans = self._identity_post_check(ans, roles)
@@ -706,23 +383,6 @@ class QueryPipeline:
         )
         return text.strip().splitlines()[0] if text and text.strip() else question
 
-    def _log_shadow(self, u: Any, ans: Answer) -> None:
-        """Agreement of the two paths, without the question or the answer text."""
-        new = u.meaning.domain if u.meaning else "none"
-        old = "vessel_data" if any(s.kind == "sql" for s in ans.sources) else "documents"
-        same = (new == "vessel_data") == (old == "vessel_data")
-        numbers = same
-        if u.text and old == "vessel_data":
-            numbers = set(re.findall(r"\d+(?:\.\d+)?", u.text.split("\n")[0])) <= set(
-                re.findall(r"\d+(?:\.\d+)?", ans.text)
-            )
-        self.stats["understanding_shadow_same_lane" if same else "understanding_shadow_lane_diff"] += 1
-        logger.info(
-            "understanding shadow",
-            extra={"new_domain": new, "old_lane": old, "old_route": ans.route,
-                   "same_lane": same, "same_numbers": numbers, "source": u.source,
-                   "metric": u.meaning.metric if u.meaning else None},
-        )
 
     # ------------------------------------------------------------------ evidence
     def _verify(self, ans: Answer, question: str) -> Answer:
@@ -762,61 +422,6 @@ class QueryPipeline:
             )
         return ans
 
-    def _route(self, q: str) -> str:
-        words = q.split()
-        doc_q = bool(_DOC_QUESTION.search(q))
-        if _DATASET_HINT.search(q) and (
-            re.search(r"\bssb\b", q, re.IGNORECASE) or self._SSB_QUESTION.search(q)
-        ):
-            # Dataset/inventory questions are answered from the registry, never
-            # by a vector search or small talk. The inventory answer states that
-            # it covers the SSB datasets.
-            return "metadata"
-        if _is_small_talk(q) and len(words) <= 8 and not doc_q:
-            return "chitchat"
-        if structured_fast_path(q):
-            # Clear structured question: skip the router LLM entirely.
-            return "table_calc"
-        text, _ = self._call(
-            "router",
-            {"question": q, "language_name": LANG_NAME.get(detect_language(q) or "ar", "Arabic")},
-        )
-        route = "fact"
-        if text:
-            try:
-                route = str(json.loads(_json_part(text)).get("route", "fact")).strip().lower()
-            except (json.JSONDecodeError, AttributeError):
-                route = "fact"
-        if route not in ROUTES:
-            route = "fact"
-        # Rule hints: listing docs -> metadata; content questions about docs -> never chitchat.
-        if route == "fact" and _METADATA.search(q):
-            route = "metadata"  # questions about the documents themselves
-        if route == "fact" and _DATASET_HINT.search(q) and re.search(r"\bssb\b", q, re.IGNORECASE):
-            route = "metadata"  # dataset discovery is answered from the registry, not vectors
-        if route == "chitchat" and doc_q:
-            route = "fact"
-        if route == "fact" and self._SSB_QUESTION.search(q) and _SSB_INTENT.search(q):
-            # Vessel/AIS questions are computed deterministically by the SSB layer,
-            # which is reached through the table route.
-            route = "table_calc"
-        if (
-            route == "table_calc"
-            and _NARRATIVE_HINT.search(q)
-            and not re.search(r"\bhow many\b|\bcount\b|عدد|كم\b", q, re.IGNORECASE)
-        ):
-            # "What does the report say about X" is a reading question: the SQL
-            # lane must not answer it from a table that shares a word.
-            route = "fact"
-        if route in ("fact", "metadata") and self._SSB_QUESTION.search(q):
-            # A question the deterministic vessel inventory recognises is routed
-            # to it even when the classifier said "metadata" (e.g. "Show all
-            # available SSB vessels"): the inventory is the authoritative answer.
-            from app.ssb.inventory import parse_request as inventory_request
-
-            if inventory_request(q) is not None:
-                route = "table_calc"
-        return route
 
     # ------------------------------------------------------------------ routes
     def _fact(
@@ -835,37 +440,7 @@ class QueryPipeline:
             # Lists/tables/"all cases between years" need more passages; other routes
             # already pass their own top_k and the rerank threshold is unchanged.
             top_k = self.settings.retrieval.list_question_top_k
-        hint = corpus_hint(standalone)
-        explicit = explicit_corpus_restriction(standalone)
-        res = self.retriever.search(standalone, roles, top_k=top_k, corpus=hint)
-        # Phase 3.8: one bounded corrective attempt, only when the first
-        # retrieval found nothing and an inferred corpus filter was applied.
-        # The alternative is the same query with the same permissions and no
-        # filter: no new model, no LLM rewrite and no threshold change. An
-        # explicit user restriction is never removed.
-        mode = self.settings.corrective_retrieval_mode
-        corrective: dict[str, Any] | None = None
-        if mode != "off" and hint is not None:
-            corrective = {
-                "attempted": False,
-                "inferred_hint": hint,
-                "explicit_restriction": explicit,
-                "hint_removed": False,
-                "enabled": mode == "on",
-            }
-            if res.not_found and explicit is None:
-                corrective["attempted"] = True
-                self.stats["corrective_attempted"] += 1
-                alt0 = time.perf_counter()
-                alt = self.retriever.search(standalone, roles, top_k=top_k)
-                t["corrective"] = (time.perf_counter() - alt0) * 1000
-                if alt.hits:
-                    self.stats["corrective_helped"] += 1
-                    corrective["hint_removed"] = True
-                    if mode == "on":
-                        res = alt
-                else:
-                    self.stats["corrective_no_change"] += 1
+        res = self.retriever.search(standalone, roles, top_k=top_k)
         t["retrieve"] = (time.perf_counter() - t0) * 1000
         cands = [
             {
@@ -879,7 +454,6 @@ class QueryPipeline:
         if res.not_found:
             a = self._not_found(question, standalone, lang, task)
             a.retrieval_candidates = cands
-            a.corrective = corrective
             return _attach_coverage(a, res, lang)
         sections = res.sections
         if len(sections) > 6:
@@ -895,22 +469,18 @@ class QueryPipeline:
             question, standalone, lang, task, sources, t, match_text=res.translation or ""
         )
         a.retrieval_candidates = cands
-        a.corrective = corrective
         return _attach_coverage(a, res, lang)
 
     def _compare(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
     ) -> Answer:
-        ssb = self._ssb_structured(question, standalone, lang, roles, route="compare")
-        if ssb is not None:
-            return ssb
         return self._fact(question, standalone, lang, roles, t, top_k=10, task="compare")
 
     def _summary(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
     ) -> Answer:
         t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=12, corpus=corpus_hint(standalone))
+        res = self.retriever.search(standalone, roles, top_k=12)
         t["retrieve"] = (time.perf_counter() - t0) * 1000
         if res.not_found:
             return self._not_found(question, standalone, lang, "summary")
@@ -944,159 +514,12 @@ class QueryPipeline:
         )
         return _attach_coverage(a, res, lang)
 
-    #: Cheap pre-filter: only vessel/AIS questions can use the SSB structured layer.
-    _SSB_QUESTION = re.compile(
-        r"\b(vessels?|ships?|mmsi|imo|ais|fix(es)?|tracks?|hull|ssb|datasets?|sightings?|"
-        r"available|information)\b|"
-        r"\b(movement|history|trajectory|route|positions?|first|last|gaps?|distance|speed|sog|"
-        r"near|within|radius|bounding|bbox|coordinates?|events?|associated|linked|complete|"
-        r"coverage|records?|identifiers?|association|associations|visit(?:ed|s)?|locations?)\b|"
-        r"(near each other|proximity|associated with|linked to|within \d+\s*km|bounding box)|"
-        r"(سفينة|السفينة|السفن|تتبع|إحداثيات|مجموعات البيانات|بيانات SSB|بالقرب من بعض|"
-        r"حركة|مسار|موقع|مواقع|أول|آخر|فجوة|فجوات|مسافة|سرعة|ضمن|نصف قطر|مرتبط|متصلة|"
-        r"أحداث|سجل|سجلات|ارتباط|ارتباطات|معرفات|رصد|كم|عدد|ممثلة|زار|زيارة|ميناء|موانئ)",
-        re.IGNORECASE,
-    )
-
-    def _ssb_structured(
-        self, question: str, standalone: str, lang: str, roles: list[int],
-        route: str = "table_calc", *, direct: bool = False,
-    ) -> Answer | None:
-        """Deterministic SSB answer (inventory or vessel/AIS), or None to keep the route."""
-        if self.settings.understanding_mode == "on":
-            # The structured meaning already decided the lane; document handlers must not be
-            # diverted by a word list. "metadata" keeps the dataset inventory.
-            if not direct and route != "metadata":
-                return None
-        elif not self._SSB_QUESTION.search(standalone):
-            return None
-        from app.ssb import query as ssb_query
-
-        # WS1C.4: validated plan first (deterministic fast path, then the LLM planner).
-        # The plan carries no roles: the executor only sees tables loaded for this caller.
-        from app.ssb import core as ssb_core
-        from app.ssb import planner as ssb_planner
-
-        t0 = time.perf_counter()
-        plan = ssb_planner.plan_deterministic(standalone)
-        fast_path = plan is not None
-        mode = self.settings.ssb_planner_mode
-        if plan is None and mode == "llm":
-            plan = ssb_planner.plan_with_llm(
-                standalone,
-                lambda prompt: (
-                    self._call("ssb_plan", {"question": prompt, "lang": lang})[0] or ""
-                ),
-                lang=lang,
-            )
-        planner_ms = (time.perf_counter() - t0) * 1000
-        self.stats["planner_ms"] += planner_ms
-        # Only a high-confidence deterministic plan may pre-empt an existing
-        # handler; measured on SSB-25 (see docs/DECISIONS.md). LLM plans are
-        # opt-in because they answered different questions (25/25 -> 14/25).
-        first_ops = {
-            "gaps_threshold",
-            "fixes_per_period",
-            "vessels_by_day",
-            "activity_in_window",
-            "rank_vessels",
-            "category_inventory",
-            "availability",
-            "record_lookup",
-            "identity_conflicts",
-            "mmsi_without_imo",
-        }
-        use_plan = bool(
-            plan
-            and plan.status == "supported"
-            and plan.steps
-            and (mode == "llm" or (fast_path and plan.steps[0].op in first_ops))
-        )
-        if use_plan and plan is not None:
-            t0 = time.perf_counter()
-            with self.session_factory() as s:
-                tables = ssb_query.load_ssb_tables(s, roles, self.storage)
-                data = ssb_core.load(tables)
-                result = ssb_core.execute(plan, data)
-            self.stats["ssb_exec_ms"] += (time.perf_counter() - t0) * 1000
-            if result.facts or result.rows or result.not_found:
-                text = ssb_core.render(plan, result, lang)
-                if not re.search(r"\[\d+\]", text):
-                    head, _, rest = text.partition("\n")
-                    text = f"{head} [1]" + (f"\n{rest}" if rest else "")
-                ev = result.evidence
-                src = SourceRef(
-                    1,
-                    "sql",
-                    ev.source_table if ev and ev.source_table else "SSB structured data",
-                    "",
-                    "",
-                    text=(text or "")[:4000],
-                )
-                return Answer(
-                    question=question,
-                    standalone_question=standalone,
-                    language=lang,
-                    route=route,
-                    text=text,
-                    not_found=False,
-                    sources=[src],
-                    cited=[1],
-                    answer_state=None,
-                )
-        self.stats["planner_fast_path" if fast_path else "planner_llm"] += 1
-
-        verify_points = None
-        client = getattr(self.retriever, "client", None)
-        if client is not None:
-            from app.retrieval.search import point_counts_for_version
-
-            collection = self.settings.qdrant.collection_alias
-
-            def verify_points(version_id: str) -> tuple[int, int]:
-                return point_counts_for_version(client, collection, version_id)
-
-        with self.session_factory() as s:
-            r = ssb_query.compute(
-                standalone,
-                lang,
-                roles,
-                s,
-                self.storage,
-                verify_points=verify_points,
-            )
-        if r is None:
-            return None
-        src = SourceRef(
-            1,
-            "sql",
-            r.source_file,
-            r.source_version,
-            r.source_document,
-            sheet=r.source_sheet or None,
-            text=f"Query: {r.sql}\nResult:\n{r.text}",
-        )
-        return Answer(
-            question=question,
-            standalone_question=standalone,
-            language=lang,
-            route=route,
-            text=r.text,
-            not_found=False,
-            sources=[src],
-            cited=[1],
-            sql=r.sql,
-            answer_state=r.answer_state or None,
-        )
 
     def _table_calc(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
     ) -> Answer:
-        ssb = self._ssb_structured(question, standalone, lang, roles)
-        if ssb is not None:
-            return ssb
         t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=8, corpus=corpus_hint(standalone))
+        res = self.retriever.search(standalone, roles, top_k=8)
         versions = list(dict.fromkeys(h.version_id for h in res.hits))[:3]
         with self.session_factory() as s:
             # Rank by what the question names (columns, values, page, sheet): sharing a
@@ -1307,11 +730,8 @@ class QueryPipeline:
     def _metadata(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
     ) -> Answer:
-        ssb = self._ssb_structured(question, standalone, lang, roles, route="metadata")
-        if ssb is not None:
-            return ssb
         t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=10, corpus=corpus_hint(standalone))
+        res = self.retriever.search(standalone, roles, top_k=10)
         relevant = list(dict.fromkeys(h.document_id for h in res.hits))
         # the passage that matched: a summary need not mention the asked term (q191)
         passage: dict[str, str] = {}
