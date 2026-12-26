@@ -1,0 +1,29 @@
+{
+ "label": "old_heldout_q8b",
+ "split": "heldout",
+ "done": 20,
+ "of": 20,
+ "en": {
+  "n": 10,
+  "correct": 0.3,
+  "direct": 0.2,
+  "consistency": 0.4,
+  "all_wordings_correct": 0.0,
+  "wrong_same_answer": 0.0,
+  "false_not_found": 0.2,
+  "language_match": 1.0,
+  "median_ms": 154149
+ },
+ "ar": {
+  "n": 10,
+  "correct": 0.2,
+  "direct": 0.2,
+  "consistency": 0.4,
+  "all_wordings_correct": 0.0,
+  "wrong_same_answer": 0.0,
+  "false_not_found": 0.3,
+  "language_match": 0.9,
+  "median_ms": 259169
+ },
+ "gap_points": 10.0
+}

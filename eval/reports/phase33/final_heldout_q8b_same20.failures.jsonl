@@ -1,0 +1,1 @@
+{"id": "h16_events_two_filters", "lang": "en", "i": 4, "q": "critical ais_gap total", "missing": ["number:28.0"], "route": "vessel_data", "text": "I could not apply this condition to the data on AIS positions: kind = ais_gap. Please rephrase it or remove it."}
