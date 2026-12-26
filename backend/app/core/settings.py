@@ -328,6 +328,15 @@ class RetrievalSettings(BaseSettings):
     # rerank_min_score (0 disables the rescue)
     cross_lingual_rescore: int = Field(default=10, ge=0)
     verification_enabled: bool = False
+    #: Light Arabic stems (without ال و ف ب ك ل and common endings) as extra keyword terms.
+    #: The index must be built with the same value: `reembed-all` after changing it.
+    stems: bool = False
+    #: Dense search with the translated question too (one more embedding, no extra LLM call).
+    dense_translated: bool = False
+    #: "original": score every passage against the question as asked, and against the
+    #: translation only when nothing passes; "own": against the question in the passage's
+    #: own language; "max": both, keep the better score (twice the reranker work).
+    rerank_query: Literal["original", "own", "max"] = "original"
 
 
 class ConcurrencySettings(BaseSettings):

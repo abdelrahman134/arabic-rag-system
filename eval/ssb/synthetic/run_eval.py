@@ -130,6 +130,17 @@ def main(argv: list[str] | None = None) -> int:
             # The example bank holds the development questions: hide the asked group.
             group = {x["q"]: x["id"] for x in todo}
             pipe.understanding().skip = group.get
+        if not args.no_llm:
+            ask_llm = pipe.understanding().parser.complete
+
+            def must_answer(*a: Any) -> str:
+                """An outage must stop the run, not be recorded as wrong answers."""
+                text = ask_llm(*a)
+                if text is None:
+                    raise SystemExit("LLM unavailable; run again to continue from here")
+                return text
+
+            pipe.understanding().parser.complete = must_answer
         start = time.time()
         with args.out.open("a", encoding="utf-8") as f:
             for x in left:

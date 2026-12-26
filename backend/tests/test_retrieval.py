@@ -170,10 +170,79 @@ def test_cross_lingual_rescue_uses_translation(qdrant_index: Any) -> None:
         def score(self, query: str, passages: Sequence[str]) -> list[float]:
             return [0.9 if query.startswith("When") else 0.03 for _ in passages]
 
-    r = Retriever(
-        Settings(), client, _Embedder(), _ByQuery({}), _no_users, collection=index.alias
-    )  # type: ignore[arg-type,return-value]
+    r = Retriever(Settings(), client, _Embedder(), _ByQuery({}), _no_users, collection=index.alias)  # type: ignore[arg-type,return-value]
     r.translator = lambda q, lang: "When is MFA mandatory?"  # type: ignore[assignment]
     res = r.search("متى تكون المصادقة متعددة العوامل إلزامية؟", [1], min_score=0.22, expand=False)
     assert [h.file_name for h in res.hits] == ["policy.pdf"]
     assert "rescored against the translated query" in res.notes
+
+
+class _BySide(_Reranker):
+    """0.9 when question and passage are in the same language, else 0.03."""
+
+    def __init__(self) -> None:
+        super().__init__({})
+        self.calls: list[tuple[str, int]] = []
+
+    def score(self, query: str, passages: Sequence[str]) -> list[float]:
+        self.calls.append((query, len(passages)))
+        ar = "متى" in query
+        return [0.9 if ("سياسة" in p) == ar else 0.03 for p in passages]
+
+
+@pytest.mark.parametrize(("how", "found"), [("own", 2), ("max", 2), ("original", 1)])
+def test_passages_are_scored_in_their_own_language(
+    qdrant_index: Any, monkeypatch: pytest.MonkeyPatch, how: str, found: int
+) -> None:
+    client, index = qdrant_index
+    points = [_point("policy MFA is mandatory", [1], True), _point("سياسة المصادقة", [1], True)]
+    points[0]["payload"]["language"], points[1]["payload"]["language"] = "en", "ar"
+    index.upsert(points)
+    monkeypatch.setenv("RETRIEVAL_RERANK_QUERY", how)
+    monkeypatch.setenv("RETRIEVAL_DENSE_TRANSLATED", "true")
+    rr = _BySide()
+    r = Retriever(Settings(), client, _Embedder(), rr, _no_users, collection=index.alias)  # type: ignore[arg-type,return-value]
+    r.translator = lambda q, lang: "When is MFA mandatory?"  # type: ignore[assignment]
+    res = r.search("متى تكون المصادقة إلزامية؟", [1], min_score=0.22, expand=False)
+    assert len([h for h in res.hits if (h.rerank_score or 0) > 0.5]) == found
+    assert sum(n for _, n in rr.calls) == {"own": 2, "max": 4, "original": 2}[how]
+
+
+def test_copy_keeps_vectors_payload_and_role_filter(qdrant_index: Any) -> None:
+    client, index = qdrant_index
+    index.upsert([_point("policy one", [1], True), _point("policy two", [2], True)])
+    name = index.collection + "_copy"
+    copy = QdrantIndex(client, name + "_alias", name, DIM)
+    copy.ensure()
+    try:
+        assert copy.copy_from(index.collection) == copy.count() == 2
+        r = Retriever(Settings(), client, _Embedder(), None, _no_users, collection=name)  # type: ignore[arg-type,return-value]
+        assert len(r.search("policy", [1], expand=False, rerank=False).hits) == 1
+    finally:
+        client.delete_collection(name)
+
+
+def test_only_scanned_latest_versions_are_read_again() -> None:
+    from app.cli import scanned_versions
+    from app.db.models import Document, DocumentVersion, ExtractionPath, Unit, UnitType
+
+    s = _no_users()
+    for name, path, latest in (
+        ("scan.pdf", ExtractionPath.OCR, True),
+        ("old_scan.pdf", ExtractionPath.OCR, False),
+        ("text.pdf", ExtractionPath.DIRECT, True),
+    ):
+        d = Document(title=name, document_key=name)
+        v = DocumentVersion(
+            document=d,
+            version_no=1,
+            file_name=name,
+            sha256=name,
+            storage_key=name,
+            file_type="pdf",
+            size_bytes=1,
+            is_latest=latest,
+        )
+        s.add(Unit(version=v, ordinal=1, unit_type=UnitType.PAGE, extraction_path=path))
+    s.commit()
+    assert [n for _, n in scanned_versions(s)] == ["scan.pdf"]

@@ -7,6 +7,7 @@ as rows and cells instead of loose lines.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -240,14 +241,18 @@ def strips(
     w, h = x1 - x0, y1 - y0
     if w * h <= max_pixels or h < 200:
         return [box]
-    want = max(200, int(max_pixels / w))
+    # Equal parts: a greedy cut can leave a last strip of one line, which engines misread.
+    most = max(200, int(max_pixels / w))
+    want = h / math.ceil(h / (0.9 * most))
     empty = _runs(ink(im.crop(box)).sum(axis=1) <= max(1, 0.002 * w))
     middles = [(a + b) // 2 for a, b in empty if b - a >= 3]
-    out, start = [], 0
-    while h - start > want:
-        cut = max((m for m in middles if start + want // 2 < m <= start + want), default=None)
-        if cut is None:
-            cut = start + want
+    out, start, k = [], 0, 1
+    while h - start > most or k * want < h - 1:
+        near = [m for m in middles if start + want / 2 < m <= start + most]
+        cut = min(near, key=lambda m: abs(m - k * want), default=min(start + most, int(k * want)))
+        k += 1
+        if h - cut < 20:
+            break
         out.append((x0, y0 + start, x1, y0 + cut))
         start = cut
     out.append((x0, y0 + start, x1, y1))

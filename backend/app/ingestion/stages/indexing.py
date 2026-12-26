@@ -292,7 +292,7 @@ def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> l
     avg_len = settings.qdrant.bm25_avg_len
     points = []
     for c, text, vec in zip(children, texts, vectors, strict=True):
-        idx, vals = document_vector(text, avg_len)
+        idx, vals = document_vector(text, avg_len, stems=settings.retrieval.stems)
         points.append(
             {
                 "id": c.id,

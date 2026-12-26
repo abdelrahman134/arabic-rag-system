@@ -101,6 +101,26 @@ class QdrantIndex:
                 ],
             )
 
+    def copy_from(self, source: str, batch: int = 256) -> int:
+        """Copy every point of ``source`` (vectors and payload) into this collection."""
+        offset, n = None, 0
+        while True:
+            pts, offset = self.client.scroll(
+                source, limit=batch, offset=offset, with_payload=True, with_vectors=True
+            )
+            if pts:
+                self.client.upsert(
+                    self.collection,
+                    wait=True,
+                    points=[
+                        models.PointStruct(id=p.id, vector=p.vector, payload=p.payload)  # type: ignore[arg-type]
+                        for p in pts
+                    ],
+                )
+            n += len(pts)
+            if offset is None:
+                return n
+
     def _version_filter(self, version_id: uuid.UUID) -> models.Filter:
         return models.Filter(
             must=[

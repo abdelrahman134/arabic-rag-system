@@ -347,6 +347,82 @@ def cmd_render(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def scanned_versions(session: Any) -> list[tuple[Any, str]]:
+    """Latest versions with at least one page read by OCR (or flagged as unreadable)."""
+    from sqlalchemy import or_
+
+    from app.db.models import ExtractionPath, Unit
+
+    rows = session.execute(
+        select(DocumentVersion.id, DocumentVersion.file_name)
+        .where(
+            DocumentVersion.is_latest.is_(True),
+            DocumentVersion.id.in_(
+                select(Unit.version_id).where(
+                    or_(
+                        Unit.extraction_path == ExtractionPath.OCR,
+                        Unit.has_text_layer.is_(False),
+                    )
+                )
+            ),
+        )
+        .order_by(DocumentVersion.file_name)
+    ).all()
+    return [(i, n) for i, n in rows]
+
+
+def cmd_reocr(args: argparse.Namespace, settings: Settings) -> int:
+    """Read scanned documents again into a NEW collection; other documents are copied.
+
+    Searches keep using the old collection until ``--switch``. The text in Postgres is
+    replaced at once, so make a backup first (``make backup``): going back means restoring
+    the backup, not only moving the alias.
+    """
+    from app.ingestion.factory import build_pipeline
+    from app.retrieval.index import QdrantIndex, make_client
+
+    with session_scope(settings) as s:
+        todo = scanned_versions(s)
+    print(f"{len(todo)} scanned document(s)")
+    for _, name in todo:
+        print(f"  {name}")
+    if args.dry_run:
+        return 0
+    client, alias = make_client(settings), settings.qdrant.collection_alias
+    live = {a.alias_name: a.collection_name for a in client.get_aliases().aliases}.get(alias)
+    exists = client.collection_exists(args.collection)
+    if live is None or args.collection == live:
+        print("--collection must be a new name and the live index must exist", file=sys.stderr)
+        return 2
+    new = settings.model_copy(deep=True)
+    new.qdrant.collection = args.collection
+    new.qdrant.collection_alias = f"{args.collection}__building"
+    if not args.switch:
+        if exists:
+            print(f"collection {args.collection!r} exists; choose a new name", file=sys.stderr)
+            return 2
+        if not args.backup_done:
+            print("make a backup first, then repeat with --backup-done", file=sys.stderr)
+            return 2
+        pipeline = build_pipeline(new)
+        dim = client.get_collection(live).config.params.vectors["dense"].size  # type: ignore[index,union-attr,call-overload]
+        index = QdrantIndex(client, new.qdrant.collection_alias, args.collection, dim)
+        print(f"{index.copy_from(live)} points copied from {live}")
+        failed = 0
+        for vid, name in todo:
+            status = pipeline.run(vid)
+            failed += status.value == "failed"
+            print(f"{status.value:12} {name}", flush=True)
+        print(f"built {args.collection}; check it, then run again with --switch")
+        return 1 if failed else 0
+    if not exists:
+        print(f"collection {args.collection!r} does not exist", file=sys.stderr)
+        return 2
+    QdrantIndex(client, alias, args.collection, 0).switch_alias()
+    print(f"alias {alias!r}: {live} -> {args.collection}; set QDRANT_COLLECTION and restart")
+    return 0
+
+
 def cmd_reembed_all(args: argparse.Namespace, settings: Settings) -> int:
     """Re-embed every indexed version into a NEW collection, then switch the alias.
 
@@ -676,6 +752,11 @@ def main(argv: list[str] | None = None) -> int:
     rv.add_argument("action", choices=["export", "import"])
     rv.add_argument("file", type=Path)
     rv.add_argument("--roles", default="admin", help="roles used to read vessel names")
+    ro = sub.add_parser("reocr", help="read scanned documents again into a new collection")
+    ro.add_argument("collection", help="name of the new collection")
+    ro.add_argument("--dry-run", action="store_true", help="only list the documents")
+    ro.add_argument("--backup-done", action="store_true", help="confirm that a backup exists")
+    ro.add_argument("--switch", action="store_true", help="make the finished collection live")
     sub.add_parser("versions", help="list document versions")
     sub.add_parser("db-upgrade", help="apply database migrations")
     sub.add_parser("worker", help="run an ingestion worker")
@@ -743,6 +824,7 @@ def main(argv: list[str] | None = None) -> int:
         "search": cmd_search,
         "ask": cmd_ask,
         "review": cmd_review,
+        "reocr": cmd_reocr,
         "versions": cmd_versions,
         "db-upgrade": cmd_db_upgrade,
         "worker": cmd_worker,

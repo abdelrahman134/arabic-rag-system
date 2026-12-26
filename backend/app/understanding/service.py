@@ -48,6 +48,13 @@ UNREADABLE = {
     "وما تريد معرفته (مثل السرعة أو المسافة أو الانقطاعات أو عدد الأحداث) والفترة.",
 }
 
+MODEL_DOWN = {
+    "en": "The language model is not answering at the moment, so I could not read your question. "
+    "Nothing is wrong with the question; please try again shortly.",
+    "ar": "نموذج اللغة لا يستجيب حالياً، ولذلك لم أتمكن من قراءة سؤالك. "
+    "لا توجد مشكلة في السؤال نفسه؛ يُرجى المحاولة مرة أخرى بعد قليل.",
+}
+
 
 @dataclass
 class Understood:
@@ -126,7 +133,7 @@ class Understanding:
         return Understood(
             Meaning(domain="vessel_data"),
             "none",
-            UNREADABLE[lang],
+            (MODEL_DOWN if p.error == "llm_unavailable" else UNREADABLE)[lang],
             MISSING_INPUT,
             {"domain": "vessel_data"},
             timings_ms=t,

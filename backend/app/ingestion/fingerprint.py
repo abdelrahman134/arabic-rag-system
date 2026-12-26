@@ -47,6 +47,7 @@ STAGE_DEPENDENCIES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         (
             "ingestion/quality.py",
             "ingestion/ocr.py",
+            "ingestion/page_layout.py",
             "ingestion/stages/quality.py",
             "ingestion/plausibility.py",
             "core/language.py",
@@ -68,7 +69,13 @@ STAGE_DEPENDENCIES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         ("enrich",),
     ),
     "embed": (
-        ("retrieval", "ingestion/stages/indexing.py", "core/arabic.py"),
+        (
+            "retrieval/embeddings.py",
+            "retrieval/index.py",
+            "retrieval/sparse.py",
+            "ingestion/stages/indexing.py",
+            "core/arabic.py",
+        ),
         ("embedding", "qdrant"),
     ),
     "render": (
