@@ -317,8 +317,10 @@ class Writer:
             ),
             "vessel": (WHICH_VESSEL["en"], WHICH_VESSEL["ar"]),
             "area": (
-                "Which place? Please give valid coordinates (latitude -90 to 90, longitude -180 to 180), for example 27.5, 33.0, and a radius in km.",
-                "أي مكان تقصد؟ اذكر إحداثيات صحيحة (خط العرض من -90 إلى 90 وخط الطول من -180 إلى 180)، مثل 27.5, 33.0، ونصف القطر بالكيلومتر من فضلك.",
+                "Which place? Please give valid coordinates (latitude -90 to 90, longitude "
+                "-180 to 180), for example 27.5, 33.0, and a radius in km.",
+                "أي مكان تقصد؟ اذكر إحداثيات صحيحة (خط العرض من -90 إلى 90 وخط الطول من "
+                "-180 إلى 180)، مثل 27.5, 33.0، ونصف القطر بالكيلومتر من فضلك.",
             ),
             "radius": (
                 "Within how many kilometres of that point?",

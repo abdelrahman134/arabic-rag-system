@@ -17,7 +17,10 @@ ROW = {
     "verified": True,
     "question": "قد إيه أسرع حاجة وصلت لها NORDIC SECRET؟",
     "meaning": {
-        "domain": "vessel_data", "metric": "speed", "agg": "max", "vessels": ["NORDIC SECRET"]
+        "domain": "vessel_data",
+        "metric": "speed",
+        "agg": "max",
+        "vessels": ["NORDIC SECRET"],
     },
 }
 

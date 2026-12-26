@@ -386,7 +386,8 @@ class Retriever:
                 []
                 if hits
                 else [
-                    "No matching evidence passed the relevance threshold in the permitted documents."
+                    "No matching evidence passed the relevance threshold "
+                    "in the permitted documents."
                 ]
             )
             + (["Translation was used for keyword search only."] if translation else []),

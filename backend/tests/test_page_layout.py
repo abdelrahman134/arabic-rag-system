@@ -141,8 +141,8 @@ def test_scanned_table_is_a_typed_table_with_numbers() -> None:
         d.line([(x, ys[0]), (x, ys[-1])], fill="black", width=4)
     for y in ys:
         d.line([(xs[0], y), (xs[-1], y)], fill="black", width=4)
-    for y0, y1 in zip(ys, ys[1:], strict=False):
-        for x0, x1 in zip(xs, xs[1:], strict=False):
+    for y0, y1 in pairwise(ys):
+        for x0, x1 in pairwise(xs):
             d.rectangle([x0 + 80, y0 + 35, x1 - 80, y1 - 35], fill="black")
     # The engine sees the cells row by row, left to right on the page.
     seen = iter([c for row in words for c in reversed(row)])

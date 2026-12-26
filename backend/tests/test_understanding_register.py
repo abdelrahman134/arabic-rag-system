@@ -37,8 +37,15 @@ def ask(monkeypatch: pytest.MonkeyPatch) -> Any:
         for r in build()[t]:
             o = extract_observation(
                 {
-                    "dataset": name, "row": r, "record_id": r["mmsi"], "file_name": f"{name}.csv",
-                    "version_id": "v", "document_id": "d", "document_key": name, "sheet": None, "table": name,
+                    "dataset": name,
+                    "row": r,
+                    "record_id": r["mmsi"],
+                    "file_name": f"{name}.csv",
+                    "version_id": "v",
+                    "document_id": "d",
+                    "document_key": name,
+                    "sheet": None,
+                    "table": name,
                 }
             )
             if o is not None:
@@ -72,7 +79,9 @@ def test_pages_and_counts(ask: Any) -> None:
 
 
 def test_number_asks_for_records_name_asks_for_identity(ask: Any) -> None:
-    assert "Records containing 470220003" in ask(metric="source_records", vessels=["470220003"]).text
+    assert (
+        "Records containing 470220003" in ask(metric="source_records", vessels=["470220003"]).text
+    )
     assert "Identity" in ask(metric="source_records", vessels=["GULF FALCON"]).text
 
 
