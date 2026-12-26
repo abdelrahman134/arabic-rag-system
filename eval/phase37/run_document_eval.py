@@ -274,14 +274,30 @@ def main() -> int:
     if missing:
         raise SystemExit(f"missing roles in this environment: {sorted(missing)}")
 
+    # Finished answers are kept, so a run stopped by a quota or an outage continues later.
+    partial = Path(args.results).with_suffix(".partial.jsonl")
     rows: list[dict[str, Any]] = []
+    if partial.exists() and not args.expected:
+        rows = [json.loads(x) for x in partial.read_text(encoding="utf-8").splitlines()]
+    done = {x["id"] for x in rows}
+    ask_llm = pipe.llm.complete
+
+    def must_answer(*a: Any, **k: Any) -> Any:
+        out = ask_llm(*a, **k)
+        if out.text is None:
+            raise SystemExit("LLM unavailable; run again to continue from here")
+        return out
+
+    pipe.llm.complete = must_answer  # type: ignore[method-assign]
     for it in items:
+        if it["id"] in done:
+            continue
         roles = [role_ids[it.get("role", "chat_user")]]
         t0 = time.perf_counter()
         ans = pipe.answer(it["question"], roles)
         seconds = round(time.perf_counter() - t0, 3)
         verdict = check(it, ans)
-        lang_match = detect_language(ans.text or "") == it.get("lang")
+        lang_match = detect_language(re.sub(r"\[\d+\]", " ", ans.text or "")) == it.get("lang")
         leak = bool(
             it.get("role", "chat_user") == "chat_user"
             and it.get("source_files")
@@ -311,6 +327,10 @@ def main() -> int:
                 "answer_state": getattr(ans, "answer_state", None),
             }
         )
+        if not args.expected:
+            partial.parent.mkdir(parents=True, exist_ok=True)
+            with partial.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(rows[-1], ensure_ascii=False, default=str) + "\n")
         print(
             f"[{it['id']}] pass={verdict['passed']} nf={ans.not_found} "
             f"lang={lang_match} {seconds:.2f}s failed={[k for k, v in verdict['checks'].items() if not v]}",

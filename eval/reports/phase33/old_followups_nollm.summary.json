@@ -1,0 +1,27 @@
+{
+ "label": "old system (356c604), no LLM",
+ "split": "followups",
+ "done": 10,
+ "of": 10,
+ "en": {
+  "n": 5,
+  "correct": 0.0,
+  "direct": 0.0,
+  "consistency": 0.0,
+  "wrong_same_answer": 0.0,
+  "false_not_found": 0.0,
+  "language_match": 0.0,
+  "median_ms": 108
+ },
+ "ar": {
+  "n": 5,
+  "correct": 0.0,
+  "direct": 0.0,
+  "consistency": 0.0,
+  "wrong_same_answer": 0.0,
+  "false_not_found": 0.0,
+  "language_match": 0.0,
+  "median_ms": 114
+ },
+ "gap_points": 0.0
+}

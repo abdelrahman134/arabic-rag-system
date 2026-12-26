@@ -1,0 +1,10 @@
+{"id": "f01", "lang": "en", "i": 0, "q": "And its average speed?", "text": "", "route": "table_calc->fact", "answer_state": null, "not_found": false, "error": null, "files": [], "lane": "text", "ms": 2219, "meaning": null}
+{"id": "f02", "lang": "ar", "i": 0, "q": "وماذا عن السرعة؟", "text": "", "route": "fact", "answer_state": null, "not_found": false, "error": null, "files": [], "lane": "text", "ms": 294, "meaning": null}
+{"id": "f03", "lang": "en", "i": 0, "q": "What about AMAL 17?", "text": "", "route": "fact", "answer_state": null, "not_found": false, "error": null, "files": [], "lane": "text", "ms": 102, "meaning": null}
+{"id": "f04", "lang": "ar", "i": 0, "q": "وديسمبر؟", "text": "", "route": "fact", "answer_state": null, "not_found": false, "error": null, "files": [], "lane": "text", "ms": 91, "meaning": null}
+{"id": "f05", "lang": "en", "i": 0, "q": "And warning?", "text": "", "route": "fact", "answer_state": null, "not_found": false, "error": null, "files": [], "lane": "text", "ms": 89, "meaning": null}
+{"id": "f06", "lang": "ar", "i": 0, "q": "وأطول فجوة لها؟", "text": "", "route": "fact", "answer_state": null, "not_found": false, "error": null, "files": [], "lane": "text", "ms": 290, "meaning": null}
+{"id": "f07", "lang": "en", "i": 0, "q": "Same question for NOUR ALBAHR II", "text": "", "route": "fact", "answer_state": null, "not_found": false, "error": null, "files": [], "lane": "text", "ms": 108, "meaning": null}
+{"id": "f08", "lang": "ar", "i": 0, "q": "وسنة بنائها؟", "text": "", "route": "fact", "answer_state": null, "not_found": false, "error": null, "files": [], "lane": "text", "ms": 110, "meaning": null}
+{"id": "f09", "lang": "en", "i": 0, "q": "Which vessels were they from?", "text": "", "route": "table_calc->fact", "answer_state": null, "not_found": false, "error": null, "files": [], "lane": "text", "ms": 341, "meaning": null}
+{"id": "f10", "lang": "ar", "i": 0, "q": "وكم منها متجهة إلى مصر؟", "text": "", "route": "fact", "answer_state": null, "not_found": false, "error": null, "files": [], "lane": "text", "ms": 114, "meaning": null}

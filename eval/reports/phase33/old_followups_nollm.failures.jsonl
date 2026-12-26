@@ -1,0 +1,10 @@
+{"id": "f01", "lang": "en", "i": 0, "q": "And its average speed?", "missing": ["number:12.248", "name:CEDAR TRADER"], "route": "table_calc->fact", "text": ""}
+{"id": "f02", "lang": "ar", "i": 0, "q": "وماذا عن السرعة؟", "missing": ["number:14.8333", "name:PEARL KARIM"], "route": "fact", "text": ""}
+{"id": "f03", "lang": "en", "i": 0, "q": "What about AMAL 17?", "missing": ["number:90.4765", "name:AMAL 17"], "route": "fact", "text": ""}
+{"id": "f04", "lang": "ar", "i": 0, "q": "وديسمبر؟", "missing": ["number:0.0", "name:CEDAR TRADER"], "route": "fact", "text": ""}
+{"id": "f05", "lang": "en", "i": 0, "q": "And warning?", "missing": ["number:36.0"], "route": "fact", "text": ""}
+{"id": "f06", "lang": "ar", "i": 0, "q": "وأطول فجوة لها؟", "missing": ["number:11.5", "name:LINA MARINE"], "route": "fact", "text": ""}
+{"id": "f07", "lang": "en", "i": 0, "q": "Same question for NOUR ALBAHR II", "missing": ["number:27.0", "name:NOUR ALBAHR II"], "route": "fact", "text": ""}
+{"id": "f08", "lang": "ar", "i": 0, "q": "وسنة بنائها؟", "missing": ["number:1995.0", "name:ZAYTUNA"], "route": "fact", "text": ""}
+{"id": "f09", "lang": "en", "i": 0, "q": "Which vessels were they from?", "missing": ["number:16.0", "number:31.0", "number:10.0", "number:45.0", "number:10.0", "name:GULF FALCON", "name:NOUR ALBAHR II", "name:CEDAR TRADER", "name:NOUR ALBAHR", "name:AMAL 7"], "route": "table_calc->fact", "text": ""}
+{"id": "f10", "lang": "ar", "i": 0, "q": "وكم منها متجهة إلى مصر؟", "missing": ["number:3.0"], "route": "fact", "text": ""}
