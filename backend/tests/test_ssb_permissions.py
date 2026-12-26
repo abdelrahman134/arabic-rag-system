@@ -152,7 +152,7 @@ def test_retrieval_expands_roles_only_for_the_ssb_corpus(
     from app.core.settings import Settings
     from app.retrieval import search as S
 
-    monkeypatch.setattr(S, "query_vector", lambda _q: ([], []))
+    monkeypatch.setattr(S, "query_vector", lambda _q, **_kw: ([], []))
     monkeypatch.setattr(S, "ssb_role_ids", lambda _s, _roles: [1, 2, 4])
     client = _FakeClient()
     retriever = S.Retriever(
