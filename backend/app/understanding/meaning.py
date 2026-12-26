@@ -140,6 +140,8 @@ class Meaning(BaseModel):
             m.metric = "records"
         if m.record_id and not m.vessels and m.metric != "nearby":
             m.metric, m.agg = "details", None
+        if m.metric == "active_days" and m.group_by == "day":
+            m.metric = "records"  # days counted per day are always 1: activity per day is meant
         if m.metric in ("records", "vessels", "active_days") and m.agg not in ("list",):
             m.agg = "count"
         if m.metric == "distance":

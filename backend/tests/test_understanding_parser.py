@@ -256,3 +256,18 @@ def test_a_vessel_written_as_an_identifier_filter_is_the_vessel(index: EntityInd
 def test_an_absurd_limit_is_no_limit() -> None:
     m = Meaning.model_validate({"domain": "vessel_data", "metric": "gap", "limit": 10**15})
     assert m.limit is None
+
+
+def test_activity_per_day_counts_rows_not_days() -> None:
+    m = Meaning(domain="vessel_data", metric="active_days", group_by="day").canonical()
+    assert (m.metric, m.agg, m.group_by) == ("records", "count", "day")
+
+
+def test_a_contact_named_by_its_number_only(index: EntityIndex) -> None:
+    raw = {
+        "domain": "vessel_data", "dataset": "contacts", "metric": "details",
+        "filters": [{"field": "mmsi", "value": "610000237"}],
+    }  # fmt: skip
+    p, _ = parser(json.dumps(raw))
+    r = p.parse("bring up what we hold on the contact 610000237 please", index)
+    assert r.meaning and r.meaning.vessels == ["610000237"] and not r.unmet
