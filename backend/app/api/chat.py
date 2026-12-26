@@ -294,6 +294,9 @@ async def ask(
             payload["answer_state"] = getattr(answer, "answer_state", None)
             payload["verification"] = getattr(answer, "verification", None)
             payload["coverage"] = getattr(answer, "coverage", None)
+            # Only the sentence and the ready questions: never field names or SQL.
+            payload["understood"] = (getattr(answer, "meaning", None) or {}).get("understood")
+            payload["choices"] = list(getattr(answer, "choices", None) or [])
             yield _sse("answer", payload)
         except QueueFull:
             yield _sse("error", {"detail": "queue_full"})

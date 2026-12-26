@@ -203,7 +203,9 @@
     "latency": "{{s}} s",
     "download_original": "Download original",
     "extracted_text": "Extracted text (cited passage highlighted)",
-    "page_image": "Page image"
+    "page_image": "Page image",
+    "understood": "I understood your question as:",
+    "choices": "Did you mean"
   },
   "status": {
     "uploaded": "Uploaded",

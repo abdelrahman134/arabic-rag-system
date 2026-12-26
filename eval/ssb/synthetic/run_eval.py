@@ -79,6 +79,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--label", default="")
     ap.add_argument("--no-llm", action="store_true")
+    ap.add_argument(
+        "--no-rerank",
+        action="store_true",
+        help="skip the CPU reranker; only fair with --no-llm, where document answers fail anyway",
+    )
     ap.add_argument("--domain", choices=["ssb", "documents"])
     ap.add_argument("--every", type=int, default=1, help="keep every n-th question (stratified)")
     ap.add_argument("--shard", default="0/1")
@@ -118,6 +123,8 @@ def main(argv: list[str] | None = None) -> int:
             LocalStorage(s.storage_root),
             llm=NoLLM() if args.no_llm else None,  # type: ignore[arg-type]
         )
+        if args.no_rerank:
+            pipe.retriever.reranker = None
         roles = role_ids_for(s, ["chat_user"])
         if s.understanding_mode != "off" and args.split.startswith("dev"):
             # The example bank holds the development questions: hide the asked group.

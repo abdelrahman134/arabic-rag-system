@@ -121,6 +121,14 @@ def test_a_constraint_that_cannot_be_applied_is_never_dropped(
     assert not text.startswith("There are") and "[1]" not in text
 
 
+def test_several_matching_vessels_are_all_named(store: Store) -> None:
+    """"Which military vessels are Greek?" used to show only the most recent record."""
+    f = [{"field": "navy", "value": "Hellenic Navy"}]
+    _, text = ask(store, dataset="military", metric="details", filters=f)
+    want = {r["mmsi"] for r in store.rows("SELECT mmsi FROM military WHERE navy='Hellenic Navy'")}
+    assert len(want) > 1 and all(str(x) in text for x in want)
+
+
 def test_ambiguous_name_asks_and_unknown_name_says_so(store: Store) -> None:
     status, text = ask(store, "ar", metric="records", agg="count", vessels=["BLUE HERON"])
     assert status == "ambiguous" and "249990012" in text and "371100013" in text

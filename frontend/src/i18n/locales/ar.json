@@ -203,7 +203,9 @@
     "latency": "{{s}} ث",
     "download_original": "تنزيل الملف الأصلي",
     "extracted_text": "النص المستخرج (المقطع المستشهد به مظلّل)",
-    "page_image": "صورة الصفحة"
+    "page_image": "صورة الصفحة",
+    "understood": "فهمتُ سؤالك على أنه:",
+    "choices": "هل تقصد"
   },
   "status": {
     "uploaded": "مرفوع",

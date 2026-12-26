@@ -22,6 +22,7 @@ EARTH_KM = 6371.0088
 #: A silence longer than this is listed as a gap when the question gives no threshold.
 DEFAULT_GAP_HOURS = 6.0
 LIST_LIMIT = 50
+ROW_LIMIT = 100_000  # rows read to describe a selection (never all shown)
 POSITION_METRICS = {"speed", "distance", "gap", "position", "active_days", "movement"}
 
 
@@ -399,7 +400,7 @@ def _run(x: _Query) -> Outcome:
         return Outcome("empty", m, vessels=x.vessels, sql=x.base(), params=x.params)
 
     if m.metric == "details":
-        return done(f"SELECT * FROM {x.base()} LIMIT {LIST_LIMIT}")
+        return done(f"SELECT * FROM {x.base()} LIMIT {ROW_LIMIT}")
     if m.metric == "movement":
         return done(
             'SELECT mmsi, count(*) AS records, min("time") AS first, max("time") AS last, '

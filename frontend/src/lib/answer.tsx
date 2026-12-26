@@ -65,11 +65,11 @@ export function renderAnswer(text: string, onCite: Cite | null, valid: Set<numbe
         <div key={`t${k++}`} className="my-2 overflow-x-auto">
           <table className="min-w-full border-collapse text-sm">
             <thead>
-              <tr>{head?.map((c, j) => <th key={j} className="border border-slate-300 bg-slate-50 px-2 py-1 text-start">{inline(c, onCite, valid, `h${k}${j}`, fmt)}</th>)}</tr>
+              <tr>{head?.map((c, j) => <th key={j} dir="auto" className="border border-slate-300 bg-slate-50 px-2 py-1 text-start">{inline(c, onCite, valid, `h${k}${j}`, fmt)}</th>)}</tr>
             </thead>
             <tbody>
               {body.map((r, ri) => (
-                <tr key={ri}>{r.map((c, j) => <td key={j} className="border border-slate-300 px-2 py-1">{inline(c, onCite, valid, `d${k}${ri}${j}`, fmt)}</td>)}</tr>
+                <tr key={ri}>{r.map((c, j) => <td key={j} dir="auto" className="border border-slate-300 px-2 py-1">{inline(c, onCite, valid, `d${k}${ri}${j}`, fmt)}</td>)}</tr>
               ))}
             </tbody>
           </table>

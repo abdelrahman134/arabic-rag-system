@@ -36,6 +36,18 @@ class _Reranker:
         return [self.scores.get(p.split()[0], 0.5) for p in passages]
 
 
+def _no_users() -> Any:
+    """Empty database: no role holds the SSB-wide permission, so roles stay as given."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from app.db.models import Base
+
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    return Session(engine)
+
+
 @pytest.fixture
 def qdrant_index() -> Any:
     from qdrant_client import QdrantClient
@@ -85,7 +97,7 @@ def test_permission_and_latest_filters_inside_qdrant(qdrant_index: Any) -> None:
         ]
     )
     s = Settings()
-    r = Retriever(s, client, _Embedder(), None, lambda: None, collection=index.alias)  # type: ignore[arg-type,return-value]
+    r = Retriever(s, client, _Embedder(), None, _no_users, collection=index.alias)  # type: ignore[arg-type,return-value]
     seen = {
         roles: {
             h.file_name
@@ -112,7 +124,7 @@ def test_threshold_gives_not_found(qdrant_index: Any) -> None:
         client,
         _Embedder(),
         _Reranker({"public": 0.02}),
-        lambda: None,
+        _no_users,
         collection=index.alias,
     )  # type: ignore[arg-type,return-value]
     res = r.search("ما راتب المدير العام؟", [1], min_score=0.1, expand=False)
@@ -142,7 +154,7 @@ def test_threshold_gates_query_not_each_hit(qdrant_index: Any) -> None:
         client,
         _Embedder(),
         _Reranker({"contract": 0.7, "procedure": 0.05, "noise": 0.001}),
-        lambda: None,
+        _no_users,
         collection=index.alias,
     )  # type: ignore[arg-type,return-value]
     res = r.search("قارن", [1], min_score=0.22, expand=False)
@@ -159,7 +171,7 @@ def test_cross_lingual_rescue_uses_translation(qdrant_index: Any) -> None:
             return [0.9 if query.startswith("When") else 0.03 for _ in passages]
 
     r = Retriever(
-        Settings(), client, _Embedder(), _ByQuery({}), lambda: None, collection=index.alias
+        Settings(), client, _Embedder(), _ByQuery({}), _no_users, collection=index.alias
     )  # type: ignore[arg-type,return-value]
     r.translator = lambda q, lang: "When is MFA mandatory?"  # type: ignore[assignment]
     res = r.search("متى تكون المصادقة متعددة العوامل إلزامية؟", [1], min_score=0.22, expand=False)

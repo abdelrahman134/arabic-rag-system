@@ -18,15 +18,30 @@ function dirOf(m: Pick<Message, "language">): "rtl" | "ltr" | "auto" {
   return m.language === "ar" ? "rtl" : m.language === "en" ? "ltr" : "auto";
 }
 
+/** The understanding line and choices come with the answer only: keep them after a reload. */
+function keepExtras(old: ConversationDetail | null, next: ConversationDetail): ConversationDetail {
+  const extras = new Map((old?.messages ?? []).map((m) => [m.id, m]));
+  return {
+    ...next,
+    messages: next.messages.map((m) => {
+      const o = extras.get(m.id);
+      return o ? { ...m, understood: o.understood, choices: o.choices } : m;
+    }),
+  };
+}
+
 export function MessageView({
   m,
   onCite,
   onFeedback,
+  onChoose,
   readOnly = false,
 }: {
   m: Message;
   onCite: (s: Source) => void;
   onFeedback?: (rating: number, comment: string) => void;
+  /** Ask one of the offered clarifications. */
+  onChoose?: (question: string) => void;
   readOnly?: boolean;
 }) {
   const { t, i18n } = useTranslation();
@@ -49,6 +64,11 @@ export function MessageView({
   return (
     <div className="flex justify-start">
       <div className="w-full max-w-[92%] rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        {m.understood ? (
+          <p dir={dirOf(m)} className="mb-1 text-xs text-slate-500">
+            {t("chat.understood", { lng: m.language ?? i18n.language })} <bdi>{fmt(m.understood)}</bdi>
+          </p>
+        ) : null}
         {m.error && !m.content ? (
           <p className="text-sm text-red-700">{t("chat.answer_failed")}</p>
         ) : (
@@ -59,6 +79,22 @@ export function MessageView({
             }, valid, fmt)}
           </div>
         )}
+        {onChoose && m.choices?.length ? (
+          <ul dir={dirOf(m)} className="mt-2 flex flex-col items-start gap-1.5" aria-label={t("chat.choices")}>
+            {m.choices.map((c) => (
+              <li key={c}>
+                <button
+                  type="button"
+                  dir="auto"
+                  onClick={() => onChoose(c)}
+                  className="rounded-lg border border-teal-300 bg-teal-50 px-3 py-1.5 text-start text-sm text-teal-900 hover:bg-teal-100"
+                >
+                  {c}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {cited.length ? (
           <div className="mt-3 border-t border-slate-100 pt-2">
             <p className="mb-1 text-xs font-medium text-slate-500">{t("chat.sources")}</p>
@@ -178,11 +214,11 @@ export function Chat() {
 
   useEffect(() => () => abort.current?.abort(), []);
 
-  async function ask(e?: FormEvent) {
+  async function ask(e?: FormEvent, chosen?: string) {
     e?.preventDefault();
-    const q = question.trim();
+    const q = (chosen ?? question).trim();
     if (!q || phase.kind !== "idle") return;
-    setQuestion("");
+    if (chosen === undefined) setQuestion("");
     setError(null);
     setPending(q);
     setPhase({ kind: "thinking" });
@@ -221,7 +257,9 @@ export function Chat() {
       if (convId) void loadList().catch(() => undefined);
       if (convId) {
         // the stored user message has the real id: reload to keep feedback and history exact
-        void api<ConversationDetail>(`/conversations/${convId}`).then(setCurrent).catch(() => undefined);
+        void api<ConversationDetail>(`/conversations/${convId}`)
+          .then((next) => setCurrent((old) => keepExtras(old, next)))
+          .catch(() => undefined);
       }
     }
   }
@@ -329,7 +367,7 @@ export function Chat() {
         <div className="flex-1 space-y-4 overflow-y-auto rounded-xl bg-slate-100/60 p-3">
           {!messages.length && !pending ? <p className="mt-10 text-center text-sm text-slate-500">{t("chat.empty")}</p> : null}
           {messages.map((m) => (
-            <MessageView key={m.id} m={m} onCite={setViewer} onFeedback={(r, c) => void feedback(m, r, c)} />
+            <MessageView key={m.id} m={m} onCite={setViewer} onFeedback={(r, c) => void feedback(m, r, c)} onChoose={canChat ? (q) => void ask(undefined, q) : undefined} />
           ))}
           {pending ? (
             <>

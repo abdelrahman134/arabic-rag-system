@@ -11,7 +11,7 @@
 from __future__ import annotations
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 from functools import lru_cache
 from typing import Any
@@ -143,8 +143,9 @@ def _norm(text: str) -> str:
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Per-language metrics.
 
-    * ``consistency``: mean over meanings of the share of wordings that got the correct
-      answer when at least one did (0 when none did): right *and* stable.
+    * ``consistency``: mean over meanings of the share of wordings that got the most common
+      answer for that meaning (stability; says nothing about correctness).
+    * ``all_wordings_correct``: share of meanings answered correctly in every wording.
     * ``wrong_same_answer``: share of answers that are not direct-correct and are identical to
       the answer given to a question with another meaning.
     * ``false_not_found``: share of answerable questions answered "not found"/asked back.
@@ -156,9 +157,11 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             continue
         by_text: dict[str, set[str]] = defaultdict(set)
         by_id: dict[str, list[bool]] = defaultdict(list)
+        texts: dict[str, Counter[str]] = defaultdict(Counter)
         for r in rs:
             by_text[_norm(r["text"])].add(r["id"])
             by_id[r["id"]].append(r["correct"])
+            texts[r["id"]][_norm(r["text"])] += 1
         answerable = [r for r in rs if r["state"] in ("answer", "document")]
         n = len(rs)
         ms = sorted(r["ms"] for r in rs)
@@ -166,7 +169,8 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "n": n,
             "correct": sum(r["correct"] for r in rs) / n,
             "direct": sum(r["direct"] for r in rs) / n,
-            "consistency": sum(sum(v) / len(v) for v in by_id.values() if any(v)) / len(by_id),
+            "consistency": sum(max(c.values()) / c.total() for c in texts.values()) / len(texts),
+            "all_wordings_correct": sum(all(v) for v in by_id.values()) / len(by_id),
             "wrong_same_answer": sum(
                 not r["direct"] and bool(_norm(r["text"])) and len(by_text[_norm(r["text"])]) > 1
                 for r in rs

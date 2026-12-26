@@ -42,6 +42,10 @@ export interface Message {
   created_at: string;
   latency_ms: number | null;
   feedback: Feedback | null;
+  /** How the question was understood (new answers only: not stored). */
+  understood?: string | null;
+  /** Complete questions the user can click to clarify. */
+  choices?: string[];
 }
 
 export interface Conversation {

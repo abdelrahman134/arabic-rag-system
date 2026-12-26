@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Any
 
 from app.understanding.entities import Identity
-from app.understanding.execute import DEFAULT_GAP_HOURS, Outcome
+from app.understanding.execute import DEFAULT_GAP_HOURS, LIST_LIMIT, Outcome
 from app.understanding.layer import DATASETS, METRICS, UNITS, value_label
 from app.understanding.meaning import Meaning
 from app.understanding.store import Store
@@ -190,12 +190,18 @@ class Writer:
             name = self.t("number of AIS gaps", "عدد فجوات AIS")
         if m.metric == "time" and m.agg in ("min", "max") and self.ar:
             name = "أول ظهور" if m.agg == "min" else "آخر ظهور"
-        s = agg + name
+        s = self.with_agg(agg.strip(), name) if agg else name
         if m.group_by:
             s += self.t(f" per {self.group_label().lower()}", f" حسب {self.group_label()}")
         if m.record_id:
             s += f" {m.record_id}"
         return (s + self.scope()).strip()
+
+    def with_agg(self, label: str, name: str) -> str:
+        """ "highest speed" / "أعلى سرعة": Arabic superlatives take the indefinite noun."""
+        if self.ar and self.m.agg in ("min", "max"):
+            name = " ".join(w.removeprefix("ال") for w in name.split())
+        return f"{label} {name}".strip()
 
     def group_label(self) -> str:
         g = self.m.group_by or ""
@@ -448,7 +454,7 @@ class Writer:
         label = (_GAP_AGG if m.metric == "gap" else _AGG_LABEL).get(m.agg or "avg", ("", ""))
         return self.t(
             f"The {label[0]} {self.metric()}{scope} is {self.amount(v)}.",
-            f"{label[1]} {self.metric()}{scope}: {self.amount(v)}.",
+            f"{self.with_agg(label[1], self.metric())}{scope}: {self.amount(v)}.",
         ), ""
 
     def _value_head(self) -> str:
@@ -468,7 +474,7 @@ class Writer:
             return self.t("Count", "العدد")
         name = self.metric()
         if m.metric == "speed" and m.agg in _AGG_LABEL:
-            name = f"{_AGG_LABEL[m.agg][1 if self.ar else 0]} {name}"
+            name = self.with_agg(_AGG_LABEL[m.agg][1 if self.ar else 0], name)
         u = self.unit()
         return (name[:1].upper() + name[1:]) + (f" ({u})" if u else "")
 
@@ -681,6 +687,9 @@ class Writer:
                 f"{r['id']}: {kind}، مستوى الخطورة {sev}، للسفينة {who} في {when(r['time'])}.",
             ), ""
         n = len(self.o.rows)
+        ships = {(x.get("name") or x.get("ship"), x.get("mmsi")) for x in self.o.rows}
+        if len(ships) > 1:
+            return self._subjects(ships)
         one = self.d.row_ar[0] if self.ar else self.d.row_en[0]
         head = self.t(f"Recorded details of {who} ({one}):", f"البيانات المسجلة عن {who} ({one}):")
         if n > 1:
@@ -688,6 +697,31 @@ class Writer:
                 f"{n} records{self.scope()}; the most recent:", f"{n} سجلات{self.scope()}؛ أحدثها:"
             )
         return head, self.table(cols, fields(r))
+
+    def _subjects(self, ships: set[tuple[Any, Any]]) -> tuple[str, str]:
+        """Several vessels fit the conditions: name each one instead of showing one record."""
+        rows = []
+        for name, mmsi in sorted(ships, key=lambda x: (str(x[0]), str(x[1]))):
+            mine = [
+                x
+                for x in self.o.rows
+                if ((x.get("name") or x.get("ship")), x.get("mmsi")) == (name, mmsi)
+            ]
+            seen = max((x["time"] for x in mine if x.get("time")), default=None)
+            rows.append(
+                [str(name or "—"), str(mmsi or "—"), str(len(mine)), when(seen) if seen else "—"]
+            )
+        cols = self.t("Vessel|MMSI|Records|Most recent", "السفينة|MMSI|عدد السجلات|أحدث سجل").split(
+            "|"
+        )
+        n = len(rows)
+        return self.t(f"{n} vessels{self.scope()}:", f"عدد السفن{self.scope()}: {n}"), self.table(
+            cols, rows[:LIST_LIMIT]
+        ) + (
+            self.t(f"\n\nThe first {LIST_LIMIT} are shown.", f"\n\nيظهر أول {LIST_LIMIT} فقط.")
+            if n > LIST_LIMIT
+            else ""
+        )
 
 
 def write(out: Outcome, store: Store, lang: str) -> str:

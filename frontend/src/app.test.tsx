@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import ar from "./i18n/locales/ar.json";
 import en from "./i18n/locales/en.json";
 import { parseSse } from "./api/client";
-import type { Me } from "./api/types";
+import type { Me, Message } from "./api/types";
 import { AuthContext } from "./auth/AuthContext";
 import type { AuthState } from "./auth/AuthContext";
 import { visibleNav } from "./components/Layout";
@@ -14,6 +14,7 @@ import i18n, { applyLanguage } from "./i18n";
 import { renderAnswer } from "./lib/answer";
 import { toDigitStyle } from "./lib/format";
 import { matchBlocks } from "./lib/highlight";
+import { MessageView } from "./pages/Chat";
 import { Documents } from "./pages/Documents";
 
 const flat = (o: object, p = ""): string[] =>
@@ -106,6 +107,21 @@ describe("answers and citations", () => {
   it("finds the cited passage despite Arabic spelling variants", () => {
     const blocks = ["# سياسة الإجازات", "يجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل.", "تُصرف البدلات شهرياً."];
     expect(matchBlocks(blocks, "يجب تقديم طلب الاجازة السنويه قبل 14 يوما على الاقل")).toEqual([1]);
+  });
+});
+
+describe("clarification", () => {
+  it("shows how the question was understood and asks the clicked choice", async () => {
+    const onChoose = vi.fn();
+    const m: Message = {
+      id: "a", role: "assistant", content: "أي سفينة تقصد؟", language: "ar", route: "vessel_data", not_found: true,
+      sources: [], error: null, created_at: "", latency_ms: 1, feedback: null,
+      understood: "أقصى سرعة للسفينة BLUE HERON", choices: ["ما أقصى سرعة MMSI 249990012؟", "ما أقصى سرعة MMSI 371100013؟"],
+    };
+    withAuth(["chat"], <MessageView m={m} onCite={vi.fn()} onChoose={onChoose} />);
+    expect(screen.getByText(/أقصى سرعة للسفينة BLUE HERON/)).toBeTruthy();
+    screen.getByRole("button", { name: /371100013/ }).click();
+    expect(onChoose).toHaveBeenCalledWith("ما أقصى سرعة MMSI 371100013؟");
   });
 });
 
