@@ -328,6 +328,9 @@ class RetrievalSettings(BaseSettings):
     # rerank_min_score (0 disables the rescue)
     cross_lingual_rescore: int = Field(default=10, ge=0)
     verification_enabled: bool = False
+    #: Terms with a fixed translation in this company, JSON {"العربية": "English"}; used in both
+    #: directions to complete the translated question.
+    glossary: dict[str, str] = Field(default_factory=dict)
     #: Light Arabic stems (without ال و ف ب ك ل and common endings) as extra keyword terms.
     #: The index must be built with the same value: `reembed-all` after changing it.
     stems: bool = False

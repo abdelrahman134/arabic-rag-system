@@ -36,6 +36,7 @@ from app.retrieval.embeddings import Embedder
 from app.retrieval.index import DENSE, SPARSE
 from app.retrieval.rerank import Reranker
 from app.retrieval.sparse import query_vector
+from app.retrieval.translation import check_translation
 from app.services.rbac import ssb_role_ids
 
 Translator = Callable[[str, str], str | None]  # (query, target language) -> translation
@@ -228,6 +229,9 @@ class Retriever:
             translation = self.translator(query, target)
             if translation is None:
                 notes.append("query translation unavailable: keyword search on original only")
+            else:
+                translation, found = check_translation(query, translation, target, cfg.glossary)
+                notes += found
         t["translate"] = (time.perf_counter() - t0) * 1000
 
         t0 = time.perf_counter()
