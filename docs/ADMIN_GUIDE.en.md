@@ -126,6 +126,31 @@ This is how you check, on your classified documents, that answers are right.
 Run the same set again after any change (new documents, new model, re-processing) and
 compare. A change that lowers accuracy should be undone.
 
+### Learning from disliked answers
+
+Vessel questions are understood with the help of verified examples. Disliked answers can become new
+ones, after a person has checked them:
+
+```bash
+python -m app.cli review export /tmp/review.jsonl
+```
+
+Each line holds the question and how it was understood (`meaning`). Correct `meaning`, set `verified`
+to `true` on the lines that are right, and leave the others alone. Then:
+
+```bash
+python -m app.cli review import /tmp/review.jsonl
+```
+
+Real vessel names are replaced by invented ones, and questions with identifiers are refused, because
+examples may be used for every user's question. Restart the API to use them. Delete the review file
+afterwards: it contains users' questions.
+
+### Reading scanned documents again
+
+After an OCR change, `python -m app.cli reocr NEW_COLLECTION --dry-run` lists the scanned documents.
+Make a backup, then repeat with `--backup-done`, check some documents, and finish with `--switch`.
+
 ## 7. Health and logs
 
 ```bash
