@@ -1410,3 +1410,13 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 
 - **What:** `python -m app.cli review export FILE` writes disliked questions with what was understood; only rows a person marks `verified: true` are imported. Real vessel names are replaced by invented ones first, since examples are put in the prompt for every user.
 
+
+## D-33-8 - Tesseract text is resized to 28-pixel lines (2026-12-26)
+
+- **What:** before Tesseract reads a region, the region is reduced so that a text line is about 28 pixels high (`TesseractEngine.LINE_PIXELS`). Other engines still receive 300 dpi.
+- **Why:** on 27 synthetic pages, character error fell from 0.131 to 0.103 at both 24 and 32 pixels (0.117 at 40). On 3 real scans it changed little (0.419 to 0.405). 28 is between the two measured best values.
+
+## D-33-9 - Translated questions are checked in code (2026-12-26)
+
+- **What:** `retrieval/translation.py` puts back numbers, codes and Latin names that the translation lost, ignores a "translation" that is in the wrong language or far too long, and applies the optional `RETRIEVAL_GLOSSARY`. Each correction is written to the search notes.
+- **Why:** the translated question steers keyword search; a lost contract number finds the wrong document.
