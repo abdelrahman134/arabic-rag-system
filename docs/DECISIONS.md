@@ -1426,3 +1426,10 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 - **What:** light Arabic stems as extra keyword terms, dense search with the translated question, reranking against the question in the passage's language, 40 candidates instead of 20, and lower relevance gates were measured and left out of the product.
 - **Why:** 19 facts asked in both languages and 8 unanswerable questions per language, on the synthetic corpus. With the real acceptance rules every variant found the same evidence (Arabic 17 of 19, English 14 of 19; one more in English for one gate setting) and refused all unanswerable questions.
 - **Limit:** the sample is small and the synthetic corpus does not reproduce the false "not found" seen on the real documents. `eval/retrieval/ablation.py` repeats the experiment on another corpus.
+
+## D-33-11 - The relevance gate is 0.02 instead of 0.22 (2026-12-26)
+
+- **What:** `RETRIEVAL_RERANK_MIN_SCORE=0.02`. The second look at the translated question still starts below 0.22 (`RETRIEVAL_RERANK_SURE_SCORE`).
+- **Why:** in almost every false "not found" the right document was indexed and ranked first, and the gate rejected it. On the development questions the best passage of an unanswerable or restricted question scored at most 0.007; the right document scored 0.02 to 0.2 in the rejected cases. 0.02 was chosen on development questions only.
+- **Measured on held-out questions** (17 facts and 8 unanswerable questions per language): evidence found rose from 12 to 14 in Arabic and from 13 to 15 in English; all unanswerable questions were still refused.
+- **Risk:** more weak passages reach the LLM. It answers "not found" itself when they do not hold the answer, and unsupported numbers are removed (D-33-4). Check the refusals on the real documents.

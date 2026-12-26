@@ -395,7 +395,8 @@ def accepted(
     if not order:
         return []
     agreed: set[str] = set()
-    if how == "question" and order[0][0] < same and "t" in r["scores"]:
+    # The second look at the translated question starts below 0.22, whatever the gate is.
+    if how == "question" and order[0][0] < max(same, 0.22) and "t" in r["scores"]:
         t = r["scores"]["t"]
         head = [c for _, c in order[:10]]
         q = {c: v for v, c in order}
@@ -415,7 +416,7 @@ def rules(split: str) -> None:
     rows = [r for r in rows if r["id"] in qs]
     out = []
     for how in ("question", "own", "max"):
-        for same in (0.22, 0.1, 0.05):
+        for same in (0.22, 0.1, 0.05, 0.02, 0.01):
             for other in (0.05, 0.02, 0.01):
                 rec: dict[str, Any] = {"rerank": how, "gate": same, "cross_floor": other}
                 for lang in ("en", "ar"):

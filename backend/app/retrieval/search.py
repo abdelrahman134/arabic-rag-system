@@ -305,10 +305,12 @@ class Retriever:
                 h.rerank_score = s
             ranked = sorted(candidates, key=lambda h: h.rerank_score or 0.0, reverse=True)
             translated_top: set[str] = set()
-            if translation and (ranked[0].rerank_score or 0.0) < min_score:
+            if translation and (ranked[0].rerank_score or 0.0) < max(
+                min_score, cfg.rerank_sure_score
+            ):
                 # Cross-lingual rescue: the reranker scores question/source pairs in two
                 # languages low (Phase 3: right chunk at rank 1 with 0.02-0.06). Only when
-                # the query would otherwise be "not found", re-score the best candidates
+                # no passage is a sure match, re-score the best candidates
                 # against the translated query and keep the higher score.
                 head = ranked[: cfg.cross_lingual_rescore]
                 again = self.reranker.score(translation, [h.passage() for h in head])

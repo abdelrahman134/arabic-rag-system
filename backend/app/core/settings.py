@@ -306,10 +306,13 @@ class RetrievalSettings(BaseSettings):
     # Domain aliases applied to the query before retrieval, JSON, e.g.
     # {"قوة القدس": "فيلق القدس"} when documents use a different name for an entity.
     query_aliases: dict[str, str] = Field(default_factory=dict)
-    # Calibrated in Phase 3 on the synthetic eval set (eval/reports/phase3_summary.md):
-    # keeps 99/102 answerable questions and drops 12/15 must-refuse ones. Re-calibrate
-    # on the GPU server and on real documents (docs/GPU_REMEASURE.md #16).
-    rerank_min_score: float = Field(default=0.22, ge=0.0, le=1.0)
+    # "Not found" without asking the LLM below this score of the best passage. Phase 33:
+    # unanswerable questions scored at most 0.007, the right document often 0.02-0.2, so the
+    # earlier 0.22 caused false "not found" answers (D-33-11). Above it the LLM still says
+    # "not found" when the passages do not hold the answer.
+    rerank_min_score: float = Field(default=0.02, ge=0.0, le=1.0)
+    #: Below this score the best passages are also scored against the translated question.
+    rerank_sure_score: float = Field(default=0.22, ge=0.0, le=1.0)
     # Further hits (after the best one passed rerank_min_score) are kept down to this score
     # (Phase 4: compare / conflicting-source questions lost their second source at 0.22).
     rerank_keep_score: float = Field(default=0.01, ge=0.0, le=1.0)

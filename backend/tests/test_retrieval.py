@@ -177,6 +177,21 @@ def test_cross_lingual_rescue_uses_translation(qdrant_index: Any) -> None:
     assert "rescored against the translated query" in res.notes
 
 
+def test_weak_score_is_evidence_and_gets_the_second_look(qdrant_index: Any) -> None:
+    """Phase 33: the right document often scores 0.02-0.2; nothing relevant stays below 0.01."""
+    client, index = qdrant_index
+    index.upsert([_point("policy marriage leave", [1], True)])
+    found = {}
+    for score in (0.039, 0.007):
+        rr = _Reranker({"policy": score})
+        r = Retriever(Settings(), client, _Embedder(), rr, _no_users, collection=index.alias)  # type: ignore[arg-type,return-value]
+        r.translator = lambda q, lang: "كم يومًا تبلغ إجازة الزواج؟"
+        res = r.search("What is the marriage leave?", [1], expand=False)
+        found[score] = len(res.hits)
+        assert "rescored against the translated query" in res.notes
+    assert found == {0.039: 1, 0.007: 0}
+
+
 def test_copy_keeps_vectors_payload_and_role_filter(qdrant_index: Any) -> None:
     client, index = qdrant_index
     index.upsert([_point("policy one", [1], True), _point("policy two", [2], True)])

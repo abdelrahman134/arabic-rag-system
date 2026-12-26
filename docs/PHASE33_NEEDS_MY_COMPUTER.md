@@ -45,6 +45,11 @@ docker build -t rag-backend:phase33 backend/
 docker build -t rag-frontend:phase33 frontend/
 ```
 There is no database migration.
+Your `.env` may still hold the old relevance gate, which causes false "not found" answers. This
+changes it if it is there (step 9 restores the old file):
+```bash
+sed -i 's|^RETRIEVAL_RERANK_MIN_SCORE=.*|RETRIEVAL_RERANK_MIN_SCORE=0.02|' .env
+```
 
 ## 4. Stop the application and open a shell in the new image
 
