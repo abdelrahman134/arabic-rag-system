@@ -6,6 +6,22 @@ type Cite = (n: number) => void;
 type Fmt = (text: string) => string;
 const same: Fmt = (x) => x;
 
+/** Dates with a time, coordinate pairs and signed or hyphenated numbers. */
+const LTR = /\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?(?: ?UTC)?)?|-?\d+\.\d+, ?-?\d+\.\d+|(?<![\p{L}\d-])-\d+(?:\.\d+)?|(?<![\p{L}\d-])\d+(?:[-/:]\d+)+/gu;
+
+/** Inside Arabic text a browser shows 2026-11-05 as 05-11-2026: keep such parts left to right. */
+export function mixed(text: string, key: string, fmt: Fmt = same): ReactNode[] {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(LTR)) {
+    if (m.index > last) out.push(fmt(text.slice(last, m.index)));
+    out.push(<bdi key={`${key}-n${m.index}`} dir="ltr">{fmt(m[0])}</bdi>);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(fmt(text.slice(last)));
+  return out;
+}
+
 function inline(text: string, onCite: Cite | null, valid: Set<number>, key: string, fmt: Fmt = same): ReactNode[] {
   const out: ReactNode[] = [];
   const re = /(\*\*[^*]+\*\*|\[\d+\](?:\[\d+\])*)/g;
@@ -13,10 +29,10 @@ function inline(text: string, onCite: Cite | null, valid: Set<number>, key: stri
   let m: RegExpExecArray | null;
   let i = 0;
   while ((m = re.exec(text)) !== null) {
-    if (m.index > last) out.push(fmt(text.slice(last, m.index)));
+    if (m.index > last) out.push(...mixed(text.slice(last, m.index), `${key}-${i}`, fmt));
     const tok = m[0];
     if (tok.startsWith("**")) {
-      out.push(<strong key={`${key}-b${i}`}>{fmt(tok.slice(2, -2))}</strong>);
+      out.push(<strong key={`${key}-b${i}`}>{mixed(tok.slice(2, -2), `${key}-b${i}`, fmt)}</strong>);
     } else {
       for (const n of tok.match(/\d+/g) ?? []) {
         const num = Number(n);
@@ -39,7 +55,7 @@ function inline(text: string, onCite: Cite | null, valid: Set<number>, key: stri
     last = m.index + tok.length;
     i += 1;
   }
-  if (last < text.length) out.push(fmt(text.slice(last)));
+  if (last < text.length) out.push(...mixed(text.slice(last), `${key}-z`, fmt));
   return out;
 }
 
@@ -65,11 +81,11 @@ export function renderAnswer(text: string, onCite: Cite | null, valid: Set<numbe
         <div key={`t${k++}`} className="my-2 overflow-x-auto">
           <table className="min-w-full border-collapse text-sm">
             <thead>
-              <tr>{head?.map((c, j) => <th key={j} dir="auto" className="border border-slate-300 bg-slate-50 px-2 py-1 text-start">{inline(c, onCite, valid, `h${k}${j}`, fmt)}</th>)}</tr>
+              <tr>{head?.map((c, j) => <th key={j} className="border border-slate-300 bg-slate-50 px-2 py-1 text-start"><bdi>{inline(c, onCite, valid, `h${k}${j}`, fmt)}</bdi></th>)}</tr>
             </thead>
             <tbody>
               {body.map((r, ri) => (
-                <tr key={ri}>{r.map((c, j) => <td key={j} dir="auto" className="border border-slate-300 px-2 py-1">{inline(c, onCite, valid, `d${k}${ri}${j}`, fmt)}</td>)}</tr>
+                <tr key={ri}>{r.map((c, j) => <td key={j} className="border border-slate-300 px-2 py-1"><bdi>{inline(c, onCite, valid, `d${k}${ri}${j}`, fmt)}</bdi></td>)}</tr>
               ))}
             </tbody>
           </table>

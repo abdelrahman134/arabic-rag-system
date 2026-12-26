@@ -8,7 +8,7 @@ import type { Conversation, ConversationDetail, Message, Page, Source } from "..
 import { useAuth } from "../auth/AuthContext";
 import { CitationViewer } from "../components/CitationViewer";
 import { Button, ErrorText, Input, Spinner } from "../components/ui";
-import { renderAnswer } from "../lib/answer";
+import { mixed, renderAnswer } from "../lib/answer";
 import { formatDate, locationLabel, toDigitStyle } from "../lib/format";
 
 type Phase = { kind: "idle" } | { kind: "queued"; position: number } | { kind: "thinking" };
@@ -52,7 +52,7 @@ export function MessageView({
     return (
       <div className="flex justify-end">
         <div dir="auto" className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-teal-700 px-4 py-2 text-white">
-          {m.content}
+          {mixed(m.content, "q")}
         </div>
       </div>
     );
@@ -66,7 +66,7 @@ export function MessageView({
       <div className="w-full max-w-[92%] rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         {m.understood ? (
           <p dir={dirOf(m)} className="mb-1 text-xs text-slate-500">
-            {t("chat.understood", { lng: m.language ?? i18n.language })} <bdi>{fmt(m.understood)}</bdi>
+            {t("chat.understood", { lng: m.language ?? i18n.language })} <bdi>{mixed(m.understood, "u", fmt)}</bdi>
           </p>
         ) : null}
         {m.error && !m.content ? (
@@ -89,7 +89,7 @@ export function MessageView({
                   onClick={() => onChoose(c)}
                   className="rounded-lg border border-teal-300 bg-teal-50 px-3 py-1.5 text-start text-sm text-teal-900 hover:bg-teal-100"
                 >
-                  {c}
+                  {mixed(c, "c")}
                 </button>
               </li>
             ))}

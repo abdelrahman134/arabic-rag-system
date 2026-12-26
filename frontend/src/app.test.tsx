@@ -99,6 +99,15 @@ describe("answers and citations", () => {
     expect(container.querySelectorAll("td")).toHaveLength(2);
     expect(container.querySelectorAll("li")).toHaveLength(2);
   });
+  it("keeps dates, coordinates and signs in reading order inside Arabic", () => {
+    const { container } = render(
+      <div dir="rtl">{renderAnswer("من 2026-11-05 07:53 UTC عند (27.5, 33.0) وخط -12.5 والعدد 1,454.\n\n| السفينة |\n|---|\n| PEARL KARIM |", null, new Set())}</div>,
+    );
+    expect([...container.querySelectorAll("p bdi[dir=ltr]")].map((b) => b.textContent)).toEqual(["2026-11-05 07:53 UTC", "27.5, 33.0", "-12.5"]);
+    const cell = container.querySelector("td");
+    expect(cell?.hasAttribute("dir")).toBe(false); // aligned with its header
+    expect(cell?.querySelector("bdi")?.textContent).toBe("PEARL KARIM");
+  });
   it("converts digits for Arabic answers only when configured", () => {
     expect(toDigitStyle("14 يوماً", "arabic_indic", "ar")).toBe("١٤ يوماً");
     expect(toDigitStyle("14 days", "arabic_indic", "en")).toBe("14 days");
