@@ -460,7 +460,8 @@ class Writer:
         if m.metric == "vessels":
             return self.t(
                 f"There are {n} different vessels{scope} in the data on {self.d.en}.",
-                f"العدد {n} سفينة مختلفة{scope} في بيانات {self.d.ar}.",
+                f"العدد {n} {'سفن' if 3 <= n % 100 <= 10 else 'سفينة'} مختلفة{scope} "
+                f"في بيانات {self.d.ar}.",
             ), ""
         if m.metric == "active_days":
             return self.t(
