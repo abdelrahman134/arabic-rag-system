@@ -26,7 +26,8 @@ from app.core.language import detect_language
 from app.db.models import ExtractionAttempt, ExtractionPath, Unit, VersionStatus
 from app.ingestion.model import Block, ParsedUnit
 from app.ingestion.ocr import Describer, OCREngine
-from app.ingestion.parsers.pdf import parse_pdf, pdfium_page_texts
+from app.ingestion.page_layout import deskew, read_page
+from app.ingestion.parsers.pdf import parse_pdf, pdfium_page_texts, render_page
 from app.ingestion.pipeline import StageContext
 from app.ingestion.quality import (
     Quality,
@@ -35,10 +36,12 @@ from app.ingestion.quality import (
     repair_arabic,
     repair_payload,
     repair_trustworthy,
+    unconfirmed_numbers,
 )
 from app.ingestion.status import set_status
 
 PARSED_KEY = "parsed_blocks"  # unit.quality_flags key holding the untouched parser output
+PAGE_MIN_SIDE = 900  # smaller images are pictures or crops, not pages
 IMAGE_LABEL = {"ar": "[نص من صورة]", "en": "[text from image]"}
 VISION_LABEL = {"ar": "[وصف الصورة]", "en": "[image description]"}
 
@@ -62,12 +65,18 @@ class QualityStage:
 
     name = "quality"
 
-    def __init__(self, ocr: Callable[[], OCREngine], vision: Callable[[], Describer | None]):
+    def __init__(
+        self,
+        ocr: Callable[[], OCREngine],
+        vision: Callable[[], Describer | None],
+        check: OCREngine | None = None,
+    ):
         """Engines are created lazily (factories) so units without images cost nothing."""
         self._ocr_factory, self._vision_factory = ocr, vision
         self._ocr: OCREngine | None = None
         self._vision: Describer | None = None
         self._vision_loaded = False
+        self._check = check
 
     # -------------------------------------------------------------- engines
     def ocr(self) -> OCREngine:
@@ -367,10 +376,10 @@ class QualityStage:
         self, ctx: StageContext, u: Unit, cfg: Any, page_area: float | None, lang: str
     ) -> tuple[list[dict[str, Any]], Quality | None]:
         assert u.image_key is not None
-        image = Image.open(ctx.storage.local_path(u.image_key))
         t0 = time.perf_counter()
         try:
-            r = self.ocr().read(image)
+            image = self._page_image(ctx, u)
+            out_blocks, text, engine = self._read(ctx, image, lang)
         except Exception as exc:
             self._record(
                 ctx,
@@ -383,19 +392,65 @@ class QualityStage:
                 error=f"{type(exc).__name__}: {exc}"[:500],
             )
             return [], None
-        q = assess(r.text, min_score=cfg.min_score)
+        q = assess(text, min_score=cfg.min_score)
+        doubtful = self._doubtful_numbers(image, text)
+        if doubtful:
+            # Kept and searchable, but marked: a person should compare them with the page.
+            q.signals["uncertain_numbers"] = len(doubtful)
+            q.reasons.append("two OCR engines read these numbers differently: " + ", ".join(doubtful[:20]))
+            ctx.stats["ocr_pages_uncertain_numbers"] += 1
         self._record(
             ctx,
             u,
             ExtractionPath.OCR,
-            r.engine,
-            r.text,
+            engine,
+            text,
             q,
             int((time.perf_counter() - t0) * 1000),
             chosen=q.ok,
         )
         ctx.stats["ocr_pages"] += 1
-        return [{"kind": "paragraph", "text": r.text, "ocr": True}], q
+        return out_blocks, q
+
+    def _page_image(self, ctx: StageContext, u: Unit) -> Image.Image:
+        """The page at OCR resolution; the stored viewer image when it cannot be rendered."""
+        assert u.image_key is not None
+        stored = Image.open(ctx.storage.local_path(u.image_key))
+        if ctx.version.file_type != "pdf" or not u.page:
+            return stored
+        try:
+            page = render_page(ctx.storage.local_path(ctx.version.storage_key), u.page,
+                               ctx.settings.ocr.render_dpi)
+        except Exception:  # e.g. a protected file: the stored render still works
+            ctx.stats["ocr_render_failed"] += 1
+            return stored
+        return page if page.width > stored.width else stored
+
+    def _read(
+        self, ctx: StageContext, image: Image.Image, lang: str
+    ) -> tuple[list[dict[str, Any]], str, str]:
+        """OCR blocks of a page image, their plain text and the engine name."""
+        engine, cfg = self.ocr(), ctx.settings.ocr
+        if not cfg.layout or min(image.size) < PAGE_MIN_SIDE:
+            r = engine.read(image)
+            return [{"kind": "paragraph", "text": r.text, "ocr": True}], r.text, r.engine
+        level, angle = deskew(image)
+        blocks = read_page(
+            level, lambda x: engine.read(x).text, rtl=lang == "ar", max_pixels=cfg.max_pixels
+        )
+        if angle:
+            ctx.stats["ocr_deskewed"] += 1
+        return blocks, _plain(blocks), f"{engine.name}+layout"
+
+    def _doubtful_numbers(self, image: Image.Image, text: str) -> list[str]:
+        """Numbers (dates, ids, amounts) of the OCR text that a second engine did not see."""
+        if self._check is None:
+            return []
+        try:
+            other = self._check.read(image).text
+        except Exception:  # the check is optional: never lose the page over it
+            return []
+        return unconfirmed_numbers(text, other)
 
     def _image_regions(
         self,
@@ -409,6 +464,7 @@ class QualityStage:
         texts: list[str] = []
         vision_used = False
         page_img: Image.Image | None = None
+        tables: list[dict[str, Any]] = []
         for b in blocks:
             if b.get("kind") != "image" or b.get("ocr"):
                 continue
@@ -423,14 +479,15 @@ class QualityStage:
                 continue
             t0 = time.perf_counter()
             parts: list[str] = []
+            inner: list[dict[str, Any]] = []
             try:
-                r = self.ocr().read(image)
-                ocr_text = r.text
+                inner, ocr_text, engine = self._read(ctx, image, lang)
+                tables += [x for x in inner if x["kind"] == "table"]
                 self._record(
                     ctx,
                     u,
                     ExtractionPath.OCR,
-                    r.engine,
+                    engine,
                     ocr_text,
                     assess(ocr_text),
                     int((time.perf_counter() - t0) * 1000),
@@ -450,8 +507,9 @@ class QualityStage:
                     error=f"{type(exc).__name__}: {exc}"[:500],
                     scope="region",
                 )
-            if ocr_text.strip():
-                parts.append(f"{IMAGE_LABEL.get(lang, IMAGE_LABEL['ar'])} {ocr_text}")
+            shown = _plain([x for x in inner if x["kind"] != "table"])
+            if shown.strip():
+                parts.append(f"{IMAGE_LABEL.get(lang, IMAGE_LABEL['ar'])} {shown}")
             vis = self.vision()
             words = len(ocr_text.split())
             if vis is not None and words < ctx.settings.vlm.describe_below_words:
@@ -488,6 +546,7 @@ class QualityStage:
             b["ocr"] = True
             if b["text"]:
                 texts.append(b["text"])
+        blocks += tables  # their rows can now reach the table store
         return "\n".join(texts), vision_used
 
 

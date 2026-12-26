@@ -85,7 +85,11 @@ def build_stages(settings: Settings, *, include_enrich: bool = True) -> list[Sta
     embedder = _embedder(settings)
     stages: list[Stage] = [
         ParseStage(),
-        QualityStage(lambda: _ocr(settings), lambda: _vision(settings)),
+        QualityStage(
+            lambda: _ocr(settings),
+            lambda: _vision(settings),
+            build_ocr(settings, settings.ocr.check_backend) if settings.ocr.check_backend else None,
+        ),
         TablesStage(),
         ChunkStage(embedder),
     ]

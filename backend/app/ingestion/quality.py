@@ -19,6 +19,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.core.arabic import normalize_arabic
 from app.ingestion.plausibility import letter_share, text_plausibility
 
 _AR_WORD = re.compile("[\u0621-\u064a\u064b-\u065f\u0670\u0640]+")
@@ -425,3 +426,23 @@ def repair_payload(
             b["rows"] = new_rows
         out.append(b)
     return out, total
+
+
+_NUMBER = re.compile(r"\d+(?:[.,/:-]\d+)*")
+
+
+def unconfirmed_numbers(text: str, other: str) -> list[str]:
+    """Numbers of two or more digits in ``text`` that a second reading does not contain.
+
+    Compared digit by digit without separators, so "1,250" and "1250" agree.
+    """
+
+    def found(t: str) -> list[str]:
+        t = normalize_arabic(t).replace("٬", ",").replace("٫", ".")
+        return [x for x in _NUMBER.findall(t) if sum(c.isdigit() for c in x) >= 2]
+
+    def bare(x: str) -> str:
+        return re.sub(r"\D", "", x)
+
+    seen = {bare(x) for x in found(other)}
+    return list(dict.fromkeys(x for x in found(text) if bare(x) not in seen))

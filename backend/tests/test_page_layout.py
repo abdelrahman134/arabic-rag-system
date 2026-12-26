@@ -1,0 +1,120 @@
+"""Finding F: OCR resolution, columns, tables and skew."""
+
+from __future__ import annotations
+
+import io
+from itertools import pairwise
+from pathlib import Path
+from typing import Any
+
+import pytest
+from PIL import Image, ImageDraw
+
+from app.ingestion.page_layout import analyse, deskew, ink, read_page, strips
+from app.ingestion.quality import unconfirmed_numbers
+
+
+def page(*boxes: tuple[int, int, int, int], size: tuple[int, int] = (1240, 1754)) -> Image.Image:
+    """White page with "text lines" (short dark dashes) filling each box."""
+    im = Image.new("RGB", size, "white")
+    d = ImageDraw.Draw(im)
+    for x0, y0, x1, y1 in boxes:
+        for y in range(y0, y1 - 16, 34):
+            for x in range(x0, x1 - 22, 30):
+                d.rectangle((x, y, x + 22, y + 14), fill="black")
+    return im
+
+
+def grid(cols: int = 3, rows: int = 4, only: int | None = None) -> Image.Image:
+    im = page((150, 100, 1090, 260))
+    d = ImageDraw.Draw(im)
+    for r in range(rows):
+        for c in range(cols):
+            box = (150 + c * 300, 400 + r * 70, 450 + c * 300, 470 + r * 70)
+            d.rectangle(box, outline="black", width=3)
+            if only is None or c == only:
+                d.rectangle((box[0] + 100, box[1] + 25, box[0] + 180, box[1] + 45), fill="black")
+    return im
+
+
+def test_columns_are_read_right_to_left_on_arabic_pages() -> None:
+    im = page((120, 100, 1120, 180), (120, 260, 560, 900), (680, 260, 1120, 900))
+    centre = [((r.box[0] + r.box[2]) // 2) for r in analyse(im)]
+    assert len(centre) >= 2 and centre[-2] > 620 > centre[-1]
+    centre = [((r.box[0] + r.box[2]) // 2) for r in analyse(im, rtl=False)]
+    assert centre[-2] < 620 < centre[-1]
+
+
+def test_one_column_stays_whole() -> None:
+    assert len(analyse(page((120, 100, 1120, 900)))) == 1
+
+
+def test_ruled_table_becomes_rows_and_cells() -> None:
+    blocks = read_page(grid(), lambda _: "س")
+    table = next(b for b in blocks if b["kind"] == "table")
+    assert [len(r) for r in table["rows"]] == [3, 3, 3, 3]
+    assert blocks[0]["kind"] == "paragraph"
+
+
+def test_first_table_column_is_the_right_one_in_arabic() -> None:
+    im = grid(only=2)
+    rtl = next(b for b in read_page(im, lambda _: "س") if b["kind"] == "table")["rows"]
+    ltr = next(b for b in read_page(im, lambda _: "x", rtl=False) if b["kind"] == "table")["rows"]
+    assert rtl[0] == ["س", "", ""] and ltr[0] == ["", "", "x"]
+
+
+@pytest.mark.parametrize("angle", [-3.0, -1.0, 1.5, 4.0])
+def test_skew_is_measured_and_removed(angle: float) -> None:
+    im = page((120, 100, 1120, 1200)).rotate(angle, fillcolor="white")
+    _, used = deskew(im)
+    assert abs(used + angle) <= 0.3
+
+
+def test_level_page_is_not_touched() -> None:
+    im = page((120, 100, 1120, 1200))
+    out, used = deskew(im)
+    assert used == 0.0 and out is im
+
+
+def test_dense_page_is_cut_between_lines_not_shrunk() -> None:
+    im = page((100, 100, 2300, 3300), size=(2480, 3508))
+    parts = strips(im, (100, 100, 2300, 3300), 2_400_000)
+    assert len(parts) >= 3
+    assert parts[0][1] == 100 and parts[-1][3] == 3300
+    marks = ink(im)
+    for a, b in pairwise(parts):
+        assert a[3] == b[1] and not marks[a[3], 100:2300].any()
+        assert (a[2] - a[0]) * (a[3] - a[1]) <= 2_400_000
+
+
+def test_blank_page_has_no_regions() -> None:
+    assert read_page(Image.new("RGB", (1240, 1754), "white"), lambda _: "noise") == []
+
+
+def test_unconfirmed_numbers() -> None:
+    text = "العقد ١٢٣٤ بتاريخ 12/11/2026 وقيمته 1,250 ريال و7 بنود"
+    assert unconfirmed_numbers(text, "1234 on 12/11/2026 for 1250") == []
+    assert unconfirmed_numbers(text, "1284 on 12/11/2026 for 1250") == ["1234"]
+
+
+def test_scanned_pdf_is_read_at_the_ocr_resolution(db_settings: Any, tmp_path: Path) -> None:
+    """OCR_RENDER_DPI=300 existed but was never used: pages came in at 200 dpi."""
+    from tests.test_quality import CLEAN_AR, StubOCR
+
+    widths: list[int] = []
+
+    class Recorder(StubOCR):
+        def read(self, image: Image.Image) -> Any:
+            widths.append(image.width)
+            return super().read(image)
+
+    import tests.test_quality as tq
+
+    buf = io.BytesIO()
+    page((300, 300, 2200, 2500), size=(2480, 3508)).save(buf, "PDF", resolution=300)
+    original, tq.StubOCR = tq.StubOCR, Recorder  # type: ignore[misc]
+    try:
+        units, _ = tq._run(db_settings, tmp_path, "scan.pdf", buf.getvalue(), CLEAN_AR)
+    finally:
+        tq.StubOCR = original  # type: ignore[misc]
+    assert units[0][0] == "ocr" and max(widths) > 1800  # 1900 px block at 300 dpi, 1267 at 200

@@ -145,7 +145,13 @@ class OCRSettings(_EndpointSettings):
     model: str = "SalahALHaismawi/Nuqta-Arabic-OCR-0.8B"  # for VLM-based OCR backends
     local_path: Path = Path("./models/ocr/nuqta-arabic-ocr-0.8b")
     device: Device = Device.CPU
+    # Scanned PDF pages are rendered again at this resolution for OCR only (the stored page
+    # image for the viewer keeps PARSING_PDF_RENDER_DPI).
     render_dpi: int = Field(default=300, ge=72, le=600)
+    # Level the page, then read columns, table cells and tall blocks one by one.
+    layout: bool = True
+    # Second engine whose numbers are compared with the first ("" = no check).
+    check_backend: Literal["", "tesseract"] = ""
     max_new_tokens: int = Field(default=2048, gt=0)
     max_pixels: int = Field(default=2_400_000, gt=0)  # model-card recommended input size
     dtype: Literal["auto", "bfloat16", "float32"] = "float32"  # precision the CER was measured in

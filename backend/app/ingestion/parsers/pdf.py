@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import pypdfium2 as pdfium
+from PIL import Image
 
 from app.ingestion.model import Block, ParsedDocument, ParsedUnit
 from app.ingestion.pipeline import IngestionError
@@ -53,6 +54,15 @@ def pdfium_page_texts(path: Path) -> list[str]:
     pdf = open_pdf(path)
     try:
         return [page.get_textpage().get_text_range() for page in pdf]
+    finally:
+        pdf.close()
+
+
+def render_page(path: Path, page: int, dpi: int) -> Image.Image:
+    """One page (1-based) as an RGB image."""
+    pdf = open_pdf(path)
+    try:
+        return pdf[page - 1].render(scale=dpi / 72).to_pil().convert("RGB")
     finally:
         pdf.close()
 
