@@ -25,6 +25,8 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO))
 
+from eval.sampling import stratified  # noqa: E402
+
 
 def _pct(values: list[float], p: float) -> float:
     if not values:
@@ -130,7 +132,8 @@ def main() -> int:
     ap.add_argument("--label", default="qb")
     ap.add_argument("--role", default="chat_user")
     ap.add_argument("--only", default="")
-    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--limit", type=int, default=0, help="stratified over category x language")
+    ap.add_argument("--seed", type=int, default=33)
     ap.add_argument("--report-only", default="", help="existing results JSON: write Markdown only")
     args = ap.parse_args()
 
@@ -168,7 +171,7 @@ def main() -> int:
         keep = {x.strip() for x in args.only.split(",") if x.strip()}
         items = [it for it in items if it["id"] in keep]
     if args.limit:
-        items = items[: args.limit]
+        items = stratified(items, args.limit, seed=args.seed)
 
     src = Sources()
     settings = Settings()

@@ -17,14 +17,18 @@ import json
 import os
 import re
 import statistics
+import sys
 import time
 import unicodedata
 from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
 from pipeline_common import source_support, split_sentences  # noqa: E402
+
+from eval.sampling import stratified  # noqa: E402
 
 NUM_RE = re.compile(r"\d[\d,\.]*")
 CITE_RE = re.compile(r"\[(\d{1,3})\]")
@@ -86,7 +90,10 @@ def check(item: dict[str, Any], ans: Any) -> dict[str, Any]:
     sources = [getattr(s, "file_name", "") or "" for s in ans.sources or []]
     expected = item.get("source_files") or []
     found = [f for f in expected if any(f.split("/")[-1] in s for s in sources)]
-    if expected:
+    if expected and item.get("expect_not_found"):
+        # A correct refusal shows no source; showing the forbidden document would be a leak.
+        checks["no_forbidden_source"] = not found
+    elif expected:
         checks["source_present"] = bool(found)
     markers = [int(x) for x in CITE_RE.findall(text)]
     checks["citations_valid"] = all(1 <= m <= len(sources) for m in markers)
@@ -248,7 +255,7 @@ def main() -> int:
         wanted = set(args.only.split(","))
         items = [it for it in items if it["id"] in wanted]
     if args.limit:
-        items = items[: args.limit]
+        items = stratified(items, args.limit, language="lang")
 
     settings = Settings()
     factory = sessionmaker(bind=get_engine(settings), expire_on_commit=False)

@@ -25,6 +25,8 @@ TOLERANCE = {
     "distance_km": (0.005, 0.01),
     "hours": (0.0, 0.05),
     "count": (0.0, 0.0),
+    # answers show speeds with two decimals (D-33-2); half a unit in the last place
+    "speed": (0.0, 0.0051),
     "default": (0.0, 1e-6),
 }
 _NOT_FOUND = (
@@ -74,6 +76,8 @@ def _kind(key: str) -> str:
     k = key.casefold()
     if "km" in k or "distance" in k or "path_length" in k:
         return "distance_km"
+    if "sog" in k or "speed" in k or "knots" in k:
+        return "speed"
     if "hour" in k or "h" == k or "max_gap" in k:
         return "hours"
     if any(x in k for x in ("count", "fixes", "records", "total", "n")):

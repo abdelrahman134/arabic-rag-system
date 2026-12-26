@@ -22,8 +22,12 @@ import argparse
 import json
 import random
 import re
+import sys
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from arabic_questions import AR_QUESTIONS, MIXED_EVERY  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -674,10 +678,8 @@ EN_TEMPLATES = [
     "What is the {topic}?",
     "According to the documents, what is the {topic}?",
 ]
-AR_TEMPLATES = [
-    "ما هو {topic}؟",
-    "وفقًا للمصادر، ما هو {topic}؟",
-]
+# Deliberately mixed: an English topic in an Arabic sentence, reported as its own small group.
+MIXED_TEMPLATE = "وفقًا للمصادر، ما هو {topic}؟"
 
 
 def _clean_expected(value: str) -> str:
@@ -698,7 +700,13 @@ def generated_items(facts: dict[str, str], computed: dict[str, Any]) -> list[dic
         # A fact with neither a number nor a proper name cannot be scored in a
         # translated answer, so it is asked in English only.
         lang = "ar" if (i % 2 and (nums or has_name)) else "en"
-        tmpl = (AR_TEMPLATES if lang == "ar" else EN_TEMPLATES)[i % 2]
+        mixed = lang == "ar" and i % MIXED_EVERY == 1
+        if mixed:
+            question = MIXED_TEMPLATE.format(topic=topic)
+        elif lang == "ar":
+            question = AR_QUESTIONS[key]
+        else:
+            question = EN_TEMPLATES[i % 2].format(topic=topic)
         files = files_for(key)
         role = "chat_user"
         if any(f in (RESTRICTED, RESTRICTED2, RESTRICTED3) for f in files):
@@ -711,9 +719,9 @@ def generated_items(facts: dict[str, str], computed: dict[str, Any]) -> list[dic
         items.append(
             _item(
                 id=f"gen_{key.replace('.', '_')}",
-                category="text" if nums else "text_only",
+                category="mixed_language" if mixed else "text" if nums else "text_only",
                 lang=lang,
-                question=tmpl.format(topic=topic),
+                question=question,
                 expected=_clean_expected(value),
                 source_files=files,
                 must_numbers=nums,
