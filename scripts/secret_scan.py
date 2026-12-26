@@ -11,7 +11,7 @@ Checks:
   2. Generic "secret = <long random value>" assignments with high entropy.
   3. The *values* of secret-looking environment variables of the current process. Values
      are never printed - only the variable name and the file/line where one was found.
-  4. Forbidden file names (.env, keys, credential files) and document files under
+  4. Forbidden file names (.env, keys, credential files, tmp_*, *.bak*) and document files under
      eval/real_world/files|originals and eval/corpus (only URLs and hashes are committed).
 
 False positives are allowlisted in ``scripts/secret_allowlist.txt`` (one regex per line,
@@ -50,6 +50,11 @@ SECRET_ENV_NAME = re.compile(r"(?i)(token|secret|passw|api[_-]?key|access[_-]?ke
 FORBIDDEN_NAMES = re.compile(
     r"(^|/)(\.env(\.[^/]*)?|id_[rd]sa[^/]*|[^/]*\.(pem|key|p12|pfx|keystore)|\.netrc|"
     r"credentials[^/]*\.json|\.hf_token|token)$"
+)
+# Scratch and backup files are how real credentials reached this repository: they are
+# never committed, whatever they contain. Example/profile configs live in configs/*.env.
+FORBIDDEN_SCRATCH = re.compile(
+    r"(^|/)tmp_[^/]*(/|$)|\.bak([.\-_][^/]*)?$|^(?!configs/)[^/]+\.env$|(^|/)sealed_expected[^/]*\.json$"
 )
 ALLOWED_NAMES = re.compile(r"(^|/)\.env\.example$")
 # Downloaded or owner-supplied documents: only their URLs and hashes may be committed
@@ -150,6 +155,8 @@ def scan(lines: Iterator[tuple[str, int, str]], names: list[str]) -> list[str]:
     for name in names:
         if FORBIDDEN_NAMES.search(name) and not ALLOWED_NAMES.search(name):
             findings.append(f"{name}: forbidden file name (secrets file)")
+        if FORBIDDEN_SCRATCH.search(name):
+            findings.append(f"{name}: scratch, backup or sealed-answer file")
         if DOCUMENT_DIRS.search(name):
             findings.append(f"{name}: document file (commit only its URL and hash)")
     for path, n, text in lines:

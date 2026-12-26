@@ -82,6 +82,13 @@ def test_env_value_found_but_never_printed(
         ("eval/real_world/originals/report.pdf", True),
         ("eval/corpus/hr/leave_policy_v1.docx", True),
         ("eval/real_world/sources.yaml", False),
+        ("tmp_eval.env", True),
+        ("tmp_ruff_head/query.py", True),
+        ("server.env", True),
+        ("configs/production.env.bak.20261210-0955", True),
+        ("docker-compose.prod.yml.bak-before-v0.31", True),
+        ("D/backups/sealed_phase37/sealed_expected.json", True),
+        ("configs/dev_groq_free.env", False),
     ],
 )
 def test_forbidden_file_names(name: str, bad: bool) -> None:
