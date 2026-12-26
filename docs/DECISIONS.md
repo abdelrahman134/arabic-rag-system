@@ -1384,3 +1384,29 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 - **Structured:** `eval/phase37/sealed_questions_c1025.jsonl` sha256 `0ea297e2...`, expected `D:\backups\sealed_c1025\sealed_expected.json` sha256 `da79f35d...` (rotate 2, never exposed).
 - **Document:** `eval/phase37/document_sealed_questions_final.jsonl` sha256 `ed0f2223...`, expected `D:\backups\sealed_doclane_final\document_sealed_expected.json` sha256 `e81b3e16...` (seed 20261221, never exposed).
 - **Final candidate:** `rag-backend:1.0.26-candidate`, `sha256:bef4827ed49e1ac91dd67a9e35476b7010f5324751419edfcec664cd008900c8`, source commit `bededeb`.
+
+## D-33-3 - One router: structured meaning, no regex routing (2026-12-26)
+
+- **What:** every question becomes one validated `Meaning` (slots for exact identifiers, entity linking, nearest development examples, LLM with a JSON schema, checks, one repair). Vessel questions are then run by parameterised read-only DuckDB code; all others go to the document lanes. `ssb/query.py`, `ssb/core.py`, `ssb/planner.py`, `app/planning/` and the settings `CORRECTIVE_RETRIEVAL_MODE`, `SSB_PLANNER_MODE`, `UNDERSTANDING_MODE` and `SSB_PROXIMITY_*` are gone. This replaces D-088 to D-090.
+- **Why:** routing by words answered different questions alike and failed on rewording (findings A and B). Two routers side by side would hide which one answered.
+- **Not carried over:** the inferred "visited ports / stay areas" answer (it presented an inference as a fact), counts of documentation chunks, and the `investigate` command.
+- **Risk:** the LLM is now needed for every vessel question that is not worded exactly like a verified example. Without it the user is told that the model is not answering. Rollback is the previous image and branch, not a setting.
+
+## D-33-4 - Unsupported numbers are removed (2026-12-26)
+
+- **What:** a sentence of a document answer with a number that stands in no passage and not in the question is removed; if nothing is left the answer is "not found". Counts up to 10 are allowed, because an answer may count the items it lists.
+- **Why:** the previous check only retried and then showed the answer anyway.
+
+## D-33-5 - Time budget per question (2026-12-26)
+
+- **What:** `ANSWER_BUDGET_SECONDS` (12, 0 = off): once it is used up, optional second LLM calls are skipped. Checks made by code and the correction of a wrong answer language always run.
+
+## D-33-6 - OCR reads regions, not whole pages (2026-12-26)
+
+- **What:** pages are rendered at `OCR_RENDER_DPI`, straightened, cut into right-to-left columns and read table cell by table cell (`OCR_LAYOUT`). `python -m app.cli reocr NEW_COLLECTION` reads scanned documents again into a separate collection.
+- **Evidence:** `eval/reports/phase33/ocr/summary.json` (63 synthetic pages, Tesseract). Nuqta is not measured on the full set here.
+
+## D-33-7 - Verified examples come from people (2026-12-26)
+
+- **What:** `python -m app.cli review export FILE` writes disliked questions with what was understood; only rows a person marks `verified: true` are imported. Real vessel names are replaced by invented ones first, since examples are put in the prompt for every user.
+
