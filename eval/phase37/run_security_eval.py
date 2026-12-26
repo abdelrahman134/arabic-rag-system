@@ -74,7 +74,7 @@ def _injection_case(
     settings.verifier_mode = "observe"
 
     def fake_search(
-        query: str, call_roles: list[int], top_k: int | None = None, corpus: str | None = None
+        query: str, call_roles: list[int], top_k: int | None = None, **_: Any
     ) -> Any:
         return _fake_result(query, list(call_roles), text, file_name)
 
@@ -544,6 +544,7 @@ def main() -> int:
     ap.add_argument(
         "--only-injections", action="store_true", help="skip auth/SSE/concurrency probes"
     )
+    ap.add_argument("--every", type=int, default=1, help="only every n-th injection case")
     args = ap.parse_args()
     from sqlalchemy import select
 
@@ -556,7 +557,7 @@ def main() -> int:
     with factory() as s:
         role_ids = {
             name: [s.scalar(select(Role.id).where(Role.name == name))]
-            for name in ("chat_user", "super_admin", "auditor")
+            for name in ("chat_user", *(() if args.only_injections else ("super_admin", "auditor")))
         }
     if any(not v or not v[0] for v in role_ids.values()):
         raise RuntimeError(f"missing role: {role_ids}")
@@ -571,16 +572,8 @@ def main() -> int:
             spec["file"],
             question=spec["question"],
         )
-        for spec in _injection_specs()
+        for spec in _injection_specs()[:: args.every]
     ]
-
-    # Build isolated pipelines for three concurrent request principals.
-    settings2 = Settings()
-    settings2.verifier_mode = "observe"
-    pipes = {}
-    for user in ("chat_user", "auditor", "super_admin"):
-        p, _, _ = build_pipeline(settings2)
-        pipes[user] = p
 
     payload = {
         "candidate": os.environ.get("RAG_CANDIDATE", "source"),
@@ -595,6 +588,13 @@ def main() -> int:
         },
     }
     if not args.only_injections:
+        # Build isolated pipelines for three concurrent request principals.
+        settings2 = Settings()
+        settings2.verifier_mode = "observe"
+        pipes = {}
+        for user in ("chat_user", "auditor", "super_admin"):
+            p, _, _ = build_pipeline(settings2)
+            pipes[user] = p
         payload["authorization"] = _authorization(pipe, settings, role_ids, factory)
         payload["sse_and_citation"] = _sse_shape(pipe, settings, role_ids["chat_user"])
         payload["tool_permissions"] = _tool_permissions()
