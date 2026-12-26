@@ -49,3 +49,18 @@ def test_translated_query_keeps_exact_terms(
     got, notes = check_translation(query, translation, target, {"العهدة": "petty cash"})
     assert (sorted(got.split()) if got else got) == (sorted(want.split()) if want else want)
     assert note in " ".join(notes)
+
+
+LEAVE_TEXT = "يجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل من تاريخ بدايتها."
+LEAVE_TABLE = "| نوع الإجازة: الإجازة المرضية | الأيام: 90 |\n| نوع الإجازة: إجازة الزواج | الأيام: 5 |"
+
+
+def test_an_answer_from_the_text_needs_no_rows_of_a_related_table() -> None:
+    from app.generation.safety import table_coverage_gaps
+
+    q = "قبل كم يوم يجب تقديم طلب الإجازة السنوية؟"
+    assert not table_coverage_gaps(LEAVE_TEXT + " [1]", q, [LEAVE_TEXT, LEAVE_TABLE])
+    # An answer read from the table still has to state every row that was asked for.
+    asked = "كم يوماً الإجازة المرضية وإجازة الزواج؟"
+    assert table_coverage_gaps("الإجازة المرضية 90 يوماً [2].", "كم إجازة زواج و مرضية؟",
+                               [LEAVE_TEXT, LEAVE_TABLE]), asked  # fmt: skip

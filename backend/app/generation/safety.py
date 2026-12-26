@@ -316,17 +316,23 @@ def table_coverage_gaps(
     Catches dropped values that no presence check can see: the VAT answer kept
     0.27 for construction but lost 0.21 for crude oil, and 0.21 exists only in
     the answer's absence. A question term that matches a numeric row must be
-    reflected by at least one of that row's numbers.
+    reflected by at least one of that row's numbers. An answer whose numbers all stand in
+    ordinary text was not read from a table, so no row of a related table is missing.
     """
     rows: list[list[str]] = []
+    prose: set[str] = set()
     for p in passages:
         for line in (p or "").splitlines():
             if line.count("|") >= 2:
                 rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+            else:
+                prose.update(numbers(line))
     if not rows:
         return []
     row_nums = [set(numbers(" ".join(r))) for r in rows]
     have = set(numbers(answer))
+    if have and have <= prose:
+        return []
     q_tokens = {w.lower() for w in _WORD.findall(question or "") if len(w) >= 3 and not w.isdigit()}
     q_tokens -= _STOP
     gaps: list[dict[str, str | list[str]]] = []
