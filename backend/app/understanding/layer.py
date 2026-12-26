@@ -8,6 +8,7 @@ question means.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 
@@ -23,7 +24,7 @@ class Field:
     #: words people use for it (extra to en/ar), for the parser prompt and field lookup
     also: tuple[str, ...] = ()
     #: stored value -> (English label, Arabic label, other accepted words...)
-    values: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    values: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

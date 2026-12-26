@@ -252,7 +252,8 @@ def check(
     known: dict[str, list[Identity]] = {}
     if previous and previous.vessels and not m.vessels and not linked.mentions:
         # "And December?": only the date changed, so it is still about the same vessel.
-        dates = {"date_from": None, "date_to": None, "last_days": None, "vessels": []}
+        dates: dict[str, Any] = dict.fromkeys(("date_from", "date_to", "last_days"))
+        dates["vessels"] = []
         if m.model_copy(update=dates) == previous.model_copy(update=dates) and (
             m.date_from,
             m.date_to,

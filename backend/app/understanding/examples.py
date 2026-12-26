@@ -137,7 +137,7 @@ def diverse(hits: list[tuple[float, Example]], n: int) -> list[Example]:
 
 def _unit(v: Any) -> np.ndarray[Any, Any]:
     a = np.asarray(v, dtype=np.float32)
-    return a / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-9)
+    return np.asarray(a / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-9))
 
 
 def meaning_of(e: Example) -> Meaning:

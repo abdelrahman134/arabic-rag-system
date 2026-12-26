@@ -405,7 +405,7 @@ def cmd_reocr(args: argparse.Namespace, settings: Settings) -> int:
             print("make a backup first, then repeat with --backup-done", file=sys.stderr)
             return 2
         pipeline = build_pipeline(new)
-        dim = client.get_collection(live).config.params.vectors["dense"].size  # type: ignore[index,union-attr,call-overload]
+        dim = client.get_collection(live).config.params.vectors["dense"].size  # type: ignore[index]
         index = QdrantIndex(client, new.qdrant.collection_alias, args.collection, dim)
         print(f"{index.copy_from(live)} points copied from {live}")
         failed = 0

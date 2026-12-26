@@ -113,7 +113,7 @@ class QdrantIndex:
                     self.collection,
                     wait=True,
                     points=[
-                        models.PointStruct(id=p.id, vector=p.vector, payload=p.payload)  # type: ignore[arg-type]
+                        models.PointStruct(id=p.id, vector=p.vector, payload=p.payload)
                         for p in pts
                     ],
                 )
