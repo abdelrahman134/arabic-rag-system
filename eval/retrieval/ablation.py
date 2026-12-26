@@ -105,12 +105,23 @@ def _save(name: str, data: Any) -> None:
     (CACHE / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
 
-def translate() -> None:
+def chosen(split: str, every: int) -> list[dict[str, Any]]:
+    """Every n-th answerable fact per split, and every unanswerable one (there are few)."""
+    out = []
+    for part in ("dev", "heldout"):
+        mine = [x for x in questions() if x["split"] == part and split in ("all", part)]
+        keys = list(dict.fromkeys(x["key"] for x in mine if x["file"]))
+        keep = set(keys[::every]) | {x["key"] for x in mine if x["file"] is None}
+        out += [x for x in mine if x["key"] in keep]
+    return out
+
+
+def translate(split: str, every: int) -> None:
     from app.core.settings import get_settings
     from app.retrieval.build import build_translator
 
     tr, done = build_translator(get_settings()), _json("translations.json")
-    for x in questions():
+    for x in chosen(split, every):
         if x["id"] not in done:
             t = tr(x["q"], "en" if x["lang"] == "ar" else "ar")
             if t is None:
@@ -185,13 +196,7 @@ def score(max_seconds: float, split: str, every: int = 1) -> None:
     path = CACHE / "scores.jsonl"
     CACHE.mkdir(parents=True, exist_ok=True)
     done = {json.loads(x)["id"] for x in path.read_text().splitlines()} if path.exists() else set()
-    mine = [x for x in questions() if split in ("all", x["split"])]
-    keys = list(dict.fromkeys(x["key"] for x in mine))
-    # Every n-th answerable fact, and every unanswerable one (there are few).
-    keep = {k for i, k in enumerate(keys) if i % every == 0} | {
-        x["key"] for x in mine if x["file"] is None
-    }
-    todo = [x for x in mine if x["key"] in keep and x["id"] not in done]
+    todo = [x for x in chosen(split, every) if x["id"] not in done]
     with path.open("a", encoding="utf-8") as f:
         for x in todo:
             if max_seconds and time.time() - start > max_seconds:
@@ -392,8 +397,10 @@ def main() -> int:
         score(a.max_seconds, a.split, a.every)
     elif a.step == "report":
         report(a.split)
+    elif a.step == "translate":
+        translate(a.split, a.every)
     else:
-        {"translate": translate, "index": index}[a.step]()
+        index()
     return 0
 
 
