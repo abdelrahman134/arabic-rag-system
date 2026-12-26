@@ -12,7 +12,7 @@
   "wrong_same_answer": 0.0,
   "false_not_found": 0.06666666666666667,
   "language_match": 1.0,
-  "median_ms": 470,
+  "median_ms": 892,
   "meaning": 0.86
  },
  "ar": {
@@ -24,7 +24,7 @@
   "wrong_same_answer": 0.0,
   "false_not_found": 0.06,
   "language_match": 1.0,
-  "median_ms": 466,
+  "median_ms": 912,
   "meaning": 0.92
  },
  "gap_points": -2.0
