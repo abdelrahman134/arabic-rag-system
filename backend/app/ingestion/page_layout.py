@@ -89,6 +89,13 @@ def flatten_light(im: Image.Image) -> Image.Image:
     return ImageOps.autocontrast(Image.fromarray(a.astype(np.uint8)), cutoff=(1, 0)).convert("RGB")
 
 
+def line_height(im: Image.Image) -> int:
+    """Median height of the ink of a text line in pixels (0: no text found)."""
+    rows = ink(im).sum(axis=1) > max(1, 0.002 * im.width)
+    heights = sorted(b - a for a, b in _runs(rows) if b - a >= 8)
+    return heights[len(heights) // 2] if heights else 0
+
+
 # ------------------------------------------------------------------ structure
 def _runs(mask: Array) -> list[tuple[int, int]]:
     """[start, end) of the True runs."""

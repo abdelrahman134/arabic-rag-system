@@ -152,3 +152,17 @@ def test_scanned_table_is_a_typed_table_with_numbers() -> None:
     assert table.columns[:4] == words[0]
     assert table.types[:4] == ["BIGINT", "VARCHAR", "BIGINT", "DOUBLE"]
     assert len(table.rows) == 3 and table.rows[0][3] == 1250.5
+
+
+def test_large_text_is_reduced_for_tesseract_and_a_stamp_is_left_alone() -> None:
+    from app.ingestion.ocr import TesseractEngine
+
+    im = Image.new("RGB", (1000, 700), "white")
+    d = ImageDraw.Draw(im)
+    for y in range(60, 640, 120):
+        for x in range(80, 900, 60):
+            d.rectangle([x, y, x + 40, y + 56], fill="black")
+    small = TesseractEngine()._fit(im)
+    assert small.width == round(1000 * 28 / 57)
+    blank = Image.new("RGB", (400, 400), "white")
+    assert TesseractEngine()._fit(blank) is blank

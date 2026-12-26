@@ -120,9 +120,22 @@ class TesseractEngine:
         out = subprocess.run(["tesseract", "--version"], capture_output=True, text=True)
         return (out.stdout or out.stderr).splitlines()[0]
 
+    #: Tesseract was trained on small text: larger lines are reduced to this height.
+    LINE_PIXELS = 28
+
+    def _fit(self, image: Image.Image) -> Image.Image:
+        from app.ingestion.page_layout import line_height
+
+        k = self.LINE_PIXELS / max(1, line_height(image))
+        if k >= 0.9 or k < 0.2:  # small enough already, or no text line (a stamp, a drawing)
+            return image
+        size = (max(1, round(image.width * k)), max(1, round(image.height * k)))
+        return image.convert("L").resize(size, Image.Resampling.LANCZOS)
+
     def read(self, image: Image.Image) -> OCRResult:
         """Run Tesseract on a temporary PNG."""
         t0 = time.perf_counter()
+        image = self._fit(image)
         with tempfile.NamedTemporaryFile(suffix=".png") as tmp:
             image.convert("RGB").save(tmp.name)
             proc = subprocess.run(
