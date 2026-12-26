@@ -131,6 +131,17 @@ def cache_completion(
     )
 
 
+def schema_format(name: str, schema: dict[str, Any], mode: str) -> dict[str, Any]:
+    """``response_format`` for schema-constrained decoding.
+
+    ``json_schema`` is the OpenAI form (vLLM structured outputs, Groq); llama.cpp's server
+    reads the schema from the ``json_object`` form.
+    """
+    if mode == "llama_cpp":
+        return {"type": "json_object", "schema": schema}
+    return {"type": "json_schema", "json_schema": {"name": name, "schema": schema}}
+
+
 @dataclass
 class EnrichmentClient:
     """Cached, paced, failure-tolerant chat calls through the OpenAI-compatible API.
@@ -242,7 +253,9 @@ class EnrichmentClient:
         if prompt.name.startswith("answer_"):
             # Long list answers repeat without a penalty (Qwen3-8B-AWQ); answer calls only.
             kwargs["extra_body"]["repetition_penalty"] = cfg.answer_repetition_penalty
-        if prompt.json_mode:
+        if prompt.json_schema is not None and cfg.schema_mode != "json_object":
+            kwargs["response_format"] = schema_format(prompt.name, prompt.json_schema, cfg.schema_mode)
+        elif prompt.json_mode:
             kwargs["response_format"] = {"type": "json_object"}
         return kwargs
 
@@ -261,7 +274,10 @@ class EnrichmentClient:
             return EnrichResult(None, "disabled")
         input_hash = sha256(json.dumps(values, ensure_ascii=False, sort_keys=True))
         # provider host + model: the same model id on two providers is two cache entries
-        key = sha256(f"{self.model_label}|{prompt.name}|{prompt.version}|{input_hash}")
+        constrained = f"|{cfg.schema_mode}" if prompt.json_schema is not None else ""
+        key = sha256(
+            f"{self.model_label}|{prompt.name}|{prompt.version}|{input_hash}{constrained}"
+        )
         cached = session.get(LLMCache, key)
         if cached is not None:
             stats["llm_cache_hits"] += 1

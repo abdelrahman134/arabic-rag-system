@@ -1,0 +1,145 @@
+"""Exact things written in a question: identifiers, dates and numbers.
+
+This is the only place that uses patterns, and it never decides what a question means.
+"""
+
+from __future__ import annotations
+
+import calendar
+import re
+from dataclasses import dataclass, field
+
+from app.ssb.inventory import imo_check_digit
+
+DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+_MONTH_NAMES = (
+    ("january", "jan", "يناير", "كانون الثاني"),
+    ("february", "feb", "فبراير", "شباط"),
+    ("march", "mar", "مارس", "آذار"),
+    ("april", "apr", "أبريل", "ابريل", "إبريل", "نيسان"),
+    ("may", "مايو", "أيار"),
+    ("june", "jun", "يونيو", "يونيه", "حزيران"),
+    ("july", "jul", "يوليو", "يوليه", "تموز"),
+    ("august", "aug", "أغسطس", "اغسطس", "آب"),
+    ("september", "sept", "sep", "سبتمبر", "أيلول"),
+    ("october", "oct", "أكتوبر", "اكتوبر", "تشرين الأول"),
+    ("november", "nov", "نوفمبر", "تشرين الثاني"),
+    ("december", "dec", "ديسمبر", "كانون الأول"),
+)
+MONTH = {n: i for i, names in enumerate(_MONTH_NAMES, 1) for n in names}
+_M = "|".join(sorted(map(re.escape, MONTH), key=len, reverse=True))
+_B, _E = r"(?<![\w])", r"(?![\w])"
+_DATES = (
+    ("ymd", re.compile(rf"{_B}(\d{{4}})[-/](\d{{1,2}})[-/](\d{{1,2}}){_E}")),
+    ("dmy", re.compile(rf"{_B}(\d{{1,2}})[/](\d{{1,2}})[/](\d{{4}}){_E}")),
+    (
+        "dMy",
+        re.compile(
+            rf"{_B}(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({_M})[,،]?\s+(\d{{4}}){_E}", re.I
+        ),
+    ),
+    ("Mdy", re.compile(rf"{_B}({_M})\s+(\d{{1,2}})(?:st|nd|rd|th)?[,،]?\s+(\d{{4}}){_E}", re.I)),
+    ("My", re.compile(rf"(?<![A-Za-z])({_M})[,،]?\s+(\d{{4}}){_E}", re.I)),
+    ("ym", re.compile(rf"{_B}(\d{{4}})-(\d{{1,2}})(?![-\d\w])")),
+    ("M", re.compile(rf"(?<![A-Za-z])(?!may\b|mar\b|sep\b)({_M}){_E}", re.I)),
+)
+_RECORD = re.compile(r"\b[a-z]+(?:_[a-z]+)*:[A-Za-z0-9][A-Za-z0-9:.\-]*", re.I)
+
+
+@dataclass
+class Slots:
+    """What was found, in question order, and the question with it masked."""
+
+    mmsi: list[str] = field(default_factory=list)
+    imo: list[str] = field(default_factory=list)
+    invalid_ids: list[str] = field(default_factory=list)
+    records: list[str] = field(default_factory=list)
+    #: (from, to) ISO days; a month is its first and last day
+    dates: list[tuple[str, str]] = field(default_factory=list)
+    #: months named without a year (1-12)
+    bare_months: list[int] = field(default_factory=list)
+    numbers: list[float] = field(default_factory=list)
+    #: identifiers replaced by spaces, dates by DATE, numbers by NUM
+    masked: str = ""
+    #: only identifiers and dates removed (names and numbers still readable)
+    residual: str = ""
+
+    @property
+    def period(self) -> tuple[str, str] | None:
+        """The span covered by every date in the question."""
+        if not self.dates:
+            return None
+        return min(d[0] for d in self.dates), max(d[1] for d in self.dates)
+
+
+def _iso(y: int, m: int, d: int) -> str | None:
+    if not 1 <= m <= 12 or not 1 <= d <= calendar.monthrange(y, m)[1]:
+        return None
+    return f"{y:04d}-{m:02d}-{d:02d}"
+
+
+def _span(kind: str, g: tuple[str, ...]) -> tuple[str, str] | None:
+    if kind in ("ymd", "dmy", "dMy", "Mdy"):
+        y, m, d = {
+            "ymd": lambda: (int(g[0]), int(g[1]), int(g[2])),
+            "dmy": lambda: (int(g[2]), int(g[1]), int(g[0])),
+            "dMy": lambda: (int(g[2]), MONTH[g[1].lower()], int(g[0])),
+            "Mdy": lambda: (int(g[2]), MONTH[g[0].lower()], int(g[1])),
+        }[kind]()
+        day = _iso(y, m, d)
+        return (day, day) if day else None
+    y, m = (int(g[1]), MONTH[g[0].lower()]) if kind == "My" else (int(g[0]), int(g[1]))
+    first = _iso(y, m, 1)
+    return (first, f"{y:04d}-{m:02d}-{calendar.monthrange(y, m)[1]:02d}") if first else None
+
+
+def numbers_in(text: str) -> list[float]:
+    """Free-standing numbers, in order."""
+    return [
+        float(x.replace(",", ""))
+        for x in re.findall(r"(?<![\w.])\d+(?:,\d{3})*(?:\.\d+)?(?![\w])", text)
+    ]
+
+
+def extract(question: str) -> Slots:
+    """Identifiers, record ids, dates, numbers."""
+    s = Slots()
+    q = question.translate(DIGITS)
+
+    def record(m: re.Match[str]) -> str:
+        s.records.append(m.group(0).rstrip(".:-"))
+        return " RECORD "
+
+    q = _RECORD.sub(record, q)
+    found: list[tuple[int, tuple[str, str]]] = []
+    for kind, pat in _DATES:
+
+        def date(m: re.Match[str], kind: str = kind) -> str:
+            if kind == "M":
+                s.bare_months.append(MONTH[m.group(1).lower()])
+                return " " + "\x02" + " " * (len(m.group(0)) - 1)
+            span = _span(kind, m.groups())
+            if span is None:
+                return m.group(0)
+            found.append((m.start(), span))
+            return "\x01" + " " * (len(m.group(0)) - 1)  # keep offsets for ordering
+
+        q = pat.sub(date, q)
+    s.dates = [d for _, d in sorted(found)]
+
+    def ident(m: re.Match[str]) -> str:
+        v = m.group(0)
+        if len(v) == 9:
+            s.mmsi.append(v)
+            return " VESSEL "
+        if imo_check_digit(v):
+            s.imo.append(v)
+            return " VESSEL "
+        s.invalid_ids.append(v)
+        return " VESSEL "
+
+    q = re.sub(r"(?<![\d.,])(?:\d{9}|\d{7})(?![\d.,]*\d)", ident, q)
+    s.residual = re.sub(r"\s+", " ", q.replace("\x01", " DATE ").replace("\x02", " DATE ")).strip()
+    s.numbers = numbers_in(s.residual)
+    s.masked = s.residual
+    return s

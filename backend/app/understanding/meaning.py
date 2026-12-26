@@ -1,0 +1,178 @@
+"""The structured meaning of a question: the only thing the LLM may produce."""
+
+from __future__ import annotations
+
+import re
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.understanding.layer import DATASETS, METRICS
+
+Domain = Literal["vessel_data", "documents", "library", "chitchat"]
+Agg = Literal["count", "min", "max", "avg", "median", "sum", "range", "list", "value"]
+Op = Literal["=", "!=", ">", ">=", "<", "<="]
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+FILTER_FIELDS = sorted({f for d in DATASETS.values() for f in d.fields} | {"gap_hours", "id"})
+GROUPS = [
+    "vessel",
+    "day",
+    "month",
+    *sorted(
+        {
+            "kind",
+            "severity",
+            "class",
+            "flag",
+            "navy",
+            "place",
+            "ship",
+            "ship_type",
+            "destination",
+            "vessel_type",
+            "theater",
+            "confidence",
+            "status",
+        }
+    ),
+]
+METRIC_NAMES = sorted(METRICS) + sorted(
+    {f for d in DATASETS.values() for f in d.fields} - set(METRICS)
+)
+
+
+class Condition(BaseModel):
+    """One constraint of the question."""
+
+    model_config = ConfigDict(extra="ignore")
+    field: str
+    op: Op = "="
+    value: str
+
+    @field_validator("value", mode="before")
+    @classmethod
+    def _text(cls, v: Any) -> str:
+        return {True: "yes", False: "no"}.get(v, str(v)) if isinstance(v, bool) else str(v)
+
+
+class Meaning(BaseModel):
+    """What is asked, over which data, for whom, when, under which constraints."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    domain: Domain
+    task: Literal["fact", "summary", "compare", "table"] = "fact"
+    dataset: str | None = None
+    metric: str | None = None
+    agg: Agg | None = None
+    vessels: list[str] = Field(default_factory=list, max_length=10)
+    filters: list[Condition] = Field(default_factory=list, max_length=8)
+    date_from: str | None = None
+    date_to: str | None = None
+    last_days: int | None = Field(default=None, ge=1, le=3660)
+    group_by: str | None = None
+    order: Literal["asc", "desc"] | None = None
+    limit: int | None = Field(default=None, ge=1, le=1000)
+    compare: bool = False
+    record_id: str | None = None
+    confidence: Literal["high", "low"] = "high"
+    missing_info: str | None = None
+
+    @field_validator("dataset")
+    @classmethod
+    def _dataset(cls, v: str | None) -> str | None:
+        if v is not None and v not in DATASETS:
+            raise ValueError(f"unknown dataset {v}")
+        return v
+
+    @field_validator("date_from", "date_to")
+    @classmethod
+    def _date(cls, v: str | None) -> str | None:
+        if v in (None, ""):
+            return None
+        if not _DATE.match(v or ""):
+            raise ValueError("dates are YYYY-MM-DD")
+        return v
+
+    @field_validator("group_by")
+    @classmethod
+    def _group(cls, v: str | None) -> str | None:
+        return None if v in (None, "", "none") else v
+
+    def canonical(self) -> Meaning:
+        """Equivalent spellings of one meaning become identical."""
+        m = self.model_copy(deep=True)
+        if m.domain != "vessel_data":
+            return Meaning(domain=m.domain, task=m.task, confidence=m.confidence)
+        ds = m.dataset or "positions"
+        m.dataset = ds
+        # A date column of the table and "time" are the same thing for the table's own clock.
+        if m.metric in (None, "", "count"):
+            m.metric = "records"
+        if m.record_id and not m.vessels:
+            m.metric, m.agg = "details", None
+        if m.metric in ("records", "vessels", "active_days") and m.agg not in ("list",):
+            m.agg = "count"
+        if m.metric == "distance":
+            m.agg = "sum"
+        if m.metric in ("details", "movement", "other"):
+            m.agg = None
+        if m.metric == "gap" and m.agg in (None, "value"):
+            m.agg = "list"
+        if m.metric == "position":
+            m.agg = "min" if m.agg == "min" else "max"
+        if len(m.vessels) > 1 and not m.group_by:
+            m.compare = True
+        if m.compare and len(m.vessels) < 2:
+            m.compare = False
+        if m.group_by in ("day", "month"):
+            m.order = None
+        if m.agg in ("min", "max") and m.group_by == "vessel" and not m.vessels and not m.order:
+            m.order, m.limit = ("asc" if m.agg == "min" else "desc"), m.limit or 1
+        return m
+
+
+def json_schema() -> dict[str, Any]:
+    """Schema for constrained decoding: small, flat, enums wherever possible."""
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "domain": {
+                "type": "string",
+                "enum": ["vessel_data", "documents", "library", "chitchat"],
+            },
+            "task": {"type": "string", "enum": ["fact", "summary", "compare", "table"]},
+            "dataset": {"type": "string", "enum": list(DATASETS)},
+            "metric": {"type": "string", "enum": METRIC_NAMES},
+            "agg": {
+                "type": "string",
+                "enum": ["count", "min", "max", "avg", "median", "sum", "range", "list", "value"],
+            },
+            "vessels": {"type": "array", "maxItems": 5, "items": {"type": "string"}},
+            "filters": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "field": {"type": "string", "enum": FILTER_FIELDS},
+                        "op": {"type": "string", "enum": ["=", "!=", ">", ">=", "<", "<="]},
+                        "value": {"type": "string"},
+                    },
+                    "required": ["field", "op", "value"],
+                },
+            },
+            "date_from": {"type": "string"},
+            "date_to": {"type": "string"},
+            "last_days": {"type": "integer"},
+            "group_by": {"type": "string", "enum": GROUPS},
+            "order": {"type": "string", "enum": ["asc", "desc"]},
+            "limit": {"type": "integer"},
+            "record_id": {"type": "string"},
+            "confidence": {"type": "string", "enum": ["high", "low"]},
+            "missing_info": {"type": "string"},
+        },
+        "required": ["domain"],
+    }

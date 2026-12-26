@@ -1,0 +1,164 @@
+"""Meaning -> SQL -> answer, checked against truths computed without application code."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from app.understanding.answer import understood, write
+from app.understanding.execute import run
+from app.understanding.meaning import Meaning
+from app.understanding.store import Store, store_from_rows
+from eval.ssb.synthetic import scoring, truth
+from eval.ssb.synthetic.build_examples import expected
+from eval.ssb.synthetic.generate import build
+
+TABLES = {
+    "fixes": "positions",
+    "vessels": "tracked",
+    "events": "events",
+    "area_contacts": "contacts",
+    "ais_contacts": "military",
+    "sightings": "sightings",
+    "screening": "screening",
+}
+SETS = Path(truth.__file__).parent
+CASES = [
+    x
+    for f in ("dev", "heldout")
+    for x in yaml.safe_load((SETS / f"meanings_{f}.yaml").read_text(encoding="utf-8"))
+    if x["m"].get("domain") != "documents"
+]
+
+
+@pytest.fixture(scope="module")
+def store() -> Iterator[Store]:
+    t = build()
+    with store_from_rows({v: t[k] for k, v in TABLES.items()}) as s:
+        yield s
+
+
+def ask(store: Store, lang: str = "en", **m: Any) -> tuple[str, str]:
+    out = run(Meaning(domain="vessel_data", **m).canonical(), store)
+    return out.status, write(out, store, lang)
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+@pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
+def test_correct_meaning_gives_the_known_answer_directly(
+    store: Store, case: dict[str, Any], lang: str
+) -> None:
+    out = run(expected(case["m"]), store)
+    text = write(out, store, lang)
+    s = scoring.score(truth.compute(case["truth"]), text)
+    assert s["direct"], (s["missing"], text)
+    assert understood(out, store, lang)
+
+
+def test_different_metrics_never_share_one_answer(store: Store) -> None:
+    """Finding B: movement, distance, speed and gaps used to return the same dump."""
+    v = ["GULF FALCON"]
+    texts = [
+        ask(store, metric=m, agg=a, vessels=v)[1]
+        for m, a in (
+            ("movement", None),
+            ("distance", "sum"),
+            ("speed", "avg"),
+            ("gap", "max"),
+            ("records", "count"),
+            ("position", "max"),
+            ("active_days", "count"),
+        )
+    ]
+    assert len(set(texts)) == len(texts)
+
+
+def test_gap_threshold_applies_to_the_named_vessel_only(store: Store) -> None:
+    """Finding B: the threshold question used to ignore the vessel."""
+    _, text = ask(
+        store,
+        metric="gap",
+        agg="count",
+        vessels=["NOUR ALBAHR"],
+        filters=[{"field": "gap_hours", "op": ">", "value": "24"}],
+    )
+    assert "2 AIS gaps" in text and "longer than 24 hours" in text
+    assert scoring.names_in(text) == {"NOUR ALBAHR"}
+
+
+def test_every_constraint_is_stated_in_the_answer(store: Store) -> None:
+    _, text = ask(
+        store,
+        dataset="events",
+        metric="records",
+        agg="count",
+        vessels=["PEARL KARIM"],
+        filters=[{"field": "severity", "value": "critical"}],
+        date_from="2026-11-01",
+        date_to="2026-11-30",
+    )
+    first = text.splitlines()[0]
+    assert "PEARL KARIM" in first and "critical" in first and "2026-11-30" in first
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"filters": [{"field": "severity", "value": "purple"}], "dataset": "events"},
+        {"filters": [{"field": "severity", "value": "warning"}], "dataset": "screening"},
+        {"filters": [{"field": "gap_hours", "op": ">", "value": "5"}], "dataset": "events"},
+    ],
+)
+def test_a_constraint_that_cannot_be_applied_is_never_dropped(
+    store: Store, extra: dict[str, Any]
+) -> None:
+    status, text = ask(store, metric="records", agg="count", **extra)
+    assert status == "cannot"
+    assert not text.startswith("There are") and "[1]" not in text
+
+
+def test_ambiguous_name_asks_and_unknown_name_says_so(store: Store) -> None:
+    status, text = ask(store, "ar", metric="records", agg="count", vessels=["BLUE HERON"])
+    assert status == "ambiguous" and "249990012" in text and "371100013" in text
+    status, text = ask(store, metric="speed", agg="avg", vessels=["SILVER COMET"])
+    assert status == "unknown_vessel" and "SILVER COMET" in text
+
+
+def test_tracked_vessel_without_positions_is_not_reported_as_zero_speed(store: Store) -> None:
+    status, text = ask(store, metric="speed", agg="avg", vessels=["DELTA QUEEN"])
+    assert status == "empty" and "DELTA QUEEN" in text
+
+
+def test_user_text_is_only_ever_a_parameter(store: Store) -> None:
+    evil = "x' OR 1=1; DROP TABLE positions; --"
+    before = store.rows("SELECT count(*) n FROM positions")[0]["n"]
+    for m in (
+        {
+            "dataset": "sightings",
+            "metric": "records",
+            "filters": [{"field": "place", "value": evil}],
+        },
+        {"dataset": "events", "record_id": evil},
+        {"metric": "records", "vessels": [evil]},
+        {
+            "metric": "gap",
+            "agg": "count",
+            "filters": [{"field": "gap_hours", "op": ">", "value": evil}],
+        },
+    ):
+        out = run(Meaning(domain="vessel_data", **m).canonical(), store)  # type: ignore[arg-type]
+        assert out.status in {"cannot", "empty", "unknown_vessel"}
+        assert evil not in out.sql
+    assert store.rows("SELECT count(*) n FROM positions")[0]["n"] == before
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_no_internal_names_reach_the_reader(store: Store, lang: str) -> None:
+    for c in CASES:
+        text = write(run(expected(c["m"]), store), store, lang)
+        for word in ("vessel_key", "inside_eez", "dest_is_egypt", "gap_hours", "ais_gap", "cls"):
+            assert word not in text, (c["id"], word)

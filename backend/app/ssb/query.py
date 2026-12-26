@@ -132,6 +132,9 @@ _SSB_TABLE_KEYS = {
     "ssb:table:tracked-vessels": "vessels",
     "ssb:table:vessel-events": "events",
     "ssb:table:ship-sightings": "sightings",
+    "ssb:table:area-contacts": "area_contacts",
+    "ssb:table:ais-contacts": "ais_contacts",
+    "ssb:table:screening-state": "screening",
 }
 #: Questions about which datasets the SSB knowledge base contains.
 _DATASET_QUESTION = re.compile(
@@ -443,10 +446,24 @@ def _match_event_kind(question: str, rows: list[dict[str, Any]]) -> str | None:
     return None
 
 
-def load_ssb_tables(
+@dataclass(frozen=True)
+class SsbTableFile:
+    """One SSB table the caller may read."""
+
+    document_key: str
+    path: Path
+    local_table: str
+    file_name: str
+    version_id: str
+    document_id: str
+    duckdb_table: str
+    sheet: str | None
+
+
+def permitted_ssb_tables(
     session: Session, roles: list[int], storage: LocalStorage
-) -> dict[str, dict[str, Any]]:
-    """Readable SSB structured tables: name -> {rows, columns, provenance}."""
+) -> list[SsbTableFile]:
+    """SSB tables readable by ``roles``: the role filter is part of the SQL."""
     rows = session.execute(
         select(TableRecord, DocumentVersion, Document)
         .join(DocumentVersion, DocumentVersion.id == TableRecord.version_id)
@@ -460,22 +477,45 @@ def load_ssb_tables(
         )
         .order_by(Document.document_key, TableRecord.duckdb_table)
     ).all()
-    out: dict[str, dict[str, Any]] = {}
+    out: list[SsbTableFile] = []
+    seen: set[str] = set()
     for record, version, document in rows:
-        role = _SSB_TABLE_KEYS.get(document.document_key)
+        if record.duckdb_table in seen:  # one row per matching role
+            continue
+        seen.add(record.duckdb_table)
+        path = storage.local_path(duckdb_key(version.id))
+        if path.exists():
+            out.append(
+                SsbTableFile(
+                    document.document_key,
+                    path,
+                    # the DuckDB file holds the local name (u1_t1); the registry adds the version
+                    record.duckdb_table.split("_", 1)[1],
+                    version.file_name,
+                    str(version.id),
+                    str(document.id),
+                    record.duckdb_table,
+                    record.sheet,
+                )
+            )
+    return out
+
+
+def load_ssb_tables(
+    session: Session, roles: list[int], storage: LocalStorage
+) -> dict[str, dict[str, Any]]:
+    """Readable SSB structured tables: name -> {rows, columns, provenance}."""
+    import duckdb
+
+    out: dict[str, dict[str, Any]] = {}
+    for t in permitted_ssb_tables(session, roles, storage):
+        role = _SSB_TABLE_KEYS.get(t.document_key)
         if role is None or role in out:
             continue
-        path = storage.local_path(duckdb_key(version.id))
-        if not path.exists():
-            continue
-        import duckdb
-
         con = duckdb.connect(":memory:")
         try:
-            con.execute(f"ATTACH '{path.as_posix()}' AS v (READ_ONLY)")
-            # the DuckDB file holds the local name (u1_t1); the registry prefixes the version
-            local = record.duckdb_table.split("_", 1)[1]
-            cur = con.execute(f'SELECT * FROM v."{local.replace(chr(34), chr(34) * 2)}"')
+            con.execute(f"ATTACH '{t.path.as_posix()}' AS v (READ_ONLY)")
+            cur = con.execute(f'SELECT * FROM v."{t.local_table.replace(chr(34), chr(34) * 2)}"')
             columns = [d[0] for d in cur.description or []]
             data = [dict(zip(columns, r, strict=True)) for r in cur.fetchall()]
         finally:
@@ -483,11 +523,11 @@ def load_ssb_tables(
         out[role] = {
             "rows": data,
             "columns": columns,
-            "file_name": version.file_name,
-            "version_id": str(version.id),
-            "document_id": str(document.id),
-            "duckdb_table": record.duckdb_table,
-            "sheet": record.sheet,
+            "file_name": t.file_name,
+            "version_id": t.version_id,
+            "document_id": t.document_id,
+            "duckdb_table": t.duckdb_table,
+            "sheet": t.sheet,
         }
     return out
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import BaseModel
@@ -24,6 +25,8 @@ class PromptTemplate(BaseModel):
     user: str
     max_tokens: int = 512
     json_mode: bool = False
+    #: JSON schema for constrained decoding (None: free JSON when ``json_mode``)
+    json_schema: dict[str, Any] | None = None
 
     def render(self, **values: str) -> list[dict[str, str]]:
         """Chat messages with ``{placeholders}`` filled (missing keys raise KeyError)."""

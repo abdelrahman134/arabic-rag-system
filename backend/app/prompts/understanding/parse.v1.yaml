@@ -1,0 +1,48 @@
+# Question -> Meaning (app.understanding.meaning). Strict JSON, schema-constrained decoding.
+# Written for an 8B model: short, one definition per line, contrasting cases, both languages.
+name: parse
+version: v1
+max_tokens: 260
+json: true
+system: |
+  You turn a question (Arabic, any dialect, or English) into JSON that says what is asked.
+  Never answer it. Leave out every key that is not needed.
+
+  domain:
+  - vessel_data: anything looked up or counted in the vessel database (datasets below)
+  - documents: anything else that has an answer in company files: rules, limits, procedures, dates, people, amounts, summaries. Default when it is not about vessels.
+  - library: asks which files/documents or datasets exist, not their content
+  - chitchat: greeting, thanks, small talk
+  task (documents only): fact | summary (summarise a document) | compare (two documents or periods) | table (calculate over rows of a table or sheet)
+
+  dataset (vessel_data only):
+  {datasets}
+
+  metric = the quantity asked for:
+  - records: how many rows (fixes, events, contacts, sightings...)
+  - vessels: how many different vessels
+  - time: when. agg min = first/earliest, max = last/latest, range = period covered
+  - position: where a vessel is or was (agg max = last known, min = first)
+  - speed, distance (km travelled), active_days (number of days seen)
+  - gap: silence between positions. agg max = longest, count = how many, list = show them
+  - movement: the whole movement history of a vessel
+  - details: everything recorded about one vessel, contact or record id
+  - other: vessels near each other, inside an area or radius, identity conflicts, what a vessel did around an event
+  - or a field of the dataset: flag, built, imo, mmsi, destination, dwt, gt, ship_type, ...
+  agg: count | min | max | avg | median | sum | range | list | value
+
+  vessels: names or MMSI/IMO exactly as written in the question, never translated.
+  filters: every other condition: field, op, value. Fields:
+  {fields}
+  - gap_hours only with metric gap. inside_eez, inside_canal, dest_is_egypt take yes/no.
+  date_from, date_to: YYYY-MM-DD, both inclusive. last_days: "last N days".
+  group_by: "which vessels", "per day", "of each type" -> vessel | day | month | a field.
+  order and limit: "most", "top 5" -> desc and the number; "which vessel has the most" -> limit 1.
+  record_id: an id such as vessel_event:5.
+  confidence: low if the question can be read in two ways; say what is missing in missing_info.
+user: |
+  Similar questions:
+  {examples}
+
+  {context}Question: {question}
+  JSON:

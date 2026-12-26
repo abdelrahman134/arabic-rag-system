@@ -79,6 +79,9 @@ class _EndpointSettings(BaseSettings):
     # Qwen-style chat_template_kwargs; vLLM accepts them, Google's endpoint returns 400.
     send_template_kwargs: bool = True
     disable_thinking: bool = False  # send enable_thinking=false (Qwen3-style models)
+    # How a JSON schema is sent for constrained decoding: "json_schema" (vLLM, Groq),
+    # "llama_cpp" (llama.cpp server) or "json_object" (endpoint without schema support).
+    schema_mode: Literal["json_schema", "llama_cpp", "json_object"] = "json_schema"
     # vLLM repetition penalty for answer generation only (list answers loop without it).
     answer_repetition_penalty: float = Field(default=1.08, ge=1.0, le=2.0)
     # Stop calling after this many consecutive failures (or at once on 401/402/403/quota).
@@ -387,6 +390,9 @@ class Settings(BaseSettings):
     #: SSB planner: "fast" = deterministic fast path only (measured better than the
     #: LLM planner on the SSB-25 set), "llm" = fast path + LLM plan fallback, "off".
     ssb_planner_mode: Literal["off", "fast", "llm"] = "fast"
+    #: Phase 33 understanding step: "on" answers with it, "shadow" runs it beside the old
+    #: routing and only logs whether the two agree, "off" keeps the old routing.
+    understanding_mode: Literal["off", "shadow", "on"] = "off"
     # Bounded all-vessel proximity discovery (AIS fixes only).
     ssb_proximity_window_hours: float = Field(default=24.0, gt=0)
     ssb_proximity_max_window_hours: float = Field(default=168.0, gt=0)

@@ -18,6 +18,7 @@ Rules enforced in code, not left to the LLM:
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from collections import Counter
@@ -65,6 +66,14 @@ from app.retrieval.search import Retriever, Section
 from app.services.storage import Storage
 from app.tables.extract import STRUCTURE_MIN
 
+logger = logging.getLogger(__name__)
+CANNOT_COMPUTE = {
+    "ar": "فهمت أن السؤال عن بيانات السفن، لكن لا يمكنني حسابه من البيانات المتاحة. "
+    "اذكر السفينة والقيمة المطلوبة (مثل السرعة أو المسافة أو عدد النقاط).",
+    "en": "I understood this as a question about the vessel data, but I cannot compute it from the "
+    "available data. Please name the vessel and the value you need (for example speed, distance "
+    "or number of fixes).",
+}
 NOT_FOUND = {
     "ar": "لم يتم العثور على هذه المعلومة في المستندات المتاحة.",
     "en": "This information was not found in the available documents.",
@@ -491,6 +500,9 @@ class Answer:
     coverage: list[str] | None = None
     #: Bounded corrective-retrieval trace (not raw evidence).
     corrective: dict[str, Any] | None = None
+    #: How the question was understood (public form, no SQL) and clickable clarifications.
+    meaning: dict[str, Any] | None = None
+    choices: list[str] = field(default_factory=list)
 
 
 class QueryPipeline:
@@ -510,6 +522,7 @@ class QueryPipeline:
         self.session_factory, self.storage = session_factory, storage
         self.llm = llm or EnrichmentClient(settings, section="llm")
         self.stats: Counter[str] = stats if stats is not None else Counter()
+        self._understanding: Any = None
         self.prompts: dict[str, PromptTemplate] = {
             n: load_prompt("generation", n, PROMPT_VERSIONS.get(n, "v1"))
             for n in (
@@ -558,6 +571,10 @@ class QueryPipeline:
         t: dict[str, float] = {}
         t0 = time.perf_counter()
         lang = detect_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
+        mode = self.settings.understanding_mode
+        u = self._understand(question, lang, role_ids, history) if mode != "off" else None
+        if mode == "on" and u is not None and u.meaning is not None:
+            return self._answer_understood(u, question, lang, role_ids, history)
         standalone = question
         if history:
             hist = "\n".join(
@@ -598,9 +615,110 @@ class QueryPipeline:
         }.get(route, self._fact)
         ans = handler(question, standalone, lang, role_ids, t)
         ans.route = route if ans.route == "" else ans.route
+        if u is not None:
+            self._log_shadow(u, ans)
         ans.timings_ms = {**t, "total": sum(t.values())}
         ans = self._identity_post_check(ans, role_ids)
         return self._verify(ans, standalone)
+
+    # ------------------------------------------------------------------ understanding
+    def _understand(
+        self, question: str, lang: str, roles: list[int], history: list[tuple[str, str]] | None
+    ) -> Any:
+        """One parse of the question; None when the step itself fails (never the answer)."""
+        if self._understanding is None:
+            from app.understanding.service import Understanding
+
+            def complete(prompt: PromptTemplate, values: dict[str, str]) -> str | None:
+                with self.session_factory() as s:
+                    r = self.llm.complete(s, prompt, values, self.stats, no_think=True)
+                    s.commit()
+                return r.text
+
+            self._understanding = Understanding(
+                self.retriever.embedder, complete, self.session_factory, self.storage,
+                cache_dir=self.settings.storage_root / "cache",
+            )
+        earlier = [text for who, text in history or [] if who == "user"]
+        try:
+            return self._understanding.ask(question, lang, roles, earlier)
+        except Exception:
+            if self.settings.understanding_mode == "on":
+                raise
+            logger.exception("understanding step failed (shadow)")
+            return None
+
+    def _answer_understood(
+        self, u: Any, question: str, lang: str, roles: list[int],
+        history: list[tuple[str, str]] | None,
+    ) -> Answer:
+        """Answer from the structured meaning: the only router when the mode is ``on``."""
+        t: dict[str, float] = dict(u.timings_ms)
+        m = u.meaning
+        if u.text is not None:
+            refused = u.answer_state is not None
+            src = SourceRef(
+                1, "sql", u.file.get("file_name", "SSB structured data"),
+                u.file.get("version_id", ""), u.file.get("document_id", ""),
+                text=f"Query: {u.sql}\nResult:\n{u.text}"[:4000],
+            )
+            cited = [1] if "[1]" in u.text else []
+            return Answer(
+                question, question, lang, "vessel_data", u.text, refused and not cited,
+                [src] if cited else [], cited, sql=u.sql or None, answer_state=u.answer_state,
+                meaning=u.public, choices=u.choices, timings_ms={**t, "total": sum(t.values())},
+            )
+        standalone = question
+        if history and m.domain != "chitchat":
+            t0 = time.perf_counter()
+            standalone = self._condense(question, history, lang)
+            t["condense"] = (time.perf_counter() - t0) * 1000
+        if m.domain == "vessel_data":  # metric "other": geographic / identity computations
+            ans = self._ssb_structured(question, standalone, lang, roles, direct=True) or Answer(
+                question, standalone, lang, "vessel_data", CANNOT_COMPUTE[lang], True, [], [],
+                answer_state=MISSING_INPUT,
+            )
+        else:
+            name = {"library": "metadata", "chitchat": "chitchat"}.get(m.domain) or {
+                "summary": "summary", "compare": "compare", "table": "table_calc",
+            }.get(m.task, "fact")
+            handler = {
+                "metadata": self._metadata, "chitchat": self._chitchat, "summary": self._summary,
+                "compare": self._compare, "table_calc": self._table_calc,
+            }.get(name, self._fact)
+            ans = handler(question, standalone, lang, roles, t)
+            ans.route = ans.route or name
+        ans.meaning = u.public
+        ans.timings_ms = {**t, "total": sum(t.values())}
+        ans = self._identity_post_check(ans, roles)
+        return self._verify(ans, standalone)
+
+    def _condense(self, question: str, history: list[tuple[str, str]], lang: str) -> str:
+        hist = "\n".join(
+            f"{who}: {text}" for who, text in history[-max(self.settings.history_turns, 1) :]
+        )
+        text, _ = self._call(
+            "condense", {"history": hist, "question": question, "language_name": LANG_NAME[lang]}
+        )
+        return text.strip().splitlines()[0] if text and text.strip() else question
+
+    def _log_shadow(self, u: Any, ans: Answer) -> None:
+        """Agreement of the two paths, without the question or the answer text."""
+        new = u.meaning.domain if u.meaning else "none"
+        old = "vessel_data" if any(s.kind == "sql" for s in ans.sources) else "documents"
+        same = (new == "vessel_data") == (old == "vessel_data")
+        numbers = same
+        if u.text and old == "vessel_data":
+            numbers = set(re.findall(r"\d+(?:\.\d+)?", u.text.split("\n")[0])) <= set(
+                re.findall(r"\d+(?:\.\d+)?", ans.text)
+            )
+        self.stats["understanding_shadow_same_lane" if same else "understanding_shadow_lane_diff"] += 1
+        logger.info(
+            "understanding shadow",
+            extra={"new_domain": new, "old_lane": old, "old_route": ans.route,
+                   "same_lane": same, "same_numbers": numbers, "source": u.source,
+                   "metric": u.meaning.metric if u.meaning else None},
+        )
 
     # ------------------------------------------------------------------ evidence
     def _verify(self, ans: Answer, question: str) -> Answer:
@@ -837,10 +955,16 @@ class QueryPipeline:
     )
 
     def _ssb_structured(
-        self, question: str, standalone: str, lang: str, roles: list[int], route: str = "table_calc"
+        self, question: str, standalone: str, lang: str, roles: list[int],
+        route: str = "table_calc", *, direct: bool = False,
     ) -> Answer | None:
         """Deterministic SSB answer (inventory or vessel/AIS), or None to keep the route."""
-        if not self._SSB_QUESTION.search(standalone):
+        if self.settings.understanding_mode == "on":
+            # The structured meaning already decided the lane; document handlers must not be
+            # diverted by a word list. "metadata" keeps the dataset inventory.
+            if not direct and route != "metadata":
+                return None
+        elif not self._SSB_QUESTION.search(standalone):
             return None
         from app.ssb import query as ssb_query
 

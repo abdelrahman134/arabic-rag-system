@@ -1,0 +1,705 @@
+"""Word an :class:`~app.understanding.execute.Outcome`: one direct sentence, a small table when
+there are several values, one short coverage note. Both languages; stored codes get readable
+labels; vessel names and identifiers stay exactly as stored.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from app.understanding.entities import Identity
+from app.understanding.execute import DEFAULT_GAP_HOURS, Outcome
+from app.understanding.layer import DATASETS, METRICS, UNITS, value_label
+from app.understanding.meaning import Meaning
+from app.understanding.store import Store
+
+DECIMALS = 2  # one display precision for every computed quantity (D-33-2)
+_AGG_LABEL = {
+    "min": ("lowest", "أدنى"),
+    "max": ("highest", "أعلى"),
+    "avg": ("average", "متوسط"),
+    "median": ("median", "وسيط"),
+    "sum": ("total", "مجموع"),
+}
+_GAP_AGG = {
+    "min": ("shortest", "أقصر"),
+    "max": ("longest", "أطول"),
+    "avg": ("average", "متوسط"),
+    "median": ("median", "وسيط"),
+    "sum": ("total", "مجموع"),
+}
+#: singular after 11-99 takes the accusative (36 حدثًا)
+_TAMYIZ = {"حدث": "حدثًا"}
+_GROUP = {
+    "vessel": ("Vessel", "السفينة"),
+    "day": ("Day", "اليوم"),
+    "month": ("Month", "الشهر"),
+}
+
+
+def number(v: Any) -> str:
+    """1,454 / 10.88: thousands separators, integers without decimals."""
+    if isinstance(v, bool) or not isinstance(v, int | float):
+        return str(v)
+    if isinstance(v, int) or float(v).is_integer():
+        return f"{int(v):,}"
+    return f"{v:,.{DECIMALS}f}"
+
+
+def when(v: Any) -> str:
+    return v.strftime("%Y-%m-%d %H:%M UTC") if isinstance(v, datetime) else str(v)
+
+
+class Writer:
+    """Words one outcome in one language."""
+
+    def __init__(self, out: Outcome, store: Store, lang: str) -> None:
+        self.o, self.m, self.store = out, out.meaning, store
+        self.ar = lang == "ar"
+        self.lang = lang
+        self.d = DATASETS[self.m.dataset or "positions"]
+
+    def t(self, en: str, ar: str) -> str:
+        return ar if self.ar else en
+
+    # ---------------------------------------------------------------- pieces
+    def vessel(self, i: Identity) -> str:
+        if i.name and i.mmsi:
+            return f"{i.name} (MMSI {i.mmsi})"
+        return i.label
+
+    def who(self, key: Any) -> str:
+        """A group key (MMSI or stored name) as a reader-facing vessel."""
+        hits = self.store.index.by_id.get(str(key), [])
+        named = [h for h in hits if h.name]
+        mine = [h for h in named if self.d.name in h.datasets or "tracked" in h.datasets]
+        if mine or named:
+            return self.vessel((mine or named)[0])
+        return f"MMSI {key}" if str(key).isdigit() else str(key)
+
+    def vessels(self) -> str:
+        return self.t(" and ", " و").join(self.vessel(v) for v in self.o.vessels)
+
+    def rows_word(self, n: int, d: Any = None) -> str:
+        one, many = (d or self.d).row_ar if self.ar else (d or self.d).row_en
+        if self.ar:
+            return many if 3 <= n % 100 <= 10 else _TAMYIZ.get(one, one) if n > 10 else one
+        return one if n == 1 else many
+
+    def metric(self) -> str:
+        name = self.m.metric or "records"
+        if name in self.d.fields and name not in ("speed",):
+            f = self.d.fields[name]
+            return f.ar if self.ar else f.en
+        if name == "records":
+            return self.t(f"number of {self.d.row_en[1]}", f"عدد {self.d.row_ar[1]}")
+        base = METRICS.get(name, (name, name))
+        return base[1 if self.ar else 0]
+
+    def unit(self) -> str:
+        name = self.m.metric or ""
+        u = {"distance": "km", "gap": "hours", "speed": "knots"}.get(name)
+        if name == "gap" and self.m.agg == "count":
+            u = ""
+        if u is None and name in self.d.fields:
+            u = self.d.fields[name].unit
+        return UNITS.get(u or "", ("", ""))[1 if self.ar else 0]
+
+    def amount(self, v: Any) -> str:
+        if isinstance(v, datetime):
+            return when(v)
+        if self.m.metric == "built":
+            return str(v)
+        text = number(v)
+        u = self.unit()
+        return f"{text} {u}".strip()
+
+    def filters(self) -> list[str]:
+        out = []
+        for c in self.m.filters:
+            if c.field == "gap_hours":
+                op = {
+                    ">": ("longer than", "أطول من"),
+                    ">=": ("at least", "لا تقل عن"),
+                    "<": ("shorter than", "أقصر من"),
+                    "<=": ("at most", "لا تزيد على"),
+                    "=": ("of", "مدتها"),
+                    "!=": ("not", "ليست"),
+                }[c.op]
+                out.append(self.t(f"{op[0]} {c.value} hours", f"{op[1]} {c.value} ساعة"))
+                continue
+            f = self.d.fields.get(c.field)
+            if f is None:
+                continue
+            label = f.ar if self.ar else f.en
+            if f.type == "flag":
+                yes = c.value in ("1", "yes")
+                neg = (not yes) != (c.op == "!=")
+                out.append((self.t("not ", "ليست ") if neg else "") + label)
+            else:
+                v = value_label(self.d.name, c.field, c.value, self.lang)
+                sep = ": " if c.op == "=" else f" {c.op} "
+                out.append(f"{label}{sep}{v}")
+        return out
+
+    def period(self) -> str:
+        m = self.m
+        if m.last_days:
+            return self.t(
+                f"in the last {m.last_days} days of the data",
+                f"في آخر {m.last_days} أيام من البيانات",
+            )
+        if m.date_from and m.date_from == m.date_to:
+            return self.t(f"on {m.date_from}", f"في {m.date_from}")
+        if m.date_from and m.date_to:
+            return self.t(f"from {m.date_from} to {m.date_to}", f"من {m.date_from} إلى {m.date_to}")
+        if m.date_from:
+            return self.t(f"since {m.date_from}", f"منذ {m.date_from}")
+        if m.date_to:
+            return self.t(f"until {m.date_to}", f"حتى {m.date_to}")
+        return ""
+
+    def scope(self) -> str:
+        """`` for X, critical, on DATE``: every constraint that was applied."""
+        parts = []
+        if self.o.vessels:
+            parts.append(
+                self.t("for ", "للسفينة " if len(self.o.vessels) == 1 else "للسفن ")
+                + self.vessels()
+            )
+        f = self.filters()
+        if f:
+            parts.append("(" + self.t(", ", "، ").join(f) + ")")
+        p = self.period()
+        if p:
+            parts.append(p)
+        return (" " + " ".join(parts)) if parts else ""
+
+    def understood(self) -> str:
+        """The question as the system understood it (shown above the answer)."""
+        m = self.m
+        agg = ""
+        if m.agg in _AGG_LABEL and m.metric not in ("distance", "position", "time"):
+            pair = (_GAP_AGG if m.metric == "gap" else _AGG_LABEL)[m.agg]
+            agg = pair[1 if self.ar else 0] + " "
+        if m.metric == "time" and m.agg in ("min", "max"):
+            agg = self.t({"min": "first ", "max": "last "}[m.agg], "")
+        name = self.metric()
+        if m.metric == "gap" and m.agg == "count":
+            name = self.t("number of AIS gaps", "عدد فجوات AIS")
+        if m.metric == "time" and m.agg in ("min", "max") and self.ar:
+            name = "أول ظهور" if m.agg == "min" else "آخر ظهور"
+        s = agg + name
+        if m.group_by:
+            s += self.t(f" per {self.group_label().lower()}", f" حسب {self.group_label()}")
+        if m.record_id:
+            s += f" {m.record_id}"
+        return (s + self.scope()).strip()
+
+    def group_label(self) -> str:
+        g = self.m.group_by or ""
+        if g in _GROUP:
+            return _GROUP[g][1 if self.ar else 0]
+        f = self.d.fields[g]
+        return f.ar if self.ar else f.en[:1].upper() + f.en[1:]
+
+    def group_value(self, v: Any) -> str:
+        g = self.m.group_by or ""
+        if g == "vessel":
+            return self.who(v)
+        if v is None:
+            return self.t("not recorded", "غير مسجل")
+        return v if g in ("day", "month") else value_label(self.d.name, g, v, self.lang)
+
+    def note(self) -> str:
+        """One coverage line for data with a clock."""
+        c = self.o.coverage
+        if not c or not c.get("first") or self.m.metric in ("time", "details") or self.m.record_id:
+            return ""
+        if self.d.name in ("tracked", "contacts", "military"):  # registers, not observations
+            return ""
+        a, b = c["first"].strftime("%Y-%m-%d"), c["last"].strftime("%Y-%m-%d")
+        n = c["n"]
+        what = self.rows_word(n)
+        return self.t(
+            f"Based on {n:,} {what}, {a} to {b}.", f"استنادًا إلى {n:,} {what}، من {a} إلى {b}."
+        )
+
+    def table(self, head: list[str], rows: list[list[str]]) -> str:
+        line = "| " + " | ".join(head) + " |\n|" + "---|" * len(head)
+        return line + "".join("\n| " + " | ".join(r) + " |" for r in rows)
+
+    # ---------------------------------------------------------------- answers
+    def text(self) -> str:
+        head, body = getattr(self, "_" + self.o.status)()
+        first = f"{head} [1]" if self.o.status in ("ok", "not_recorded", "empty") else head
+        return "\n\n".join(
+            x for x in (first, body, self.note() if self.o.status == "ok" else "") if x
+        )
+
+    def _unavailable(self) -> tuple[str, str]:
+        name = (self.o.problem or ("", ""))[1]
+        d = DATASETS.get(name)
+        label = (d.ar if self.ar else d.en) if d else name
+        return self.t(
+            f"I can't answer this: the data on {label} is not available to you here.",
+            f"لا يمكنني الإجابة: بيانات {label} غير متاحة لك هنا.",
+        ), ""
+
+    def _unknown_vessel(self) -> tuple[str, str]:
+        name = (self.o.problem or ("", ""))[1]
+        s = self.t(
+            f"No vessel named or numbered “{name}” was found in the vessel data available to you.",
+            f"لم أجد سفينة بالاسم أو الرقم «{name}» في بيانات السفن المتاحة لك.",
+        )
+        if self.o.options:
+            s += (
+                " "
+                + self.t("Did you mean: ", "هل تقصد: ")
+                + self.t(", ", "، ").join(self.o.options)
+                + self.t("?", "؟")
+            )
+        return s, ""
+
+    def _ambiguous(self) -> tuple[str, str]:
+        name = (self.o.problem or ("", ""))[1]
+        n = len(self.o.vessels)
+        head = self.t(
+            f"“{name}” matches {n} different vessels. Which one do you mean?",
+            f"«{name}» يطابق {n} سفن مختلفة. أي سفينة تقصد؟",
+        )
+        lines = []
+        for v in self.o.vessels:
+            extra = f", IMO {v.imo}" if v.imo else ""
+            lines.append(f"- {v.label} (MMSI {v.mmsi}{extra})" if v.mmsi else f"- {v.label}")
+        return head, "\n".join(lines)
+
+    def _cannot(self) -> tuple[str, str]:
+        kind, detail = self.o.problem or ("", "")
+        label = self.d.ar if self.ar else self.d.en
+        msg = {
+            "value": (
+                f"“{detail}” is not a value recorded in the data on {label}, so I did not "
+                "guess an answer.",
+                f"القيمة «{detail}» غير موجودة في بيانات {label}، لذلك لم أخمّن إجابة.",
+            ),
+            "metric": (
+                f"The data on {label} does not contain what you asked for.",
+                f"بيانات {label} لا تتضمن ما سألت عنه.",
+            ),
+        }.get(
+            kind,
+            (
+                f"I could not apply this condition to the data on {label}: {detail}. "
+                "Please rephrase it or remove it.",
+                f"لم أتمكن من تطبيق هذا الشرط على بيانات {label}: {detail}. أعد صياغته أو احذفه.",
+            ),
+        )
+        body = ""
+        if self.o.options:
+            body = self.t("Recorded values: ", "القيم المسجلة: ") + self.t(", ", "، ").join(
+                value_label(
+                    self.d.name,
+                    "flag"
+                    if kind == "value" and all(len(x) == 2 and x.isupper() for x in self.o.options)
+                    else "",
+                    x,
+                    self.lang,
+                )
+                for x in self.o.options
+            )
+        return self.t(*msg), body
+
+    def _empty(self) -> tuple[str, str]:
+        if self.o.problem and self.o.problem[0] == "record":
+            rid = self.o.problem[1]
+            return self.t(
+                f"No record {rid} was found in the data available to you.",
+                f"لم أجد السجل {rid} في البيانات المتاحة لك.",
+            ), ""
+        s = self.t(
+            f"There are no matching {self.d.row_en[1]}{self.scope()}.",
+            f"لا توجد {self.d.row_ar[1]} مطابقة{self.scope()}.",
+        )
+        c = self.o.coverage
+        if c and c.get("first"):
+            a, b = c["first"].strftime("%Y-%m-%d"), c["last"].strftime("%Y-%m-%d")
+            s += self.t(f" The data covers {a} to {b}.", f" تغطي البيانات الفترة من {a} إلى {b}.")
+        return s, ""
+
+    def _not_recorded(self) -> tuple[str, str]:
+        who = self.vessels()
+        return self.t(
+            f"The {self.metric()} of {who} is not recorded."
+            if who
+            else f"The {self.metric()} is not recorded{self.scope()}.",
+            f"{self.metric()} للسفينة {who} غير مسجل في البيانات."
+            if who
+            else f"{self.metric()} غير مسجل{self.scope()}.",
+        ), ""
+
+    def _ok(self) -> tuple[str, str]:
+        m, rows = self.m, self.o.rows
+        r = rows[0]
+        if m.record_id or m.metric == "details":
+            return self._details()
+        if m.metric == "movement":
+            return self._movement()
+        if m.metric == "position":
+            return self._position()
+        if m.metric == "gap" and "from" in r:
+            return self._gap_list()
+        if "first" in r and "last" in r:
+            what = self.metric() if m.metric != "time" else ""
+            if m.metric == "time":
+                return self.t(
+                    f"The {self.d.en} data{self.scope()} covers {when(r['first'])} to "
+                    f"{when(r['last'])}.",
+                    f"تغطي بيانات {self.d.ar}{self.scope()} الفترة من {when(r['first'])} إلى "
+                    f"{when(r['last'])}.",
+                ), ""
+            return self.t(
+                f"{what[:1].upper()}{what[1:]}{self.scope()}: {when(r['first'])} to "
+                f"{when(r['last'])}.",
+                f"{what}{self.scope()}: من {when(r['first'])} إلى {when(r['last'])}.",
+            ), ""
+        if "latest" in r:
+            return self._speed_overview()
+        if m.group_by or len(rows) > 1:
+            return self._grouped()
+        if (
+            "vessel" in r
+            and m.vessels
+            and m.metric in self.d.fields
+            and not isinstance(r["value"], datetime)
+        ):
+            v = (
+                value_label(self.d.name, m.metric or "", r["value"], self.lang)
+                if self.d.fields[m.metric or ""].type in ("text", "flag")
+                else self.amount(r["value"])
+            )
+            who = self.o.vessels[0].label if m.metric == "mmsi" else self.vessels()
+            return self.t(
+                f"The {self.metric()} of {who} is {v}.", f"{self.metric()} للسفينة {who}: {v}."
+            ), ""
+        return self._single(r)
+
+    def _single(self, r: dict[str, Any]) -> tuple[str, str]:
+        m, v = self.m, r["value"]
+        scope = self.scope()
+        if isinstance(v, datetime):
+            first = m.agg == "min"
+            who = self.vessels() or (self.who(r["vessel"]) if r.get("vessel") else "")
+            if m.metric != "time" and m.metric in self.d.fields:
+                return self.t(
+                    f"The {self.metric()} of {who} is {when(v)}.",
+                    f"{self.metric()} للسفينة {who}: {when(v)}.",
+                ), ""
+            if self.d.name == "positions" or self.o.vessels:
+                one = self.d.row_ar[0] if self.ar else self.d.row_en[0]
+                extra = self.filters() + ([self.period()] if self.period() else [])
+                tail = (" (" + self.t(", ", "، ").join(extra) + ")") if extra else ""
+                return self.t(
+                    f"The {'first' if first else 'last'} {one} of {who} was recorded at "
+                    f"{when(v)}{tail}.",
+                    f"{'أول' if first else 'آخر'} {one} للسفينة {who} كانت في {when(v)}{tail}.",
+                ), ""
+            return self.t(
+                f"The {'first' if first else 'last'} {self.d.row_en[0]}{scope} was at {when(v)}.",
+                f"{'أول' if first else 'آخر'} {self.d.row_ar[0]}{scope} في {when(v)}.",
+            ), ""
+        n = number(v)
+        if m.metric == "records":
+            return self.t(
+                f"There {'is' if v == 1 else 'are'} {n} {self.rows_word(v)}{scope}.",
+                f"العدد {n} {self.rows_word(v)}{scope}.",
+            ), ""
+        if m.metric == "vessels":
+            return self.t(
+                f"There are {n} different vessels{scope} in the data on {self.d.en}.",
+                f"العدد {n} سفينة مختلفة{scope} في بيانات {self.d.ar}.",
+            ), ""
+        if m.metric == "active_days":
+            return self.t(
+                f"Positions were recorded on {n} different days{scope}.",
+                f"سُجلت مواقع في {n} أيام مختلفة{scope}.",
+            ), ""
+        if m.metric == "distance":
+            return self.t(
+                f"The distance travelled{scope} is {self.amount(v)}, measured along the "
+                "recorded positions.",
+                f"المسافة المقطوعة{scope} هي {self.amount(v)}، مقيسة على المواقع المسجلة.",
+            ), ""
+        if m.metric == "gap" and m.agg == "count":
+            base = (
+                ""
+                if any(c.field == "gap_hours" for c in m.filters)
+                else self.t(
+                    f" (longer than {DEFAULT_GAP_HOURS:g} hours)",
+                    f" (أطول من {DEFAULT_GAP_HOURS:g} ساعات)",
+                )
+            )
+            return self.t(
+                f"There {'is' if v == 1 else 'are'} {n} AIS gap{'' if v == 1 else 's'}"
+                f"{scope}{base}.",
+                f"عدد فجوات AIS{scope}{base}: {n}.",
+            ), ""
+        label = (_GAP_AGG if m.metric == "gap" else _AGG_LABEL).get(m.agg or "avg", ("", ""))
+        return self.t(
+            f"The {label[0]} {self.metric()}{scope} is {self.amount(v)}.",
+            f"{label[1]} {self.metric()}{scope}: {self.amount(v)}.",
+        ), ""
+
+    def _value_head(self) -> str:
+        m = self.m
+        if m.metric == "gap":
+            return (
+                self.t("Number of gaps", "عدد الفجوات")
+                if m.agg in ("count", "list", None)
+                else (
+                    self.t(
+                        f"{_GAP_AGG[m.agg or 'max'][0].capitalize()} gap (hours)",
+                        f"{_GAP_AGG[m.agg or 'max'][1]} فجوة (ساعة)",
+                    )
+                )
+            )
+        if m.metric in ("records", "vessels"):
+            return self.t("Count", "العدد")
+        name = self.metric()
+        if m.metric == "speed" and m.agg in _AGG_LABEL:
+            name = f"{_AGG_LABEL[m.agg][1 if self.ar else 0]} {name}"
+        u = self.unit()
+        return (name[:1].upper() + name[1:]) + (f" ({u})" if u else "")
+
+    def _grouped(self) -> tuple[str, str]:
+        m, rows = self.m, self.o.rows
+        if not m.group_by:
+            m.group_by = "vessel"
+        head = [self.group_label(), self._value_head()]
+        longest = m.metric == "gap" and "longest" in rows[0]
+        if longest:
+            head.append(self.t("Longest gap (hours)", "أطول فجوة (ساعة)"))
+
+        def cell(r: dict[str, Any]) -> list[str]:
+            v = r["value"]
+            text = (
+                when(v) if isinstance(v, datetime) else str(v) if m.metric == "built" else number(v)
+            )
+            return [self.group_value(r.get(m.group_by or "", r.get("vessel"))), text] + (
+                [number(r["longest"])] if longest else []
+            )
+
+        table = self.table(head, [cell(r) for r in rows])
+        if self.o.truncated:
+            table += "\n\n" + self.t(
+                f"{self.o.truncated} more rows are not shown.",
+                f"لم تُعرض {self.o.truncated} صفوف أخرى.",
+            )
+        top = rows[0]
+        name = self.group_value(top.get(m.group_by or "", top.get("vessel")))
+        value = self.amount(top["value"])
+        saved, self.o.vessels = self.o.vessels, [] if m.compare else self.o.vessels
+        scope = self.scope()
+        self.o.vessels = saved
+        what = self._value_head().split(" (")[0]
+        what_en = what[:1].lower() + what[1:] if what[:3] != "AIS" else what
+        if m.metric == "records":
+            what = self.t(f"number of {self.d.row_en[1]}", f"عدد {self.d.row_ar[1]}")
+            what_en = what
+        if m.compare and len(rows) >= 2:
+            ranked = sorted(rows, key=lambda r: r["value"], reverse=True)
+            a, b = ranked[0], ranked[1]
+            ka, kb = (self.group_value(r.get("vessel")) for r in (a, b))
+            if a["value"] == b["value"]:
+                return self.t(
+                    f"{ka} and {kb} have the same {what_en}{scope}: {self.amount(a['value'])}.",
+                    f"{ka} و{kb} متساويتان في {what}{scope}: {self.amount(a['value'])}.",
+                ), ""
+            s = self.t(
+                f"{ka} has the higher {what_en}{scope}: {self.amount(a['value'])}, versus "
+                f"{self.amount(b['value'])} for {kb}.",
+                f"{ka} لديها القيمة الأعلى في {what}{scope}: {self.amount(a['value'])}، مقابل "
+                f"{self.amount(b['value'])} للسفينة {kb}.",
+            )
+            if isinstance(a["value"], int | float):
+                diff = self.amount(round(a["value"] - b["value"], 6))
+                s += self.t(f" The difference is {diff}.", f" الفرق {diff}.")
+            return s, table if len(rows) > 2 else ""
+        if m.compare and len(self.o.vessels) > len(rows):
+            pass  # one of the vessels has no value: the table shows which one has
+        if m.group_by == "vessel" and m.limit == 1:
+            super_en = "lowest" if m.order == "asc" else "highest"
+            super_ar = "الأقل" if m.order == "asc" else "الأعلى"
+            if m.metric == "built":
+                super_en, super_ar = (
+                    ("earliest", "الأقدم") if m.order == "asc" else ("latest", "الأحدث")
+                )
+            return self.t(
+                f"{name} has the {super_en} {what_en}{scope}: {value}.",
+                f"{name} هي {super_ar} في {what}{scope}: {value}.",
+            ), ""
+        n = len(rows)
+        if m.group_by == "vessel":
+            if m.metric == "gap" and m.agg == "count":
+                total = n + self.o.truncated
+                return self.t(
+                    f"{total} vessels had AIS gaps{scope}.",
+                    f"عدد السفن التي لديها فجوات AIS{scope}: {total}.",
+                ), table
+            if m.order and m.limit:
+                return self.t(
+                    f"Top {n} vessels by {what_en}{scope}:", f"أعلى {n} سفن من حيث {what}{scope}:"
+                ), table
+            total = n + self.o.truncated
+            return self.t(
+                f"{total} vessel{'' if total == 1 else 's'}, by {what_en}{scope}:",
+                f"{total} سفن، حسب {what}{scope}:",
+            ), table
+        g = self.group_label()
+        return self.t(
+            f"{what[:1].upper() + what[1:]} by {g.lower()}{scope}:", f"{what} حسب {g}{scope}:"
+        ), table
+
+    def _gap_list(self) -> tuple[str, str]:
+        rows = self.o.rows
+        n = len(rows) + self.o.truncated
+        base = (
+            ""
+            if any(c.field == "gap_hours" for c in self.m.filters)
+            else self.t(
+                f" longer than {DEFAULT_GAP_HOURS:g} hours", f" أطول من {DEFAULT_GAP_HOURS:g} ساعات"
+            )
+        )
+        many = len({r["mmsi"] for r in rows}) > 1
+        head = ([self.t("Vessel", "السفينة")] if many else []) + [
+            self.t("From", "من"),
+            self.t("To", "إلى"),
+            self.t("Hours", "ساعات"),
+        ]
+        table = self.table(
+            head,
+            [
+                ([self.who(r["mmsi"])] if many else [])
+                + [when(r["from"]), when(r["to"]), number(r["gap_hours"])]
+                for r in rows
+            ],
+        )
+        cause = self.t(
+            "A gap means no position was recorded; the data does not say why.",
+            "الفجوة تعني عدم تسجيل موقع؛ ولا توضح البيانات السبب.",
+        )
+        return self.t(
+            f"There {'is' if n == 1 else 'are'} {n} AIS gap{'' if n == 1 else 's'}{base}"
+            f"{self.scope()}.",
+            f"عدد فجوات AIS{base}{self.scope()}: {n}.",
+        ), f"{table}\n\n{cause}"
+
+    def _position(self) -> tuple[str, str]:
+        first = self.m.agg == "min"
+        if len(self.o.rows) == 1:
+            r = self.o.rows[0]
+            return self.t(
+                f"The {'first' if first else 'last'} recorded position of {self.who(r['mmsi'])} is "
+                f"{r['lat']:.4f}, {r['lon']:.4f} at {when(r['time'])}.",
+                f"{'أول' if first else 'آخر'} موقع مسجل للسفينة {self.who(r['mmsi'])} هو "
+                f"{r['lat']:.4f}, {r['lon']:.4f} في {when(r['time'])}.",
+            ), ""
+        head = [
+            self.t("Vessel", "السفينة"),
+            self.t("Latitude", "خط العرض"),
+            self.t("Longitude", "خط الطول"),
+            self.t("Time", "الوقت"),
+        ]
+        rows = [
+            [self.who(r["mmsi"]), f"{r['lat']:.4f}", f"{r['lon']:.4f}", when(r["time"])]
+            for r in self.o.rows
+        ]
+        return self.t(
+            f"{'First' if first else 'Last'} recorded positions{self.scope()}:",
+            f"{'أول' if first else 'آخر'} المواقع المسجلة{self.scope()}:",
+        ), self.table(head, rows)
+
+    def _movement(self) -> tuple[str, str]:
+        def line(r: dict[str, Any]) -> str:
+            n = r["records"]
+            return self.t(
+                f"{self.who(r['mmsi'])} was observed {n:,} times from {when(r['first'])} to "
+                f"{when(r['last'])} on {r['active_days']} days, over "
+                f"{number(r['distance'] or 0.0)} km; last position {r['lat']:.4f}, {r['lon']:.4f}.",
+                f"رُصدت السفينة {self.who(r['mmsi'])} {n:,} مرة من {when(r['first'])} إلى "
+                f"{when(r['last'])} خلال {r['active_days']} أيام، وقطعت "
+                f"{number(r['distance'] or 0.0)} كم؛ وآخر موقع {r['lat']:.4f}, {r['lon']:.4f}.",
+            )
+
+        lines = [line(r) for r in self.o.rows]
+        return lines[0], "\n\n".join(lines[1:])
+
+    def _speed_overview(self) -> tuple[str, str]:
+        k = UNITS["knots"][1 if self.ar else 0]
+        lines = [
+            self.t(
+                f"The latest recorded speed of {self.who(r['mmsi'])} is {number(r['latest'])} {k}; "
+                f"average {number(r['avg'])} {k}, highest {number(r['max'])} {k}.",
+                f"آخر سرعة مسجلة للسفينة {self.who(r['mmsi'])} هي {number(r['latest'])} {k}؛ "
+                f"والمتوسط {number(r['avg'])} {k}، والأعلى {number(r['max'])} {k}.",
+            )
+            for r in self.o.rows
+            if r["n"]
+        ]
+        return (lines[0], "\n\n".join(lines[1:])) if lines else self._not_recorded()
+
+    def _details(self) -> tuple[str, str]:
+        def fields(r: dict[str, Any]) -> list[list[str]]:
+            out = []
+            for name, f in self.d.fields.items():
+                v = r.get(name)
+                if v is None or name in ("nav_status", "course"):
+                    continue
+                if f.type == "time":
+                    text = when(v)
+                elif f.type in ("text", "flag"):
+                    text = value_label(self.d.name, name, v, self.lang)
+                elif name in ("lat", "lon"):
+                    text = f"{v:.4f}"
+                else:
+                    text = str(v) if name == "built" else number(v)
+                    text = f"{text} {UNITS[f.unit][1 if self.ar else 0]}".strip()
+                out.append([f.ar if self.ar else f.en[:1].upper() + f.en[1:], text])
+            return out
+
+        r = self.o.rows[0]
+        who = r.get("name") or r.get("ship") or (self.who(r["mmsi"]) if r.get("mmsi") else "")
+        if r.get("mmsi") and "MMSI" not in who:
+            who = f"{who} (MMSI {r['mmsi']})".strip()
+        cols = [self.t("Item", "البند"), self.t("Value", "القيمة")]
+        if self.d.name == "events" and self.m.record_id:
+            kind = value_label("events", "kind", r["kind"], self.lang)
+            sev = value_label("events", "severity", r["severity"], self.lang)
+            return self.t(
+                f"{r['id']}: {kind}, severity {sev}, for {who} at {when(r['time'])}.",
+                f"{r['id']}: {kind}، مستوى الخطورة {sev}، للسفينة {who} في {when(r['time'])}.",
+            ), ""
+        n = len(self.o.rows)
+        one = self.d.row_ar[0] if self.ar else self.d.row_en[0]
+        head = self.t(f"Recorded details of {who} ({one}):", f"البيانات المسجلة عن {who} ({one}):")
+        if n > 1:
+            head = self.t(
+                f"{n} records{self.scope()}; the most recent:", f"{n} سجلات{self.scope()}؛ أحدثها:"
+            )
+        return head, self.table(cols, fields(r))
+
+
+def write(out: Outcome, store: Store, lang: str) -> str:
+    """The answer text."""
+    return Writer(out, store, lang).text()
+
+
+def understood(out: Outcome, store: Store, lang: str) -> str:
+    """How the question was understood, in the user's language."""
+    return Writer(out, store, lang).understood()
+
+
+def describe(m: Meaning) -> dict[str, Any]:
+    """Compact public form of a meaning (no internal SQL or ids)."""
+    return m.model_dump(exclude_none=True, exclude_defaults=True)
