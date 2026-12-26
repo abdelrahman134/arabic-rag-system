@@ -271,3 +271,34 @@ def test_a_contact_named_by_its_number_only(index: EntityIndex) -> None:
     p, _ = parser(json.dumps(raw))
     r = p.parse("bring up what we hold on the contact 610000237 please", index)
     assert r.meaning and r.meaning.vessels == ["610000237"] and not r.unmet
+
+
+@pytest.mark.parametrize("agg", ["count", "sum"])
+def test_a_speed_is_never_counted_or_added_up(agg: str) -> None:
+    m = Meaning(domain="vessel_data", metric="speed", agg=agg, vessels=["A"]).canonical()
+    assert m.agg is None
+
+
+def test_total_tonnage_stays_a_sum() -> None:
+    m = Meaning(domain="vessel_data", dataset="tracked", metric="dwt", agg="sum").canonical()
+    assert m.agg == "sum"
+
+
+def test_follow_up_that_changes_only_the_date_keeps_the_vessel(index: EntityIndex) -> None:
+    before = Meaning(
+        domain="vessel_data", metric="records", vessels=["CEDAR TRADER"],
+        date_from="2026-11-01", date_to="2026-11-30",
+    ).canonical()  # fmt: skip
+    raw = {
+        "domain": "vessel_data", "dataset": "positions", "metric": "records", "agg": "count",
+        "date_from": "2026-12-01", "date_to": "2026-12-31",
+    }  # fmt: skip
+    p, _ = parser(json.dumps(raw))
+    r = p.parse("وديسمبر؟", index, before)
+    assert r.meaning and r.meaning.vessels == ["CEDAR TRADER"]
+    assert r.meaning.date_from == "2026-12-01" and not r.unmet
+
+
+def test_how_many_were_built_in_a_year_counts_ships() -> None:
+    m = Meaning(domain="vessel_data", dataset="tracked", metric="built", agg="count").canonical()
+    assert (m.metric, m.agg) == ("records", "count")

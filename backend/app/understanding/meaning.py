@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.understanding.layer import DATASETS, METRICS
+from app.understanding.layer import ADDITIVE, DATASETS, METRICS
 from app.understanding.register import REGISTER
 from app.understanding.relations import RELATION_FIELDS, RELATIONS
 
@@ -146,6 +146,13 @@ class Meaning(BaseModel):
             m.agg = "count"
         if m.metric == "distance":
             m.agg = "sum"
+        measured = DATASETS[ds].fields.get(m.metric or "")
+        if not measured or measured.type not in ("number", "integer"):
+            pass
+        elif m.agg == "count" and not m.vessels:
+            m.metric = "records"  # "how many were built in 2010" counts ships, not years
+        elif m.agg == "count" or (m.agg == "sum" and m.metric not in ADDITIVE):
+            m.agg = None  # the number of readings is not a speed, and speeds do not add up
         if m.metric in ("details", "movement", *RELATIONS):
             m.agg = None
         if m.metric == "gap" and m.agg in (None, "value"):

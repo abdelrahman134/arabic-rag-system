@@ -250,6 +250,14 @@ def check(
     if m.domain != "vessel_data":
         return m, {}, []
     known: dict[str, list[Identity]] = {}
+    if previous and previous.vessels and not m.vessels and not linked.mentions:
+        # "And December?": only the date changed, so it is still about the same vessel.
+        dates = {"date_from": None, "date_to": None, "last_days": None, "vessels": []}
+        if m.model_copy(update=dates) == previous.model_copy(update=dates) and (
+            m.date_from,
+            m.date_to,
+        ) != (previous.date_from, previous.date_to):
+            m.vessels = list(previous.vessels)
     earlier = {norm(v) for v in (previous.vessels if previous else [])}
     if slots.records:
         m.record_id = slots.records[0]

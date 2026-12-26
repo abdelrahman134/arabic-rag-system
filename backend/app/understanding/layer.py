@@ -265,6 +265,9 @@ DATASETS: dict[str, Dataset] = {
 }
 
 #: Computed metrics (everything else a question can ask for is a field of the dataset).
+#: Measured numbers that make sense when added up. A speed or a length does not.
+ADDITIVE = {"gt", "dwt", "observations", "sent_count"}
+
 METRICS: dict[str, tuple[str, str]] = {
     "records": ("number of records", "عدد السجلات"),
     "vessels": ("number of different vessels", "عدد السفن المختلفة"),
