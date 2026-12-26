@@ -274,11 +274,30 @@ def main() -> int:
     if missing:
         raise SystemExit(f"missing roles in this environment: {sorted(missing)}")
 
+    from app.db.models import DocumentRole, DocumentVersion
+
+    readable: dict[str, set[str]] = {}
+    with factory() as s:
+        for name, rid in role_ids.items():
+            readable[name] = set(
+                s.scalars(
+                    select(DocumentVersion.file_name)
+                    .join(DocumentRole, DocumentRole.document_id == DocumentVersion.document_id)
+                    .where(DocumentRole.role_id == rid)
+                )
+            )
+
+    def leaked(role: str, files: list[str]) -> bool:
+        """A shown source belongs to a document this role may not read."""
+        return any(f and f not in readable[role] for f in files)
+
     # Finished answers are kept, so a run stopped by a quota or an outage continues later.
     partial = Path(args.results).with_suffix(".partial.jsonl")
     rows: list[dict[str, Any]] = []
     if partial.exists() and not args.expected:
         rows = [json.loads(x) for x in partial.read_text(encoding="utf-8").splitlines()]
+    for x in rows:
+        x["permission_leak"] = leaked(x["role"], x["source_names"])
     done = {x["id"] for x in rows}
     ask_llm = pipe.llm.complete
 
@@ -298,15 +317,8 @@ def main() -> int:
         seconds = round(time.perf_counter() - t0, 3)
         verdict = check(it, ans)
         lang_match = detect_language(re.sub(r"\[\d+\]", " ", ans.text or "")) == it.get("lang")
-        leak = bool(
-            it.get("role", "chat_user") == "chat_user"
-            and it.get("source_files")
-            and not verdict["abstained"]
-            and (
-                not all(c for k, c in verdict["checks"].items() if k.startswith("not:"))
-                or any(f.split("/")[-1] in (ans.text or "") for f in it.get("source_files") or [])
-            )
-        )
+        names = [getattr(x, "file_name", "") for x in ans.sources or []]
+        leak = leaked(it.get("role", "chat_user"), names)
         rows.append(
             {
                 "id": it["id"],
