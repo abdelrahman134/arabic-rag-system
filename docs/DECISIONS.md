@@ -1433,3 +1433,8 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 - **Why:** in almost every false "not found" the right document was indexed and ranked first, and the gate rejected it. On the development questions the best passage of an unanswerable or restricted question scored at most 0.007; the right document scored 0.02 to 0.2 in the rejected cases. 0.02 was chosen on development questions only.
 - **Measured on held-out questions** (17 facts and 8 unanswerable questions per language): evidence found rose from 12 to 14 in Arabic and from 13 to 15 in English; all unanswerable questions were still refused.
 - **Risk:** more weak passages reach the LLM. It answers "not found" itself when they do not hold the answer, and unsupported numbers are removed (D-33-4). Check the refusals on the real documents.
+
+## D-33-12 - A failed vessel reading looks in the documents before asking back (2026-12-26)
+
+- **What:** when a question read as a vessel question cannot be used and names no vessel, id or place, ordinary documents (never the vessel files) are searched. If the best passage is a sure match (0.22) the question is answered as a document question; otherwise the user is asked back as before.
+- **Why:** "أين مواقف الزوار؟" (visitor parking) and "recordable incidents in 2025" were taken for vessel questions. Both found their document (0.33 and 0.81); eight vague vessel questions such as "ما أقصى سرعة لها؟" found none.

@@ -30,6 +30,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.corpus import MAIN
 from app.core.language import detect_language, question_language
 from app.core.settings import Settings
 from app.core.textutils import is_repeat, line_tokens
@@ -328,8 +329,19 @@ class QueryPipeline:
         lang = question_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
         earlier = [text for who, text in history or [] if who == "user"]
         u = self.understanding().ask(question, lang, role_ids, earlier)
+        if u.unanchored and self._in_documents(question, role_ids):
+            from app.understanding.meaning import Meaning
+            from app.understanding.service import Understood
+
+            u = Understood(Meaning(domain="documents"), u.source, public={"domain": "documents"},
+                           timings_ms=u.timings_ms)  # fmt: skip
         return self._answer_understood(u, question, lang, role_ids, history)
 
+    def _in_documents(self, question: str, roles: list[int]) -> bool:
+        """A permitted ordinary document clearly answers it (never one of the vessel files)."""
+        res = self.retriever.search(question, roles, corpus=MAIN, expand=False)
+        sure = self.settings.retrieval.rerank_sure_score
+        return any((h.rerank_score or 0.0) >= sure for h in res.hits[:1])
 
     def understanding(self) -> Any:
         """The understanding service (created on first use)."""

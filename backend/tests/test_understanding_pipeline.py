@@ -27,6 +27,10 @@ def store() -> Iterator[Store]:
         yield s
 
 
+def no_documents(*_: Any, **__: Any) -> Any:
+    return SimpleNamespace(hits=[])
+
+
 @pytest.fixture
 def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
     def _make(*parses: Any, **replies: Any) -> tuple[Any, _FakeLLM, list[str]]:
@@ -43,7 +47,7 @@ def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
         s = Settings()
         p = gp.QueryPipeline(
             s,
-            SimpleNamespace(embedder=HashEmbedder()),
+            SimpleNamespace(embedder=HashEmbedder(), search=no_documents),
             _session,
             None,
             llm=llm,  # type: ignore[arg-type]
@@ -100,6 +104,32 @@ def test_unreadable_other_question_goes_to_the_documents(make: Any) -> None:
     p, _, lanes = make(None)
     p.answer("When does the contract expire exactly?", [1])
     assert lanes == ["_fact"]
+
+
+@pytest.mark.parametrize(
+    ("question", "score", "lane"),
+    [
+        ("أين مواقف الزوار؟", 0.8, ["_fact"]),  # visitor parking, read as "position"
+        ("أين مواقف الزوار؟", 0.05, []),
+        ("ما موقع PEARL KARIM وقت الزوار في 1999؟", 0.8, []),
+    ],
+)
+def test_a_document_question_read_as_a_vessel_question(
+    make: Any, question: str, score: float, lane: list[str]
+) -> None:
+    """Asked back only when no ordinary document clearly holds the answer."""
+    raw = VESSEL | {"metric": "position", "missing_info": "vessel"}
+    p, _, lanes = make(raw, raw)
+    asked: list[Any] = []
+
+    def search(q: str, roles: list[int], **kw: Any) -> Any:
+        asked.append((roles, kw["corpus"]))
+        return SimpleNamespace(hits=[SimpleNamespace(rerank_score=score)])
+
+    p.retriever.search = search
+    p.answer(question, [7])
+    assert lanes == lane
+    assert all(x == ([7], "main") for x in asked)
 
 
 def test_pronoun_without_a_vessel_asks_which_one(make: Any) -> None:

@@ -69,6 +69,19 @@ class Understood:
     sql: str = ""
     timings_ms: dict[str, float] = field(default_factory=dict)
     choices: list[str] = field(default_factory=list)  # full questions the user can click
+    #: asked back although nothing in the question belongs to the vessel data: perhaps it is
+    #: about a document
+    unanchored: bool = False
+
+
+def _anchored(p: Parsed) -> bool:
+    """The question names something only the vessel data has: a vessel, an id or a place."""
+    s = p.slots
+    return bool(
+        (p.linked and p.linked.mentions)
+        or (p.meaning and p.meaning.vessels)
+        or s.mmsi or s.imo or s.invalid_ids or s.records or s.coords
+    )  # fmt: skip
 
 
 class Understanding:
@@ -116,6 +129,7 @@ class Understanding:
                 )
             t0 = time.perf_counter()
             out = self._respond(p, store, lang, s, roles)
+            out.unanchored = out.answer_state == MISSING_INPUT and not _anchored(p)
             t["compute"] = (time.perf_counter() - t0) * 1000
             out.timings_ms = t
             return out
@@ -137,6 +151,7 @@ class Understanding:
             MISSING_INPUT,
             {"domain": "vessel_data"},
             timings_ms=t,
+            unanchored=p.error != "llm_unavailable" and not _anchored(p),
         )
 
     def _respond(
