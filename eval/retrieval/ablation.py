@@ -41,14 +41,33 @@ STEMMED = "phase33_stems"
 DEPTH = 40
 
 
+#: Asked like the others, but nothing in the corpus answers them (English, Arabic).
+UNANSWERABLE = (
+    ("How many parking spaces does the Dammam office have?", "كم عدد مواقف السيارات في مكتب الدمام؟"),
+    ("What is the dress code for customer visits?", "ما قواعد اللباس عند زيارة العملاء؟"),
+    ("Which bank handles the payroll transfers?", "أي بنك يتولى تحويل الرواتب؟"),
+    ("What is the warranty period of the office printers?", "ما مدة ضمان طابعات المكاتب؟"),
+    ("Who is the company's external auditor?", "من هو المراجع الخارجي للشركة؟"),
+    ("How much is the gym membership subsidy?", "كم قيمة دعم الاشتراك في النادي الرياضي؟"),
+    ("When does the canteen close?", "متى يغلق مطعم الموظفين؟"),
+    ("What fines apply for late invoices from customers?", "ما غرامة تأخر العملاء في سداد الفواتير؟"),
+    ("How many drones does the company own?", "كم طائرة مسيّرة تملك الشركة؟"),
+    ("What is the referral bonus for new hires?", "ما مكافأة ترشيح موظف جديد؟"),
+    ("What is the share price of the company?", "كم سعر سهم الشركة؟"),
+    ("Which hotel is used for visitors in Muscat?", "ما الفندق المعتمد للزوار في مسقط؟"),
+)
+
+
 def questions() -> list[dict[str, Any]]:
     """One row per fact and language; restricted files are left out."""
     facts = json.loads((ROOT / "eval/corpus/manifest.json").read_text(encoding="utf-8"))["facts"]
     out = []
     for key, value in facts.items():
         files = files_for(key)
-        if key not in TOPICS or not files or files[0] in (RESTRICTED, RESTRICTED2, RESTRICTED3):
+        if key not in TOPICS or not files:
             continue
+        # A restricted fact must be "not found" for this user.
+        hidden = files[0] in (RESTRICTED, RESTRICTED2, RESTRICTED3)
         split = "dev" if zlib.crc32(key.encode()) % 2 else "heldout"
         for lang, q in (
             ("en", EN_TEMPLATES[0].format(topic=TOPICS[key])),
@@ -61,10 +80,18 @@ def questions() -> list[dict[str, Any]]:
                     "lang": lang,
                     "q": q,
                     "split": split,
-                    "file": files[0].split("/")[-1],
+                    "file": None if hidden else files[0].split("/")[-1],
                     "numbers": numbers(value),
                 }
             )
+    for i, pair in enumerate(UNANSWERABLE):
+        for lang, q in zip(("en", "ar"), pair, strict=True):
+            out.append(
+                {
+                    "id": f"none{i}:{lang}", "key": f"none{i}", "lang": lang, "q": q,
+                    "split": "dev" if i % 2 else "heldout", "file": None, "numbers": [],
+                }
+            )  # fmt: skip
     return out
 
 
@@ -140,7 +167,7 @@ def index() -> None:
 
 
 # lists fetched per question: (query side, field) -> ranked chunk ids
-def score(max_seconds: float, split: str) -> None:
+def score(max_seconds: float, split: str, every: int = 1) -> None:
     from qdrant_client import models
 
     from app.core.settings import get_settings
@@ -158,7 +185,13 @@ def score(max_seconds: float, split: str) -> None:
     path = CACHE / "scores.jsonl"
     CACHE.mkdir(parents=True, exist_ok=True)
     done = {json.loads(x)["id"] for x in path.read_text().splitlines()} if path.exists() else set()
-    todo = [x for x in questions() if x["id"] not in done and split in ("all", x["split"])]
+    mine = [x for x in questions() if split in ("all", x["split"])]
+    keys = list(dict.fromkeys(x["key"] for x in mine))
+    # Every n-th answerable fact, and every unanswerable one (there are few).
+    keep = {k for i, k in enumerate(keys) if i % every == 0} | {
+        x["key"] for x in mine if x["file"] is None
+    }
+    todo = [x for x in mine if x["key"] in keep and x["id"] not in done]
     with path.open("a", encoding="utf-8") as f:
         for x in todo:
             if max_seconds and time.time() - start > max_seconds:
@@ -261,6 +294,8 @@ def report(split: str) -> None:
         qs[r["id"]]["key"] for r in rows if r["id"].endswith(":ar")
     }
     rows = [r for r in rows if qs[r["id"]]["key"] in both]
+    gates(rows, qs, split)
+    rows = [r for r in rows if qs[r["id"]]["file"]]
     table = []
     for name, lists in CONFIGS.items():
         for n in (20, 40):
@@ -312,14 +347,49 @@ def report(split: str) -> None:
     print(table[0]["en"]["n"], "facts per language")
 
 
+def gates(rows: list[dict[str, Any]], qs: dict[str, Any], split: str) -> None:
+    """Best score of answerable and unanswerable questions per language pair and threshold."""
+    out: dict[str, Any] = {}
+    for how in ("question", "own", "max"):
+        for lang in ("en", "ar"):
+            for cross in (False, True):
+                yes, no = [], []
+                for r in rows:
+                    x = qs[r["id"]]
+                    if x["lang"] != lang:
+                        continue
+                    order = rank(r, x, BASE, 20, how)
+                    if not order or (r["hits"][order[0][1]][1] not in (lang, None)) != cross:
+                        continue
+                    right = any(r["hits"][c][0] == x["file"] for _, c in order[:6])
+                    if x["file"] is None:
+                        no.append(order[0][0])
+                    elif right:
+                        yes.append(order[0][0])
+                name = f"{how}: {lang} question, {'other' if cross else 'same'} language on top"
+                out[name] = {
+                    "answerable": len(yes),
+                    "unanswerable": len(no),
+                    "kept/refused at": {
+                        str(g): [sum(s >= g for s in yes), sum(s < g for s in no)]
+                        for g in (0.02, 0.05, 0.1, 0.15, 0.22, 0.3, 0.4, 0.5)
+                    },
+                }
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / f"retrieval_gates_{split}.json").write_text(json.dumps(out, indent=1) + "\n")
+    for name, g in out.items():
+        print(f"{name:52}{g['answerable']:3} yes {g['unanswerable']:3} no  {g['kept/refused at']}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("step", choices=["translate", "index", "score", "report"])
     ap.add_argument("--split", default="dev", choices=["dev", "heldout", "all"])
     ap.add_argument("--max-seconds", type=float, default=0)
+    ap.add_argument("--every", type=int, default=1, help="keep every n-th fact (both languages)")
     a = ap.parse_args()
     if a.step == "score":
-        score(a.max_seconds, a.split)
+        score(a.max_seconds, a.split, a.every)
     elif a.step == "report":
         report(a.split)
     else:
