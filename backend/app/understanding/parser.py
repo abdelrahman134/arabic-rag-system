@@ -46,6 +46,8 @@ class Parsed:
     #: things written in the question that the meaning does not account for
     unmet: list[str] = field(default_factory=list)
     error: str | None = None
+    #: domain of the most similar verified example, for when nothing could be parsed
+    nearest_domain: str | None = None
 
 
 def prompt() -> PromptTemplate:
@@ -74,7 +76,7 @@ STATIC = _static_values()
 def compact(m: Meaning | dict[str, Any]) -> str:
     """Meaning as the short JSON the prompt shows."""
     d = m.model_dump(exclude_defaults=True, exclude_none=True) if isinstance(m, Meaning) else m
-    d = {k: v for k, v in d.items() if k not in ("compare", "confidence", "missing_info")}
+    d = {k: v for k, v in d.items() if k not in ("compare", "confidence")}
     if d.get("domain") == "documents" and "task" not in d:
         d["task"] = "fact"
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
@@ -105,6 +107,7 @@ class Parser:
             if m is not None:
                 return self._checked(out, m, "example", index, None)
         hits = self.examples.nearest(linked.masked, 24, skip=skip)
+        out.nearest_domain = hits[0][1].meaning.get("domain", "vessel_data") if hits else None
         shown = diverse(hits, EXAMPLES_SHOWN)
         values = STATIC | {
             "examples": "\n  ".join(

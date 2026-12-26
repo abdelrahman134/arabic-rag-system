@@ -76,6 +76,7 @@ class Meaning(BaseModel):
     compare: bool = False
     record_id: str | None = None
     confidence: Literal["high", "low"] = "high"
+    #: "vessel" when the question points to a vessel ("its speed") that nothing names
     missing_info: str | None = None
 
     @field_validator("dataset")
@@ -172,7 +173,7 @@ def json_schema() -> dict[str, Any]:
             "limit": {"type": "integer"},
             "record_id": {"type": "string"},
             "confidence": {"type": "string", "enum": ["high", "low"]},
-            "missing_info": {"type": "string"},
+            "missing_info": {"type": "string", "enum": ["vessel"]},
         },
         "required": ["domain"],
     }

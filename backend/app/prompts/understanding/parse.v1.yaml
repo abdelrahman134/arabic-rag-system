@@ -39,7 +39,7 @@ system: |
   group_by: "which vessels", "per day", "of each type" -> vessel | day | month | a field.
   order and limit: "most", "top 5" -> desc and the number; "which vessel has the most" -> limit 1.
   record_id: an id such as vessel_event:5.
-  confidence: low if the question can be read in two ways; say what is missing in missing_info.
+  missing_info: "vessel" when the question means one particular vessel (its, this ship, هذه السفينة) but neither the question nor the previous JSON names it.
 user: |
   Similar questions:
   {examples}

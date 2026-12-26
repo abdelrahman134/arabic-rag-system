@@ -38,6 +38,18 @@ _STATE = {
     "clarify": MISSING_INPUT,
 }
 
+WHICH_VESSEL = {
+    "en": "Which vessel do you mean? Please give its name, MMSI or IMO number.",
+    "ar": "أي سفينة تقصد؟ اذكر اسمها أو رقم MMSI أو رقم IMO من فضلك.",
+}
+UNREADABLE = {
+    "en": "I could not work out exactly what you are asking about the vessel data, so I did not "
+    "guess. Please name the vessel, what you want to know (for example speed, distance, gaps or "
+    "number of events) and the period.",
+    "ar": "لم أتمكن من تحديد المطلوب من بيانات السفن بدقة، ولذلك لم أخمّن. اذكر من فضلك اسم السفينة "
+    "وما تريد معرفته (مثل السرعة أو المسافة أو الانقطاعات أو عدد الأحداث) والفترة.",
+}
+
 
 @dataclass
 class Understood:
@@ -83,12 +95,14 @@ class Understanding:
             skip = self.skip(question) if self.skip else None
             p = self.parser.parse(question, store.index, previous, skip=skip)
             t["understand"] = (time.perf_counter() - t0) * 1000
-            if p.meaning is None or p.meaning.domain != "vessel_data":
+            if p.meaning is None:
+                return self._not_understood(p, lang, t)
+            if p.meaning.domain != "vessel_data":
                 return Understood(
                     p.meaning,
                     p.source,
                     timings_ms=t,
-                    public={"domain": p.meaning.domain} if p.meaning else None,
+                    public={"domain": p.meaning.domain},
                 )
             if p.meaning.metric == "other":
                 return Understood(p.meaning, p.source, timings_ms=t, public=describe(p.meaning))
@@ -98,11 +112,32 @@ class Understanding:
             out.timings_ms = t
             return out
 
+    @staticmethod
+    def _not_understood(p: Parsed, lang: str, t: dict[str, float]) -> Understood:
+        """No meaning at all (LLM down or unusable twice). A question about vessels is asked back:
+        the document lane must not guess a number for it. Anything else is a document question."""
+        about_vessels = bool(p.slots.records or p.slots.mmsi or p.slots.imo) or (
+            p.nearest_domain == "vessel_data"
+        )
+        if not about_vessels:
+            m = Meaning(domain="documents", task="fact")
+            return Understood(m, "none", timings_ms=t, public={"domain": "documents"})
+        return Understood(
+            Meaning(domain="vessel_data"),
+            "none",
+            UNREADABLE[lang],
+            MISSING_INPUT,
+            {"domain": "vessel_data"},
+            timings_ms=t,
+        )
+
     def _respond(self, p: Parsed, store: Store, lang: str) -> Understood:
         m = p.meaning
         assert m is not None
         ar = lang == "ar"
         ask = self._months(p, m, store, ar)
+        if ask is None and m.missing_info == "vessel" and not (m.vessels or m.record_id):
+            ask = WHICH_VESSEL["ar" if ar else "en"]
         if ask is None and p.unmet:
             what = (
                 "، ".join(_plain(u, True) for u in p.unmet)

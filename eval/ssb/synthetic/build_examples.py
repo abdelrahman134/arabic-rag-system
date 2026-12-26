@@ -36,6 +36,7 @@ def expected(m: dict[str, Any]) -> Meaning:
             "limit",
             "compare",
             "record_id",
+            "missing_info",
         )
         if k in m
     }

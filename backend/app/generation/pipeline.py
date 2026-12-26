@@ -626,6 +626,17 @@ class QueryPipeline:
         self, question: str, lang: str, roles: list[int], history: list[tuple[str, str]] | None
     ) -> Any:
         """One parse of the question; None when the step itself fails (never the answer)."""
+        earlier = [text for who, text in history or [] if who == "user"]
+        try:
+            return self.understanding().ask(question, lang, roles, earlier)
+        except Exception:
+            if self.settings.understanding_mode == "on":
+                raise
+            logger.exception("understanding step failed (shadow)")
+            return None
+
+    def understanding(self) -> Any:
+        """The understanding service (created on first use)."""
         if self._understanding is None:
             from app.understanding.service import Understanding
 
@@ -639,14 +650,7 @@ class QueryPipeline:
                 self.retriever.embedder, complete, self.session_factory, self.storage,
                 cache_dir=self.settings.storage_root / "cache",
             )
-        earlier = [text for who, text in history or [] if who == "user"]
-        try:
-            return self._understanding.ask(question, lang, roles, earlier)
-        except Exception:
-            if self.settings.understanding_mode == "on":
-                raise
-            logger.exception("understanding step failed (shadow)")
-            return None
+        return self._understanding
 
     def _answer_understood(
         self, u: Any, question: str, lang: str, roles: list[int],

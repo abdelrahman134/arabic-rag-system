@@ -119,6 +119,10 @@ def main(argv: list[str] | None = None) -> int:
             llm=NoLLM() if args.no_llm else None,  # type: ignore[arg-type]
         )
         roles = role_ids_for(s, ["chat_user"])
+        if s.understanding_mode != "off" and args.split.startswith("dev"):
+            # The example bank holds the development questions: hide the asked group.
+            group = {x["q"]: x["id"] for x in todo}
+            pipe.understanding().skip = group.get
         start = time.time()
         with args.out.open("a", encoding="utf-8") as f:
             for x in left:
@@ -198,6 +202,9 @@ REFUSALS = {
     "missing_input",
     "no_match",
     "not_found",
+    "not_retrieved",
+    "not_permitted",
+    "out_of_coverage",
 }
 
 if __name__ == "__main__":
