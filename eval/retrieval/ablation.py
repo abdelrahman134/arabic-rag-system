@@ -47,7 +47,7 @@ UNANSWERABLE = (
     ("What is the dress code for customer visits?", "ما قواعد اللباس عند زيارة العملاء؟"),
     ("Which bank handles the payroll transfers?", "أي بنك يتولى تحويل الرواتب؟"),
     ("What is the warranty period of the office printers?", "ما مدة ضمان طابعات المكاتب؟"),
-    ("Who is the company's external auditor?", "من هو المراجع الخارجي للشركة؟"),
+    ("Which courier company delivers the mail?", "أي شركة شحن توصل البريد؟"),
     ("How much is the gym membership subsidy?", "كم قيمة دعم الاشتراك في النادي الرياضي؟"),
     ("When does the canteen close?", "متى يغلق مطعم الموظفين؟"),
     ("What fines apply for late invoices from customers?", "ما غرامة تأخر العملاء في سداد الفواتير؟"),
@@ -138,7 +138,7 @@ def index() -> None:
 
     from app.core.settings import get_settings
     from app.retrieval.index import DENSE, SPARSE, QdrantIndex, make_client
-    from app.retrieval.sparse import document_vector
+    from eval.retrieval.stems import document_vector
 
     s = get_settings()
     c = make_client(s)
@@ -178,7 +178,7 @@ def index() -> None:
 
 
 # lists fetched per question: (query side, field) -> ranked chunk ids
-def score(max_seconds: float, split: str, every: int = 1) -> None:
+def score(max_seconds: float, split: str, every: int = 1, current: bool = False) -> None:
     from qdrant_client import models
 
     from app.core.settings import get_settings
@@ -187,7 +187,7 @@ def score(max_seconds: float, split: str, every: int = 1) -> None:
     from app.retrieval.index import DENSE, SPARSE, make_client
     from app.retrieval.rerank import LocalReranker
     from app.retrieval.search import _hit, permission_filter
-    from app.retrieval.sparse import query_vector
+    from eval.retrieval.stems import query_vector
 
     s = get_settings()
     c, emb, rr = make_client(s), _embedder(s), LocalReranker(s)
@@ -226,7 +226,8 @@ def score(max_seconds: float, split: str, every: int = 1) -> None:
                         models.SparseVector(indices=i, values=v),
                     )
             # the reranker only sees what some configuration can send it
-            pool = sorted({cid for name in CONFIGS for cid in fuse(lists, CONFIGS[name])[:DEPTH]})
+            names, depth = ([BASE], 20) if current else (list(CONFIGS.values()), DEPTH)
+            pool = sorted({cid for n in names for cid in fuse(lists, n)[:depth]})
             scores = {
                 side: dict(
                     zip(pool, rr.score(text, [hits[i].passage() for i in pool]), strict=True)
@@ -312,13 +313,13 @@ def report(split: str) -> None:
                     for r in mine:
                         x = qs[r["id"]]
                         order = rank(r, x, lists, n, how)
-                        good = [i for i, (_, c) in enumerate(order) if r["hits"][c][0] == x["file"]]
+                        good = [i for i, (_, c) in enumerate(order) if r["hits"][c][0].startswith(x["file"])]
                         found += bool(good)
                         top6 += bool(good) and good[0] < 6
                         if x["numbers"] and any(h[2] for h in r["hits"].values()):
                             fact_n += 1
                             fact += any(
-                                r["hits"][c][2] and r["hits"][c][0] == x["file"]
+                                r["hits"][c][2] and r["hits"][c][0].startswith(x["file"])
                                 for _, c in order[:6]
                             )
                         best = order[0][0] if order else 0.0
@@ -366,7 +367,7 @@ def gates(rows: list[dict[str, Any]], qs: dict[str, Any], split: str) -> None:
                     order = rank(r, x, BASE, 20, how)
                     if not order or (r["hits"][order[0][1]][1] not in (lang, None)) != cross:
                         continue
-                    right = any(r["hits"][c][0] == x["file"] for _, c in order[:6])
+                    right = any(x["file"] and r["hits"][c][0].startswith(x["file"]) for _, c in order[:6])
                     if x["file"] is None:
                         no.append(order[0][0])
                     elif right:
@@ -386,17 +387,79 @@ def gates(rows: list[dict[str, Any]], qs: dict[str, Any], split: str) -> None:
         print(f"{name:52}{g['answerable']:3} yes {g['unanswerable']:3} no  {g['kept/refused at']}")
 
 
+def accepted(
+    r: dict[str, Any], x: dict[str, Any], how: str, same: float, other: float
+) -> list[str]:
+    """The passages the search really returns: gate, rescue and cross-lingual floor included."""
+    order = rank(r, x, BASE, 20, how)
+    if not order:
+        return []
+    agreed: set[str] = set()
+    if how == "question" and order[0][0] < same and "t" in r["scores"]:
+        t = r["scores"]["t"]
+        head = [c for _, c in order[:10]]
+        q = {c: v for v, c in order}
+        q.update({c: max(q[c], t.get(c, 0.0)) for c in head})
+        agreed = set(sorted(head, key=lambda c: -t.get(c, 0.0))[:3])
+        order = sorted(((v, c) for c, v in q.items()), key=lambda p: -p[0])
+    best, top = order[0]
+    cross = r["hits"][top][1] not in (x["lang"], None)
+    ok = best >= same or (cross and best >= other and (how != "question" or top in agreed))
+    return [c for v, c in order if v >= 0.01][:6] if ok else []
+
+
+def rules(split: str) -> None:
+    """Evidence found and unanswerable questions refused, by acceptance rule and language."""
+    qs = {x["id"]: x for x in questions() if split in ("all", x["split"])}
+    rows = [json.loads(x) for x in (CACHE / "scores.jsonl").read_text().splitlines()]
+    rows = [r for r in rows if r["id"] in qs]
+    out = []
+    for how in ("question", "own", "max"):
+        for same in (0.22, 0.1, 0.05):
+            for other in (0.05, 0.02, 0.01):
+                rec: dict[str, Any] = {"rerank": how, "gate": same, "cross_floor": other}
+                for lang in ("en", "ar"):
+                    c = {"found": 0, "of": 0, "false_not_found": 0, "refused": 0, "no_answer": 0}
+                    for r in rows:
+                        x = qs[r["id"]]
+                        if x["lang"] != lang:
+                            continue
+                        got = accepted(r, x, how, same, other)
+                        if x["file"] is None:
+                            c["no_answer"] += 1
+                            c["refused"] += not got
+                        else:
+                            c["of"] += 1
+                            c["false_not_found"] += not got
+                            c["found"] += any(r["hits"][i][0].startswith(x["file"]) for i in got)
+                    rec[lang] = c
+                out.append(rec)
+                print(
+                    f"{how:9} gate {same:<5} cross {other:<5}"
+                    + "".join(
+                        f" | {lg} found {c['found']}/{c['of']}, empty {c['false_not_found']}, "
+                        f"refused {c['refused']}/{c['no_answer']}"
+                        for lg in ("en", "ar")
+                        for c in [rec[lg]]
+                    )
+                )
+    (OUT / f"retrieval_rules_{split}.json").write_text(json.dumps(out, indent=1) + "\n")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("step", choices=["translate", "index", "score", "report"])
     ap.add_argument("--split", default="dev", choices=["dev", "heldout", "all"])
     ap.add_argument("--max-seconds", type=float, default=0)
     ap.add_argument("--every", type=int, default=1, help="keep every n-th fact (both languages)")
+    ap.add_argument("--current", action="store_true", help="only the current search (faster)")
     a = ap.parse_args()
     if a.step == "score":
-        score(a.max_seconds, a.split, a.every)
+        score(a.max_seconds, a.split, a.every, a.current)
     elif a.step == "report":
-        report(a.split)
+        if not a.current:
+            report(a.split)
+        rules(a.split)
     elif a.step == "translate":
         translate(a.split, a.every)
     else:

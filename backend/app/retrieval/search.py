@@ -235,10 +235,7 @@ class Retriever:
         t["translate"] = (time.perf_counter() - t0) * 1000
 
         t0 = time.perf_counter()
-        sides = [query]
-        if translation and cfg.dense_translated:
-            sides.append(translation)
-        dense = self.embedder.embed(sides)
+        dense = self.embedder.embed([query])[0]
         t["embed"] = (time.perf_counter() - t0) * 1000
 
         # SSB administrators see every SSB document. The expansion is resolved
@@ -262,12 +259,9 @@ class Retriever:
                 include_needs_review=cfg.include_needs_review,
                 corpus=source_corpus,
             )
-            prefetch = [
-                models.Prefetch(query=v, using=DENSE, limit=cfg.candidates, filter=flt)
-                for v in dense
-            ]
+            prefetch = [models.Prefetch(query=dense, using=DENSE, limit=cfg.candidates, filter=flt)]
             for q in [query] + ([translation] if translation else []):
-                idx, vals = query_vector(q, stems=cfg.stems)
+                idx, vals = query_vector(q)
                 if idx:
                     prefetch.append(
                         models.Prefetch(
@@ -306,14 +300,12 @@ class Retriever:
 
         t0 = time.perf_counter()
         if rerank and self.reranker is not None and candidates:
-            self._score(query, lang, translation, candidates)
+            scores = self.reranker.score(query, [h.passage() for h in candidates])
+            for h, s in zip(candidates, scores, strict=True):
+                h.rerank_score = s
             ranked = sorted(candidates, key=lambda h: h.rerank_score or 0.0, reverse=True)
             translated_top: set[str] = set()
-            if (
-                translation
-                and cfg.rerank_query == "original"
-                and (ranked[0].rerank_score or 0.0) < min_score
-            ):
+            if translation and (ranked[0].rerank_score or 0.0) < min_score:
                 # Cross-lingual rescue: the reranker scores question/source pairs in two
                 # languages low (Phase 3: right chunk at rank 1 with 0.02-0.06). Only when
                 # the query would otherwise be "not found", re-score the best candidates
@@ -349,7 +341,7 @@ class Retriever:
             elif (
                 cross
                 and best >= cfg.cross_lingual_min_score
-                and (cfg.rerank_query != "original" or ranked[0].chunk_id in translated_top)
+                and ranked[0].chunk_id in translated_top
             ):
                 # The absolute gate was calibrated on one-language pairs; for a
                 # cross-lingual hit it rejects evidence that both the original and the
@@ -395,25 +387,6 @@ class Retriever:
         return SearchResult(
             query, lang, translation, candidates, hits, sections, not hits, t, notes, coverage
         )
-
-    def _score(
-        self, query: str, lang: str | None, translation: str | None, hits: list[Hit]
-    ) -> None:
-        """Reranker score of every candidate, following ``RETRIEVAL_RERANK_QUERY``."""
-        assert self.reranker is not None
-        how = self.settings.retrieval.rerank_query
-        if how == "original" or not translation:
-            jobs = [(query, hits)]
-        elif how == "max":
-            jobs = [(query, hits), (translation, hits)]
-        else:
-            other = [h for h in hits if h.language and h.language != lang]
-            jobs = [(query, [h for h in hits if h not in other]), (translation, other)]
-        for text, group in jobs:
-            if group:
-                scores = self.reranker.score(text, [h.passage() for h in group])
-                for h, s in zip(group, scores, strict=True):
-                    h.rerank_score = max(h.rerank_score or 0.0, s)
 
     def _expand(self, hits: list[Hit]) -> list[Section]:
         """Children -> parent sections, de-duplicated, in rank order."""

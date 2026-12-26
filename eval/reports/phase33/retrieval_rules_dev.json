@@ -1,0 +1,515 @@
+[
+ {
+  "rerank": "question",
+  "gate": 0.22,
+  "cross_floor": 0.05,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "question",
+  "gate": 0.22,
+  "cross_floor": 0.02,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "question",
+  "gate": 0.22,
+  "cross_floor": 0.01,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "question",
+  "gate": 0.1,
+  "cross_floor": 0.05,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "question",
+  "gate": 0.1,
+  "cross_floor": 0.02,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "question",
+  "gate": 0.1,
+  "cross_floor": 0.01,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "question",
+  "gate": 0.05,
+  "cross_floor": 0.05,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "question",
+  "gate": 0.05,
+  "cross_floor": 0.02,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "question",
+  "gate": 0.05,
+  "cross_floor": 0.01,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "own",
+  "gate": 0.22,
+  "cross_floor": 0.05,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "own",
+  "gate": 0.22,
+  "cross_floor": 0.02,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "own",
+  "gate": 0.22,
+  "cross_floor": 0.01,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "own",
+  "gate": 0.1,
+  "cross_floor": 0.05,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "own",
+  "gate": 0.1,
+  "cross_floor": 0.02,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "own",
+  "gate": 0.1,
+  "cross_floor": 0.01,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "own",
+  "gate": 0.05,
+  "cross_floor": 0.05,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "own",
+  "gate": 0.05,
+  "cross_floor": 0.02,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "own",
+  "gate": 0.05,
+  "cross_floor": 0.01,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "max",
+  "gate": 0.22,
+  "cross_floor": 0.05,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "max",
+  "gate": 0.22,
+  "cross_floor": 0.02,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "max",
+  "gate": 0.22,
+  "cross_floor": 0.01,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "max",
+  "gate": 0.1,
+  "cross_floor": 0.05,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "max",
+  "gate": 0.1,
+  "cross_floor": 0.02,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "max",
+  "gate": 0.1,
+  "cross_floor": 0.01,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "max",
+  "gate": 0.05,
+  "cross_floor": 0.05,
+  "en": {
+   "found": 14,
+   "of": 19,
+   "false_not_found": 4,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "max",
+  "gate": 0.05,
+  "cross_floor": 0.02,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ },
+ {
+  "rerank": "max",
+  "gate": 0.05,
+  "cross_floor": 0.01,
+  "en": {
+   "found": 15,
+   "of": 19,
+   "false_not_found": 3,
+   "refused": 8,
+   "no_answer": 8
+  },
+  "ar": {
+   "found": 17,
+   "of": 19,
+   "false_not_found": 1,
+   "refused": 8,
+   "no_answer": 8
+  }
+ }
+]

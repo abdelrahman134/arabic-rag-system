@@ -331,15 +331,6 @@ class RetrievalSettings(BaseSettings):
     #: Terms with a fixed translation in this company, JSON {"العربية": "English"}; used in both
     #: directions to complete the translated question.
     glossary: dict[str, str] = Field(default_factory=dict)
-    #: Light Arabic stems (without ال و ف ب ك ل and common endings) as extra keyword terms.
-    #: The index must be built with the same value: `reembed-all` after changing it.
-    stems: bool = False
-    #: Dense search with the translated question too (one more embedding, no extra LLM call).
-    dense_translated: bool = False
-    #: "original": score every passage against the question as asked, and against the
-    #: translation only when nothing passes; "own": against the question in the passage's
-    #: own language; "max": both, keep the better score (twice the reranker work).
-    rerank_query: Literal["original", "own", "max"] = "original"
 
 
 class ConcurrencySettings(BaseSettings):

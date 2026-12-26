@@ -1420,3 +1420,9 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 
 - **What:** `retrieval/translation.py` puts back numbers, codes and Latin names that the translation lost, ignores a "translation" that is in the wrong language or far too long, and applies the optional `RETRIEVAL_GLOSSARY`. Each correction is written to the search notes.
 - **Why:** the translated question steers keyword search; a lost contract number finds the wrong document.
+
+## D-33-10 - Arabic stems, translated dense search and more candidates: not adopted (2026-12-26)
+
+- **What:** light Arabic stems as extra keyword terms, dense search with the translated question, reranking against the question in the passage's language, 40 candidates instead of 20, and lower relevance gates were measured and left out of the product.
+- **Why:** 19 facts asked in both languages and 8 unanswerable questions per language, on the synthetic corpus. With the real acceptance rules every variant found the same evidence (Arabic 17 of 19, English 14 of 19; one more in English for one gate setting) and refused all unanswerable questions.
+- **Limit:** the sample is small and the synthetic corpus does not reproduce the false "not found" seen on the real documents. `eval/retrieval/ablation.py` repeats the experiment on another corpus.

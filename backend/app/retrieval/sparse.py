@@ -10,7 +10,7 @@ from __future__ import annotations
 import zlib
 from collections import Counter
 
-from app.core.arabic import light_stem, search_tokens
+from app.core.arabic import search_tokens
 
 K1 = 1.2
 B = 0.75
@@ -21,25 +21,13 @@ def token_id(token: str) -> int:
     return zlib.crc32(token.encode("utf-8"))
 
 
-def _terms(text: str, stems: bool) -> list[str]:
-    """Search tokens; with ``stems`` every Arabic token also adds its light stem.
-
-    The marker keeps stems and exact words apart, so an exact match always counts more.
-    """
-    tokens = search_tokens(text)
-    return tokens + [f"~{light_stem(t)}" for t in tokens if "ء" <= t[0] <= "ي"] if stems else tokens
-
-
-def document_vector(
-    text: str, avg_len: float, *, stems: bool = False
-) -> tuple[list[int], list[float]]:
+def document_vector(text: str, avg_len: float) -> tuple[list[int], list[float]]:
     """BM25 TF part per term: tf*(k1+1) / (tf + k1*(1-b+b*len/avg_len))."""
-    tokens = _terms(text, stems)
+    tokens = search_tokens(text)
     if not tokens:
         return [], []
     counts = Counter(tokens)
-    length = len(search_tokens(text)) if stems else len(tokens)
-    norm = K1 * (1 - B + B * length / max(avg_len, 1.0))
+    norm = K1 * (1 - B + B * len(tokens) / max(avg_len, 1.0))
     merged: dict[int, float] = {}
     for tok, tf in counts.items():
         idx = token_id(tok)
@@ -48,7 +36,7 @@ def document_vector(
     return idxs, [merged[i] for i in idxs]
 
 
-def query_vector(text: str, *, stems: bool = False) -> tuple[list[int], list[float]]:
+def query_vector(text: str) -> tuple[list[int], list[float]]:
     """Each distinct normalised query term with weight 1 (IDF comes from Qdrant)."""
-    idxs = sorted({token_id(t) for t in _terms(text, stems)})
+    idxs = sorted({token_id(t) for t in search_tokens(text)})
     return idxs, [1.0] * len(idxs)
