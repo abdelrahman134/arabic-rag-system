@@ -52,7 +52,9 @@ def test_translated_query_keeps_exact_terms(
 
 
 LEAVE_TEXT = "يجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل من تاريخ بدايتها."
-LEAVE_TABLE = "| نوع الإجازة: الإجازة المرضية | الأيام: 90 |\n| نوع الإجازة: إجازة الزواج | الأيام: 5 |"
+LEAVE_TABLE = (
+    "| نوع الإجازة: الإجازة المرضية | الأيام: 90 |\n| نوع الإجازة: إجازة الزواج | الأيام: 5 |"
+)
 
 
 def test_an_answer_from_the_text_needs_no_rows_of_a_related_table() -> None:
