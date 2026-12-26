@@ -122,3 +122,33 @@ def test_scanned_pdf_is_read_at_the_ocr_resolution(db_settings: Any, tmp_path: P
     finally:
         tq.StubOCR = original  # type: ignore[misc]
     assert units[0][0] == "ocr" and max(widths) > 1800  # 1900 px block at 300 dpi, 1267 at 200
+
+
+def test_scanned_table_is_a_typed_table_with_numbers() -> None:
+    """Rows read from a ruled table go through the same typing as native tables (DuckDB)."""
+    from app.tables.extract import detect_tables
+
+    words = [
+        ["م", "البند", "الكمية", "القيمة"],
+        ["1", "مضخة", "12", "1,250.50"],
+        ["2", "صمام", "40", "310.00"],
+        ["3", "كابل", "7", "95.25"],
+    ]
+    im = Image.new("RGB", (1240, 900), "white")
+    d = ImageDraw.Draw(im)
+    xs, ys = [100, 360, 620, 880, 1140], [100, 200, 300, 400, 500]
+    for x in xs:
+        d.line([(x, ys[0]), (x, ys[-1])], fill="black", width=4)
+    for y in ys:
+        d.line([(xs[0], y), (xs[-1], y)], fill="black", width=4)
+    for y0, y1 in zip(ys, ys[1:], strict=False):
+        for x0, x1 in zip(xs, xs[1:], strict=False):
+            d.rectangle([x0 + 80, y0 + 35, x1 - 80, y1 - 35], fill="black")
+    # The engine sees the cells row by row, left to right on the page.
+    seen = iter([c for row in words for c in reversed(row)])
+    (block,) = read_page(im, lambda _c: next(seen))
+    assert block["kind"] == "table"
+    ((table,), _) = detect_tables(block["rows"])
+    assert table.columns[:4] == words[0]
+    assert table.types[:4] == ["BIGINT", "VARCHAR", "BIGINT", "DOUBLE"]
+    assert len(table.rows) == 3 and table.rows[0][3] == 1250.5

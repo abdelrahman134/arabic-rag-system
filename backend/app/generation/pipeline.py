@@ -30,7 +30,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.language import detect_language
+from app.core.language import detect_language, question_language
 from app.core.settings import Settings
 from app.core.textutils import is_repeat, line_tokens
 from app.db.models import Chunk, Document, DocumentRole, DocumentVersion, Unit
@@ -325,7 +325,7 @@ class QueryPipeline:
     ) -> Answer:
         """Full pipeline for one question."""
         self._clock.start = time.perf_counter()
-        lang = detect_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
+        lang = question_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
         earlier = [text for who, text in history or [] if who == "user"]
         u = self.understanding().ask(question, lang, role_ids, earlier)
         return self._answer_understood(u, question, lang, role_ids, history)

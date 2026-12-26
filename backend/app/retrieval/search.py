@@ -29,7 +29,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.corpus import MAIN, SSB
-from app.core.language import detect_language
+from app.core.language import question_language
 from app.core.settings import Settings
 from app.db.models import Chunk
 from app.retrieval.embeddings import Embedder
@@ -221,7 +221,7 @@ class Retriever:
             return SearchResult(query, None, None, [], [], [], True, t, ["user has no roles"])
 
         t0 = time.perf_counter()
-        lang = detect_language(query, previous_language)  # type: ignore[arg-type]
+        lang = question_language(query, previous_language)  # type: ignore[arg-type]
         translation = None
         if cfg.cross_lingual_expansion and self.translator is not None and lang:
             target = "en" if lang == "ar" else "ar"
