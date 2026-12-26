@@ -1,0 +1,29 @@
+{
+ "label": "old system (356c604), no LLM, same 100",
+ "split": "heldout",
+ "done": 100,
+ "of": 100,
+ "en": {
+  "n": 50,
+  "correct": 0.1,
+  "direct": 0.06,
+  "consistency": 0.76,
+  "all_wordings_correct": 0.0,
+  "wrong_same_answer": 0.04,
+  "false_not_found": 0.044444444444444446,
+  "language_match": 1.0,
+  "median_ms": 130
+ },
+ "ar": {
+  "n": 50,
+  "correct": 0.14,
+  "direct": 0.08,
+  "consistency": 0.74,
+  "all_wordings_correct": 0.0,
+  "wrong_same_answer": 0.06,
+  "false_not_found": 0.06,
+  "language_match": 0.8,
+  "median_ms": 181
+ },
+ "gap_points": -4.0
+}
