@@ -140,3 +140,50 @@ def test_diverse_sections_for_compare() -> None:
         [sec("a"), sec("a"), sec("a"), sec("b"), sec("c"), sec("d")], per_doc=2, docs=3
     )
     assert [s.hits[0].document_id for s in out] == ["a", "a", "b", "c"]
+
+
+def _text_src(text: str) -> gp.SourceRef:
+    return gp.SourceRef(1, "chunk", "a.pdf", "v", "d", text=text)
+
+
+VALUES = {"task": "", "sources": "", "question": "q"}
+
+
+def test_invented_number_is_removed_not_annotated() -> None:
+    p, _ = _pipe({"answer_ar": ["الإجازة 30 يومًا [1]. والمكافأة 7450 ريالًا [1]."]})
+    text = p._number_check(
+        "الإجازة 30 يومًا [1]. والمكافأة 7450 ريالًا [1].",
+        "كم مدة الإجازة؟", "ar", [_text_src("مدة الإجازة السنوية 30 يومًا.")], "answer_ar", VALUES, {},
+    )
+    assert "30" in text and "7450" not in text
+
+
+def test_answer_of_only_invented_numbers_becomes_not_found() -> None:
+    p, _ = _pipe({"answer_en": ["The bonus is 7450 riyals [1]."]})
+    text = p._number_check(
+        "The bonus is 7450 riyals [1].", "What is the bonus?", "en",
+        [_text_src("Annual leave is 30 days.")], "answer_en", VALUES, {},
+    )
+    assert text == gp.NOT_FOUND["en"]
+
+
+def test_own_small_counts_are_kept() -> None:
+    p, _ = _pipe({"answer_en": [None]})
+    text = "There are 3 conditions: age, licence and insurance [1]."
+    out = p._number_check(
+        text, "What are the conditions?", "en",
+        [_text_src("Conditions: age, licence, insurance.")], "answer_en", VALUES, {},
+    )
+    assert out.startswith(text)
+
+
+def test_time_budget_skips_optional_calls_but_not_the_language_fix() -> None:
+    p, llm = _pipe({"translate_answer": ["الإجازة 30 يومًا [1]."], "answer_ar": ["x"]})
+    p.settings.answer_budget_seconds = 0.001
+    p._clock.start = -1e9
+    assert p._completeness_check(
+        "a and b", "compare a and b", "en", [_text_src("a")], "answer_en", VALUES, {}
+    ) == "a and b"
+    text, fix = p._language_check("Leave is 30 days [1].", "ar", "answer_ar", VALUES, {})
+    assert (text, fix) == ("الإجازة 30 يومًا [1].", "translated")
+    assert llm.calls == ["translate_answer"]

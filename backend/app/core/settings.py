@@ -392,6 +392,9 @@ class Settings(BaseSettings):
     # Phase 3.7/3.8 staged behaviour (development candidate defaults, not a
     # production configuration). A mode is enabled only after its gates pass.
     verifier_mode: Literal["off", "observe", "enforce"] = "observe"
+    #: Once a question has taken this long, optional second LLM calls (completeness, premise,
+    #: list retry, ...) are skipped. Checks made in code always run. 0 = no limit.
+    answer_budget_seconds: float = Field(default=12.0, ge=0)
     admin_can_view_deleted_history: bool = False
     upload_max_mb: int = Field(default=200, gt=0)
     # which server runs the generation LLM (docker-compose.prod.yml profile of the same

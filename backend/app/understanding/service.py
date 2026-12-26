@@ -15,7 +15,7 @@ from app.services.rbac import ssb_role_ids
 from app.services.storage import LocalStorage
 from app.understanding import register
 from app.understanding.answer import WHICH_VESSEL, describe, understood, write
-from app.understanding.examples import ExampleIndex
+from app.understanding.examples import ExampleIndex, load
 from app.understanding.execute import Outcome, month_year, run
 from app.understanding.meaning import Meaning
 from app.understanding.parser import Complete, Parsed, Parser
@@ -74,8 +74,13 @@ class Understanding:
         session_factory: Callable[[], Session],
         storage: LocalStorage,
         cache_dir: Path | None = None,
+        extra_examples: Path | None = None,
     ) -> None:
-        self.parser = Parser(ExampleIndex(embedder, cache_dir=cache_dir), complete)
+        """``extra_examples``: human-verified examples (:mod:`app.understanding.review`)."""
+        bank = load()
+        if extra_examples is not None and extra_examples.exists():
+            bank += load(extra_examples)
+        self.parser = Parser(ExampleIndex(embedder, bank, cache_dir=cache_dir), complete)
         self.session_factory, self.storage = session_factory, storage
         self.skip: Callable[[str], str | None] | None = None  # evaluation: leave-one-out
 

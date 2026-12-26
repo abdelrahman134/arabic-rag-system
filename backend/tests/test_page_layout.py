@@ -99,7 +99,7 @@ def test_unconfirmed_numbers() -> None:
 
 
 @pytest.mark.skipif(
-    not Path(Settings().ingestion.docling_artifacts_path).exists(), reason="layout models missing"
+    not Path(Settings().parsing.docling_artifacts_path).exists(), reason="layout models missing"
 )
 def test_scanned_pdf_is_read_at_the_ocr_resolution(db_settings: Any, tmp_path: Path) -> None:
     """OCR_RENDER_DPI=300 existed but was never used: pages came in at 200 dpi."""

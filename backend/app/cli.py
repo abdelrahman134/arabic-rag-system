@@ -44,6 +44,7 @@ from typing import Any
 from sqlalchemy import select
 
 from app.core.bootstrap import bootstrap
+from app.core.language import detect_language
 from app.core.settings import Settings
 from app.db.models import Document, DocumentVersion, IngestRun
 from app.db.session import session_scope
@@ -223,6 +224,43 @@ def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
         print(f"sql: {a.sql}")
     print("timings_ms: " + json.dumps({k: round(v) for k, v in a.timings_ms.items()}))
     return 0
+
+
+def cmd_review(args: argparse.Namespace, settings: Settings) -> int:
+    """Export disliked questions for review, or import the rows a person verified."""
+    from sqlalchemy.orm import sessionmaker
+
+    from app.db.session import get_engine
+    from app.generation.pipeline import QueryPipeline
+    from app.retrieval.build import build_retriever, role_ids_for
+    from app.services.rbac import ssb_role_ids
+    from app.understanding import review
+    from app.understanding.store import open_store
+
+    roles = role_ids_for(settings, args.roles.split(","))
+    storage = LocalStorage(settings.storage_root)
+    factory = sessionmaker(bind=get_engine(settings), expire_on_commit=False)
+    if args.action == "export":
+        service = QueryPipeline(
+            settings, build_retriever(settings), factory, storage
+        ).understanding()
+        with factory() as s:
+            items = review.disliked(s)
+        rows = review.export_rows(
+            items, lambda q: service.ask(q, detect_language(q) or "ar", roles, []).public
+        )
+        args.file.write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8"
+        )
+        print(f"{len(rows)} questions written to {args.file}")
+        return 0
+    rows = [json.loads(x) for x in args.file.read_text(encoding="utf-8").splitlines() if x.strip()]
+    with factory() as s, open_store(s, ssb_role_ids(s, roles), storage) as store:
+        n, problems = review.import_rows(rows, store.index, settings.storage_root / review.FILE)
+    print(f"{n} verified examples added; restart the API to use them")
+    for p in problems:
+        print(f"skipped {p}", file=sys.stderr)
+    return 1 if problems else 0
 
 
 def cmd_versions(args: argparse.Namespace, settings: Settings) -> int:
@@ -634,6 +672,10 @@ def main(argv: list[str] | None = None) -> int:
     a = sub.add_parser("ask", help="answer a question through the query pipeline")
     a.add_argument("question")
     a.add_argument("--roles", default="chat_user", help="comma-separated role names")
+    rv = sub.add_parser("review", help="disliked answers: export for review, import verified ones")
+    rv.add_argument("action", choices=["export", "import"])
+    rv.add_argument("file", type=Path)
+    rv.add_argument("--roles", default="admin", help="roles used to read vessel names")
     sub.add_parser("versions", help="list document versions")
     sub.add_parser("db-upgrade", help="apply database migrations")
     sub.add_parser("worker", help="run an ingestion worker")
@@ -700,6 +742,7 @@ def main(argv: list[str] | None = None) -> int:
         "reprocess": cmd_reprocess,
         "search": cmd_search,
         "ask": cmd_ask,
+        "review": cmd_review,
         "versions": cmd_versions,
         "db-upgrade": cmd_db_upgrade,
         "worker": cmd_worker,

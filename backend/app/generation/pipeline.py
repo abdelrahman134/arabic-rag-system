@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import threading
 import time
 from collections import Counter
 from collections.abc import Callable
@@ -47,6 +48,7 @@ from app.generation.safety import (
     designation_conflicts,
     has_foreign_script,
     number_conflicts,
+    numbers,
     stem,
     strip_foreign_tokens,
     table_coverage_gaps,
@@ -269,6 +271,7 @@ class QueryPipeline:
         self.llm = llm or EnrichmentClient(settings, section="llm")
         self.stats: Counter[str] = stats if stats is not None else Counter()
         self._understanding: Any = None
+        self._clock = threading.local()
         self.prompts: dict[str, PromptTemplate] = {
             n: load_prompt("generation", n, PROMPT_VERSIONS.get(n, "v1"))
             for n in (
@@ -298,6 +301,15 @@ class QueryPipeline:
             s.commit()
         return r.text, (r.error if r.text is None else None)
 
+    def _late(self) -> bool:
+        """The question has used its time budget: skip optional second LLM calls."""
+        limit = self.settings.answer_budget_seconds
+        start = getattr(self._clock, "start", None)
+        late = bool(limit and start is not None and time.perf_counter() - start > limit)
+        if late:
+            self.stats["optional_call_skipped_budget"] += 1
+        return late
+
     @property
     def model_label(self) -> str:
         """Provider host + model, recorded in reports."""
@@ -312,6 +324,7 @@ class QueryPipeline:
         previous_language: str | None = None,
     ) -> Answer:
         """Full pipeline for one question."""
+        self._clock.start = time.perf_counter()
         lang = detect_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
         earlier = [text for who, text in history or [] if who == "user"]
         u = self.understanding().ask(question, lang, role_ids, earlier)
@@ -321,6 +334,7 @@ class QueryPipeline:
     def understanding(self) -> Any:
         """The understanding service (created on first use)."""
         if self._understanding is None:
+            from app.understanding.review import FILE as REVIEWED
             from app.understanding.service import Understanding
 
             def complete(prompt: PromptTemplate, values: dict[str, str]) -> str | None:
@@ -332,6 +346,7 @@ class QueryPipeline:
             self._understanding = Understanding(
                 self.retriever.embedder, complete, self.session_factory, self.storage,
                 cache_dir=self.settings.storage_root / "cache",
+                extra_examples=self.settings.storage_root / REVIEWED,
             )
         return self._understanding
 
@@ -870,6 +885,7 @@ class QueryPipeline:
             and included
             and _LIST_TABLE.search(standalone)
             and _fallback_only(text)
+            and not self._late()
         ):
             # Refused although passages were retrieved: one retry asking for every element
             # the passages mention (max 2 attempts, list questions only).
@@ -956,7 +972,11 @@ class QueryPipeline:
             "ar": "تنبيه: احتوت الإجابة السابقة على حروف من لغة أخرى. اكتب بالعربية فقط.",
             "en": "Important: the previous answer contained characters from another script. Write in English only.",
         }
-        text2, _ = self._call(prompt, {**values, "task": values["task"] + "\n" + reminder[lang]})
+        text2 = None
+        if not self._late():
+            text2, _ = self._call(
+                prompt, {**values, "task": values["task"] + "\n" + reminder[lang]}
+            )
         t["script_retry"] = (time.perf_counter() - t0) * 1000
         if text2 and not has_foreign_script(text2):
             return text2
@@ -1015,13 +1035,38 @@ class QueryPipeline:
                 "different rows."
             ),
         }[lang]
-        text2, _ = self._call(prompt, {**values, "task": (values["task"] + "\n" + hint).strip()})
+        text2 = None
+        if not self._late():
+            text2, _ = self._call(
+                prompt, {**values, "task": (values["task"] + "\n" + hint).strip()}
+            )
         if text2:
             c2 = number_conflicts(text2, passages, question, unreliable)
             g2 = table_coverage_gaps(text2, question, passages)
             if len(c2) + len(g2) < len(conflicts) + len(gaps):
                 text = text2
                 conflicts, gaps = c2, g2
+        # A number that stands in no passage and not in the question is never shown: its
+        # sentence goes, and an answer made only of such sentences becomes "not found".
+        known = set(numbers(question)).union(*(numbers(p) for p in passages))
+        invented = {
+            c["sentence"]
+            for c in conflicts
+            if c.get("kind") == "unsupported"
+            and c["number"] not in known
+            and not _small_count(c["number"])
+        }
+        if invented:
+            kept = [
+                s
+                for s in re.split(r"(?<=[.!?؟؛])\s+|(\n+)", text)
+                if s and not any(b in s or s.strip() in b for b in invented if s.strip())
+            ]
+            self.stats["answer_numbers_removed"] += len(invented)
+            text = re.sub(r" *\n *", "\n", " ".join(kept)).strip()
+            conflicts = [c for c in conflicts if c["sentence"] not in invented]
+            if not text:
+                return NOT_FOUND[lang]
         # A number that only an unreliable table supports is never presented as a
         # figure: drop its sentences and show the raw rows instead.
         bad_sentences = {c["sentence"] for c in conflicts if c.get("kind") == "unreliable"}
@@ -1075,6 +1120,8 @@ class QueryPipeline:
         if not conflicts:
             return text
         self.stats["answer_designation_conflict"] += 1
+        if self._late():
+            return text
         c = conflicts[0]
         hint = {
             "en": (
@@ -1149,7 +1196,12 @@ class QueryPipeline:
         that are absent, and the regenerated answer replaces the old one only when
         every part is then covered.
         """
-        if not _MULTI_PART.search(question) or not text.strip() or not sources:
+        if (
+            not _MULTI_PART.search(question)
+            or not text.strip()
+            or not sources
+            or self._late()
+        ):
             return text
         t0 = time.perf_counter()
         check_values = {
@@ -1239,7 +1291,12 @@ class QueryPipeline:
         fixed refusal) - a wrong "not addressed" verdict can then never delete a
         supported answer.
         """
-        if not _DOC_TOPIC.search(question) or not sources or refusal_only(text):
+        if (
+            not _DOC_TOPIC.search(question)
+            or not sources
+            or refusal_only(text)
+            or self._late()
+        ):
             return text
         t0 = time.perf_counter()
         raw, _ = self._call(
@@ -1309,7 +1366,7 @@ class QueryPipeline:
             "en": "Important: the previous answer was not in English. Write in English only.",
         }
         retry_values = {**values, "task": values["task"] + "\n" + reminder[lang]}
-        text2, _ = self._call(prompt, retry_values)
+        text2 = None if self._late() else self._call(prompt, retry_values)[0]
         t["language_retry"] = (time.perf_counter() - t0) * 1000
         if text2 and _answer_language(text2) in (lang, None):
             return text2, "regenerated"
@@ -1325,6 +1382,14 @@ class QueryPipeline:
 
 
 # ---------------------------------------------------------------------- utilities
+def _small_count(number: str) -> bool:
+    """Counts the answer makes itself ("three conditions: ...") are not invented facts."""
+    try:
+        return float(number) <= 10 and float(number).is_integer()
+    except ValueError:
+        return False
+
+
 def _uuid(s: str) -> Any:
     import uuid
 
