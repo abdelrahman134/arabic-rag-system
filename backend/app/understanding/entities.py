@@ -170,6 +170,8 @@ class EntityIndex:
 
     def __init__(self, identities: list[Identity]) -> None:
         self.identities = identities
+        #: dataset -> field -> stored values (set by the store)
+        self.values: dict[str, dict[str, list[str]]] = {}
         self.by_id: dict[str, list[Identity]] = {}
         self.by_name: dict[str, list[Identity]] = {}
         for i in identities:

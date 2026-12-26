@@ -197,3 +197,44 @@ def test_example_bank_holds_no_held_out_question() -> None:
     secret = {q for x in held for lang in ("en", "ar") for q in x[lang]}
     bank: tuple[Example, ...] = load()
     assert bank and not secret & {e.question for e in bank}
+
+
+def _places(index: EntityIndex) -> EntityIndex:
+    index.values = {
+        "sightings": {"place": ["Souda Bay", "Suez Canal"], "navy": ["Hellenic Navy"]},
+        "tracked": {"flag": ["Egypt"], "origin": ["Alexandria"], "dest_port": ["Alexandria"]},
+    }
+    return index
+
+
+SIGHTINGS = {"domain": "vessel_data", "dataset": "sightings", "metric": "records", "agg": "count"}
+
+
+def test_a_stored_place_in_the_question_is_never_dropped() -> None:
+    p, _ = parser(json.dumps(SIGHTINGS))
+    r = p.parse("كم مشاهدة عندنا في Souda Bay هذا العام تقريباً؟", _places(fixture_index()))
+    assert r.meaning and not r.unmet
+    assert [(c.field, c.value) for c in r.meaning.filters] == [("place", "Souda Bay")]
+
+
+def test_a_place_that_fits_two_columns_or_none_is_reported() -> None:
+    tracked = SIGHTINGS | {"dataset": "tracked"}
+    for raw, question in (
+        (tracked, "how many of our ships have to do with Alexandria?"),
+        (tracked, "how many of our ships have to do with Souda Bay?"),
+    ):
+        p, calls = parser(json.dumps(raw), json.dumps(raw))
+        r = p.parse(question, _places(fixture_index()))
+        assert len(calls) == 2 and r.unmet
+
+
+def test_a_place_already_used_is_not_asked_for_again() -> None:
+    inside = SIGHTINGS | {"dataset": "tracked", "filters": [{"field": "inside_eez", "value": "1"}]}
+    used = SIGHTINGS | {"filters": [{"field": "place", "value": "souda bay"}]}
+    for raw, question in (
+        (inside, "how many ships do we have inside the EEZ of Egypt right now?"),
+        (used, "how often did anyone see something at Souda Bay?"),
+    ):
+        p, calls = parser(json.dumps(raw))
+        r = p.parse(question, _places(fixture_index()))
+        assert r.meaning and not r.unmet and len(calls) == 1 and len(r.meaning.filters) == 1

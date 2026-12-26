@@ -146,7 +146,9 @@ def _describe(
             for r in con.execute(f"SELECT DISTINCT {name}, {mmsi}, {imo} FROM {q(n)}").fetchall()
             if r[0] or r[1]
         ]
-    return EntityIndex(ids), values
+    index = EntityIndex(ids)
+    index.values = values
+    return index, values
 
 
 def _open(

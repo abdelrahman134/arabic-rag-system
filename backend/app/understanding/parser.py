@@ -22,8 +22,8 @@ from pydantic import ValidationError
 from app.generation.prompts import PromptTemplate, load_prompt
 from app.understanding.entities import EntityIndex, Identity, Linked, norm
 from app.understanding.examples import Example, ExampleIndex, diverse
-from app.understanding.layer import DATASETS
-from app.understanding.meaning import Meaning, json_schema
+from app.understanding.layer import COUNTRIES, DATASETS
+from app.understanding.meaning import Condition, Meaning, json_schema
 from app.understanding.register import REGISTER
 from app.understanding.relations import RELATION_FIELDS
 from app.understanding.slots import DIGITS, Slots, extract
@@ -325,6 +325,21 @@ def check(
     elif not (previous and previous.metric == m.metric == "in_area" and m.area == previous.area):
         m.area = []
 
+    # ---- places, navies, flags and ports written as they are stored
+    for value, fields in _stored_names(linked.masked, index).items():
+        said = [t for c in m.filters for t in (c.value, _label(m, c.field), *_country(c))]
+        if any(norm(value) in norm(t) for t in said):
+            continue
+        columns = DATASETS[m.dataset or "positions"].fields
+        here = [f for d, f in fields if d == m.dataset] or [
+            f for f in sorted({f for _, f in fields}) if f in columns
+        ]
+        if len(here) == 1 and m.metric not in REGISTER:
+            m.filters.append(Condition(field=here[0], value=value))
+        else:
+            names = " or ".join(sorted({f for _, f in fields}))
+            unmet.append(f"{value} ({names}) in the question is not used")
+
     if m.metric in REGISTER:  # whole-register answers cannot be narrowed
         unmet += [f"{c.field} {c.op} {c.value} cannot be applied to {m.metric}" for c in m.filters]
         if m.date_from or m.date_to:
@@ -350,6 +365,33 @@ def check(
         ):
             unmet.append(f"{c.field} is not a field of {m.dataset}")
     return m.canonical(), known, unmet
+
+
+#: Columns whose values are proper names: one of them in a question is always a constraint.
+_NAMED = ("place", "navy", "flag", "theater", "destination", "dest_port", "origin")
+
+
+def _stored_names(text: str, index: EntityIndex) -> dict[str, set[tuple[str, str]]]:
+    """Stored proper names standing in the question -> the (dataset, field) that hold them."""
+    words = f" {norm(text)} "
+    found: dict[str, tuple[str, set[tuple[str, str]]]] = {}
+    for dataset, fields in index.values.items():
+        for f in _NAMED:
+            for v in fields.get(f, []):
+                n = norm(v)
+                if len(n) >= 4 and not n.isdigit() and f" {n} " in words:
+                    found.setdefault(n, (v, set()))[1].add((dataset, f))
+    # "Suez Canal" also contains a stored "Suez": only the longest name counts
+    return dict(got for n, got in found.items() if not any(n != o and n in o for o in found))
+
+
+def _label(m: Meaning, name: str) -> str:
+    f = DATASETS[m.dataset or "positions"].fields.get(name)
+    return f"{f.en} {f.ar}" if f else ""
+
+
+def _country(c: Condition) -> tuple[str, ...]:
+    return COUNTRIES.get(c.value.upper(), ()) if c.field == "flag" else ()
 
 
 def _key(i: Identity) -> str:
