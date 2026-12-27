@@ -64,6 +64,10 @@ def items(split: str) -> list[dict[str, Any]]:
             | {"truth": T.together([T.compute(x) for x in r["truth"]])}
             for r in rows
         ]
+    if split == "dev_all":  # everything that was read before Phase 34
+        a, b = items("dev"), items("heldout")
+        both = [x for x in a + b if x["m"].get("domain") != "documents"]
+        return sorted(both, key=lambda x: x["i"])
     file = PHASE34 / f"{split}.yaml" if split.startswith("ssb_") else HERE / f"meanings_{split}.yaml"
     rows = yaml.safe_load(file.read_text(encoding="utf-8"))
     return [
@@ -94,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="skip the CPU reranker; only fair with --no-llm, where document answers fail anyway",
     )
+    ap.add_argument("--vote", action="store_true", help="three readings when unsure")
     ap.add_argument("--domain", choices=["ssb", "documents"])
     ap.add_argument("--every", type=int, default=1, help="keep every n-th question (stratified)")
     ap.add_argument("--shard", default="0/1")
@@ -136,7 +141,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.no_rerank:
             pipe.retriever.reranker = None
         roles = role_ids_for(s, ["chat_user"])
-        if args.split.startswith("dev"):
+        pipe.understanding().parser.vote = args.vote
+        if args.split.startswith(("dev", "heldout")):
             # The example bank holds the development questions: hide the asked group.
             group = {x["q"]: x["id"] for x in todo}
             pipe.understanding().skip = group.get

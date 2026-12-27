@@ -89,6 +89,27 @@ def flatten_light(im: Image.Image) -> Image.Image:
     return ImageOps.autocontrast(Image.fromarray(a.astype(np.uint8)), cutoff=(1, 0)).convert("RGB")
 
 
+def defects(im: Image.Image) -> dict[str, float]:
+    """How poor a scan is: ``specks`` (share of the ink that is dust), ``shade`` (how uneven
+    the paper is) and ``contrast`` (paper minus ink, 0..1)."""
+    g = im.convert("L")
+    k = min(1.0, 1600 / g.width)
+    g = g.resize((max(1, int(g.width * k)), max(1, int(g.height * k))))
+    w, h = g.size
+    g = g.crop((int(0.08 * w), int(0.08 * h), int(0.92 * w), int(0.92 * h)))  # not the edges
+    dark = ink(g)
+    clean = ink(g.filter(ImageFilter.MedianFilter(3)))
+    a = np.asarray(g, dtype=np.float32) / 255
+    paper = np.asarray(g.resize((12, 12), Image.Resampling.BOX).filter(ImageFilter.MaxFilter(3)))
+    light = float(np.median(a[~dark])) if (~dark).any() else 1.0
+    black = float(np.median(a[dark])) if dark.any() else 0.0
+    return {
+        "specks": round(float((dark & ~clean).sum() / max(1, dark.sum())), 3),
+        "shade": round(float(np.percentile(paper, 95) - np.percentile(paper, 5)) / 255, 3),
+        "contrast": round(light - black, 3),
+    }
+
+
 def line_height(im: Image.Image) -> int:
     """Median height of the ink of a text line in pixels (0: no text found)."""
     rows = ink(im).sum(axis=1) > max(1, 0.002 * im.width)

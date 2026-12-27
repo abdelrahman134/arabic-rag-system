@@ -31,7 +31,7 @@ from eval.metrics import scores, search_form
 from eval.ocr.pages import KINDS, PER_KIND, Page, make
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "eval" / "reports" / "phase33" / "ocr"
+OUT = ROOT / "eval" / "reports" / "phase34" / "ocr"
 VARIANTS = ("before", "dpi", "layout", "layout+denoise", "layout+light")
 _NUM = re.compile(r"\d+(?:[.,/:٫٬]\d+)*")
 
@@ -42,14 +42,15 @@ def pages() -> list[tuple[str, int]]:
 
 
 def real_page(i: int) -> Page:
-    """Scan ``i`` of ``eval.ocr.real_scans``."""
-    from eval.ocr.real_scans import CACHE
-    from eval.ocr.real_scans import pages as scans
+    """Scan ``i`` of ``eval.ocr.real_pages``: running head, body and footnotes."""
+    from eval.ocr.real_pages import CACHE, pages, reference
 
-    x = scans()[i]
-    blocks = [b for b in x["text"].split("\n\n") if b.strip()]
+    x = pages()[i]
+    ref = reference(x["wiki"])
+    text = "\n\n".join(ref[k] for k in ("head", "body", "notes") if ref.get(k))
+    blocks = [b for b in text.split("\n\n") if b.strip()]
     with Image.open(CACHE / x["file"]) as im:
-        return Page(f"real_{i}", "real", im.convert("RGB"), blocks or [x["text"]])
+        return Page(f"real_{i}", "real", im.convert("RGB"), blocks)
 
 
 def digits(text: str) -> Counter[str]:
@@ -144,7 +145,7 @@ def run(a: argparse.Namespace) -> None:
     start = time.time()
     todo = [x for x in pages() if not a.kinds or x[0] in a.kinds.split(",")]
     if a.kinds == "real":
-        from eval.ocr.real_scans import pages as scans
+        from eval.ocr.real_pages import pages as scans
 
         todo = [("real", i) for i in range(len(scans()))]
     for kind, i in todo[k::n]:

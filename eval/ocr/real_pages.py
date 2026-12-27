@@ -21,12 +21,15 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data/cache/phase34_ocr"
 LIST = Path(__file__).with_name("real_pages.json")
 API = "https://ar.wikisource.org/w/api.php?"
 AGENT = {"User-Agent": "ocr-benchmark/1.0"}
 PER_BOOK = 3
+WIDTH = 1920
 
 
 def get(url: str) -> bytes:
@@ -42,6 +45,12 @@ def get(url: str) -> bytes:
                 raise
             time.sleep(min(int(exc.headers.get("Retry-After") or 10), 120) + 2 * n)
     raise SystemExit("rate limited; run again later to continue")
+
+
+def scan(url: str) -> bytes:
+    """The page 1920 pixels wide (about 300 dpi for a book), not the small preview."""
+    url = "https:" + url if url.startswith("//") else url
+    return get(re.sub(r"(page\d+-)\d+px", rf"\g<1>{WIDTH}px", url))
 
 
 def _strip(t: str) -> str:
@@ -91,6 +100,11 @@ def fetch(want: int) -> None:
     """Add random pages until ``want`` are cached."""
     CACHE.mkdir(parents=True, exist_ok=True)
     have = pages()
+    for h in have:  # small previews of an earlier run
+        with Image.open(CACHE / h["file"]) as im:
+            small = im.width < WIDTH and f"-{im.width}px" in h["image"]
+        if small:
+            (CACHE / h["file"]).write_bytes(scan(h["image"]))
     while len(have) < want:
         q = {
             "format": "json", "action": "query", "generator": "random", "grnnamespace": 104,
@@ -114,7 +128,7 @@ def fetch(want: int) -> None:
             ):
                 continue
             name = f"page_{len(have):03d}.img"
-            data = get("https:" + url if url.startswith("//") else url)
+            data = scan(url)
             (CACHE / name).write_bytes(data)
             row = {
                 "title": x["title"], "book": book, "revid": rev.get("revid"), "file": name,
