@@ -376,10 +376,6 @@ def table_coverage_gaps(
     return gaps
 
 
-#: Words that ask for a legal instrument's attribution ("which resolution listed...?").
-_DESIGNATION = re.compile(
-    r"\b(listed|designated|classified|labell?ed)\b|أدرج|مدرج|صنّف|صنف|مصنف", re.IGNORECASE
-)
 _YEAR = re.compile(r"\b((?:19|20)\d{2})\b")
 _SHORT_NUMBER = re.compile(r"(?<![\d.])(\d{2,4})(?![\d.])")
 _REF_LINE = re.compile(r"(?<=[.!?؟؛])\s+")
@@ -425,19 +421,17 @@ def designation_conflicts(
     locate the relevant line, never to require a value. Returns one entry per
     suspicious pair with the better-matching alternative quoted.
     """
-    if not _DESIGNATION.search(query_text or ""):
-        return []
     q_stems = _match_stems(query_text)
     if not q_stems:
         return []
-    # The word that names the action ("listed", "أدرج") is what distinguishes the
-    # instrument that did it from instruments merely mentioned nearby.
-    action_stems: set[str] = set()
-    for m in _DESIGNATION.finditer(query_text):
-        action_stems |= _match_stems(m.group(0))
     lines = [ln for p in passages for ln in _ref_lines(p)]
     if not lines:
         return []
+    # What the question asks about is said on few of the lines that name an instrument;
+    # those words (often the action: "listed", "أدرج") tell the instruments apart.
+    named = [_match_stems(ln) for ln in lines if _ref_pairs(ln)]
+    seen = {x: sum(x in st for st in named) for x in q_stems}
+    action_stems = {x for x, n in seen.items() if 0 < n <= max(1, len(named) // 4)}
 
     def score(stems: set[str]) -> int:
         return sum(3 if x in action_stems else 1 for x in stems & q_stems)

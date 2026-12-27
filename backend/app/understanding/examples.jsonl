@@ -391,10 +391,14 @@
 {"q": "When was the branch opened?", "masked": "When was the branch opened?", "lang": "en", "group": "x_doc_when", "numbers": [], "m": {"domain": "documents"}}
 {"q": "متى ينتهي العقد؟", "masked": "متى ينتهي العقد؟", "lang": "ar", "group": "x_doc_when", "numbers": [], "m": {"domain": "documents"}}
 {"q": "متى افتتح الفرع؟", "masked": "متى افتتح الفرع؟", "lang": "ar", "group": "x_doc_when", "numbers": [], "m": {"domain": "documents"}}
-{"q": "What are the main steps of the incident procedure?", "masked": "What are the main steps of the incident procedure?", "lang": "en", "group": "x_doc_what", "numbers": [], "m": {"domain": "documents"}}
 {"q": "What does the report say about shipping risks in the Red Sea?", "masked": "What does the report say about shipping risks in the Red Sea?", "lang": "en", "group": "x_doc_what", "numbers": [], "m": {"domain": "documents"}}
-{"q": "ما خطوات التعامل مع الحوادث؟", "masked": "ما خطوات التعامل مع الحوادث؟", "lang": "ar", "group": "x_doc_what", "numbers": [], "m": {"domain": "documents"}}
 {"q": "ماذا يقول التقرير عن مخاطر الشحن في البحر الأحمر؟", "masked": "ماذا يقول التقرير عن مخاطر الشحن في البحر الأحمر؟", "lang": "ar", "group": "x_doc_what", "numbers": [], "m": {"domain": "documents"}}
+{"q": "What are the main steps of the incident procedure?", "masked": "What are the main steps of the incident procedure?", "lang": "en", "group": "x_doc_list", "numbers": [], "m": {"domain": "documents", "task": "list"}}
+{"q": "List all the suppliers named in the contract file.", "masked": "List all the suppliers named in the contract file.", "lang": "en", "group": "x_doc_list", "numbers": [], "m": {"domain": "documents", "task": "list"}}
+{"q": "Which cases does the regulation exempt?", "masked": "Which cases does the regulation exempt?", "lang": "en", "group": "x_doc_list", "numbers": [], "m": {"domain": "documents", "task": "list"}}
+{"q": "ما خطوات التعامل مع الحوادث؟", "masked": "ما خطوات التعامل مع الحوادث؟", "lang": "ar", "group": "x_doc_list", "numbers": [], "m": {"domain": "documents", "task": "list"}}
+{"q": "اذكر جميع الموردين الواردين في ملف العقود", "masked": "اذكر جميع الموردين الواردين في ملف العقود", "lang": "ar", "group": "x_doc_list", "numbers": [], "m": {"domain": "documents", "task": "list"}}
+{"q": "إيه الحالات المستثناة في اللائحة؟", "masked": "إيه الحالات المستثناة في اللائحة؟", "lang": "ar", "group": "x_doc_list", "numbers": [], "m": {"domain": "documents", "task": "list"}}
 {"q": "What is the difference between the old and the new leave policy?", "masked": "What is the difference between the old and the new leave policy?", "lang": "en", "group": "x_doc_compare", "numbers": [], "m": {"domain": "documents", "task": "compare"}}
 {"q": "Compare the two contracts.", "masked": "Compare the two contracts.", "lang": "en", "group": "x_doc_compare", "numbers": [], "m": {"domain": "documents", "task": "compare"}}
 {"q": "ما الفرق بين سياسة الإجازات القديمة والجديدة؟", "masked": "ما الفرق بين سياسة الإجازات القديمة والجديدة؟", "lang": "ar", "group": "x_doc_compare", "numbers": [], "m": {"domain": "documents", "task": "compare"}}

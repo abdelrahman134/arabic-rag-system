@@ -72,6 +72,8 @@ def permitted_tables(
             DocumentVersion.is_latest.is_(True),
             DocumentRole.role_id.in_(role_ids),
             Document.deleted_at.is_(None),  # trashed documents are out of answers at once
+            # vessel tables are answered by app.understanding, never by generated SQL
+            Document.document_key.not_like("ssb:table:%"),
         )
     )
     if not include_unreliable:

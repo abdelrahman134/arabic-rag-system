@@ -323,6 +323,45 @@ def screening_count(cls: str) -> dict[str, Any]:
     return ans([sum(r["cls"] == cls for r in tables()["screening"])])
 
 
+# ---- Phase 34 held-out set
+def compare_max_speed(a: str, b: str) -> dict[str, Any]:
+    return _compare(max_speed, a, b)
+
+
+def rank_max_speed(n: int) -> dict[str, Any]:
+    return _rank(
+        {
+            m: max(x["sog"] for x in f if x["sog"] is not None)
+            for m, f in _by_vessel().items()
+            if any(x["sog"] is not None for x in f)
+        },
+        n,
+    )
+
+
+def fixes_between(a: str, b: str) -> dict[str, Any]:
+    return ans([sum(a <= f["at"][:10] <= b for f in tables()["fixes"])])
+
+
+def events_of_by(name: str, col: str) -> dict[str, Any]:
+    c = Counter(e[col] for e in _where(tables()["events"], {"vessel": name}))
+    return ans(c.values(), [name, *c], code_names=True)
+
+
+def tracked_after(year: int) -> dict[str, Any]:
+    return ans([sum(v["built"] > year for v in tables()["vessels"])])
+
+
+def military_by(col: str) -> dict[str, Any]:
+    c = Counter(r[col] for r in tables()["ais_contacts"] if r[col])
+    return ans(c.values(), c)
+
+
+def sightings_by(col: str) -> dict[str, Any]:
+    c = Counter(r[col] for r in tables()["sightings"] if r[col])
+    return ans(c.values(), c)
+
+
 def doc(contains: list[str], file: str) -> dict[str, Any]:
     return ans(state="document", contains=contains, file=file)
 

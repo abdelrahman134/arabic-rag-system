@@ -32,8 +32,6 @@ logger = logging.getLogger(__name__)
 #: (prompt, values) -> completion text or None when the LLM is unavailable
 Complete = Callable[[PromptTemplate, dict[str, str]], str | None]
 EXAMPLES_SHOWN = 4
-#: Without an LLM, a neighbour this close (and its runner-up agreeing) is accepted.
-FALLBACK_SIMILARITY = 0.93
 
 
 @dataclass
@@ -41,15 +39,13 @@ class Parsed:
     """The checked meaning and how it was obtained."""
 
     meaning: Meaning | None
-    source: str  # example | llm | llm_repaired | neighbour | none
+    source: str  # example | llm | llm_repaired | none
     slots: Slots
     linked: Linked
     known: dict[str, list[Identity]] = field(default_factory=dict)
     #: things written in the question that the meaning does not account for
     unmet: list[str] = field(default_factory=list)
     error: str | None = None
-    #: domain of the most similar verified example, for when nothing could be parsed
-    nearest_domain: str | None = None
 
 
 def prompt() -> PromptTemplate:
@@ -109,7 +105,6 @@ class Parser:
             if m is not None:
                 return self._checked(out, m, "example", index, None)
         hits = self.examples.nearest(linked.masked, 24, skip=skip)
-        out.nearest_domain = hits[0][1].meaning.get("domain", "vessel_data") if hits else None
         shown = diverse(hits, EXAMPLES_SHOWN)
         values = STATIC | {
             "examples": "\n  ".join(
@@ -118,9 +113,10 @@ class Parser:
             "context": _context(previous),
             "question": question.strip(),
         }
-        raw = self.complete(self.prompt, values)
-        if raw is None:
-            return self._neighbour(out, hits, index, previous)
+        raw = self.complete(self.prompt, values) or self.complete(self.prompt, values)
+        if raw is None:  # tried twice: say so, never guess from words or from a neighbour
+            out.error = "llm_unavailable"
+            return out
         m, error = _load(raw)
         if m is not None:
             out = self._checked(out, m, "llm", index, previous)
@@ -141,21 +137,6 @@ class Parser:
                 return again
         out.error = error2 if out.meaning is None else None
         return out
-
-    def _neighbour(
-        self,
-        out: Parsed,
-        hits: list[tuple[float, Example]],
-        index: EntityIndex,
-        previous: Meaning | None,
-    ) -> Parsed:
-        out.error = "llm_unavailable"
-        if previous is not None or len(hits) < 2 or hits[0][0] < FALLBACK_SIMILARITY:
-            return out
-        if hits[0][1].group != hits[1][1].group:
-            return out
-        m = fill(hits[0][1], out.slots, out.linked)
-        return self._checked(out, m, "neighbour", index, None) if m is not None else out
 
     def _checked(
         self, out: Parsed, m: Meaning, source: str, index: EntityIndex, previous: Meaning | None

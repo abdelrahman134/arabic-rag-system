@@ -67,7 +67,7 @@ class Meaning(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     domain: Domain
-    task: Literal["fact", "summary", "compare", "table"] = "fact"
+    task: Literal["fact", "list", "summary", "compare", "table"] = "fact"
     dataset: str | None = None
     metric: str | None = None
     agg: Agg | None = None
@@ -183,7 +183,7 @@ def json_schema() -> dict[str, Any]:
                 "type": "string",
                 "enum": ["vessel_data", "documents", "library", "chitchat"],
             },
-            "task": {"type": "string", "enum": ["fact", "summary", "compare", "table"]},
+            "task": {"type": "string", "enum": ["fact", "list", "summary", "compare", "table"]},
             "dataset": {"type": "string", "enum": list(DATASETS)},
             "metric": {"type": "string", "enum": METRIC_NAMES},
             "agg": {

@@ -1,0 +1,206 @@
+"""Text-to-SQL over the tables of permitted documents."""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from collections import Counter
+from collections.abc import Callable
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from app.generation.answer_types import Answer, SourceRef
+from app.generation.checks import _json_part
+from app.generation.table_sql import (
+    PermittedTable,
+    SQLRejected,
+    format_result,
+    permitted_tables,
+    run_sql,
+)
+from app.retrieval.search import Retriever
+from app.services.storage import Storage
+from app.tables.extract import STRUCTURE_MIN
+
+
+def _doc_of(res: Any, version_id: str) -> str:
+    return next((h.document_id for h in res.hits if h.version_id == version_id), "")
+
+
+#: Tables whose description is compared with the question (nearest passages first).
+MAX_COMPARED = 24
+#: Tables offered to the SQL step.
+MAX_OFFERED = 3
+_PAGE = re.compile(r"\b(?:page|p\.|صفحة|ص)\s*(\d{1,4})")
+#: Column names of a query result that hold vessel identifiers.
+ID_COLUMN = re.compile(r"mmsi|imo|identifier|vessel_key|vessel_id", re.IGNORECASE)
+
+
+def rank_tables(
+    tables: list[PermittedTable],
+    question: str,
+    score: Callable[[str, list[str]], list[float]] | None,
+) -> list[tuple[float, PermittedTable]]:
+    """Tables by how well their description answers the question, best first.
+
+    The reranker reads the question and the description (file, sheet, columns, example
+    values), so an Arabic question finds an English table. A table on a page or sheet that the
+    question names comes before all others.
+    """
+    if not tables:
+        return []
+    pages = {int(p) for p in _PAGE.findall(question)}
+    low = question.lower()
+
+    def named(tb: PermittedTable) -> bool:
+        return tb.page in pages or bool(tb.sheet and f" {tb.sheet.lower()} " in f" {low} ")
+
+    pool = sorted(tables, key=lambda tb: not named(tb))[:MAX_COMPARED]
+    texts = [f"{tb.file_name} {tb.sheet or ''}\n{tb.schema}"[:1500] for tb in pool]
+    scores = score(question, texts) if score is not None else [0.0] * len(pool)
+    order = sorted(
+        range(len(pool)), key=lambda i: (not named(pool[i]), -scores[i], i)
+    )
+    return [(scores[i], pool[i]) for i in order]
+
+
+def _sql_result_useful(result: dict[str, Any]) -> bool:
+    """The query returned at least one value."""
+    return any(v not in (None, "") for row in result.get("rows") or [] for v in row)
+
+
+def _rows_entity_ok(question: str, result: dict[str, Any]) -> bool:
+    """True when every identifier row belongs to the entity the question names.
+
+    A vessel-specific question answered by SQL must not include other vessels'
+    rows. Only explicit identifiers (9-digit MMSI, 7-digit IMO) are checked:
+    name matching is the SSB identity layer's job and must not be guessed here.
+    Rows with no identifier column cannot be judged and are left to the SQL.
+    """
+    id_re = re.compile(r"\b\d{9}\b|\b\d{7}\b")
+    asked = set(id_re.findall(question or ""))
+    if not asked:
+        return True
+    columns = [str(c) for c in result.get("columns") or []]
+    rows = result.get("rows") or []
+    id_cols = [
+        i
+        for i, c in enumerate(columns)
+        if ID_COLUMN.search(c)
+    ]
+    if not id_cols:
+        # No named identifier column: check values that look like identifiers.
+        id_cols = [
+            i
+            for i in range(len(columns))
+            if any(id_re.fullmatch(str(row[i])) for row in rows if row[i] not in (None, ""))
+        ]
+    if not id_cols:
+        return True
+    seen: set[str] = set()
+    for row in rows:
+        for i in id_cols:
+            value = str(row[i] or "")
+            for found in id_re.findall(value):
+                seen.add(found)
+    return bool(seen) and seen <= asked
+
+
+class TableLane:
+    """Questions that need a calculation over the rows of a document's table."""
+
+    settings: Any
+    stats: Counter[str]
+    storage: Storage
+    retriever: Retriever
+    session_factory: Callable[[], Session]
+    _call: Callable[..., tuple[str | None, str | None]]
+    _fact: Callable[..., Answer]
+    _generate: Callable[..., Answer]
+
+    def _table_calc(
+        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
+    ) -> Answer:
+        t0 = time.perf_counter()
+        res = self.retriever.search(standalone, roles, top_k=8)
+        versions = list(dict.fromkeys(h.version_id for h in res.hits))[:3]
+        with self.session_factory() as s:
+            found = permitted_tables(s, roles, versions or None, include_unreliable=True)
+            found = found or permitted_tables(s, roles, include_unreliable=True)
+        where = {v: i for i, v in enumerate(versions)}
+        units = {(h.version_id, h.page, h.sheet) for h in res.hits}
+        found.sort(
+            key=lambda tb: (
+                (tb.version_id, tb.page, tb.sheet) not in units,
+                where.get(tb.version_id, 99),
+            )
+        )
+        reranker = self.retriever.reranker
+        ranked = rank_tables(found, standalone, reranker.score if reranker else None)
+        t["retrieve"] = (time.perf_counter() - t0) * 1000
+        best = ranked[0][1] if ranked else None
+        if best is not None and (best.structure_score or 1.0) < STRUCTURE_MIN:
+            # The question's table is damaged: answer from text (with its warning).
+            self.stats["table_calc_unreliable_table"] += 1
+            return self._fact(question, standalone, lang, roles, t)
+        # Only the best-ranked tables are offered AND executable: the SQL validator
+        # then rejects a query against any other table instead of accepting a
+        # confident answer from the wrong one.
+        tables = [tb for _, tb in ranked if (tb.structure_score or 1.0) >= STRUCTURE_MIN]
+        tables = tables[:MAX_OFFERED]
+        if not tables:
+            return self._fact(question, standalone, lang, roles, t)
+        schemas = "\n\n".join(tb.schema for tb in tables)
+        error = ""
+        t0 = time.perf_counter()
+        for _attempt in range(2):
+            text, _ = self._call(
+                "sql", {"question": standalone, "schemas": schemas, "error": error}
+            )
+            if not text:
+                break
+            try:
+                data = json.loads(_json_part(text))
+                result = run_sql(self.storage, tables, str(data.get("sql", "")))
+            except (json.JSONDecodeError, SQLRejected, Exception) as exc:
+                error = f"The previous query failed: {str(exc)[:300]}. Write a corrected query."
+                self.stats["sql_failures"] += 1
+                continue
+            t["sql"] = (time.perf_counter() - t0) * 1000
+            if not _sql_result_useful(result):
+                # Valid SQL over the wrong table (or an empty/placeholder result) is not
+                # an answer: fall through to text retrieval instead of saying "not found".
+                self.stats["sql_unused_result"] += 1
+                break
+            used = [tb for tb in tables if tb.name in result["sql"]] or tables[:1]
+            tb = used[0]
+            if not _rows_entity_ok(standalone, result):
+                # The query returned rows for a different vessel/entity than the
+                # one named in the question: an unrelated row is not evidence.
+                error = (
+                    "The query returned rows for a different vessel or entity than "
+                    "the one asked about. Filter the table by the requested MMSI/IMO "
+                    "identifier."
+                )
+                self.stats["sql_entity_rejected"] += 1
+                continue
+            src = SourceRef(
+                1,
+                "sql",
+                tb.file_name,
+                tb.version_id,
+                _doc_of(res, tb.version_id),
+                page=tb.page,
+                sheet=tb.sheet,
+                text=f"Query: {result['sql']}\nResult:\n{format_result(result)}",
+            )
+            a = self._generate(question, standalone, lang, "table_calc", [src], t)
+            a.sql = result["sql"]
+            return a
+        t["sql"] = (time.perf_counter() - t0) * 1000
+        self.stats["sql_fallback_to_fact"] += 1
+        a = self._fact(question, standalone, lang, roles, t)
+        a.route = "table_calc->fact"
+        return a

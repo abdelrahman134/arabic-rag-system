@@ -111,7 +111,7 @@ def test_machine_notes_are_not_counted_as_unsupported_claims() -> None:
 
 
 def test_sql_rows_must_belong_to_the_asked_vessel() -> None:
-    from app.generation.pipeline import _rows_entity_ok
+    from app.generation.table_lane import _rows_entity_ok
 
     q = "What was the last position of the vessel with MMSI 636018325?"
     same = {

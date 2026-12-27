@@ -41,11 +41,12 @@ _STATE = {
 }
 
 UNREADABLE = {
-    "en": "I could not work out exactly what you are asking about the vessel data, so I did not "
-    "guess. Please name the vessel, what you want to know (for example speed, distance, gaps or "
-    "number of events) and the period.",
-    "ar": "لم أتمكن من تحديد المطلوب من بيانات السفن بدقة، ولذلك لم أخمّن. اذكر من فضلك اسم السفينة "
-    "وما تريد معرفته (مثل السرعة أو المسافة أو الانقطاعات أو عدد الأحداث) والفترة.",
+    "en": "I could not work out exactly what you are asking, so I did not guess. Could you say it "
+    "in other words? For vessels, name the vessel, what you want to know (speed, distance, gaps, "
+    "events) and the period; for documents, name the document or the topic.",
+    "ar": "لم أتمكن من تحديد المطلوب بدقة، ولذلك لم أخمّن. هل يمكنك صياغة السؤال بطريقة أخرى؟ "
+    "للسفن: اذكر اسم السفينة وما تريد معرفته (السرعة أو المسافة أو الانقطاعات أو الأحداث) والفترة، "
+    "وللوثائق: اذكر اسم الوثيقة أو الموضوع.",
 }
 
 MODEL_DOWN = {
@@ -136,22 +137,14 @@ class Understanding:
 
     @staticmethod
     def _not_understood(p: Parsed, lang: str, t: dict[str, float]) -> Understood:
-        """No meaning at all (LLM down or unusable twice). A question about vessels is asked back:
-        the document lane must not guess a number for it. Anything else is a document question."""
-        about_vessels = bool(p.slots.records or p.slots.mmsi or p.slots.imo) or (
-            p.nearest_domain == "vessel_data"
-        )
-        if not about_vessels:
-            m = Meaning(domain="documents", task="fact")
-            return Understood(m, "none", timings_ms=t, public={"domain": "documents"})
+        """No meaning after two attempts: say so. Nothing else decides what was asked."""
         return Understood(
-            Meaning(domain="vessel_data"),
+            None,
             "none",
             (MODEL_DOWN if p.error == "llm_unavailable" else UNREADABLE)[lang],
             MISSING_INPUT,
-            {"domain": "vessel_data"},
+            {"domain": "unknown"},
             timings_ms=t,
-            unanchored=p.error != "llm_unavailable" and not _anchored(p),
         )
 
     def _respond(

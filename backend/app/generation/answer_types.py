@@ -1,0 +1,77 @@
+"""What the pipeline returns, and the texts every lane shares."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+NOT_FOUND = {
+    "ar": "لم يتم العثور على هذه المعلومة في المستندات المتاحة.",
+    "en": "This information was not found in the available documents.",
+}
+
+
+LANG_NAME = {"ar": "Arabic", "en": "English"}
+
+
+@dataclass
+class SourceRef:
+    """A numbered source given to the generator."""
+
+    n: int
+    kind: str  # section | summary | sql | document
+    file_name: str
+    version_id: str
+    document_id: str
+    page: int | None = None
+    slide: int | None = None
+    sheet: str | None = None
+    heading_path: str | None = None
+    chunk_ids: list[str] = field(default_factory=list)
+    text: str = ""
+    #: True when the page this source comes from is a structurally unreliable
+    #: table or corrupt extraction: its numbers may not be quoted as authoritative.
+    unreliable: bool = False
+
+    def label(self) -> str:
+        """Human-readable location."""
+        loc = (
+            f"page {self.page}"
+            if self.page
+            else f"slide {self.slide}"
+            if self.slide
+            else f"sheet {self.sheet}"
+            if self.sheet
+            else self.heading_path or ""
+        )
+        return f"{self.file_name}" + (f" — {loc}" if loc else "")
+
+
+@dataclass
+class Answer:
+    """Pipeline output."""
+
+    question: str
+    standalone_question: str
+    language: str
+    route: str
+    text: str
+    not_found: bool
+    sources: list[SourceRef]
+    cited: list[int]
+    invalid_citations: int = 0
+    citations_reattached: int = 0
+    language_fix: str | None = None  # None | regenerated | translated | failed
+    sql: str | None = None
+    llm_error: str | None = None
+    timings_ms: dict[str, float] = field(default_factory=dict)
+    retrieval_candidates: list[dict[str, Any]] = field(default_factory=list)
+    #: Why the answer is absent or limited (app.generation.answer_state).
+    answer_state: str | None = None
+    #: Deterministic claim-verification summary (Phase 3.7; never the raw ledger).
+    verification: dict[str, Any] | None = None
+    #: Coverage/limitations statements that are safe for the caller to see.
+    coverage: list[str] | None = None
+    #: How the question was understood (public form, no SQL) and clickable clarifications.
+    meaning: dict[str, Any] | None = None
+    choices: list[str] = field(default_factory=list)

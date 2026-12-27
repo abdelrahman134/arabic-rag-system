@@ -17,13 +17,11 @@ from app.generation.pipeline import (
     NOT_FOUND,
     SourceRef,
     _format_sources,
-    _rank_tables,
-    _sql_result_useful,
-    _table_match_detail,
     estimate_tokens,
 )
 from app.generation.prompts import PROMPTS_DIR
 from app.generation.safety import designation_conflicts, number_conflicts, table_coverage_gaps
+from app.generation.table_lane import _sql_result_useful, rank_tables
 from app.generation.table_sql import PermittedTable
 from app.retrieval.search import permission_filter
 from app.tables.extract import detect_tables, parse_number, structure_flags, structure_score
@@ -140,11 +138,6 @@ def test_designation_conflict_flags_instrument_for_another_action() -> None:
     assert right == []
 
 
-def test_designation_check_only_for_designation_questions() -> None:
-    q = "Which treaty regulated fishing in the area?"
-    assert designation_conflicts("Treaty 1234 (2001) did.", INSTRUMENT_PASSAGES, q) == []
-
-
 def test_designation_pairs_never_cross_lines() -> None:
     from app.generation.safety import _ref_pairs
 
@@ -221,69 +214,22 @@ def _ptable(name: str, schema: str, page: int | None = None) -> PermittedTable:
     return PermittedTable(name, name, "v1", "f.pdf", None, page, schema)
 
 
-def test_rank_tables_prefers_question_terms() -> None:
-    macro = _ptable("macro", 'Table "macro". Columns: sector, growth, inflation', page=7)
-    military = _ptable(
-        "mil", 'Table "mil". Columns: entity, military-owned companies, NSPO', page=100
-    )
-    ranked = _rank_tables([macro, military], "military-owned companies by sector")
-    assert ranked[0].name == "mil"
-
-
-def test_rank_tables_page_reference_wins() -> None:
-    a = _ptable("a", 'Table "a". Columns: x', page=10)
+def test_the_reranker_picks_the_table_and_a_named_page_wins() -> None:
+    a = _ptable("a", 'Table "a". Columns: sector, growth', page=10)
     b = _ptable("b", 'Table "b". Columns: x', page=34)
-    assert _rank_tables([a, b], "the table on page 34")[0].name == "b"
+
+    def score(question: str, texts: list[str]) -> list[float]:
+        return [0.9 if "growth" in x else 0.1 for x in texts]
+
+    assert [tb.name for _, tb in rank_tables([b, a], "نمو القطاعات", score)] == ["a", "b"]
+    assert rank_tables([a, b], "the table on page 34", score)[0][1].name == "b"
+    assert rank_tables([], "x", score) == []
 
 
-def test_sql_result_usefulness() -> None:
-    q = "How many companies does NSPO own?"
-    assert not _sql_result_useful({"sql": "select 1", "columns": ["c"], "rows": []}, q)
-    assert not _sql_result_useful({"sql": "select 1", "columns": ["c"], "rows": [[None]]}, q)
-    assert not _sql_result_useful(
-        {
-            "sql": "select column_1 from t",
-            "columns": ["column_1"],
-            "rows": [["Growth and prices"]],
-        },
-        q,
-    )
-    assert _sql_result_useful(
-        {"sql": "select entity, n from t", "columns": ["entity", "n"], "rows": [["NSPO", 62]]}, q
-    )
-
-
-def test_sql_result_must_cover_both_asked_statuses() -> None:
-    q = "Which end-June 2024 indicative targets were met, and which were missed?"
-    one_side = {
-        "sql": "select condition, amount from t",
-        "columns": ["condition", "amount"],
-        "rows": [["September 15, 2024", "922.87", "Missed"]],
-    }
-    assert not _sql_result_useful(one_side, q)
-    both = {
-        "sql": "select status, count(*) from t group by status",
-        "columns": ["status", "n"],
-        "rows": [["Met", 3], ["Missed", 2]],
-    }
-    assert _sql_result_useful(both, q)
-
-
-def test_table_match_separates_column_names_from_example_values() -> None:
-    tb = _ptable(
-        "t",
-        'Table "t" from f.pdf, page 64.\n'
-        "Columns:\n"
-        '- "Amount / Availability Date Millions of SDR" VARCHAR; e.g. Total 6,111.69\n'
-        '- "Quota Condition" VARCHAR; e.g. First review and end-June 2023 '
-        "quantitative targets, March 15, 2024 356.98\n",
-        page=64,
-    )
-    question = "Which end-June 2024 indicative targets were met, and which were missed?"
-    _, columns = _table_match_detail(tb, question)
-    assert columns == 0  # only example values matched, never a column name
-    real = _ptable("t", '- "Public investment" FLOAT; e.g. 0.074', page=96)
-    assert _table_match_detail(real, "What is the public investment share?")[1] > 0
+def test_an_sql_result_without_a_value_is_no_answer() -> None:
+    assert not _sql_result_useful({"rows": []})
+    assert not _sql_result_useful({"rows": [[None]]})
+    assert _sql_result_useful({"rows": [["NSPO", 62]]})
 
 
 # ------------------------------------------------------------------- retrieval
@@ -436,15 +382,6 @@ class _ScriptedLLM(_EchoLLM):
         self.calls.append(name)
         queue = self.replies.get(name) or []
         return EnrichResult(queue.pop(0) if queue else "", "ok", None)
-
-
-def test_premise_question_shape() -> None:
-    from app.generation.pipeline import _DOC_TOPIC
-
-    assert _DOC_TOPIC.search("What does the Universal Declaration say about the death penalty?")
-    assert _DOC_TOPIC.search("According to the report, how many firms were audited?")
-    assert _DOC_TOPIC.search("هل يذكر التقرير عقوبة الإعدام؟")
-    assert not _DOC_TOPIC.search("What is Egypt's IMF quota?")
 
 
 def test_premise_check_keeps_a_supported_answer() -> None:

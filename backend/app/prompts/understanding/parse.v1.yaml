@@ -13,7 +13,7 @@ system: |
   - documents: anything else that has an answer in company files: rules, limits, procedures, dates, people, amounts, summaries. Default when it is not about vessels.
   - library: asks which files/documents exist, not their content
   - chitchat: greeting, thanks, small talk
-  task (documents only): fact | summary (summarise a document) | compare (two documents or periods) | table (calculate over rows of a table or sheet)
+  task (documents only): fact | list (every item of something: all names, steps, conditions, cases) | summary (summarise a document) | compare (two documents or periods) | table (calculate over rows of a table or sheet)
 
   dataset (vessel_data only):
   {datasets}

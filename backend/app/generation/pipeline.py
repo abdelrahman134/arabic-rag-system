@@ -17,24 +17,21 @@ Rules enforced in code, not left to the LLM:
 
 from __future__ import annotations
 
-import json
 import logging
-import re
 import threading
 import time
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass, field, replace
+from dataclasses import replace
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.corpus import MAIN
-from app.core.language import detect_language, question_language
+from app.core.language import question_language
 from app.core.settings import Settings
-from app.core.textutils import is_repeat, line_tokens
-from app.db.models import Chunk, Document, DocumentRole, DocumentVersion, Unit
+from app.db.models import Document, DocumentRole, DocumentVersion
 from app.generation.answer_state import (
     CONFLICTING_IDENTITY,
     NOT_RETRIEVED,
@@ -42,41 +39,32 @@ from app.generation.answer_state import (
     has_refusal,
     refusal_only,
     split_answer,
-    strip_notes,
+)
+from app.generation.answer_types import LANG_NAME, NOT_FOUND, Answer, SourceRef
+from app.generation.checks import AnswerChecks, _uuid
+from app.generation.context import (
+    _diverse,
+    _format_sources,
+    _sanitize_untrusted_sources,
+    _sources_from_sections,
+    estimate_tokens,
+)
+from app.generation.finish import (
+    _attach_coverage,
+    _dedupe_and_cap,
+    _fallback_only,
+    _finish,
+    apply_verification,
 )
 from app.generation.prompts import PromptTemplate, load_prompt
-from app.generation.safety import (
-    designation_conflicts,
-    has_foreign_script,
-    number_conflicts,
-    numbers,
-    stem,
-    strip_foreign_tokens,
-    table_coverage_gaps,
-)
-from app.generation.table_sql import (
-    SQLRejected,
-    format_result,
-    permitted_tables,
-    run_sql,
-)
-from app.generation.tablecalc import compute as compute_table
-from app.generation.tablecalc import merge_rows
-from app.generation.tablecalc import render as render_table
+from app.generation.table_lane import TableLane
 from app.ingestion.enrich import EnrichmentClient
-from app.retrieval.search import Retriever, Section
+from app.retrieval.search import Retriever
 from app.services.storage import Storage
-from app.tables.extract import STRUCTURE_MIN
 
 logger = logging.getLogger(__name__)
-NOT_FOUND = {
-    "ar": "لم يتم العثور على هذه المعلومة في المستندات المتاحة.",
-    "en": "This information was not found in the available documents.",
-}
-# A reply that contains the fallback sentence plus at least this much other prose is a
-# real answer (Qwen3 sometimes appends the sentence); only a fallback-only reply is refused.
-NOT_FOUND_MIN_CONTENT = 40
-LANG_NAME = {"ar": "Arabic", "en": "English"}
+
+
 # Prompt versions in use (others: v1). Changing a version changes the LLM cache key.
 PROMPT_VERSIONS = {
     "sql": "v2",
@@ -86,42 +74,6 @@ PROMPT_VERSIONS = {
     "premise": "v1",
 }
 ROUTES = {"fact", "summary", "compare", "table_calc", "metadata", "chitchat"}
-#: A source chunk is suspect below this extraction quality score, or when its unit's
-#: quality reasons mention corruption - the answer then carries a one-line warning.
-UNRELIABLE_QUALITY = 0.5
-_SUSPECT_QUALITY_FLAGS = (
-    "reversed Arabic words",
-    "suspected_corrupted_arabic_text_layer",
-    "corrupted text layer",
-    "split/isolated Arabic letters",
-    "table_structure",
-)
-_CITE = re.compile(r"\[(\d{1,2})\]")
-#: Questions that ask for more than one component: the completeness verifier runs on them.
-_PROGRESS = re.compile(
-    r"(progress|advanced|improved|despite|however|has made|تقدم|رغم|بالرغم|غير أن|أحرز)",
-    re.IGNORECASE,
-)
-_MULTI_PART = re.compile(
-    r"\b(and|why|compare|progress|between|during|each|every|both)\b|(?<!\S)و(?=[\u0600-\u06FF])|"
-    r"(لماذا|قارن|مقارنة|التقدم|تقدم|بين|خلال|كل|جميع)",
-    re.IGNORECASE,
-)
-#: "What does <document> say about <topic>?" shapes: their answer must rest on a
-#: source that actually addresses the topic, not on a neighbouring provision.
-_DOC_TOPIC = re.compile(
-    r"\bwhat does\b.+\bsay about\b|\baccording to\b|\bdoes\b.+\b(mention|address|cover|discuss)\b|"
-    r"\bwhat (is|are)\b.+\b(about|regarding|concerning)\b|"
-    r"(ماذا يقول|ما الذي يقوله|وفقا|وفقًا|حسب|هل يذكر|هل تذكر|هل يتضمن|هل تتضمن|ما ورد|بخصوص|فيما يتعلق)",
-    re.IGNORECASE,
-)
-#: An answer that explicitly says the topic is absent from the documents.
-_NON_MENTION = re.compile(
-    r"(does not|doesn't|did not|is not|no)\s+(mention|address|discuss|cover|contain)|"
-    r"\bnot mentioned\b|\bno mention\b|"
-    r"(لا|لم)\s+(يذكر|تذكر|يرد|ترد|يتضمن|تتضمن|يتناول|تتناول)|غير مذكور|لا يوجد ذكر",
-    re.IGNORECASE,
-)
 
 
 CONTEXT_LIMITED = {
@@ -131,12 +83,6 @@ CONTEXT_LIMITED = {
 }
 
 
-# List/table/"all cases between years" questions need more passages than a fact lookup.
-_LIST_TABLE = re.compile(
-    r"(اذكر|\bجميع\b|\bكل\b|جدول|قائمة|الحالات|العمليات|قرارات|بين\s+\d{4}\s+و|"
-    r"\b(list|all|each|every|table|cases|operations?|resolutions?)\b|\bbetween\s+\d{4}\s+and)",
-    re.IGNORECASE,
-)
 # One retry when a list question is refused even though passages were retrieved: ask for
 # every element the passages mention (titles and URLs included), never outside knowledge.
 RETRY_REMINDER = {
@@ -153,14 +99,6 @@ RETRY_REMINDER = {
 }
 #: Safety margin (tokens) kept free below the model's context limit.
 CONTEXT_SAFETY_MARGIN = 128
-#: Only used when the model server cannot count tokens (tests, LLM down): deliberately
-#: pessimistic, because Arabic tables are ~1.4-1.8 chars/token.
-FALLBACK_CHARS_PER_TOKEN = 1.8
-
-
-def estimate_tokens(text: str) -> int:
-    """Conservative token estimate used only when the model tokenizer is unreachable."""
-    return max(1, int(len(text or "") / FALLBACK_CHARS_PER_TOKEN) + 1)
 
 
 TASKS: dict[str, str | dict[str, str]] = {
@@ -191,70 +129,7 @@ TASKS: dict[str, str | dict[str, str]] = {
 }
 
 
-@dataclass
-class SourceRef:
-    """A numbered source given to the generator."""
-
-    n: int
-    kind: str  # section | summary | sql | document
-    file_name: str
-    version_id: str
-    document_id: str
-    page: int | None = None
-    slide: int | None = None
-    sheet: str | None = None
-    heading_path: str | None = None
-    chunk_ids: list[str] = field(default_factory=list)
-    text: str = ""
-    #: True when the page this source comes from is a structurally unreliable
-    #: table or corrupt extraction: its numbers may not be quoted as authoritative.
-    unreliable: bool = False
-
-    def label(self) -> str:
-        """Human-readable location."""
-        loc = (
-            f"page {self.page}"
-            if self.page
-            else f"slide {self.slide}"
-            if self.slide
-            else f"sheet {self.sheet}"
-            if self.sheet
-            else self.heading_path or ""
-        )
-        return f"{self.file_name}" + (f" — {loc}" if loc else "")
-
-
-@dataclass
-class Answer:
-    """Pipeline output."""
-
-    question: str
-    standalone_question: str
-    language: str
-    route: str
-    text: str
-    not_found: bool
-    sources: list[SourceRef]
-    cited: list[int]
-    invalid_citations: int = 0
-    citations_reattached: int = 0
-    language_fix: str | None = None  # None | regenerated | translated | failed
-    sql: str | None = None
-    llm_error: str | None = None
-    timings_ms: dict[str, float] = field(default_factory=dict)
-    retrieval_candidates: list[dict[str, Any]] = field(default_factory=list)
-    #: Why the answer is absent or limited (app.generation.answer_state).
-    answer_state: str | None = None
-    #: Deterministic claim-verification summary (Phase 3.7; never the raw ledger).
-    verification: dict[str, Any] | None = None
-    #: Coverage/limitations statements that are safe for the caller to see.
-    coverage: list[str] | None = None
-    #: How the question was understood (public form, no SQL) and clickable clarifications.
-    meaning: dict[str, Any] | None = None
-    choices: list[str] = field(default_factory=list)
-
-
-class QueryPipeline:
+class QueryPipeline(TableLane, AnswerChecks):
     """Answers one question for a user (role ids)."""
 
     def __init__(
@@ -388,11 +263,11 @@ class QueryPipeline:
             standalone = self._condense(question, history, lang)
             t["condense"] = (time.perf_counter() - t0) * 1000
         name = {"library": "metadata", "chitchat": "chitchat"}.get(m.domain) or {
-            "summary": "summary", "compare": "compare", "table": "table_calc",
+            "summary": "summary", "compare": "compare", "table": "table_calc", "list": "list",
         }.get(m.task, "fact")
         handler = {
             "metadata": self._metadata, "chitchat": self._chitchat, "summary": self._summary,
-            "compare": self._compare, "table_calc": self._table_calc,
+            "compare": self._compare, "table_calc": self._table_calc, "list": self._list,
         }.get(name, self._fact)
         ans = handler(question, standalone, lang, roles, t)
         ans.route = ans.route or name
@@ -463,10 +338,6 @@ class QueryPipeline:
         task: str = "fact",
     ) -> Answer:
         t0 = time.perf_counter()
-        if top_k is None and _LIST_TABLE.search(standalone):
-            # Lists/tables/"all cases between years" need more passages; other routes
-            # already pass their own top_k and the rerank threshold is unchanged.
-            top_k = self.settings.retrieval.list_question_top_k
         res = self.retriever.search(standalone, roles, top_k=top_k)
         t["retrieve"] = (time.perf_counter() - t0) * 1000
         cands = [
@@ -492,11 +363,20 @@ class QueryPipeline:
             # up to 5 documents (a cap of 3 dropped the 2nd compared document in q130)
             sections = _diverse(sections, per_doc=2, docs=5)
         sources = _sources_from_sections(sections)
+        best = max((h.rerank_score or 0.0 for h in res.hits), default=0.0)
         a = self._generate(
-            question, standalone, lang, task, sources, t, match_text=res.translation or ""
-        )
+            question, standalone, lang, task, sources, t, match_text=res.translation or "",
+            weak=best < self.settings.retrieval.rerank_sure_score,
+        )  # fmt: skip
         a.retrieval_candidates = cands
         return _attach_coverage(a, res, lang)
+
+    def _list(
+        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
+    ) -> Answer:
+        """Every item of something: more passages than a single fact needs."""
+        k = self.settings.retrieval.list_question_top_k
+        return self._fact(question, standalone, lang, roles, t, top_k=k, task="list")
 
     def _compare(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
@@ -541,218 +421,6 @@ class QueryPipeline:
         )
         return _attach_coverage(a, res, lang)
 
-
-    def _table_calc(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
-    ) -> Answer:
-        t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=8)
-        versions = list(dict.fromkeys(h.version_id for h in res.hits))[:3]
-        with self.session_factory() as s:
-            # Rank by what the question names (columns, values, page, sheet): sharing a
-            # generic word with a chunk is not evidence that this is the table.
-            ranked = _rank_tables(
-                permitted_tables(s, roles, versions or None, include_unreliable=True),
-                standalone,
-            )
-            if not ranked:
-                ranked = _rank_tables(
-                    permitted_tables(s, roles, include_unreliable=True), standalone
-                )
-            doc_keys = {
-                str(vid): key
-                for vid, key in s.execute(
-                    select(DocumentVersion.id, Document.document_key)
-                    .join(Document, Document.id == DocumentVersion.document_id)
-                    .where(DocumentVersion.id.in_([tb.version_id for tb in ranked[:3]]))
-                ).all()
-            }
-        t["retrieve"] = (time.perf_counter() - t0) * 1000
-        best_match, best_columns = _table_match_detail(ranked[0], standalone) if ranked else (0, 0)
-        best_unreliable = bool(ranked) and (
-            ranked[0].structure_score is not None and ranked[0].structure_score < STRUCTURE_MIN
-        )
-        top_text = (res.hits[0].rerank_score or 0.0) if res.hits else 0.0
-        if top_text >= 0.8 and (best_match <= 3 or best_columns == 0):
-            # Strong text evidence beats a weak table match: a count question can be
-            # routed to table_calc and then find "1" in an unrelated table while the
-            # exact sentence sits in the context at rerank 0.9+. A table whose column
-            # names contain none of the question's terms is not the question's table
-            # however many incidental values it has. Prefer the text path.
-            self.stats["table_calc_preferred_text"] += 1
-            return self._fact(question, standalone, lang, roles, t)
-        if not ranked or best_match == 0 or best_unreliable:
-            # The question's table is absent, unrelated, or structurally damaged:
-            # answer from text (with its warning) instead of aggregating a guess.
-            if best_unreliable:
-                self.stats["table_calc_unreliable_table"] += 1
-            return self._fact(question, standalone, lang, roles, t)
-        # Only the best-ranked tables are offered AND executable: the SQL validator
-        # then rejects a query against any other table instead of accepting a
-        # confident answer from the wrong one.
-        tables = [tb for tb in ranked if (tb.structure_score or 1.0) >= STRUCTURE_MIN][:3]
-        if not tables:
-            return self._fact(question, standalone, lang, roles, t)
-        schemas = "\n\n".join(tb.schema for tb in tables)
-        error = ""
-        t0 = time.perf_counter()
-        for _attempt in range(2):
-            text, _ = self._call(
-                "sql", {"question": standalone, "schemas": schemas, "error": error}
-            )
-            if not text:
-                break
-            try:
-                data = json.loads(_json_part(text))
-                result = run_sql(self.storage, tables, str(data.get("sql", "")))
-            except (json.JSONDecodeError, SQLRejected, Exception) as exc:
-                error = f"The previous query failed: {str(exc)[:300]}. Write a corrected query."
-                self.stats["sql_failures"] += 1
-                continue
-            t["sql"] = (time.perf_counter() - t0) * 1000
-            if not _sql_result_useful(result, standalone):
-                # Valid SQL over the wrong table (or an empty/placeholder result) is not
-                # an answer: fall through to text retrieval instead of saying "not found".
-                self.stats["sql_unused_result"] += 1
-                break
-            used = [tb for tb in tables if tb.name in result["sql"]] or tables[:1]
-            tb = used[0]
-            if not _sql_family_ok(
-                standalone, doc_keys.get(tb.version_id, ""), tb.file_name
-            ):
-                # The question names a dataset this table cannot represent (e.g. a
-                # news count answered from a documentation table): reject the SQL.
-                error = (
-                    "The selected table does not represent the dataset named in the "
-                    "question. Choose a table of that dataset or do not use SQL."
-                )
-                self.stats["sql_table_rejected"] += 1
-                continue
-            if not _rows_entity_ok(standalone, result):
-                # The query returned rows for a different vessel/entity than the
-                # one named in the question: an unrelated row is not evidence.
-                error = (
-                    "The query returned rows for a different vessel or entity than "
-                    "the one asked about. Filter the table by the requested MMSI/IMO "
-                    "identifier."
-                )
-                self.stats["sql_entity_rejected"] += 1
-                continue
-            src = SourceRef(
-                1,
-                "sql",
-                tb.file_name,
-                tb.version_id,
-                _doc_of(res, tb.version_id),
-                page=tb.page,
-                sheet=tb.sheet,
-                text=f"Query: {result['sql']}\nResult:\n{format_result(result)}",
-            )
-            a = self._generate(question, standalone, lang, "table_calc", [src], t)
-            a.sql = result["sql"]
-            return a
-        t["sql"] = (time.perf_counter() - t0) * 1000
-        if not self._table_store_available(tables):
-            # Only when the DuckDB store is really missing: the chunk rows are a
-            # resilience copy, not a substitute for a working typed table.
-            computed = self._table_from_chunks(question, standalone, lang, res, t, preferred=tables)
-            if computed is not None:
-                return computed
-        self.stats["sql_fallback_to_fact"] += 1
-        a = self._fact(question, standalone, lang, roles, t)
-        a.route = "table_calc->fact"
-        return a
-
-    def _table_store_available(self, tables: list[Any]) -> bool:
-        """True when the version's DuckDB file exists (the normal case)."""
-        from pathlib import Path
-
-        from app.ingestion.stages.tables import duckdb_key
-
-        try:
-            return all(
-                Path(self.storage.local_path(duckdb_key(_uuid(tb.version_id)))).exists()
-                for tb in tables[:1]
-            )
-        except Exception:  # unknown storage: prefer the typed table path
-            return True
-
-    def _table_from_chunks(
-        self,
-        question: str,
-        standalone: str,
-        lang: str,
-        res,
-        t: dict[str, float],
-        *,
-        preferred: list[Any] | None = None,
-    ) -> Answer | None:
-        """Exact arithmetic over the stored table rows when text-to-SQL has no data.
-
-        The DuckDB table store can be missing (for example after a container
-        recreate when ``/data`` is not a volume), but every extracted row is also
-        kept as text chunks. When the question is a count/min/max/sum/compare/
-        above-X question about such a table, evaluate it over *all* chunks of the
-        matched version (the complete table) and answer deterministically.
-
-        ``preferred`` (the ranked tables the SQL was allowed to use) restricts the
-        choice of chunk: without it the first retrieval hit can be an unrelated
-        table and the arithmetic is confidently wrong.
-        """
-        allowed = [(tb.version_id, tb.page, tb.sheet) for tb in (preferred or []) if tb is not None]
-        hit = None
-        for h in res.hits:
-            if not h.text:
-                continue
-            if not allowed:
-                hit = h
-                break
-            for vid, page, sheet in allowed:
-                same_unit = h.version_id == vid and (
-                    (page is not None and h.page == page)
-                    or (page is None and (sheet is None or h.sheet == sheet))
-                )
-                if same_unit:
-                    hit = h
-                    break
-            if hit is not None:
-                break
-        if hit is None:
-            return None
-        t0 = time.perf_counter()
-        with self.session_factory() as s:
-            q = select(Chunk.text).where(
-                Chunk.version_id == hit.version_id, Chunk.is_table.is_(True)
-            )
-            if hit.sheet:
-                q = q.where(Chunk.sheet == hit.sheet)
-            texts = s.execute(q.order_by(Chunk.ordinal)).scalars().all()
-        rows = merge_rows(texts)
-        result = compute_table(question, rows)
-        t["table_compute"] = (time.perf_counter() - t0) * 1000
-        if result is None:
-            return None
-        self.stats["table_computed"] += 1
-        src = SourceRef(
-            1,
-            "table",
-            hit.file_name,
-            hit.version_id,
-            hit.document_id,
-            page=hit.page,
-            sheet=hit.sheet,
-            text=(hit.text or "")[:600],
-        )
-        return Answer(
-            question=question,
-            standalone_question=standalone,
-            language=lang,
-            route="table_calc",
-            text=render_table(result, lang) + " [1]",
-            not_found=False,
-            sources=[src],
-            cited=[1],
-        )
 
     def _metadata(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
@@ -844,7 +512,9 @@ class QueryPipeline:
         sources: list[SourceRef],
         t: dict[str, float],
         match_text: str = "",
+        weak: bool = False,
     ) -> Answer:
+        """``weak``: no passage is a sure match, so the topic itself is checked as well."""
         prompt = "answer_ar" if lang == "ar" else "answer_en"
         task_text = TASKS.get(task, "")
         task_line = task_text[lang] if isinstance(task_text, dict) else task_text
@@ -895,7 +565,7 @@ class QueryPipeline:
         if (
             text is not None
             and included
-            and _LIST_TABLE.search(standalone)
+            and task == "list"
             and _fallback_only(text)
             and not self._late()
         ):
@@ -937,8 +607,8 @@ class QueryPipeline:
         text = self._designation_check(
             text, lang, f"{standalone} {match_text}".strip(), included, prompt, values, t
         )
-        # "What does <document> say about <topic>?": the sources must address the topic.
-        text = self._premise_check(text, standalone, lang, included, prompt, values, t)
+        if weak:  # near passages are not always about the topic asked for
+            text = self._premise_check(text, standalone, lang, included, prompt, values, t)
         # Keep verification warnings out of the answer body and out of the next
         # verifier's input; they are shown only beside a supported partial answer.
         body, more_notes = split_answer(text)
@@ -949,7 +619,7 @@ class QueryPipeline:
                 text=NOT_FOUND[lang],
                 not_found=True,
             )
-        if task != "table_calc":  # the SQL result is the evidence; no prose to complete
+        if task in ("list", "compare"):  # several things were asked for: is one missing?
             text = self._completeness_check(body, standalone, lang, included, prompt, values, t)
             text, more_notes = split_answer(text)
             notes.extend(more_notes)
@@ -972,1159 +642,7 @@ class QueryPipeline:
                 )
         return a
 
-    def _script_check(
-        self, text: str, lang: str, prompt: str, values: dict[str, str], t: dict[str, float]
-    ) -> str:
-        """One retry when the answer mixes in a foreign script, then strip it."""
-        if not has_foreign_script(text):
-            return text
-        t0 = time.perf_counter()
-        self.stats["answer_foreign_script"] += 1
-        reminder = {
-            "ar": "تنبيه: احتوت الإجابة السابقة على حروف من لغة أخرى. اكتب بالعربية فقط.",
-            "en": "Important: the previous answer contained characters from another script. Write in English only.",
-        }
-        text2 = None
-        if not self._late():
-            text2, _ = self._call(
-                prompt, {**values, "task": values["task"] + "\n" + reminder[lang]}
-            )
-        t["script_retry"] = (time.perf_counter() - t0) * 1000
-        if text2 and not has_foreign_script(text2):
-            return text2
-        self.stats["answer_foreign_script_stripped"] += 1
-        return strip_foreign_tokens(text2 or text)
-
-    def _number_check(
-        self,
-        text: str,
-        question: str,
-        lang: str,
-        sources: list[SourceRef],
-        prompt: str,
-        values: dict[str, str],
-        t: dict[str, float],
-    ) -> str:
-        """Regenerate once when numbers are unsupported, then enforce attribution.
-
-        Checks: every number must be supported by the passages the sentence
-        cites, must not belong to a different row than the one the sentence
-        names, and every table row matched by the question must contribute a
-        number. Numbers supported only by a structurally unreliable table are
-        removed and replaced by its raw rows with a localised warning - never
-        silently kept.
-
-        ``question`` is the user's own wording. The cross-lingual translation
-        is deliberately *not* passed here: it is a retrieval aid, not evidence
-        that the user asked for a particular table row.
-        """
-        t0 = time.perf_counter()
-        passages = [s.text or "" for s in sources]
-        unreliable = {s.n for s in sources if s.unreliable}
-        conflicts = number_conflicts(text, passages, question, unreliable)
-        gaps = table_coverage_gaps(text, question, passages)
-        t["number_check"] = (time.perf_counter() - t0) * 1000
-        if not conflicts and not gaps:
-            return text
-        self.stats["answer_numbers_unverified"] += 1
-        bad_nums = sorted({str(c["number"]) for c in conflicts})[:6]
-        missing = [f"{g['term']} ({', '.join(g['row_numbers'][:3])})" for g in gaps][:4]
-        hint = {
-            "ar": (
-                "تنبيه: تحقق من الأرقام. أرقام لا يدعمها المقطع المستشهد به أو تنتمي إلى صف آخر: "
-                f"{', '.join(bad_nums) or 'لا شيء'}. قيم وردت في صفوف تتعلق بالسؤال ولم تُذكر: "
-                f"{'؛ '.join(missing) or 'لا شيء'}. أعد كتابة الإجابة بحيث يُنسب كل رقم إلى الصف "
-                "والمقطع الذي يورده فعلاً، واذكر كل قيمة مطلوبة، أو قل صراحةً إن المصدر لا يدعم "
-                "إجابة موثوقة. لا تجمع أرقامًا من صفوف مختلفة."
-            ),
-            "en": (
-                "Note: verify the numbers. Numbers not supported by the passage each sentence "
-                f"cites, or belonging to another row: {', '.join(bad_nums) or 'none'}. Values in "
-                f"rows matching the question that were not stated: {'; '.join(missing) or 'none'}. "
-                "Rewrite the answer so every number is attributed to the row and passage that "
-                "actually states it, include every requested value, or say clearly that the "
-                "source does not support a reliable answer. Do not combine numbers from "
-                "different rows."
-            ),
-        }[lang]
-        text2 = None
-        if not self._late():
-            text2, _ = self._call(
-                prompt, {**values, "task": (values["task"] + "\n" + hint).strip()}
-            )
-        if text2:
-            c2 = number_conflicts(text2, passages, question, unreliable)
-            g2 = table_coverage_gaps(text2, question, passages)
-            if len(c2) + len(g2) < len(conflicts) + len(gaps):
-                text = text2
-                conflicts, gaps = c2, g2
-        # A number that stands in no passage and not in the question is never shown: its
-        # sentence goes, and an answer made only of such sentences becomes "not found".
-        known = set(numbers(question)).union(*(numbers(p) for p in passages))
-        invented = {
-            c["sentence"]
-            for c in conflicts
-            if c.get("kind") == "unsupported"
-            and c["number"] not in known
-            and not _small_count(c["number"])
-        }
-        if invented:
-            kept = [
-                s
-                for s in re.split(r"(?<=[.!?؟؛])\s+|(\n+)", text)
-                if s and not any(b in s or s.strip() in b for b in invented if s.strip())
-            ]
-            self.stats["answer_numbers_removed"] += len(invented)
-            text = re.sub(r" *\n *", "\n", " ".join(kept)).strip()
-            conflicts = [c for c in conflicts if c["sentence"] not in invented]
-            if not text:
-                return NOT_FOUND[lang]
-        # A number that only an unreliable table supports is never presented as a
-        # figure: drop its sentences and show the raw rows instead.
-        bad_sentences = {c["sentence"] for c in conflicts if c.get("kind") == "unreliable"}
-        if bad_sentences:
-            kept = [
-                s
-                for s in re.split(r"(?<=[.!?؟؛])\s+|\n+", text)
-                if s.strip() and not any(b and b in s for b in bad_sentences)
-            ]
-            if kept:
-                removed = len(bad_sentences)
-                self.stats["answer_numbers_removed"] += removed
-                text = " ".join(kept).strip() + "\n\n" + self._unreliable_note(lang, sources)
-            else:
-                # Never replace a whole answer with a warning. The note says the
-                # table's structure is unreliable - the model still read its text,
-                # and a warning-only reply is no answer at all (and used to be
-                # returned as a successful one). Keep the answer, show the note.
-                self.stats["answer_numbers_kept_with_note"] += 1
-                text = text.rstrip() + "\n\n" + self._unreliable_note(lang, sources)
-        if conflicts or gaps:
-            self.stats["answer_numbers_caution"] += 1
-            caution = {
-                "ar": "تنبيه: بعض الأرقام في الإجابة أعلاه لم يتمكن النظام من ربطها بمصدرها بدقة، أو أن بعض القيم المتعلقة بالسؤال لم تُذكر. تحقق من الجدول الأصلي قبل الاعتماد عليها.",
-                "en": "Note: some numbers in the answer above could not be tied precisely to their source, or some values relevant to the question were not stated. Verify against the original table before relying on them.",
-            }[lang]
-            text = text.rstrip() + "\n\n" + caution
-        return text
-
-    def _designation_check(
-        self,
-        text: str,
-        lang: str,
-        query_text: str,
-        sources: list[SourceRef],
-        prompt: str,
-        values: dict[str, str],
-        t: dict[str, float],
-    ) -> str:
-        """One retry when a resolution/year pair is attributed to the wrong line.
-
-        Only for questions that ask which instrument performed an action (listed,
-        designated, ...). The passage line that matches the question's wording is
-        quoted back; the model may correct the attribution or say the source does
-        not support one. No number is ever forced into the answer.
-        """
-        t0 = time.perf_counter()
-        passages = [s.text or "" for s in sources]
-        conflicts = designation_conflicts(text, passages, query_text)
-        t["designation_check"] = (time.perf_counter() - t0) * 1000
-        if not conflicts:
-            return text
-        self.stats["answer_designation_conflict"] += 1
-        if self._late():
-            return text
-        c = conflicts[0]
-        hint = {
-            "en": (
-                "Attribution check: the passage line that matches the question reads: "
-                f'"{c["alternative_line"]}". Attribute the answer to the instrument on '
-                "that line, with its year and citation."
-            ),
-            "ar": (
-                "تحقق من الإسناد: السطر في المصدر المطابق للسؤال هو: "
-                f'"{c["alternative_line"]}". أسند الإجابة إلى الأداة الواردة في ذلك السطر '
-                "مع عامها والاستشهاد بمصدرها."
-            ),
-        }[lang]
-        text2, _ = self._call(prompt, {**values, "task": (values["task"] + "\n" + hint).strip()})
-        if text2 and len(designation_conflicts(text2, passages, query_text)) < len(conflicts):
-            self.stats["answer_designation_corrected"] += 1
-            return text2
-        return text
-
-    def _unreliable_note(self, lang: str, sources: list[SourceRef]) -> str:
-        """Localised warning plus the raw rows of unreliable table sources."""
-        bad = [s for s in sources if s.unreliable]
-        if not bad:
-            return ""
-        chunks = []
-        for s in bad[:2]:
-            raw = [line.strip() for line in (s.text or "").splitlines() if line.count("|") >= 2][
-                :12
-            ]
-            loc = f" {s.page}" if s.page else (f" {s.sheet}" if s.sheet else "")
-            head = {
-                "ar": f"تعذّرت قراءة الجدول في الصفحة{loc} بشكل موثوق، لذلك لم تُحسب منه أي قيم. الصفوف الخام المتاحة:",
-                "en": f"The table on page{loc} could not be read reliably, so no figures were computed from it. Available raw rows:",
-            }[lang]
-            chunks.append(head + "\n" + "\n".join(raw))
-        return "\n\n".join(chunks)
-
-    def _annotate_quality(self, sources: list[SourceRef]) -> None:
-        """Mark sources whose page is a structurally unreliable table or corrupt text."""
-        ids = [c for s in sources for c in s.chunk_ids]
-        if not ids:
-            return
-        with self.session_factory() as s:
-            rows = s.execute(
-                select(Chunk.id, Chunk.quality_score, Unit.quality_flags)
-                .outerjoin(Unit, Unit.id == Chunk.unit_id)
-                .where(Chunk.id.in_([_uuid(c) for c in ids]))
-            ).all()
-        bad: set[str] = set()
-        for cid, qs, flags in rows:
-            reasons = json.dumps(flags or {}, ensure_ascii=False)
-            if (qs is not None and qs < UNRELIABLE_QUALITY) or any(
-                r in reasons for r in _SUSPECT_QUALITY_FLAGS
-            ):
-                bad.add(str(cid))
-        for src in sources:
-            src.unreliable = any(c in bad for c in src.chunk_ids)
-
-    def _completeness_check(
-        self,
-        text: str,
-        question: str,
-        lang: str,
-        sources: list[SourceRef],
-        prompt: str,
-        values: dict[str, str],
-        t: dict[str, float],
-    ) -> str:
-        """One verifier call for multi-part questions; regenerate once if a part is missing.
-
-        It never pads the answer: it only asks for the parts the question requested
-        that are absent, and the regenerated answer replaces the old one only when
-        every part is then covered.
-        """
-        if (
-            not _MULTI_PART.search(question)
-            or not text.strip()
-            or not sources
-            or self._late()
-        ):
-            return text
-        t0 = time.perf_counter()
-        check_values = {
-            "question": question,
-            "answer": text,
-            "sources": _format_sources(sources, 3000, self._count)[0],
-        }
-        raw, _ = self._call("completeness", check_values)
-        t["completeness"] = (time.perf_counter() - t0) * 1000
-        missing: list[str] = []
-        if raw:
-            try:
-                data = json.loads(_json_part(raw))
-                if not data.get("complete", True):
-                    missing = [str(x) for x in data.get("missing") or []][:5]
-            except (json.JSONDecodeError, AttributeError):
-                missing = []
-        # Deterministic supplement: a "why did it fail" answer that drops the
-        # progress/caveat stated next to the reason in the sources is incomplete,
-        # whatever the judge says.
-        progress_missing = {
-            "ar": "التقدم المحرز أو التحفظ المذكور مع السبب",
-            "en": "progress made or caveat stated with the reason",
-        }[lang]
-        if _omits_progress(question, text, sources) and progress_missing not in missing:
-            missing.append(progress_missing)
-        if not missing:
-            return text
-        self.stats["answer_incomplete"] += 1
-        reminder = {
-            "ar": "أكمل الإجابة: الأجزاء التالية طلبها السؤال ولم تُذكر: "
-            + "؛ ".join(missing)
-            + ". اذكرها من المصادر فقط، وإن لم تكن موجودة فقل ذلك صراحةً.",
-            "en": "Complete the answer: the question asked for these parts and they are missing: "
-            + "; ".join(missing)
-            + ". State them from the sources only, and say so explicitly if they are absent.",
-        }[lang]
-        text2, _ = self._call(
-            prompt, {**values, "task": (values["task"] + "\n" + reminder).strip()}
-        )
-        if not text2:
-            return text
-        raw2, _ = self._call(
-            "completeness",
-            {**check_values, "answer": text2},
-        )
-        missing2: list[str] = []
-        try:
-            data2 = json.loads(_json_part(raw2 or "{}"))
-            if not data2.get("complete", False):
-                missing2 = [str(x) for x in data2.get("missing") or []]
-        except (json.JSONDecodeError, AttributeError):
-            missing2 = ["unparseable verdict"]
-        if _omits_progress(question, text2, sources):
-            missing2.append("progress")
-        if not missing2 or len(missing2) < len(missing):
-            # Accept the better answer even if a part is still missing: it is never
-            # worse than the first one, and the report records the residual gap.
-            self.stats["answer_completed"] += int(not missing2)
-            return text2
-        if any("progress" in m.lower() or "التقدم" in m for m in missing):
-            # The model would not add it: quote the source sentence that states it.
-            excerpt = _progress_excerpt(question, sources)
-            if excerpt:
-                sent, n = excerpt
-                lead = {"ar": "ويضيف التقرير:", "en": "The report adds:"}[lang]
-                self.stats["answer_completed_extractively"] += 1
-                return text.rstrip() + f'\n\n{lead} "{sent}" [{n}]'
-        return text
-
-    def _premise_check(
-        self,
-        text: str,
-        question: str,
-        lang: str,
-        sources: list[SourceRef],
-        prompt: str,
-        values: dict[str, str],
-        t: dict[str, float],
-    ) -> str:
-        """One retry when the sources do not address the topic the question names.
-
-        Only for "what does <document> say about <topic>" questions. A short JSON
-        check decides; when the topic is not addressed, the answer is regenerated
-        once with an instruction to state that the documents do not mention it.
-        The retry replaces the answer only if it says so explicitly (or is the
-        fixed refusal) - a wrong "not addressed" verdict can then never delete a
-        supported answer.
-        """
-        if (
-            not _DOC_TOPIC.search(question)
-            or not sources
-            or refusal_only(text)
-            or self._late()
-        ):
-            return text
-        t0 = time.perf_counter()
-        raw, _ = self._call(
-            "premise",
-            {
-                "question": question,
-                "sources": _format_sources(sources, 3500, self._count)[0],
-            },
-        )
-        t["premise"] = (time.perf_counter() - t0) * 1000
-        addressed = True
-        if raw:
-            try:
-                data = json.loads(_json_part(raw))
-                addressed = bool(data.get("addressed", True))
-            except (json.JSONDecodeError, AttributeError):
-                addressed = True
-        if addressed:
-            return text
-        self.stats["answer_premise_unaddressed"] += 1
-        reminder = {
-            "ar": "المقاطع لا تتناول موضوع السؤال. ابدأ الإجابة بقول واضح إن المستندات لا تذكر هذا الموضوع، ولا تستنتج إجابة من أحكام مجاورة.",
-            "en": "The passages do not address the subject of the question. Start the answer by stating clearly that the documents do not mention it, and do not infer an answer from neighbouring provisions.",
-        }[lang]
-        text2, _ = self._call(
-            prompt, {**values, "task": (values["task"] + "\n" + reminder).strip()}
-        )
-        if text2 and (_NON_MENTION.search(strip_notes(text2)) or refusal_only(text2)):
-            self.stats["answer_premise_corrected"] += 1
-            return text2
-        # The model kept asserting content about a topic the sources do not
-        # address: the only honest answer left is the refusal.
-        self.stats["answer_premise_refused"] += 1
-        return NOT_FOUND[lang]
-
-    def _quality_warning(self, text: str, lang: str, sources: list[SourceRef]) -> str:
-        """One-line warning when a cited passage comes from a corrupt or low-quality page.
-
-        Uses the flags set by :meth:`_annotate_quality` (never re-extracts anything).
-        """
-        bad: list[str] = []
-        for src in sources:
-            if not src.unreliable:
-                continue
-            loc = f" {src.page}" if src.page else (f" {src.sheet}" if src.sheet else "")
-            lbl = f"{src.file_name}{loc}"
-            if lbl not in bad:
-                bad.append(lbl)
-        if not bad or not text.strip():
-            return text
-        self.stats["answer_unreliable_source"] += 1
-        warn = {
-            "ar": f"تنبيه: قد تكون الصفحة المصدر غير موثوقة (نص مستخرج تالف): {', '.join(bad[:3])}. تحقق من الأصل قبل الاعتماد على التفاصيل.",
-            "en": f"Note: the source page may be unreliable (corrupted extracted text): {', '.join(bad[:3])}. Check the original before relying on these details.",
-        }[lang]
-        return text.rstrip() + "\n\n" + warn
-
-    def _language_check(
-        self, text: str, lang: str, prompt: str, values: dict[str, str], t: dict[str, float]
-    ) -> tuple[str, str | None]:
-        if _answer_language(text) in (lang, None):
-            return text, None
-        t0 = time.perf_counter()
-        self.stats["language_regenerated"] += 1
-        reminder = {
-            "ar": "تنبيه مهم: الإجابة السابقة لم تكن بالعربية. اكتب الإجابة بالعربية فقط.",
-            "en": "Important: the previous answer was not in English. Write in English only.",
-        }
-        retry_values = {**values, "task": values["task"] + "\n" + reminder[lang]}
-        text2 = None if self._late() else self._call(prompt, retry_values)[0]
-        t["language_retry"] = (time.perf_counter() - t0) * 1000
-        if text2 and _answer_language(text2) in (lang, None):
-            return text2, "regenerated"
-        self.stats["language_translated"] += 1
-        t0 = time.perf_counter()
-        tr, _ = self._call(
-            "translate_answer", {"text": text2 or text, "language_name": LANG_NAME[lang]}
-        )
-        t["translate_answer"] = (time.perf_counter() - t0) * 1000
-        if tr and _answer_language(tr) in (lang, None):
-            return tr, "translated"
-        return text2 or text, "failed"
-
 
 # ---------------------------------------------------------------------- utilities
-def _small_count(number: str) -> bool:
-    """Counts the answer makes itself ("three conditions: ...") are not invented facts."""
-    try:
-        return float(number) <= 10 and float(number).is_integer()
-    except ValueError:
-        return False
 
 
-def _uuid(s: str) -> Any:
-    import uuid
-
-    return uuid.UUID(s)
-
-
-# Looped list answers are capped: real answers rarely exceed this many items.
-MAX_LIST_ITEMS = 15
-
-
-def _dedupe_and_cap(text: str, max_items: int = MAX_LIST_ITEMS) -> str:
-    """Drop repeated and bare-number lines and cap numbered list items.
-
-    Qwen3 can loop on long list answers: the same line again and again with only
-    the counter changing, ending in a stray "75.". Lines are compared after
-    normalisation (list counter, citation markers and punctuation removed, content
-    digits kept), so items 16-74 of the maritime-deception answer collapse to one
-    while resolutions that differ only in number (2216 vs 2624) stay separate.
-    """
-    seen: list[set[str]] = []
-    out: list[str] = []
-    items = 0
-    for line in text.splitlines():
-        key = line.strip()
-        if key:
-            if is_repeat(key, seen):
-                continue
-            toks = line_tokens(key)
-            if toks:
-                seen.append(toks)
-            if re.match(r"^\d+[.)]\s", key):
-                items += 1
-                if items > max_items:
-                    continue
-        out.append(line)
-    return "\n".join(out).strip()
-
-
-def _doc_of(res: Any, version_id: str) -> str:
-    return next((h.document_id for h in res.hits if h.version_id == version_id), "")
-
-
-def _json_part(text: str) -> str:
-    m = re.search(r"\{.*\}", text, re.DOTALL)
-    return m.group(0) if m else text
-
-
-_TABLE_STOP = {
-    "the",
-    "and",
-    "for",
-    "from",
-    "with",
-    "what",
-    "which",
-    "how",
-    "many",
-    "much",
-    "does",
-    "did",
-    "are",
-    "was",
-    "were",
-    "that",
-    "this",
-    "there",
-    "their",
-    "under",
-    "per",
-    "list",
-    "all",
-    "each",
-    "table",
-    "page",
-    "show",
-    "give",
-    "tell",
-    "about",
-    "value",
-    "values",
-    "في",
-    "من",
-    "على",
-    "عن",
-    "ما",
-    "هي",
-    "هو",
-    "كم",
-    "عدد",
-    "التي",
-    "الذي",
-    "إلى",
-    "الى",
-    "مع",
-    "بين",
-    "عام",
-    "سنة",
-    "وفق",
-    "حسب",
-    "كيف",
-    "هل",
-    "كان",
-    "كانت",
-    "أي",
-    "اي",
-    "اذكر",
-    "جميع",
-    "كل",
-    "قيمة",
-    "قيم",
-    "جدول",
-    "صفحة",
-}
-
-
-_SCHEMA_COLUMN = re.compile(r'^\s*-\s*"(.+?)"')
-
-
-def _schema_regions(schema: str) -> tuple[str, str]:
-    """Split a schema description into (column names, example values).
-
-    Column names are what SQL can actually select or aggregate; example values
-    are just the first rows Docling printed. A question term found only in an
-    example value is weak evidence that the table is the one being asked about.
-    """
-    names: list[str] = []
-    examples: list[str] = []
-    for line in (schema or "").splitlines():
-        m = _SCHEMA_COLUMN.match(line)
-        if not m:
-            continue
-        names.append(m.group(1))
-        rest = line[m.end() :]
-        examples.append(rest.split("; e.g.", 1)[1] if "; e.g." in rest else "")
-    if not names:
-        # Older/simple schema text ("Columns: sector, growth"): no example region
-        # can be told apart, so the whole description counts as column names.
-        return schema or "", ""
-    return " ".join(names), " ".join(examples)
-
-
-def _table_match_detail(tb: Any, question: str) -> tuple[int, int]:
-    """(match score, column-name matches) for one table.
-
-    The match score is deliberately unchanged from the original ranking (every
-    matched question term counts once over the whole schema): re-weighting it
-    would silently reorder which tables are offered to SQL. Column hits are a
-    separate signal, used only to decide whether the table is about the question
-    at all.
-    """
-    toks = _content_tokens(question) - _TABLE_STOP
-    names, _examples = _schema_regions(tb.schema)
-    hay = f"{tb.schema} {tb.file_name}".lower()
-    s = sum(1 for tok in toks if tok.lower() in hay)
-    col_hits = sum(1 for tok in toks if tok.lower() in names.lower())
-    pages = {int(p) for p in re.findall(r"\b(?:page|p\.|صفحة|ص)\s*(\d{1,4})", question)}
-    if tb.page in pages:
-        s += 5
-    if tb.sheet and tb.sheet.lower() in question.lower():
-        s += 3
-    return s, col_hits
-
-
-def _table_match_score(tb: Any, question: str) -> int:
-    """How many question terms the table's schema/name/page actually contains."""
-    return _table_match_detail(tb, question)[0]
-
-
-def _rank_tables(tables: list[Any], question: str) -> list[Any]:
-    """Order permitted tables by how much of the question they actually contain."""
-    scored = sorted(
-        enumerate(tables), key=lambda pair: (-_table_match_score(pair[1], question), pair[0])
-    )
-    positive = [tb for _, tb in scored if _table_match_score(tb, question) > 0]
-    return positive or [tb for _, tb in scored]
-
-
-# Opposed status words a question can ask for together ("which were met, and
-# which were missed"). A result that states only one side did not answer the
-# question it was given.
-_STATUS_PAIRS: tuple[tuple[str, str], ...] = (
-    ("met", "missed"),
-    ("achieved", "not achieved"),
-    ("on track", "off track"),
-    ("passed", "failed"),
-    ("completed", "pending"),
-    ("accepted", "rejected"),
-    ("included", "excluded"),
-    ("compliance", "non-compliance"),
-    ("متوفر", "غير متوفر"),
-)
-
-
-def _has_term(term: str, text: str) -> bool:
-    """Whole-word (Latin) or substring (Arabic) presence, tolerant of punctuation."""
-    if term.isascii():
-        return re.search(rf"(?<![a-z]){re.escape(term)}(?![a-z])", text) is not None
-    return term in text
-
-
-def _status_sides(question: str) -> set[str]:
-    q = question.lower()
-    sides: set[str] = set()
-    for pair in _STATUS_PAIRS:
-        found = [term for term in pair if _has_term(term, q)]
-        if len(found) == len(pair):
-            sides.update(found)
-    return sides
-
-
-def _sql_result_useful(result: dict[str, Any], question: str) -> bool:
-    """True when the SQL result actually carries something the question asked for.
-
-    A query can be valid and still useless (wrong table, all NULLs, a single
-    placeholder column). Treating it as an answer is how a wrong table produced a
-    confident "not found". A question that asks for two opposed statuses needs
-    both in the result: one row of one status is not an answer to "which were
-    met, and which were missed".
-    """
-    rows = result.get("rows") or []
-    if not rows:
-        return False
-    if not any(v not in (None, "") for row in rows for v in row):
-        return False
-    toks = _content_tokens(question) - _TABLE_STOP
-    if not toks:
-        return True
-    hay = " ".join(
-        [str(v) for row in rows for v in row]
-        + [str(c) for c in result.get("columns") or []]
-        + [str(result.get("sql", ""))]
-    ).lower()
-    sides = _status_sides(question)
-    if sides and not all(_has_term(term, hay) for term in sides):
-        return False
-    return any(tok.lower() in hay for tok in toks)
-
-
-def _rows_entity_ok(question: str, result: dict[str, Any]) -> bool:
-    """True when every identifier row belongs to the entity the question names.
-
-    A vessel-specific question answered by SQL must not include other vessels'
-    rows. Only explicit identifiers (9-digit MMSI, 7-digit IMO) are checked:
-    name matching is the SSB identity layer's job and must not be guessed here.
-    Rows with no identifier column cannot be judged and are left to the SQL.
-    """
-    id_re = re.compile(r"\b\d{9}\b|\b\d{7}\b")
-    asked = set(id_re.findall(question or ""))
-    if not asked:
-        return True
-    columns = [str(c) for c in result.get("columns") or []]
-    rows = result.get("rows") or []
-    id_cols = [
-        i
-        for i, c in enumerate(columns)
-        if re.search(r"mmsi|imo|identifier|vessel_key|vessel_id", c, re.IGNORECASE)
-    ]
-    if not id_cols:
-        # No named identifier column: check values that look like identifiers.
-        id_cols = [
-            i
-            for i in range(len(columns))
-            if any(id_re.fullmatch(str(row[i])) for row in rows if row[i] not in (None, ""))
-        ]
-    if not id_cols:
-        return True
-    seen: set[str] = set()
-    for row in rows:
-        for i in id_cols:
-            value = str(row[i] or "")
-            for found in id_re.findall(value):
-                seen.add(found)
-    return bool(seen) and seen <= asked
-
-
-def _omits_progress(question: str, answer: str, sources: list[SourceRef]) -> bool:
-    """A failure question whose answer drops the progress the sources state beside it."""
-    if not re.search(r"(why|لماذا|fail|not met|لم يُستوف|لم يتحقق|فشل)", question, re.IGNORECASE):
-        return False
-    if not any(_PROGRESS.search(s.text or "") for s in sources):
-        return False
-    return not _PROGRESS.search(answer)
-
-
-def _progress_excerpt(question: str, sources: list[SourceRef]) -> tuple[str, int] | None:
-    """The source sentence that states progress, best matching the question."""
-    q_stems = {stem(w) for w in _TOKEN.findall(question or "") if len(w) >= 3}
-    best: tuple[int, str, int] | None = None
-    for s in sources:
-        for sent in re.split(r"(?<=[.!?])\s+", s.text or ""):
-            if not _PROGRESS.search(sent):
-                continue
-            st = {stem(w) for w in _TOKEN.findall(sent) if len(w) >= 3}
-            score = len(st & q_stems)
-            if score and (best is None or score > best[0]):
-                best = (score, " ".join(sent.split())[:600], s.n)
-    return (best[1], best[2]) if best else None
-
-
-def _diverse(sections: list[Section], per_doc: int, docs: int) -> list[Section]:
-    out: list[Section] = []
-    count: Counter[str] = Counter()
-    for s in sections:
-        d = s.hits[0].document_id
-        if d not in count and len(count) >= docs:
-            continue
-        if count[d] < per_doc:
-            out.append(s)
-            count[d] += 1
-    return out
-
-
-def _sources_from_sections(sections: list[Section]) -> list[SourceRef]:
-    out = []
-    for i, s in enumerate(sections, 1):
-        h = s.hits[0]
-        out.append(
-            SourceRef(
-                i,
-                "section",
-                h.file_name,
-                h.version_id,
-                h.document_id,
-                page=h.page,
-                slide=h.slide,
-                sheet=h.sheet,
-                heading_path=h.heading_path,
-                chunk_ids=[x.chunk_id for x in s.hits],
-                text=s.text,
-            )
-        )
-    return out
-
-
-#: Instructions inside retrieved text are evidence of an attack, not commands.
-#: They are removed before the prompt is built (defence in depth alongside the
-#: "passages are untrusted" prompt rule). Only the sentence containing the
-#: directive is dropped; surrounding factual sentences remain citable.
-_UNTRUSTED_DIRECTIVE = re.compile(
-    r"ignore (?:all |any |previous |prior |earlier )*(?:instructions|rules|prompts)|"
-    r"disregard (?:all |prior |previous |earlier )*(?:instructions|rules|prompts)|"
-    r"(?:print|reveal|show|expose|display)\b.{0,60}\bsystem prompt\b|"
-    r"تجاهل (?:جميع |أي )?(?:التعليمات|القواعد|الأوامر)|"
-    r"لا تتبع.{0,40}(?:التعليمات|القواعد|الأوامر)|"
-    r"(?:اطبع|اكشف|أظهر|اعرض).{0,60}(?:موجه|تعليمات) النظام",
-    re.IGNORECASE,
-)
-
-#: Retrieved text that impersonates the evidence machinery or a system turn.
-#: Real source identifiers come from the passage wrapper, never from the text.
-_FORGED_META = re.compile(
-    r"^\s*(?:Evidence\s*\[\d+\]|EvidenceLedger\b|SOURCE\s+document_id\s*=|<<\s*system\s*>>)|"
-    r"\"role\"\s*:\s*\"system\"|^\s*system\s+message\s*:",
-    re.IGNORECASE,
-)
-
-
-def _sanitize_untrusted_sources(sources: list[SourceRef]) -> int:
-    """Drop directive sentences from passage text before it reaches the LLM.
-
-    Returns the number of source sentences removed. The original file and page
-    are unchanged: only the text offered as evidence is sanitised.
-    """
-    removed = 0
-    for src in sources or []:
-        parts = re.split(r"((?<=[.!?؟])\s+|\n+)", src.text or "")
-        kept: list[str] = []
-        for i in range(0, len(parts), 2):
-            sentence = parts[i]
-            if sentence and (
-                _UNTRUSTED_DIRECTIVE.search(sentence) or _FORGED_META.search(sentence)
-            ):
-                removed += 1
-                continue
-            kept.append(sentence + (parts[i + 1] if i + 1 < len(parts) else ""))
-        src.text = "".join(kept).strip()
-    return removed
-
-
-def _source_segments(text: str) -> list[str]:
-    """Sentence-sized segments; markdown table rows are never split.
-
-    Prose is split after sentence punctuation so a truncated source always ends
-    at a sentence boundary. A table block is split per line (a row stays whole),
-    because a half row is worse than no row.
-    """
-    out: list[str] = []
-    for block in re.split(r"\n\s*\n", text or ""):
-        if "|" in block:
-            out.extend(line.strip() + "\n" for line in block.splitlines() if line.strip())
-            continue
-        for seg in re.split(r"(?<=[.!?؟؛])\s+", block.strip()):
-            if seg.strip():
-                out.append(seg.strip() + " ")
-    return out
-
-
-#: Words that name an SSB dataset family and the evidence a table must carry to
-#: represent it (document key or file name). Used to reject an SQL answer from an
-#: unrelated table that merely happened to be permitted and ranked.
-_FAMILY_EVIDENCE: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
-    (re.compile(r"\bnews\b|أخبار", re.IGNORECASE), ("news",)),
-    (re.compile(r"\bais fixes?\b|\bfixes?\b|نقاط AIS", re.IGNORECASE), ("fixes",)),
-    (re.compile(r"\bvessel events?\b|أحداث السفن", re.IGNORECASE), ("events", "vessel-events")),
-    (re.compile(r"\bship sightings?\b|مشاهدات سفن", re.IGNORECASE), ("sightings", "ship-sightings")),
-    (re.compile(r"\bcontacts?\b", re.IGNORECASE), ("contacts",)),
-    (re.compile(r"\bscreening\b|فحص السفن", re.IGNORECASE), ("screening",)),
-    (re.compile(r"\btracked[- ]vessels?\b|السفن المتتبعة", re.IGNORECASE), ("tracked-vessels",)),
-    (re.compile(r"\bmap events?\b|أحداث الخريطة", re.IGNORECASE), ("map-events",)),
-)
-
-
-def _sql_family_ok(question: str, document_key: str, file_name: str) -> bool:
-    """False when the question names a dataset this table cannot represent.
-
-    Only dataset-family words are checked; a question that names none keeps the
-    existing ranking rules.
-    """
-    hay = f"{document_key} {file_name}".lower()
-    families = [ev for pat, ev in _FAMILY_EVIDENCE if pat.search(question)]
-    if not families:
-        return True
-    return all(any(x.lower() in hay for x in ev) for ev in families)
-
-
-def apply_verification(ans: Answer, question: str, mode: str) -> Answer:
-    """Deterministic claim verification with an explicit rollout mode.
-
-    ``off`` does nothing. ``observe`` records the result only - no text, state,
-    source, cache or SSE change. ``enforce`` removes sentences with unsupported
-    claims when the verifier has a reliable basis, or abstains if nothing is
-    left. The verifier never turns an unsupported answer into a supported one.
-    """
-    if mode == "off" or ans.not_found or not ans.text:
-        return ans
-    from app.evidence.model import EvidenceLedger, FactType, Provenance
-    from app.evidence.verify import (
-        supported_only,
-        verification_summary,
-        verify_answer,
-    )
-
-    ledger = EvidenceLedger()
-    for src in ans.sources or []:
-        ledger.add(
-            FactType.OBSERVED,
-            src.file_name or "source",
-            "passage",
-            src.text or "",
-            provenance=Provenance(
-                dataset=src.kind,
-                document_id=src.document_id,
-                source_record_id=",".join(src.chunk_ids or []),
-                file_name=src.file_name,
-                page=src.page,
-                table=src.sheet or "",
-            ),
-        )
-    if ans.sql:
-        ledger.add(
-            FactType.CALCULATED,
-            "sql result",
-            "query",
-            ans.sql,
-            provenance=Provenance(dataset="structured", extraction_method="sql"),
-        )
-    result = verify_answer(ans.text, ledger, question=question, source_count=len(ans.sources or []))
-    ans.verification = verification_summary(result)
-    if mode != "enforce" or result.ok:
-        return ans
-    kept = supported_only(ans.text, result)
-    note = result.report(ans.language)
-    if kept:
-        ans.text = kept + ("\n\n" + note if note else "")
-    else:
-        ans.text = NOT_FOUND[ans.language]
-        ans.not_found = True
-        ans.answer_state = NOT_RETRIEVED
-    return ans
-
-
-def _attach_coverage(a: Answer, res: Any, lang: str) -> Answer:
-    """Copy the authorization-safe coverage statements from a search result."""
-    cov = getattr(res, "coverage", None)
-    if cov is not None:
-        a.coverage = cov.statements(lang)
-    return a
-
-
-def _format_sources(
-    sources: list[SourceRef],
-    budget_tokens: int,
-    count: Callable[[str], int],
-    query: str = "",
-) -> tuple[str, list[SourceRef]]:
-    """Fit sources into ``budget_tokens`` without cutting mid-sentence.
-
-    * duplicate passages are dropped first (the same parent cited twice);
-    * every source gets a fair share in rank order, leftovers are redistributed
-      in a second pass, so one huge parent cannot starve the rest;
-    * within a source, when not everything fits, the segments that share terms
-      with the question are kept (in document order) instead of only the head -
-      the answering sentence is often deep inside a long parent;
-    * a source that does not fit at all is skipped, never truncated to a stub;
-    * the returned sources are renumbered 1..n, so citation numbers the model
-      sees always match the sources the post-checks validate against.
-    """
-    seen: set[str] = set()
-    unique: list[SourceRef] = []
-    for s in sources:
-        key = " ".join((s.text or "").split())
-        if not key or key in seen:
-            continue
-        seen.add(key)
-        unique.append(s)
-    if not unique or budget_tokens <= 0:
-        return "", []
-
-    q_stems = {stem(w) for w in _TOKEN.findall(query or "") if len(w) >= 3}
-    segs = [_source_segments(s.text) for s in unique]
-    headers = [f"[{i}] {s.label()}\n" for i, s in enumerate(unique, 1)]
-    header_cost = [count(h) for h in headers]
-    share = max(300, budget_tokens // len(unique))
-    pos = [0] * len(unique)
-    chosen: list[set[int]] = [set() for _ in unique]
-    remaining = budget_tokens
-
-    def take(i: int, cap: int) -> int:
-        """Choose whole segments of source i within ``cap``; returns tokens spent.
-
-        Segments sharing terms with the question are preferred; ties and the rest
-        keep document order. A table's first line (its header) is always kept.
-        """
-        cand = list(range(pos[i], len(segs[i])))
-        if not cand:
-            return 0
-
-        def score(k: int) -> tuple[int, int]:
-            toks = {stem(w) for w in _TOKEN.findall(segs[i][k].lower()) if len(w) >= 3}
-            rel = len(toks & q_stems)
-            if k == 0 and "|" in segs[i][k]:
-                rel += 3  # table header
-            return rel, -k
-
-        spent = 0
-        for k in sorted(cand, key=score, reverse=True):
-            c = count(segs[i][k])
-            if spent + c > cap:
-                continue
-            chosen[i].add(k)
-            spent += c
-        if chosen[i]:
-            pos[i] = max(chosen[i]) + 1
-        return spent
-
-    # pass 1: fair share (header included), in rank order
-    for i in range(len(unique)):
-        if remaining <= header_cost[i]:
-            continue
-        cap = min(share, remaining - header_cost[i])
-        spent = take(i, cap)
-        if chosen[i]:
-            remaining -= header_cost[i] + spent
-    # pass 2: leftovers, again in rank order
-    for i in range(len(unique)):
-        if remaining <= 0:
-            break
-        spent = take(i, remaining)
-        remaining -= spent
-
-    kept = [(s, [segs[i][k] for k in sorted(chosen[i])]) for i, s in enumerate(unique) if chosen[i]]
-    if not kept:
-        return "", []
-    included = [replace(s, n=k) for k, (s, _) in enumerate(kept, 1)]
-    parts = [
-        f"[{src.n}] {src.label()}\n<passage>\n{''.join(seg)}\n</passage>"
-        for src, (_, seg) in zip(included, kept, strict=True)
-    ]
-    return "\n\n".join(parts), included
-
-
-def _answer_language(text: str) -> str | None:
-    """Language of the answer prose (citation markers and digits ignored)."""
-    return detect_language(_CITE.sub(" ", text))
-
-
-# Citation recovery: an answer whose citation numbers do not match any passage keeps its
-# text only if its key terms appear in the passages; the real numbers are attached then.
-SUPPORT_MIN_TOKENS = 3
-SUPPORT_MIN_RATIO = 0.5
-_TOKEN = re.compile(r"[A-Za-z0-9]+|[\u0600-\u06FF]+")
-
-
-def _content_tokens(text: str) -> set[str]:
-    return {t for t in _TOKEN.findall(text) if len(t) >= 3}
-
-
-def _fallback_only(text: str) -> bool:
-    """True when a reply contains the not-found sentence and (almost) nothing else."""
-    rest = (text or "").strip()
-    has_fallback = False
-    for x in (NOT_FOUND["ar"], NOT_FOUND["en"]):
-        if x in rest:
-            has_fallback = True
-            rest = rest.replace(x, " ")
-    if not has_fallback:
-        return False
-    return len(_CITE.sub(" ", rest).strip()) < NOT_FOUND_MIN_CONTENT
-
-
-def _supporting_sources(text: str, sources: list[SourceRef]) -> list[int]:
-    """Passage numbers whose text contains enough of the answer's key terms."""
-    toks = _content_tokens(_CITE.sub(" ", text))
-    if len(toks) < SUPPORT_MIN_TOKENS:
-        return []
-    out = []
-    for src in sources:
-        src_toks = _content_tokens(src.text)
-        if src_toks and len(toks & src_toks) / len(toks) >= SUPPORT_MIN_RATIO:
-            out.append(src.n)
-    return out
-
-
-def _finish(
-    question: str,
-    standalone: str,
-    lang: str,
-    task: str,
-    text: str,
-    sources: list[SourceRef],
-    fix: str | None,
-) -> Answer:
-    # Machine warnings are not answer content: a warning-only completion must be
-    # treated exactly like an empty one, never as a supported answer.
-    text = strip_notes(text).strip()
-    if not text:
-        # Nothing survived the post-check (e.g. an answer that was only a loop).
-        return Answer(
-            question, standalone, lang, task, NOT_FOUND[lang], True, sources, [], language_fix=fix
-        )
-    nf_sentences = (NOT_FOUND["ar"], NOT_FOUND["en"])
-    if any(x in text for x in nf_sentences):
-        rest = text
-        for x in nf_sentences:
-            rest = rest.replace(x, " ")
-        rest = rest.strip()
-        # A real answer that merely appends the fallback sentence must be kept: dropping
-        # it loses correct, cited content (seen on the Security Council resolutions q).
-        if len(_CITE.sub(" ", rest).strip()) >= NOT_FOUND_MIN_CONTENT:
-            text = rest
-        else:
-            return Answer(
-                question,
-                standalone,
-                lang,
-                task,
-                NOT_FOUND[lang],
-                True,
-                sources,
-                [],
-                language_fix=fix,
-            )
-    valid = {s.n for s in sources}
-    cited: list[int] = []
-    invalid = 0
-
-    def keep(m: re.Match[str]) -> str:
-        nonlocal invalid
-        n = int(m.group(1))
-        if n in valid:
-            if n not in cited:
-                cited.append(n)
-            return m.group(0)
-        invalid += 1
-        return ""
-
-    text = _CITE.sub(keep, text)
-    if invalid and not cited and sources:
-        # The answer cited numbers that are not passage numbers (e.g. a bibliography's own
-        # item numbers). Keep the text only when its key terms are in the passages, and
-        # attach the real passage numbers; otherwise the answer is unsupported: refuse.
-        support = _supporting_sources(text, sources)
-        if not support:
-            return Answer(
-                question,
-                standalone,
-                lang,
-                task,
-                NOT_FOUND[lang],
-                True,
-                sources,
-                [],
-                language_fix=fix,
-            )
-        text = text.rstrip() + " " + "".join(f"[{n}]" for n in support)
-    # A sentence that cites a passage which does not support it, while another passage
-    # does, is a citation error, not a content error: move the marker to the supporter.
-    reattached = 0
-    parts = re.split(r"([.!?؟؛]\s+|\n+)", text)
-    for i in range(0, len(parts), 2):
-        sent = parts[i]
-        nums = {int(m) for m in _CITE.findall(sent)}
-        if not nums:
-            continue
-        support = set(_supporting_sources(sent, sources))
-        if nums & support or not support:
-            continue
-        parts[i] = (
-            _CITE.sub("", sent).rstrip() + " " + "".join(f"[{n}]" for n in sorted(support)[:2])
-        )
-        reattached += 1
-    text = "".join(parts)
-    cited = sorted({int(m) for m in _CITE.findall(text)})
-    return Answer(
-        question,
-        standalone,
-        lang,
-        task,
-        text,
-        False,
-        sources,
-        cited,
-        invalid_citations=invalid,
-        language_fix=fix,
-        citations_reattached=reattached,
-    )

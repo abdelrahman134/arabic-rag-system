@@ -53,7 +53,7 @@ def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
             llm=llm,  # type: ignore[arg-type]
         )
         lanes: list[str] = []
-        for name in ("_fact", "_summary", "_compare", "_table_calc", "_metadata", "_chitchat"):
+        for name in ("_fact", "_list", "_summary", "_compare", "_table_calc", "_metadata", "_chitchat"):
 
             def lane(q: str, st: str, lang: str, *_: Any, _n: str = name, **__: Any) -> Any:
                 lanes.append(_n)
@@ -81,6 +81,7 @@ def test_vessel_question_is_answered_from_the_tables_only(make: Any) -> None:
     ("parsed", "lane"),
     [
         ({"domain": "documents", "task": "fact"}, "_fact"),
+        ({"domain": "documents", "task": "list"}, "_list"),
         ({"domain": "documents", "task": "summary"}, "_summary"),
         ({"domain": "documents", "task": "compare"}, "_compare"),
         ({"domain": "documents", "task": "table"}, "_table_calc"),
@@ -95,15 +96,9 @@ def test_the_meaning_is_the_only_router(make: Any, parsed: dict[str, Any], lane:
 
 
 def test_unreadable_vessel_question_is_asked_back_not_searched(make: Any) -> None:
-    p, _, lanes = make(None)
+    p, _, lanes = make(None, None)
     a = p.answer("something odd about the ship 622110001 zxcv", [1])
     assert lanes == [] and a.answer_state and "MMSI" not in a.text and not a.cited
-
-
-def test_unreadable_other_question_goes_to_the_documents(make: Any) -> None:
-    p, _, lanes = make(None)
-    p.answer("When does the contract expire exactly?", [1])
-    assert lanes == ["_fact"]
 
 
 @pytest.mark.parametrize(
@@ -177,8 +172,21 @@ def test_an_llm_outage_is_not_blamed_on_the_question(lang: str, word: str) -> No
 
     def text(error: str) -> str:
         p = Parsed(None, "none", extract("x"), None, error=error)  # type: ignore[arg-type]
-        p.nearest_domain = "vessel_data"
         return Understanding._not_understood(p, lang, {}).text or ""
 
     assert word in text("llm_unavailable")
     assert word not in text("bad json")
+
+
+def test_unreadable_reply_is_retried_once_then_asked_back(make: Any) -> None:
+    """Neither words nor a neighbour decide when the model gives no usable meaning."""
+    p, _, _ = make(*["this is not JSON"] * 4)
+    for q in ("zxcv fastest speed of PEARL KARIM", "zxcv what does the leave policy say"):
+        a = p.answer(q, [7])
+        assert a.answer_state == "missing_input" and "[1]" not in a.text and not a.sources
+
+
+def test_model_outage_never_falls_back(make: Any) -> None:
+    p, _, _ = make(None, None)
+    a = p.answer("What is the top speed of PEARL KARIM right now zxcv?", [7])
+    assert "try again" in a.text and not a.sources
