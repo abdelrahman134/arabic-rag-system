@@ -23,6 +23,7 @@ from app.understanding.parser import Complete, Parsed, Parser
 from app.understanding.register import NEEDS_VESSEL, REGISTER
 from app.understanding.slots import extract
 from app.understanding.store import Store, open_store
+from app.understanding.visual import visual
 
 #: Turns of the conversation that are read again to recover the previous meaning.
 CONTEXT_TURNS = 3
@@ -74,6 +75,7 @@ class Understood:
     #: asked back although nothing in the question belongs to the vessel data: perhaps it is
     #: about a document
     unanchored: bool = False
+    visual: dict[str, Any] | None = None  # table, chart and track for the chat
     failed: str = ""  # why the query could not be what was asked (for one more reading)
     #: a question that asks several things: the pipeline answers them one by one
     parts: list[str] = field(default_factory=list)
@@ -134,12 +136,20 @@ class Understanding:
         extra_examples: Path | None = None,
     ) -> None:
         """``extra_examples``: human-verified examples (:mod:`app.understanding.review`)."""
-        bank = load()
-        if extra_examples is not None and extra_examples.exists():
-            bank += load(extra_examples)
-        self.parser = Parser(ExampleIndex(embedder, bank, cache_dir=cache_dir), complete)
+        self._extra, self._cache_dir = extra_examples, cache_dir
+        self.parser = Parser(self._examples(embedder), complete)
         self.session_factory, self.storage = session_factory, storage
         self.skip: Callable[[str], str | None] | None = None  # evaluation: leave-one-out
+
+    def _examples(self, embedder: Any) -> ExampleIndex:
+        bank = load()
+        if self._extra is not None and self._extra.exists():
+            bank += load.__wrapped__(self._extra)  # not cached: people add to this file
+        return ExampleIndex(embedder, bank, cache_dir=self._cache_dir)
+
+    def reload_examples(self) -> None:
+        """Use the examples that were confirmed since the start."""
+        self.parser.examples = self._examples(self.parser.examples.embedder)
 
     def ask(self, question: str, lang: str, roles: list[int], earlier: list[str]) -> Understood:
         """``earlier``: the user's previous questions, oldest first."""
@@ -261,6 +271,7 @@ class Understanding:
             file,
             f"{out.sql}\nparams: {out.params}" if out.sql else "",
         )
+        res.visual = visual(out, store, lang)
         if out.status == "cannot" and out.problem:
             res.failed = (
                 f"{out.problem[0]} {out.problem[1]} does not exist in dataset {m.dataset}"

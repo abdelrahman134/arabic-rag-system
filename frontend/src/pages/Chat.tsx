@@ -7,11 +7,28 @@ import { ApiError, api, streamChat } from "../api/client";
 import type { Conversation, ConversationDetail, Message, Page, Source } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { CitationViewer } from "../components/CitationViewer";
+import { VesselData } from "../components/VesselData";
 import { Button, ErrorText, Input, Spinner } from "../components/ui";
 import { mixed, renderAnswer } from "../lib/answer";
 import { formatDate, locationLabel, toDigitStyle } from "../lib/format";
 
-type Phase = { kind: "idle" } | { kind: "queued"; position: number } | { kind: "thinking" };
+type Phase = { kind: "idle" } | { kind: "queued"; position: number } | { kind: "thinking"; stage?: string };
+
+/** After this time the user sees what the system is doing, not only that it is busy. */
+export const PROGRESS_AFTER_MS = 3000;
+
+export function Progress({ stage }: { stage?: string }) {
+  const { t } = useTranslation();
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const id = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 500);
+    return () => window.clearInterval(id);
+  }, []);
+  const late = seconds * 1000 >= PROGRESS_AFTER_MS;
+  const label = late && stage ? t(`chat.stage.${stage}`) : t("chat.thinking");
+  return <Spinner label={late ? `${label} (${t("chat.latency", { s: seconds })})` : label} />;
+}
 
 /** Direction of a message: from its detected language, else let the browser decide. */
 function dirOf(m: Pick<Message, "language">): "rtl" | "ltr" | "auto" {
@@ -79,6 +96,7 @@ export function MessageView({
             }, valid, fmt)}
           </div>
         )}
+        {m.sources.map((s) => (s.data && s.cited ? <VesselData key={s.n} data={s.data} /> : null))}
         {onChoose && m.choices?.length ? (
           <ul dir={dirOf(m)} className="mt-2 flex flex-col items-start gap-1.5" aria-label={t("chat.choices")}>
             {m.choices.map((c) => (
@@ -174,6 +192,7 @@ export function Chat() {
   const [current, setCurrent] = useState<ConversationDetail | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
+  const [parts, setParts] = useState<{ question: string; text: string }[]>([]);
   const [question, setQuestion] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [viewer, setViewer] = useState<Source | null>(null);
@@ -221,6 +240,7 @@ export function Chat() {
     if (chosen === undefined) setQuestion("");
     setError(null);
     setPending(q);
+    setParts([]);
     setPhase({ kind: "thinking" });
     abort.current = new AbortController();
     let convId = current?.id;
@@ -238,7 +258,11 @@ export function Chat() {
             }
           } else if (ev.event === "queued") setPhase({ kind: "queued", position: Number(ev.data.position) });
           else if (ev.event === "started") setPhase({ kind: "thinking" });
-          else if (ev.event === "answer") {
+          else if (ev.event === "progress") {
+            const { stage, text, question: asked } = ev.data as { stage: string; text?: string; question?: string };
+            if (stage === "part") setParts((p) => [...p, { question: String(asked), text: String(text) }]);
+            else setPhase({ kind: "thinking", stage });
+          } else if (ev.event === "answer") {
             const answer = ev.data as unknown as Message;
             const userMsg: Message = { id: `u-${answer.id}`, role: "user", content: q, language: answer.language, route: null, not_found: false, sources: [], error: null, created_at: answer.created_at, latency_ms: null, feedback: null };
             setCurrent((c) => (c ? { ...c, messages: [...c.messages, userMsg, answer] } : c));
@@ -372,9 +396,15 @@ export function Chat() {
           {pending ? (
             <>
               <MessageView m={{ id: "pending", role: "user", content: pending, language: null, route: null, not_found: false, sources: [], error: null, created_at: "", latency_ms: null, feedback: null }} onCite={setViewer} readOnly />
+              {parts.map((p) => (
+                <div key={p.question} dir="auto" className="max-w-[92%] whitespace-pre-wrap rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[15px]">
+                  <p className="mb-1 text-xs text-slate-500">{mixed(p.question, "pq")}</p>
+                  {mixed(p.text.replace(/\s*\[\d+\]/g, ""), "pt")}
+                </div>
+              ))}
               <div className="flex justify-start">
                 <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                  <Spinner label={phase.kind === "queued" ? t("chat.queued", { position: phase.position }) : t("chat.thinking")} />
+                  {phase.kind === "queued" ? <Spinner label={t("chat.queued", { position: phase.position })} /> : <Progress stage={phase.kind === "thinking" ? phase.stage : undefined} />}
                 </div>
               </div>
             </>

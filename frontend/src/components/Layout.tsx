@@ -22,6 +22,7 @@ export const NAV: NavItem[] = [
   { to: "/admin/history", key: "nav.history", any: ["view_all_history"] },
   { to: "/admin/audit", key: "nav.audit", any: ["view_audit_log"] },
   { to: "/admin/usage", key: "nav.usage", any: ["view_usage_dashboard"] },
+  { to: "/admin/quality", key: "nav.quality", any: ["view_usage_dashboard"] },
   { to: "/admin/evaluation", key: "nav.evaluation", any: ["run_evaluation", "view_evaluation"] },
   { to: "/admin/settings", key: "nav.settings", any: ["manage_settings"] },
 ];

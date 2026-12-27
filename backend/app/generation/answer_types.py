@@ -39,6 +39,8 @@ class SourceRef:
     #: True when the page this source comes from is a structurally unreliable
     #: table or corrupt extraction: its numbers may not be quoted as authoritative.
     unreliable: bool = False
+    #: Table, chart and track of a vessel answer (app.understanding.visual).
+    data: dict[str, Any] | None = None
     #: Which version this is, when the document has more than one.
     version: str = ""
     superseded: bool = False

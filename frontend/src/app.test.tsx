@@ -65,7 +65,7 @@ describe("role-based UI", () => {
   it("auditors see history, audit, usage and evaluation, not chat or users", () => {
     const perms = ["view_all_history", "view_audit_log", "view_evaluation", "view_usage_dashboard"];
     const nav = visibleNav((p) => perms.includes(p)).map((n) => n.to);
-    expect(nav).toEqual(["/documents", "/admin/history", "/admin/audit", "/admin/usage", "/admin/evaluation"]);
+    expect(nav).toEqual(["/documents", "/admin/history", "/admin/audit", "/admin/usage", "/admin/quality", "/admin/evaluation"]);
   });
   it("the upload button is shown only with upload_document", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(JSON.stringify({ items: [], total: 0 }), { status: 200 }));

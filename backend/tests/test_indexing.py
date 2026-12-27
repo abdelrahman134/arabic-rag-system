@@ -404,7 +404,9 @@ def test_full_pipeline_versioning_and_index(
         with_payload=True,
     ).points
     assert hits == []  # a role without access sees nothing
-    payload = qdrant_index.client.scroll(qdrant_index.collection, limit=1)[0][0].payload
+    payload = qdrant_index.client.scroll(
+        qdrant_index.collection, qdrant_index._version_filter(v2), limit=1
+    )[0][0].payload
     for key in (
         "chunk_id",
         "document_id",

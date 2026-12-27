@@ -23,6 +23,56 @@ export interface Source {
   excerpt: string;
   cited: boolean;
   chunk_ids?: string[];
+  /** Table, speed, gaps and track of a vessel answer. */
+  data?: VesselData | null;
+}
+
+export interface VesselData {
+  table?: { columns: string[]; rows: (string | number | null)[][]; more: number };
+  vessel?: string;
+  /** Positions in the data (the track may show fewer). */
+  of?: number;
+  speed?: [string, number][];
+  track?: [number, number, string][];
+  gaps?: [string, string, number][];
+}
+
+export interface QualityRow {
+  message_id: string;
+  at: string;
+  language: string | null;
+  route: string | null;
+  seconds: number | null;
+  why: string;
+  question: string | null;
+}
+
+export interface LanguageQuality {
+  questions: number;
+  not_found: number | null;
+  errors: number | null;
+  disliked: number | null;
+  p50_s: number | null;
+  p95_s: number | null;
+}
+
+export interface QualityReport {
+  days: number;
+  languages: { ar: LanguageQuality; en: LanguageQuality };
+  failed: QualityRow[];
+  slowest: QualityRow[];
+  scanned_pages: number;
+  low_confidence_total: number;
+  low_confidence_pages: { file_name: string; document_id: string; page: number | null; score: number | null; needs_review: boolean; uncertain_numbers: string[] }[];
+}
+
+export interface ReviewRow {
+  message_id: string;
+  at: string;
+  question: string;
+  answer: string;
+  comment: string;
+  language: string | null;
 }
 
 export interface Feedback {

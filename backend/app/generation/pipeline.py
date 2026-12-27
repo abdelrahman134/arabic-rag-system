@@ -28,6 +28,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import progress
 from app.core.corpus import MAIN
 from app.core.language import question_language
 from app.core.settings import Settings
@@ -210,6 +211,7 @@ class QueryPipeline(TableLane, AnswerChecks):
     ) -> Answer:
         """Full pipeline for one question (``split``: answer several asked things one by one)."""
         self._clock.start = time.perf_counter()
+        progress.report("understanding")
         lang = question_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
         earlier = [text for who, text in history or [] if who == "user"]
         u = self.understanding().ask(question, lang, role_ids, earlier)
@@ -237,6 +239,8 @@ class QueryPipeline(TableLane, AnswerChecks):
             a = self.answer(part, roles, history, lang, split=False)
             history = [*history, ("user", part), ("assistant", a.text)]
             done.append(a)
+            if len(done) < len(parts):  # checked and final: may be shown at once
+                progress.report("part", n=len(done), of=len(parts), question=part, text=a.text)
         return merge_answers(question, lang, parts, done, dict(u.timings_ms))
 
     def _in_documents(self, question: str, roles: list[int]) -> bool:
@@ -276,7 +280,7 @@ class QueryPipeline(TableLane, AnswerChecks):
             src = SourceRef(
                 1, "sql", u.file.get("file_name", "SSB structured data"),
                 u.file.get("version_id", ""), u.file.get("document_id", ""),
-                text=f"Query: {u.sql}\nResult:\n{u.text}"[:4000],
+                text=f"Query: {u.sql}\nResult:\n{u.text}"[:4000], data=u.visual,
             )
             cited = [1] if "[1]" in u.text else []
             return Answer(
@@ -370,6 +374,7 @@ class QueryPipeline(TableLane, AnswerChecks):
         versions: str = "latest",
     ) -> Answer:
         t0 = time.perf_counter()
+        progress.report("searching")
         which = {} if versions == "latest" else {"versions": versions}
         res = self.retriever.search(standalone, roles, top_k=top_k, **which)
         t["retrieve"] = (time.perf_counter() - t0) * 1000
@@ -574,6 +579,7 @@ class QueryPipeline(TableLane, AnswerChecks):
         weak: bool = False,
     ) -> Answer:
         """``weak``: no passage is a sure match, so the topic itself is checked as well."""
+        progress.report("writing")
         prompt = "answer_ar" if lang == "ar" else "answer_en"
         task_text = TASKS.get(task, "")
         task_line = task_text[lang] if isinstance(task_text, dict) else task_text

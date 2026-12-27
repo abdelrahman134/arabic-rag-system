@@ -15,7 +15,8 @@
     "logout": "Sign out",
     "menu": "Menu",
     "main": "Main navigation",
-    "switch_language": "Switch language"
+    "switch_language": "Switch language",
+    "quality": "Answer quality"
   },
   "common": {
     "loading": "Loading…",
@@ -84,7 +85,8 @@
     "run_not_found": "Run not found.",
     "not_found_item_has_values": "Question {{value}}: a “not found” question cannot have expected values or files.",
     "invalid_setting": "Invalid value for {{value}}.",
-    "not_editable": "This setting cannot be changed here."
+    "not_editable": "This setting cannot be changed here.",
+    "maintenance": "The system is reading scanned documents now, so chat is paused. Please try again later."
   },
   "trash": {
     "title": "Trash",
@@ -205,7 +207,12 @@
     "extracted_text": "Extracted text (cited passage highlighted)",
     "page_image": "Page image",
     "understood": "I understood your question as:",
-    "choices": "Did you mean"
+    "choices": "Did you mean",
+    "stage": {
+      "understanding": "Understanding the question…",
+      "searching": "Searching the documents…",
+      "writing": "Writing and checking the answer…"
+    }
   },
   "status": {
     "uploaded": "Uploaded",
@@ -372,5 +379,46 @@
     "saved": "Settings saved.",
     "effective": "Server configuration (read-only)",
     "effective_hint": "Models, devices and retrieval are set in the server environment; changing them needs a restart."
+  },
+  "data": {
+    "csv": "Export table (CSV)",
+    "track_csv": "Export track (CSV)",
+    "show": "Show chart and track",
+    "hide": "Hide chart and track",
+    "speed_title": "Speed over time (knots, UTC)",
+    "gap_band": "no signal ({{n}})",
+    "track_title": "Track (no map, offline)",
+    "start": "first position",
+    "end": "last position",
+    "more": "{{n}} more rows are not shown.",
+    "sampled": "{{n}} of {{of}} positions are drawn."
+  },
+  "quality": {
+    "languages": "Arabic and English",
+    "questions": "Questions",
+    "not_found": "\"Not found\" answers",
+    "disliked": "Rated down",
+    "errors": "Errors",
+    "p50_s": "Typical time (p50)",
+    "p95_s": "Slow time (p95)",
+    "failed": "Failed questions",
+    "slowest": "Slowest questions",
+    "pages": "Scanned pages of low confidence ({{n}} of {{of}})",
+    "uncertain": "uncertain numbers:",
+    "none": "Nothing here.",
+    "hidden": "(you may not read questions of others)",
+    "why": {
+      "error": "error",
+      "not_found": "not found",
+      "disliked": "rated down",
+      "slow": "slow"
+    },
+    "review": "Rated-down answers to review",
+    "review_help": "See how the question was understood, correct it, then confirm. Confirmed questions become examples; real vessel names are replaced first.",
+    "see_meaning": "Show how it was understood",
+    "meaning": "Meaning (JSON)",
+    "confirm": "Correct: use as example",
+    "dismiss": "Remove from list",
+    "bad_json": "This is not valid JSON."
   }
 }
