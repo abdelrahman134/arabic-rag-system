@@ -94,9 +94,19 @@ def _found_vessel(m: Meaning | None, store: Store) -> Meaning | None:
     return m.model_copy(update=changed | {"group_by": None, "order": None, "limit": None})
 
 
+#: Asked of the model before the user is asked "which vessel?".
+ONE_VESSEL = (
+    "no vessel is named. If the question speaks of one particular vessel (its, she, this ship), "
+    "return the same JSON with missing_info vessel. If it asks about all vessels or records (how "
+    "many, which, the most), leave missing_info out and put every condition into filters"
+)
+
+
 def _mismatch(p: Parsed, out: Understood) -> str:
     """What was asked but is not in the query that ran (empty: they agree)."""
     asked, ran = p.meaning, out.meaning
+    if asked and not p.unmet and out.text in WHICH_VESSEL.values():
+        return ONE_VESSEL
     if asked is None or ran is None or out.public is None or p.unmet:
         return ""
     if out.failed:

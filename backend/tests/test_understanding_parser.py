@@ -66,6 +66,57 @@ def test_dates(question: str, span: tuple[str, str] | None) -> None:
     assert extract(question).period == span
 
 
+@pytest.mark.parametrize(
+    "question",
+    [
+        "fixes 8-14 Nov 2026",
+        "fixes 8 – 14 November 2026",
+        "fixes 8\u201114 Nov 2026",
+        "fixes from the 8th to the 14th of November 2026",
+        "fixes between 8 and 14 November 2026",
+        "fixes from 8 Nov to 14 Nov 2026",
+        "fixes between 8 Nov and 14 Nov 2026",
+        "fixes November 8-14, 2026",
+        "fixes from Nov 8 to Nov 14, 2026",
+        "fixes from 8 November 2026 to 14 November",
+        "fixes 8/11 - 14/11/2026",
+        "fixes 8-14/11/2026",
+        "النقاط من 8 إلى 14 نوفمبر 2026",
+        "النقاط من ٨ الى ١٤ نوفمبر ٢٠٢٦",
+        "النقاط من 8 نوفمبر إلى 14 نوفمبر 2026",
+        "النقاط بين 8 و14 نوفمبر 2026",
+        "النقاط بين 8 نوفمبر و 14 نوفمبر 2026",
+        "النقاط من 8 حتى 14 نوفمبر 2026",
+        "النقاط من يوم 8 ل 14 نوفمبر 2026",
+        "النقاط من 8/11 إلى 14/11/2026",
+    ],
+)
+def test_both_ends_of_a_date_range_are_read(question: str) -> None:
+    s = extract(question)
+    assert s.period == ("2026-11-08", "2026-11-14")
+    assert not s.numbers and not s.bare_months
+
+
+@pytest.mark.parametrize(
+    ("question", "span", "numbers"),
+    [
+        ("from 28 October to 3 November 2026", ("2026-10-28", "2026-11-03"), []),
+        ("from 28 December to 3 January 2027", ("2026-12-28", "2027-01-03"), []),
+        ("من 28 أكتوبر إلى 3 نوفمبر 2026", ("2026-10-28", "2026-11-03"), []),
+        ("speed above 8 on 14 November 2026", ("2026-11-14", "2026-11-14"), [8.0]),
+        ("speed between 8 and 14 knots on 12 November 2026", ("2026-11-12", "2026-11-12"), [8, 14]),
+        ("top 5 and 14 November 2026", ("2026-11-14", "2026-11-14"), [5.0]),
+        # a day that does not exist is never dropped silently: the number stays unused
+        ("from 31 to 14 November 2026", ("2026-11-14", "2026-11-14"), [31.0]),
+    ],
+)
+def test_what_is_not_a_range_stays_as_it_was(
+    question: str, span: tuple[str, str], numbers: list[float]
+) -> None:
+    s = extract(question)
+    assert (s.period, s.numbers) == (span, numbers)
+
+
 def test_identifiers_dates_and_numbers_do_not_mix() -> None:
     s = extract("gaps over 24 hours of 622110001 since 2026-11-05 in vessel_event:17")
     assert (s.mmsi, s.records, s.numbers) == (["622110001"], ["vessel_event:17"], [24.0])

@@ -1,0 +1,78 @@
+# Phase 34 development questions: date ranges, and questions about all vessels that must never be
+# answered with "Which vessel do you mean?". Written after held-out item k19 was seen; no wording
+# is taken from a held-out set. Arabic not yet reviewed by a native speaker.
+- id: r01_range_all
+  m: {dataset: positions, metric: records, agg: count, time: ["2026-11-06", "2026-11-09"]}
+  truth: [fixes_between, "2026-11-06", "2026-11-09"]
+  en: ["How many fixes were stored 6-9 Nov 2026?", "How many positions do we have from 6 Nov to 9 Nov 2026?", "Position count between 6 and 9 November 2026"]
+  ar: ["كم نقطة محفوظة من 6 إلى 9 نوفمبر 2026؟", "كم موقعًا سُجل بين 6 و9 نوفمبر 2026؟", "عدد المواقع من 6 نوفمبر حتى 9 نوفمبر 2026"]
+- id: r02_range_month_first
+  m: {dataset: positions, metric: records, agg: count, time: ["2026-11-16", "2026-11-20"]}
+  truth: [fixes_between, "2026-11-16", "2026-11-20"]
+  en: ["How many fixes came in November 16-20, 2026?", "Fixes from Nov 16 to Nov 20, 2026?", "Number of fixes 16/11 - 20/11/2026"]
+  ar: ["كم نقطة وصلت من 16 لغاية 20 نوفمبر 2026؟", "عدد النقاط من 16/11 إلى 20/11/2026؟", "كام نقطة بين يوم 16 و20 نوفمبر 2026؟"]
+- id: r03_range_vessel
+  m: {dataset: positions, metric: records, agg: count, vessels: [PEARL KARIM], time: ["2026-11-09", "2026-11-12"]}
+  truth: [daily_between, PEARL KARIM, "2026-11-09", "2026-11-12"]
+  en: ["How many fixes does PEARL KARIM have for 9-12 Nov 2026?", "PEARL KARIM: number of positions between 9 and 12 November 2026", "Count the fixes of PEARL KARIM from the 9th to the 12th of November 2026"]
+  ar: ["كم نقطة للسفينة PEARL KARIM من 9 إلى 12 نوفمبر 2026؟", "عدد نقاط PEARL KARIM بين 9 و12 نوفمبر 2026", "PEARL KARIM كام نقطة من 9 نوفمبر لحد 12 نوفمبر 2026؟"]
+- id: r04_range_daily
+  m: {dataset: positions, metric: records, agg: count, group: day, time: ["2026-11-18", "2026-11-21"]}
+  truth: [daily_range, "2026-11-18", "2026-11-21"]
+  en: ["Show the number of fixes per day for 18-21 Nov 2026.", "Daily fix counts between 18 and 21 November 2026", "Fixes on each day from 18 Nov to 21 Nov 2026"]
+  ar: ["عدد النقاط في كل يوم من 18 إلى 21 نوفمبر 2026", "كم نقطة يوميًا بين 18 و21 نوفمبر 2026؟", "النقاط لكل يوم من 18 نوفمبر إلى 21 نوفمبر 2026"]
+- id: r05_range_across_months
+  m: {dataset: positions, metric: records, agg: count, time: ["2026-10-28", "2026-11-06"]}
+  truth: [fixes_between, "2026-10-28", "2026-11-06"]
+  en: ["How many fixes from 28 Oct to 6 Nov 2026?", "Number of positions between 28 October and 6 November 2026"]
+  ar: ["كم نقطة من 28 أكتوبر إلى 6 نوفمبر 2026؟", "عدد المواقع بين 28 أكتوبر و6 نوفمبر 2026"]
+- id: a01_fastest
+  m: {dataset: positions, metric: speed, agg: max, group: vessel, order: desc, limit: 1}
+  truth: [rank_max_speed, 1]
+  en: ["Which vessel is the fastest?", "Who holds the speed record in the fixes?", "Which ship reached the highest speed?"]
+  ar: ["ما هي أسرع سفينة؟", "أي سفينة وصلت إلى أعلى سرعة؟", "مين أسرع مركب عندنا؟"]
+- id: a02_newest
+  m: {dataset: tracked, metric: built, agg: max, group: vessel, order: desc, limit: 1}
+  truth: [tracked_extreme, built, max]
+  en: ["Which vessel is the newest?", "Which tracked ship was built last?", "What is the youngest vessel we track?"]
+  ar: ["ما هي أحدث سفينة بناءً؟", "أي سفينة متتبعة بُنيت آخر واحدة؟", "إيه أجدد مركب بنتابعه؟"]
+- id: a03_count_type
+  m: {dataset: tracked, metric: records, agg: count, filters: ["ship_type=Bulk Carrier"]}
+  truth: [tracked_count, {ship_type: Bulk Carrier}]
+  en: ["How many bulk carriers?", "How many bulk carriers do we follow?", "How many of the tracked ships are bulk carriers?"]
+  ar: ["كم سفينة من نوع Bulk Carrier نتابع؟", "كم ناقلة بضائع سائبة لدينا؟", "كام مركب نوعه Bulk Carrier؟"]
+- id: a04_count_other_type
+  m: {dataset: tracked, metric: records, agg: count, filters: ["ship_type=Container Ship"]}
+  truth: [tracked_count, {ship_type: Container Ship}]
+  en: ["How many container ships are there?", "Number of container ships among the tracked vessels", "Container ships: how many?"]
+  ar: ["كم سفينة حاويات لدينا؟", "عدد سفن الحاويات المتتبعة", "كام سفينة حاويات بنتابعها؟"]
+- id: a05_events_by_kind_of_severity
+  m: {dataset: events, metric: records, agg: count, filters: ["severity=critical"]}
+  truth: [events, {severity: critical}]
+  en: ["How many vessel events are critical?", "How many events have critical severity?", "Critical severity: how many vessel events?"]
+  ar: ["كم حدثًا للسفن درجته حرجة؟", "كم عدد أحداث السفن ذات الخطورة الحرجة؟", "كام حدث درجته critical؟"]
+- id: a06_farthest
+  m: {dataset: positions, metric: distance, agg: sum, group: vessel, order: desc, limit: 1}
+  truth: [rank_distance, 1]
+  en: ["Which vessel travelled the farthest?", "What ship covered the most distance?", "Which one of the vessels sailed the longest way?"]
+  ar: ["أي سفينة قطعت أطول مسافة؟", "ما السفينة التي سافرت أبعد من غيرها؟", "مين أكتر مركب مشي مسافة؟"]
+- id: a07_built_after
+  m: {dataset: tracked, metric: records, agg: count, filters: ["built>2005"]}
+  truth: [tracked_after, 2005]
+  en: ["How many vessels were built after 2005?", "How many ships are newer than 2005 by year built?"]
+  ar: ["كم سفينة بُنيت بعد 2005؟", "كم سفينة سنة بنائها بعد 2005؟"]
+- id: q01_unnamed_speed
+  m: {dataset: positions, metric: speed, agg: max, missing_info: vessel}
+  truth: [asks_vessel]
+  en: ["What was its highest speed?", "How fast has this vessel been?"]
+  ar: ["ما أعلى سرعة وصلت إليها هذه السفينة؟", "كام أقصى سرعة ليها؟"]
+- id: q02_unnamed_flag
+  m: {dataset: tracked, metric: flag, missing_info: vessel}
+  truth: [asks_vessel]
+  en: ["Which flag does this ship fly?", "What is the flag of the vessel?"]
+  ar: ["ما علم هذه السفينة؟", "المركب دي رافعة علم إيه؟"]
+- id: q03_unnamed_position
+  m: {dataset: positions, metric: position, agg: max, missing_info: vessel}
+  truth: [asks_vessel]
+  en: ["Where is this vessel now?", "Show me its last position."]
+  ar: ["أين هذه السفينة الآن؟", "فين آخر مكان ليها؟"]

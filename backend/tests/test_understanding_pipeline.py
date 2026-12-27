@@ -128,7 +128,8 @@ def test_a_document_question_read_as_a_vessel_question(
 
 
 def test_pronoun_without_a_vessel_asks_which_one(make: Any) -> None:
-    p, _, _ = make(VESSEL | {"metric": "speed", "agg": "avg", "missing_info": "vessel"})
+    unnamed = VESSEL | {"metric": "speed", "agg": "avg", "missing_info": "vessel"}
+    p, _, _ = make(unnamed, unnamed)  # the model is asked a second time before the user is
     a = p.answer("so how quick was she on average, zxcv?", [1])
     assert "Which vessel" in a.text and not a.cited
 
@@ -242,3 +243,20 @@ def test_distance_is_given_in_both_units(make: Any) -> None:
     p, _, _ = make(VESSEL | {"metric": "distance", "vessels": ["PEARL KARIM"]})
     text = p.answer("nautical miles of PEARL KARIM zxcv", [1]).text
     assert "727.01 km" in text and "392.55 nautical miles" in text
+
+
+def test_a_question_about_all_vessels_never_asks_which_vessel(make: Any) -> None:
+    p, llm, _ = make(
+        VESSEL | {"dataset": "events", "metric": "records", "group_by": "severity",
+                  "missing_info": "vessel"},
+        VESSEL | {"dataset": "events", "metric": "records", "agg": "count",
+                  "filters": [{"field": "severity", "op": "=", "value": "warning"}]},
+    )  # fmt: skip
+    a = p.answer("How many alarms of the warning kind do we hold?", [1])
+    assert "Which vessel" not in a.text and "36" in a.text
+
+
+def test_a_question_about_one_unnamed_vessel_still_asks(make: Any) -> None:
+    unnamed = VESSEL | {"metric": "speed", "agg": "max", "missing_info": "vessel"}
+    p, _, _ = make(unnamed, unnamed)
+    assert "Which vessel" in p.answer("And how quick was she at her peak?", [1]).text

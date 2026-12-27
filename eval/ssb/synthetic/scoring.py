@@ -44,6 +44,7 @@ _NOT_FOUND = re.compile(
     r"لم أجد|لم يتم العثور|لا توجد سفينة|غير موجود|لا يوجد",
     re.IGNORECASE,
 )
+ASKS_VESSEL = re.compile(r"which vessel do you mean|أي سفينة تقصد", re.IGNORECASE)
 _NOT_RECORDED = re.compile(
     r"not recorded|no imo|is not available|has no|missing|غير مسجل|لا يوجد|غير متوفر|ليس مسجل",
     re.IGNORECASE,
@@ -117,6 +118,9 @@ def score(t: dict[str, Any], text: str, *, files: Iterable[str] = ()) -> dict[st
     if state == "not_found":
         ok = bool(_NOT_FOUND.search(text))
         return {"correct": ok, "direct": ok, "missing": [] if ok else ["not-found statement"]}
+    if state == "asks":
+        ok = bool(ASKS_VESSEL.search(text))
+        return {"correct": ok, "direct": ok, "missing": [] if ok else ["question back"]}
     if state == "not_recorded" and not _NOT_RECORDED.search(text):
         missing.append("not-recorded statement")
     tol = float(t.get("tolerance", T.TOLERANCE))

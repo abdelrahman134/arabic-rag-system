@@ -389,6 +389,16 @@ def together(truths: list[dict[str, Any]]) -> dict[str, Any]:
     return out | ({"clock": clocks[0]} if clocks else {})
 
 
+def daily_between(name: str, a: str, b: str) -> dict[str, Any]:
+    """Fixes of one vessel in a period."""
+    return ans([sum(a <= f["at"][:10] <= b for f in _fixes(name))], [name])
+
+
+def asks_vessel() -> dict[str, Any]:
+    """The question means one vessel and does not say which: asking back is right."""
+    return ans(state="asks")
+
+
 def doc(contains: list[str], file: str) -> dict[str, Any]:
     return ans(state="document", contains=contains, file=file)
 
