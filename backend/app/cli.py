@@ -458,7 +458,6 @@ def cmd_reembed_all(args: argparse.Namespace, settings: Settings) -> int:
             v.id
             for v in s.scalars(
                 select(DocumentVersion).where(
-                    DocumentVersion.is_latest.is_(True),
                     DocumentVersion.status.in_([VersionStatus.READY, VersionStatus.NEEDS_REVIEW]),
                 )
             )
@@ -494,6 +493,42 @@ def cmd_reembed_all(args: argparse.Namespace, settings: Settings) -> int:
         f"now set QDRANT_COLLECTION={target} in .env and restart api and worker; "
         f"delete {old} once answers are checked"
     )
+    return 0
+
+
+def cmd_index_earlier(args: argparse.Namespace, settings: Settings) -> int:
+    """Put replaced document versions back into the search index (``is_latest=false``).
+
+    Before Phase 34 they were removed when a newer version arrived. Ordinary searches do
+    not see them; nothing that is in the index is changed.
+    """
+    from app.db.models import VersionStatus
+    from app.ingestion.factory import _embedder
+    from app.ingestion.stages.indexing import version_points
+    from app.retrieval.index import QdrantIndex, make_client
+
+    alias = settings.qdrant.collection_alias
+    index = QdrantIndex(make_client(settings), alias, alias, 0)
+    embedder = None
+    with session_scope(settings) as s:
+        old = s.scalars(
+            select(DocumentVersion)
+            .where(
+                DocumentVersion.is_latest.is_(False),
+                DocumentVersion.status.in_([VersionStatus.READY, VersionStatus.NEEDS_REVIEW]),
+            )
+            .order_by(DocumentVersion.file_name)
+        ).all()
+        todo = [v for v in old if index.count_version(v.id) == 0]
+        print(f"{len(todo)} earlier version(s) are not in the index")
+        for v in todo:
+            if args.dry_run:
+                print(f"  {v.file_name} (version {v.version_no})")
+                continue
+            embedder = embedder or _embedder(settings)
+            points = version_points(s, settings, v, embedder)
+            index.upsert(points)
+            print(f"  {len(points):5} points  {v.file_name} (version {v.version_no})", flush=True)
     return 0
 
 
@@ -773,6 +808,10 @@ def main(argv: list[str] | None = None) -> int:
         help="snapshots folder as seen by the Qdrant server",
     )
     sub.add_parser("purge-trash", help="delete documents whose trash retention has passed")
+    p = sub.add_parser(
+        "index-earlier-versions", help="put replaced document versions back into the index"
+    )
+    p.add_argument("--dry-run", action="store_true", help="only list them")
     re_ = sub.add_parser(
         "reembed-all", help="re-embed all chunks into a new collection, switch alias"
     )
@@ -834,6 +873,7 @@ def main(argv: list[str] | None = None) -> int:
         "qdrant-snapshot": cmd_qdrant_snapshot,
         "qdrant-restore": cmd_qdrant_restore,
         "reembed-all": cmd_reembed_all,
+        "index-earlier-versions": cmd_index_earlier,
         "render": cmd_render,
         "create-user": cmd_create_user,
         "api": cmd_api,

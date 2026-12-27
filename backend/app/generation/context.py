@@ -24,11 +24,13 @@ def estimate_tokens(text: str) -> int:
     return max(1, int(len(text or "") / FALLBACK_CHARS_PER_TOKEN) + 1)
 
 
-def _diverse(sections: list[Section], per_doc: int, docs: int) -> list[Section]:
+def _diverse(
+    sections: list[Section], per_doc: int, docs: int, by_version: bool = False
+) -> list[Section]:
     out: list[Section] = []
     count: Counter[str] = Counter()
     for s in sections:
-        d = s.hits[0].document_id
+        d = s.hits[0].version_id if by_version else s.hits[0].document_id
         if d not in count and len(count) >= docs:
             continue
         if count[d] < per_doc:
@@ -123,6 +125,10 @@ def _source_segments(text: str) -> list[str]:
     return out
 
 
+def _header(s: SourceRef) -> str:
+    return s.label() + (f" ({s.version})" if s.version else "")
+
+
 def _format_sources(
     sources: list[SourceRef],
     budget_tokens: int,
@@ -154,7 +160,7 @@ def _format_sources(
 
     q_stems = {stem(w) for w in _TOKEN.findall(query or "") if len(w) >= 3}
     segs = [_source_segments(s.text) for s in unique]
-    headers = [f"[{i}] {s.label()}\n" for i, s in enumerate(unique, 1)]
+    headers = [f"[{i}] {_header(s)}\n" for i, s in enumerate(unique, 1)]
     header_cost = [count(h) for h in headers]
     share = max(300, budget_tokens // len(unique))
     pos = [0] * len(unique)
@@ -209,7 +215,7 @@ def _format_sources(
         return "", []
     included = [replace(s, n=k) for k, (s, _) in enumerate(kept, 1)]
     parts = [
-        f"[{src.n}] {src.label()}\n<passage>\n{''.join(seg)}\n</passage>"
+        f"[{src.n}] {_header(src)}\n<passage>\n{''.join(seg)}\n</passage>"
         for src, (_, seg) in zip(included, kept, strict=True)
     ]
     return "\n\n".join(parts), included

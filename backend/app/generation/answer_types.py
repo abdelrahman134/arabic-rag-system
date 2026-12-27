@@ -11,6 +11,13 @@ NOT_FOUND = {
 }
 
 
+FROM_VERSION = {"ar": "ملاحظة: مصدر الإجابة إصدار سابق: ", "en": "Note: from an earlier version: "}
+NO_EARLIER_VERSION = {
+    "ar": "ملاحظة: لم أجد إصدارًا أقدم يجيب عن السؤال، وهذه إجابة الإصدار الحالي.",
+    "en": "Note: no earlier version that answers this was found; this is the current version.",
+}
+
+
 LANG_NAME = {"ar": "Arabic", "en": "English"}
 
 
@@ -32,6 +39,11 @@ class SourceRef:
     #: True when the page this source comes from is a structurally unreliable
     #: table or corrupt extraction: its numbers may not be quoted as authoritative.
     unreliable: bool = False
+    #: Which version this is, when the document has more than one.
+    version: str = ""
+    superseded: bool = False
+    #: The newest version, but its date of effect has not come yet.
+    pending: bool = False
     #: Numbers of a scanned page that could not be confirmed (second engine, column total).
     uncertain: list[str] = field(default_factory=list)
 

@@ -40,7 +40,14 @@ from app.generation.answer_state import (
     refusal_only,
     split_answer,
 )
-from app.generation.answer_types import LANG_NAME, NOT_FOUND, Answer, SourceRef
+from app.generation.answer_types import (
+    FROM_VERSION,
+    LANG_NAME,
+    NO_EARLIER_VERSION,
+    NOT_FOUND,
+    Answer,
+    SourceRef,
+)
 from app.generation.checks import AnswerChecks, _uuid
 from app.generation.context import (
     _diverse,
@@ -289,7 +296,11 @@ class QueryPipeline(TableLane, AnswerChecks):
             "metadata": self._metadata, "chitchat": self._chitchat, "summary": self._summary,
             "compare": self._compare, "table_calc": self._table_calc, "list": self._list,
         }.get(name, self._fact)
-        ans = handler(question, standalone, lang, roles, t)
+        if m.domain == "documents" and m.version != "latest":
+            name = "versions"
+            ans = self._versions(question, standalone, lang, roles, t, m.version)
+        else:
+            ans = handler(question, standalone, lang, roles, t)
         ans.route = ans.route or name
         ans.meaning = u.public
         ans.timings_ms = {**t, "total": sum(t.values())}
@@ -356,9 +367,11 @@ class QueryPipeline(TableLane, AnswerChecks):
         *,
         top_k: int | None = None,
         task: str = "fact",
+        versions: str = "latest",
     ) -> Answer:
         t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=top_k)
+        which = {} if versions == "latest" else {"versions": versions}
+        res = self.retriever.search(standalone, roles, top_k=top_k, **which)
         t["retrieve"] = (time.perf_counter() - t0) * 1000
         cands = [
             {
@@ -381,8 +394,14 @@ class QueryPipeline(TableLane, AnswerChecks):
         if task == "compare":
             # at most 2 sections per document so one document cannot crowd out the others;
             # up to 5 documents (a cap of 3 dropped the 2nd compared document in q130)
-            sections = _diverse(sections, per_doc=2, docs=5)
+            sections = _diverse(sections, per_doc=2, docs=5, by_version=versions != "latest")
         sources = _sources_from_sections(sections)
+        self._mark_versions(sources, lang)
+        if versions == "latest" and sources and sources[0].pending:
+            # the version before it is still in force: show both
+            return self._fact(
+                question, standalone, lang, roles, t, top_k=10, task="compare", versions="all"
+            )
         best = max((h.rerank_score or 0.0 for h in res.hits), default=0.0)
         a = self._generate(
             question, standalone, lang, task, sources, t, match_text=res.translation or "",
@@ -390,6 +409,26 @@ class QueryPipeline(TableLane, AnswerChecks):
         )  # fmt: skip
         a.retrieval_candidates = cands
         return _attach_coverage(a, res, lang)
+
+    def _versions(
+        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float],
+        which: str,
+    ) -> Answer:
+        """A question about a replaced version, or about what changed between versions."""
+        if which == "all":
+            return self._fact(
+                question, standalone, lang, roles, t, top_k=10, task="compare", versions="all"
+            )
+        a = self._fact(question, standalone, lang, roles, t, versions="earlier")
+        if not a.not_found:
+            used = {s.version for s in a.sources if s.version and s.n in a.cited}
+            if used:
+                a.text = a.text.rstrip() + "\n\n" + FROM_VERSION[lang] + "; ".join(sorted(used))
+            return a
+        a = self._fact(question, standalone, lang, roles, t)
+        if not a.not_found:
+            a.text = a.text.rstrip() + "\n\n" + NO_EARLIER_VERSION[lang]
+        return a
 
     def _list(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]

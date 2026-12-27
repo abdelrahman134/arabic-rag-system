@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Document, DocumentVersion, Role, VersionStatus
+from app.ingestion.versions import mark_superseded
 from app.services.storage import Storage, original_key, sha256_file
 
 
@@ -114,6 +115,7 @@ def promote_to_latest(session: Session, version: DocumentVersion) -> list[uuid.U
     )
     for old in demoted:
         old.is_latest = False
+        mark_superseded(old, version)
     version.is_latest = True
     session.flush()
     return [v.id for v in demoted]

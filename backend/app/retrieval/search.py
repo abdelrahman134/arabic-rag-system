@@ -123,8 +123,12 @@ def permission_filter(
     *,
     include_needs_review: bool = False,
     corpus: str | None = None,
+    versions: str = "latest",
 ) -> models.Filter:
     """Latest versions the user may read (any of their roles is allowed).
+
+    ``versions``: "latest" (default), "earlier" (only replaced ones) or "all". The role
+    filter is the same in every case.
 
     ``needs_review`` documents are excluded by default: their extraction is known
     to be unreliable, so citing them as fact would be worse than saying nothing.
@@ -134,9 +138,11 @@ def permission_filter(
     filter. Points indexed before the field existed count as ``main``.
     """
     must = [
-        models.FieldCondition(key="is_latest", match=models.MatchValue(value=True)),
         models.FieldCondition(key="allowed_role_ids", match=models.MatchAny(any=list(role_ids))),
     ]
+    if versions != "all":
+        current = models.MatchValue(value=versions != "earlier")
+        must.insert(0, models.FieldCondition(key="is_latest", match=current))
     if not include_needs_review:
         # review_ok is absent on points indexed before this field existed: treat
         # absent as allowed so a rollout never hides the whole corpus, while
@@ -205,6 +211,7 @@ class Retriever:
         expand: bool = True,
         previous_language: str | None = None,
         corpus: str | None = None,
+        versions: str = "latest",
     ) -> SearchResult:
         """Retrieve for ``query`` as a user holding ``role_ids``.
 
@@ -258,6 +265,7 @@ class Retriever:
                 roles_for(source_corpus),
                 include_needs_review=cfg.include_needs_review,
                 corpus=source_corpus,
+                versions=versions,
             )
             prefetch = [models.Prefetch(query=dense, using=DENSE, limit=cfg.candidates, filter=flt)]
             for q in [query] + ([translation] if translation else []):

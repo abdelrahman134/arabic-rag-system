@@ -18,6 +18,7 @@ from app.ingestion.chunking import chunk_unit
 from app.ingestion.enrich import EnrichmentClient
 from app.ingestion.pipeline import StageContext
 from app.ingestion.status import set_status
+from app.ingestion.versions import checked_effective_date
 from app.retrieval.embeddings import Embedder
 from app.retrieval.index import QdrantIndex
 from app.retrieval.sparse import document_vector
@@ -134,6 +135,10 @@ class ChunkStage:
         ctx.session.flush()
 
 
+#: A document says from when it applies on its first page or so.
+VERSION_INFO_CHARS = 3000
+
+
 class EnrichStage:
     """Document summary/keywords and per-chunk context descriptions via the enrichment LLM."""
 
@@ -187,6 +192,13 @@ class EnrichStage:
                 enrichment["error"] = "summary was not valid JSON"
         elif res.error:
             enrichment["error"] = res.error
+
+        start = full_text[:VERSION_INFO_CHARS]
+        date_prompt = load_prompt("enrichment", "effective_date", "v1")
+        res = self.client.complete(
+            ctx.session, date_prompt, {"title": title, "text": start}, ctx.stats
+        )
+        enrichment["effective_date"] = checked_effective_date(res.text, start)
 
         units = ctx.session.scalars(select(Unit).where(Unit.version_id == v.id)).all()
         if len(units) >= cfg.section_summary_min_units:
@@ -340,11 +352,15 @@ def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> l
 
 
 def promote_in_index(index: QdrantIndex):  # type: ignore[no-untyped-def]
-    """FinalizeStage hook: flip the new version to latest, delete superseded versions."""
+    """FinalizeStage hook: flip the new version to latest and the old ones to not latest.
+
+    Old versions stay in the index with ``is_latest=false``. Every search filters on it, so
+    they are only found when the question asks for an earlier version.
+    """
 
     def hook(ctx: StageContext, demoted: list[object]) -> None:
         index.set_latest(ctx.version.id, True)
         for old in demoted:
-            index.delete_version(old)  # type: ignore[arg-type]
+            index.set_latest(old, False)  # type: ignore[arg-type]
 
     return hook

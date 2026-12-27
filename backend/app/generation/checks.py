@@ -8,13 +8,14 @@ import re
 import time
 from collections import Counter
 from collections.abc import Callable
+from datetime import date
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Chunk, Unit
+from app.db.models import Chunk, DocumentVersion, Unit, VersionStatus
 from app.generation.answer_state import refusal_only, strip_notes
 from app.generation.answer_types import LANG_NAME, NOT_FOUND, SourceRef
 from app.generation.context import _format_sources
@@ -27,6 +28,7 @@ from app.generation.safety import (
     strip_foreign_tokens,
     table_coverage_gaps,
 )
+from app.ingestion.versions import version_note
 
 #: A source chunk is suspect below this extraction quality score, or when its unit's
 #: quality reasons mention corruption - the answer then carries a one-line warning.
@@ -318,6 +320,39 @@ class AnswerChecks:
         found = {(str(v), p): (f or {}).get("uncertain_numbers") or [] for v, p, f in rows}
         for src in sources:
             src.uncertain = found.get((str(src.version_id), src.page), [])
+
+    def _mark_versions(self, sources: list[SourceRef], lang: str) -> None:
+        """Say which version a passage comes from, for documents that have several."""
+        with self.session_factory() as db:
+            rows = db.execute(
+                select(
+                    DocumentVersion.document_id,
+                    DocumentVersion.id,
+                    DocumentVersion.version_no,
+                    DocumentVersion.enrichment,
+                )
+                .where(
+                    DocumentVersion.document_id.in_({_uuid(s.document_id) for s in sources}),
+                    DocumentVersion.status.in_([VersionStatus.READY, VersionStatus.NEEDS_REVIEW]),
+                )
+                .order_by(DocumentVersion.version_no)
+            ).all()
+        for src in sources:
+            mine = [r for r in rows if str(r[0]) == src.document_id]
+            at = next((i for i, r in enumerate(mine) if str(r[1]) == src.version_id), None)
+            if at is None or len(mine) < 2:
+                continue
+            newer = mine[at + 1] if at + 1 < len(mine) else None
+            src.superseded = newer is not None
+            starts = (mine[at][3] or {}).get("effective_date")
+            src.pending = newer is None and bool(starts) and starts > date.today().isoformat()
+            src.version = version_note(
+                lang,
+                mine[at][2],
+                starts,
+                newer[2] if newer else None,
+                (newer[3] or {}).get("effective_date") if newer else None,
+            )
 
     def _annotate_quality(self, sources: list[SourceRef]) -> None:
         """Mark sources whose page is a structurally unreliable table or corrupt text."""

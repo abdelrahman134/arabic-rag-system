@@ -72,6 +72,8 @@ class Meaning(BaseModel):
 
     domain: Domain
     task: Literal["fact", "list", "summary", "compare", "table"] = "fact"
+    #: documents: the version in force, the one before it, or both (what changed)
+    version: Literal["latest", "earlier", "all"] = "latest"
     dataset: str | None = None
     metric: str | None = None
     agg: Agg | None = None
@@ -129,7 +131,12 @@ class Meaning(BaseModel):
             return Meaning(domain=m.domain, parts=m.parts, confidence=m.confidence)
         m.parts = []
         if m.domain != "vessel_data":
-            return Meaning(domain=m.domain, task=m.task, confidence=m.confidence)
+            return Meaning(
+                domain=m.domain,
+                task=m.task,
+                version=m.version if m.domain == "documents" else "latest",
+                confidence=m.confidence,
+            )
         if m.metric in REGISTER:
             return Meaning(
                 domain=m.domain,

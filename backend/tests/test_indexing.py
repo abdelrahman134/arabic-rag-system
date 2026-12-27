@@ -387,7 +387,8 @@ def test_full_pipeline_versioning_and_index(
         assert _pipeline(db_settings, stages).run(r.version_id).value == "ready"
         ids.append(r.version_id)
     v1, v2 = ids
-    assert qdrant_index.count_version(v1) == 0  # superseded version removed from the index
+    # the replaced version stays in the index, but only a search for earlier versions sees it
+    assert qdrant_index.count_version(v1) == 1
     assert qdrant_index.count_version(v2) == 1
     hits = qdrant_index.client.query_points(
         qdrant_index.alias,
