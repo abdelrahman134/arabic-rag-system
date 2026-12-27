@@ -1,0 +1,39 @@
+# Meanings of the Phase 34 held-out vessel set. desc: what the wording must ask, for the drafter.
+- {id: k01, m: {dataset: positions, metric: records, agg: count, vessels: [LINA MARINE]}, truth: [fix_count, LINA MARINE], desc: "how many AIS position reports are stored for the ship LINA MARINE"}
+- {id: k02, m: {dataset: positions, metric: time, agg: min, vessels: [MERIDIAN LILY]}, truth: [first_time, MERIDIAN LILY], desc: "when the first (oldest) AIS position of the ship MERIDIAN LILY was received"}
+- {id: k03, m: {dataset: positions, metric: time, agg: max, vessels: [NOUR ALBAHR]}, truth: [last_time, NOUR ALBAHR], desc: "when the latest AIS position of the ship NOUR ALBAHR was received"}
+- {id: k04, m: {dataset: positions, metric: speed, agg: avg, vessels: [ZAYTUNA]}, truth: [avg_speed, ZAYTUNA], desc: "the average speed of the ship ZAYTUNA"}
+- {id: k05, m: {dataset: positions, metric: speed, agg: max, vessels: [AMAL 7]}, truth: [max_speed, AMAL 7], desc: "the highest speed the ship AMAL 7 reached"}
+- {id: k06, m: {dataset: positions, metric: distance, agg: sum, vessels: [PEARL KARIM]}, truth: [distance, PEARL KARIM], desc: "the total distance the ship PEARL KARIM sailed"}
+- {id: k07, m: {dataset: positions, metric: gap, agg: max, vessels: [MERIDIAN LILY]}, truth: [longest_gap, MERIDIAN LILY], desc: "how long the longest AIS silence (gap) of the ship MERIDIAN LILY lasted"}
+- {id: k08, m: {dataset: positions, metric: gap, agg: count, vessels: [CEDAR TRADER], filters: ["gap_hours>12"]}, truth: [gap_count, CEDAR TRADER, 12], desc: "how many AIS gaps longer than 12 hours the ship CEDAR TRADER has"}
+- {id: k09, m: {dataset: positions, metric: active_days, agg: count, vessels: [GULF FALCONER]}, truth: [active_days, GULF FALCONER], desc: "on how many different days the ship GULF FALCONER was seen on AIS"}
+- {id: k10, m: {dataset: positions, metric: position, agg: max, vessels: [GULF FALCON]}, truth: [last_position, GULF FALCON], desc: "the last known location of the ship GULF FALCON"}
+- {id: k11, m: {dataset: positions, metric: records, agg: count, vessels: [CEDAR TRADER, LINA MARINE], compare: true}, truth: [compare_fixes, CEDAR TRADER, LINA MARINE], desc: "a comparison of the number of AIS position reports of the ships CEDAR TRADER and LINA MARINE"}
+- {id: k12, m: {dataset: positions, metric: distance, agg: sum, vessels: [GULF FALCON, PEARL KARIM], compare: true}, truth: [compare_distance, GULF FALCON, PEARL KARIM], desc: "which of the ships GULF FALCON and PEARL KARIM travelled farther, and how far each went"}
+- {id: k13, m: {dataset: positions, metric: speed, agg: max, vessels: [ZAYTUNA, AMAL 17], compare: true}, truth: [compare_max_speed, ZAYTUNA, AMAL 17], desc: "a comparison of the top speeds of the ships ZAYTUNA and AMAL 17"}
+- {id: k14, m: {dataset: positions, metric: speed, agg: max, group: vessel, order: desc, limit: 1}, truth: [rank_max_speed, 1], desc: "which ship reached the highest speed of all ships, and what speed"}
+- {id: k15, m: {dataset: positions, metric: records, agg: count, group: vessel, order: desc, limit: 3}, truth: [rank_fixes, 3], desc: "the three ships with the most AIS position reports"}
+- {id: k16, m: {dataset: positions, metric: gap, agg: max, group: vessel, order: desc, limit: 4}, truth: [rank_gap, 4], desc: "the four ships with the longest AIS gaps"}
+- {id: k17, m: {dataset: positions, metric: gap, agg: count, group: vessel, filters: ["gap_hours>20"]}, truth: [vessels_with_gap, 20], desc: "which ships had an AIS gap of more than 20 hours"}
+- {id: k18, m: {dataset: positions, metric: records, agg: count, group: vessel, time: ["2026-11-15", "2026-11-15"]}, truth: [vessels_on_day, "2026-11-15"], desc: "which ships sent AIS positions on 15 November 2026"}
+- {id: k19, m: {dataset: positions, metric: records, agg: count, time: ["2026-11-08", "2026-11-14"]}, truth: [fixes_between, "2026-11-08", "2026-11-14"], desc: "how many AIS position reports there are in total from 8 November 2026 to 14 November 2026"}
+- {id: k20, m: {dataset: positions, metric: records, agg: count, vessels: [GULF FALCONER], group: day}, truth: [daily, GULF FALCONER], desc: "the number of AIS position reports of the ship GULF FALCONER for each day"}
+- {id: k21, m: {dataset: events, metric: records, agg: count, filters: ["severity=info"]}, truth: [events, {severity: info}], desc: "how many vessel events have the severity 'info'"}
+- {id: k22, m: {dataset: events, metric: records, agg: count, vessels: [CEDAR TRADER], filters: ["severity=critical"]}, truth: [events, {vessel: CEDAR TRADER, severity: critical}], desc: "how many critical events are recorded for the ship CEDAR TRADER"}
+- {id: k23, m: {dataset: events, metric: records, agg: count, filters: ["kind=sanctions_hit"]}, truth: [events, {kind: sanctions_hit}], desc: "how many sanctions-hit events are recorded for vessels"}
+- {id: k24, m: {dataset: events, metric: records, agg: count, vessels: [PEARL KARIM], group: severity}, truth: [events_of_by, PEARL KARIM, severity], desc: "the number of events of the ship PEARL KARIM for each severity level"}
+- {id: k25, m: {dataset: events, metric: records, agg: count, group: vessel, order: desc, limit: 3}, truth: [rank_events, 3], desc: "the three ships with the most recorded events"}
+- {id: k26, m: {dataset: events, metric: details, record_id: "vessel_event:33"}, truth: [record, events, "vessel_event:33"], desc: "all details of the event with the record id vessel_event:33"}
+- {id: k27, m: {dataset: tracked, metric: flag, vessels: [GULF FALCON]}, truth: [field, GULF FALCON, flag], desc: "under which flag the ship GULF FALCON sails"}
+- {id: k28, m: {dataset: tracked, metric: origin, vessels: [NOUR ALBAHR]}, truth: [field, NOUR ALBAHR, origin_name], desc: "from which port the ship NOUR ALBAHR departed (its origin port)"}
+- {id: k29, m: {dataset: tracked, metric: built, vessels: [DELTA QUEEN]}, truth: [field, DELTA QUEEN, built], desc: "in which year the ship DELTA QUEEN was built"}
+- {id: k30, m: {dataset: tracked, metric: records, agg: count, filters: ["ship_type=Bulk Carrier"]}, truth: [tracked_count, {ship_type: Bulk Carrier}], desc: "how many of the tracked ships are bulk carriers"}
+- {id: k31, m: {dataset: tracked, metric: built, agg: max, group: vessel, order: desc, limit: 1}, truth: [tracked_extreme, built, max], desc: "which tracked ship is the newest (built most recently) and its year"}
+- {id: k32, m: {dataset: tracked, metric: records, agg: count, filters: ["built>2010"]}, truth: [tracked_after, 2010], desc: "how many tracked ships were built after 2010"}
+- {id: k33, m: {dataset: contacts, metric: records, agg: count, filters: ["dest_is_egypt=yes"]}, truth: [contacts_count, {dest_is_egypt: 1}], desc: "how many of the area contacts (other ships seen in the monitored area) are heading to Egypt"}
+- {id: k34, m: {dataset: military, metric: records, agg: count, group: navy}, truth: [military_by, navy], desc: "how many military AIS contacts there are for each navy"}
+- {id: k35, m: {dataset: sightings, metric: records, agg: count, filters: ["place=Limassol"]}, truth: [sightings_count, {place: Limassol}], desc: "how many ship sightings were reported in Limassol"}
+- {id: k36, m: {dataset: sightings, metric: records, agg: count, group: place}, truth: [sightings_by, place], desc: "the number of ship sightings for each place"}
+- {id: k37, m: {dataset: screening, metric: records, agg: count, filters: ["class=zombie"]}, truth: [screening_count, zombie], desc: "how many vessel screening records have the class 'zombie'"}
+- {id: k38, m: {dataset: positions, metric: distance, agg: sum, vessels: [CORAL PRINCE]}, truth: [unknown_vessel, CORAL PRINCE], desc: "the distance sailed by the ship CORAL PRINCE"}

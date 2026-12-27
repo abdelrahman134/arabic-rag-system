@@ -47,6 +47,10 @@ METRIC_NAMES = (
 )
 
 
+#: Tables in which a row is a vessel, so counting rows counts vessels.
+ONE_ROW_PER_VESSEL = ("tracked",)
+
+
 class Condition(BaseModel):
     """One constraint of the question."""
 
@@ -87,6 +91,8 @@ class Meaning(BaseModel):
     confidence: Literal["high", "low"] = "high"
     #: "vessel" when the question points to a vessel ("its speed") that nothing names
     missing_info: str | None = None
+    #: a question that asks two or three different things: each as a question of its own
+    parts: list[str] = Field(default_factory=list, max_length=3)
 
     @field_validator("limit", mode="before")
     @classmethod
@@ -118,6 +124,10 @@ class Meaning(BaseModel):
     def canonical(self) -> Meaning:
         """Equivalent spellings of one meaning become identical."""
         m = self.model_copy(deep=True)
+        m.parts = [p.strip() for p in m.parts if p.strip()]
+        if len(m.parts) > 1:  # each part is understood on its own
+            return Meaning(domain=m.domain, parts=m.parts, confidence=m.confidence)
+        m.parts = []
         if m.domain != "vessel_data":
             return Meaning(domain=m.domain, task=m.task, confidence=m.confidence)
         if m.metric in REGISTER:
@@ -162,6 +172,19 @@ class Meaning(BaseModel):
         if m.metric in RELATIONS:
             m.group_by = m.order = None
             return m
+        # ---- equivalent spellings of one meaning
+        if ds in ONE_ROW_PER_VESSEL and m.metric == "vessels":
+            m.metric = "records"
+        if m.metric == "gap":  # every gap is longer than nothing
+            m.filters = [
+                c for c in m.filters if not (c.field == "gap_hours" and c.value in ("0", "0.0"))
+            ]
+        if m.vessels and m.group_by == "vessel":
+            m.group_by = m.order = m.limit = None  # the named vessels are the grouping
+        if m.group_by == "month" and m.date_from and (m.date_from[:7] == (m.date_to or "")[:7]):
+            m.group_by = m.limit = None  # one month is one number
+        if m.group_by == "vessel" or m.metric == "vessels":
+            m.missing_info = None  # "which vessel ...?" asks for a vessel, it does not lack one
         if len(m.vessels) > 1 and not m.group_by:
             m.compare = True
         if m.compare and len(m.vessels) < 2:
@@ -183,6 +206,7 @@ def json_schema() -> dict[str, Any]:
                 "type": "string",
                 "enum": ["vessel_data", "documents", "library", "chitchat"],
             },
+            "parts": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
             "task": {"type": "string", "enum": ["fact", "list", "summary", "compare", "table"]},
             "dataset": {"type": "string", "enum": list(DATASETS)},
             "metric": {"type": "string", "enum": METRIC_NAMES},

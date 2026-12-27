@@ -55,6 +55,7 @@ from app.generation.finish import (
     _fallback_only,
     _finish,
     apply_verification,
+    merge_answers,
 )
 from app.generation.prompts import PromptTemplate, load_prompt
 from app.generation.table_lane import TableLane
@@ -198,8 +199,9 @@ class QueryPipeline(TableLane, AnswerChecks):
         role_ids: list[int],
         history: list[tuple[str, str]] | None = None,
         previous_language: str | None = None,
+        split: bool = True,
     ) -> Answer:
-        """Full pipeline for one question."""
+        """Full pipeline for one question (``split``: answer several asked things one by one)."""
         self._clock.start = time.perf_counter()
         lang = question_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
         earlier = [text for who, text in history or [] if who == "user"]
@@ -210,7 +212,25 @@ class QueryPipeline(TableLane, AnswerChecks):
 
             u = Understood(Meaning(domain="documents"), u.source, public={"domain": "documents"},
                            timings_ms=u.timings_ms)  # fmt: skip
+        if u.parts and split:
+            return self._answer_parts(u.parts, question, lang, role_ids, history or [], u)
+        if u.parts:  # a part that still asks several things
+            from app.understanding.service import MISSING_INPUT, UNREADABLE
+
+            u = replace(u, text=UNREADABLE[lang], answer_state=MISSING_INPUT, parts=[])
         return self._answer_understood(u, question, lang, role_ids, history)
+
+    def _answer_parts(
+        self, parts: list[str], question: str, lang: str, roles: list[int],
+        history: list[tuple[str, str]], u: Any,
+    ) -> Answer:
+        """Each part answered on its own, in order; a later part may refer to an earlier one."""
+        done: list[Answer] = []
+        for part in parts:
+            a = self.answer(part, roles, history, lang, split=False)
+            history = [*history, ("user", part), ("assistant", a.text)]
+            done.append(a)
+        return merge_answers(question, lang, parts, done, dict(u.timings_ms))
 
     def _in_documents(self, question: str, roles: list[int]) -> bool:
         """A permitted ordinary document clearly answers it (never one of the vessel files)."""

@@ -362,6 +362,33 @@ def sightings_by(col: str) -> dict[str, Any]:
     return ans(c.values(), c)
 
 
+def _top(rank: str) -> str:
+    return str(globals()[rank](1)["names"][0])
+
+
+def of_top(rank: str, col: str) -> dict[str, Any]:
+    """A property of the vessel that leads a ranking."""
+    return field(_top(rank), col)
+
+
+def of_top_value(rank: str, fn: str) -> dict[str, Any]:
+    """The leader of a ranking with its value, and another figure of that vessel."""
+    return together([globals()[rank](1), globals()[fn](_top(rank))])
+
+
+def together(truths: list[dict[str, Any]]) -> dict[str, Any]:
+    """Everything that an answer to several questions must hold."""
+    if len(truths) == 1:
+        return truths[0]
+    out = ans(
+        [n for t in truths for n in t["numbers"]],
+        dict.fromkeys(n for t in truths for n in t["names"]),
+        [d for t in truths for d in t["dates"]],
+    )
+    clocks = [t["clock"] for t in truths if t.get("clock")]
+    return out | ({"clock": clocks[0]} if clocks else {})
+
+
 def doc(contains: list[str], file: str) -> dict[str, Any]:
     return ans(state="document", contains=contains, file=file)
 

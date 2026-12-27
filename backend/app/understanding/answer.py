@@ -14,7 +14,7 @@ from app.understanding.execute import DEFAULT_GAP_HOURS, LIST_LIMIT, Outcome
 from app.understanding.layer import DATASETS, METRICS, UNITS, value_label
 from app.understanding.meaning import Meaning
 from app.understanding.relations import RELATION_FIELDS, RELATIONS
-from app.understanding.store import Store
+from app.understanding.store import Store, q
 
 #: sentence, column heads, rows, caution
 _Table = tuple[str, list[str], list[list[str]], str]
@@ -124,6 +124,8 @@ class Writer:
             return str(v)
         text = number(v)
         u = self.unit()
+        if self.m.metric == "distance":  # ships are also measured in nautical miles
+            u += self.t(f" ({number(v / 1.852)} nautical miles)", f" ({number(v / 1.852)} ميل بحري)")
         return f"{text} {u}".strip()
 
     def filters(self) -> list[str]:
@@ -284,6 +286,11 @@ class Writer:
             f"No vessel named or numbered “{name}” was found in the vessel data available to you.",
             f"لم أجد سفينة بالاسم أو الرقم «{name}» في بيانات السفن المتاحة لك.",
         )
+        tables = [DATASETS[n] for n in DATASETS if n in self.store.datasets]
+        s += " " + self.t(
+            f"I checked these tables: {', '.join(d.row_en[1] for d in tables)}.",
+            f"بحثت في هذه الجداول: {'، '.join(d.row_ar[1] for d in tables)}.",
+        )
         if self.o.options:
             s += (
                 " "
@@ -354,21 +361,29 @@ class Writer:
         return self.t(*msg), body
 
     def _empty(self) -> tuple[str, str]:
+        """Nothing matched: say which table was checked and which period it covers."""
+        d = self.d
         if self.o.problem and self.o.problem[0] == "record":
             rid = self.o.problem[1]
-            return self.t(
-                f"No record {rid} was found in the data available to you.",
-                f"لم أجد السجل {rid} في البيانات المتاحة لك.",
-            ), ""
-        s = self.t(
-            f"There are no matching {self.d.row_en[1]}{self.scope()}.",
-            f"لا توجد {self.d.row_ar[1]} مطابقة{self.scope()}.",
-        )
-        c = self.o.coverage
-        if c and c.get("first"):
+            s = self.t(
+                f"No record {rid} was found in the data available to you",
+                f"لم أجد السجل {rid} في البيانات المتاحة لك",
+            )
+        else:
+            s = self.t(
+                f"There are no matching {d.row_en[1]}{self.scope()}",
+                f"لا توجد {d.row_ar[1]} مطابقة{self.scope()}",
+            )
+        c = self.o.coverage or {}
+        span = ""
+        if c.get("first"):
             a, b = c["first"].strftime("%Y-%m-%d"), c["last"].strftime("%Y-%m-%d")
-            s += self.t(f" The data covers {a} to {b}.", f" تغطي البيانات الفترة من {a} إلى {b}.")
-        return s, ""
+            span = self.t(f", which covers {a} to {b}", f"، وهو يغطي الفترة من {a} إلى {b}")
+        n = self.store.rows(f"SELECT count(*) AS n FROM {q(d.name)}")[0]["n"]
+        return self.t(
+            f"{s}. I checked the {d.row_en[1]} table ({number(n)} rows{span}).",
+            f"{s}. بحثت في جدول {d.row_ar[1]} ({number(n)} صفًا{span}).",
+        ), ""
 
     def _not_recorded(self) -> tuple[str, str]:
         who = self.vessels()
@@ -379,6 +394,8 @@ class Writer:
             f"{self.metric()} للسفينة {who} غير مسجل في البيانات."
             if who
             else f"{self.metric()} غير مسجل{self.scope()}.",
+        ) + self.t(
+            f" I checked the {self.d.row_en[1]} table.", f" بحثت في جدول {self.d.row_ar[1]}."
         ), ""
 
     def _ok(self) -> tuple[str, str]:

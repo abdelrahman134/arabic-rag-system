@@ -38,6 +38,7 @@ def expected(m: dict[str, Any]) -> Meaning:
             "record_id",
             "missing_info",
             "page",
+            "parts",
         )
         if k in m
     }
@@ -85,7 +86,12 @@ def fixture_index() -> EntityIndex:
 def main() -> int:
     """Write the bank."""
     index = fixture_index()
-    rows = yaml.safe_load((HERE / "meanings_dev.yaml").read_text(encoding="utf-8"))
+    # the held-out set of Phase 33 has been read since: it is development data now
+    rows = [
+        r
+        for name in ("meanings_dev.yaml", "meanings_heldout.yaml")
+        for r in yaml.safe_load((HERE / name).read_text(encoding="utf-8"))
+    ]
     extra = yaml.safe_load((HERE / "examples_extra.yaml").read_text(encoding="utf-8"))
     out = []
     for r in [*rows, *({"id": x["group"], **x} for x in extra)]:

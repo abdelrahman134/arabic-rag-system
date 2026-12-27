@@ -16,6 +16,8 @@ from collections.abc import Iterable
 from functools import lru_cache
 from typing import Any
 
+from eval.stats import interval
+
 from eval.ssb.synthetic import truth as T
 
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")
@@ -181,6 +183,9 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "language_match": sum(r["answer_lang"] == lang for r in rs if r["text"])
             / max(1, sum(bool(r["text"]) for r in rs)),
             "median_ms": ms[n // 2],
+            "correct_ci95": [
+                round(x, 3) for x in interval((r["id"], r["correct"]) for r in rs)[1:]
+            ],
         }
         if any("meaning_ok" in r for r in rs):
             m = [r["meaning_ok"] for r in rs if "meaning_ok" in r]

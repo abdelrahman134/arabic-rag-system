@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from typing import Any
 
 from app.core.language import detect_language
@@ -261,3 +262,34 @@ def _attach_coverage(a: Answer, res: Any, lang: str) -> Answer:
     if cov is not None:
         a.coverage = cov.statements(lang)
     return a
+
+
+def merge_answers(
+    question: str, lang: str, parts: list[str], done: list[Answer], timings: dict[str, float]
+) -> Answer:
+    """One answer from the answers to its parts, with the citations numbered through."""
+    texts: list[str] = []
+    sources: list[SourceRef] = []
+    cited: list[int] = []
+    for part, a in zip(parts, done, strict=True):
+        shift = len(sources)
+        number = {s.n: shift + i + 1 for i, s in enumerate(a.sources)}
+        text = _CITE.sub(
+            lambda m, n=number: f"[{n.get(int(m.group(1)), int(m.group(1)))}]", a.text
+        )
+        texts.append(f"**{part}**\n{text}")
+        sources += [replace(s, n=number[s.n]) for s in a.sources]
+        cited += [number[c] for c in a.cited if c in number]
+        for k, v in a.timings_ms.items():
+            timings[k] = timings.get(k, 0.0) + v
+    states = [a.answer_state for a in done]
+    return Answer(
+        question, question, lang, "parts", "\n\n".join(texts),
+        all(a.not_found for a in done), sources, cited,
+        sql="\n\n".join(a.sql for a in done if a.sql) or None,
+        answer_state=states[0] if len(set(states)) == 1 else None,
+        meaning={"parts": [a.meaning for a in done]},
+        choices=[c for a in done for c in a.choices][:4],
+        timings_ms=timings,
+        llm_error=next((a.llm_error for a in done if a.llm_error), None),
+    )  # fmt: skip

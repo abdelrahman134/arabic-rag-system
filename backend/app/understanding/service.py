@@ -15,6 +15,7 @@ from app.services.rbac import ssb_role_ids
 from app.services.storage import LocalStorage
 from app.understanding import register
 from app.understanding.answer import WHICH_VESSEL, describe, understood, write
+from app.understanding.entities import norm
 from app.understanding.examples import ExampleIndex, load
 from app.understanding.execute import Outcome, month_year, run
 from app.understanding.meaning import Meaning
@@ -73,6 +74,41 @@ class Understood:
     #: asked back although nothing in the question belongs to the vessel data: perhaps it is
     #: about a document
     unanchored: bool = False
+    failed: str = ""  # why the query could not be what was asked (for one more reading)
+    #: a question that asks several things: the pipeline answers them one by one
+    parts: list[str] = field(default_factory=list)
+
+
+def _found_vessel(m: Meaning | None, store: Store) -> Meaning | None:
+    """After "which vessel is the fastest?", "its gaps" are those of the vessel found."""
+    if m is None or m.domain != "vessel_data" or m.group_by != "vessel" or m.limit != 1:
+        return m
+    out = run(m, store)
+    if out.status != "ok" or not out.rows:
+        return m
+    found = str(out.rows[0].get("vessel") or "")
+    names = {i.name for i in store.index.by_id.get(found, []) if i.name}
+    changed = {"vessels": [names.pop() if len(names) == 1 else found]} if found else {}
+    return m.model_copy(update=changed | {"group_by": None, "order": None, "limit": None})
+
+
+def _mismatch(p: Parsed, out: Understood) -> str:
+    """What was asked but is not in the query that ran (empty: they agree)."""
+    asked, ran = p.meaning, out.meaning
+    if asked is None or ran is None or out.public is None or p.unmet:
+        return ""
+    if out.failed:
+        return out.failed
+    if ran.metric in REGISTER or out.answer_state == MISSING_INPUT:
+        return ""
+    names = {x.text for x in p.linked.mentions if x.how != "fuzzy"}
+    used = {norm(v) for v in ran.vessels} | {norm(c.value) for c in ran.filters}
+    lost = [n for n in names if norm(n) not in used and not ran.record_id]
+    if lost:
+        return f"the vessel {', '.join(lost)} of the question was not used"
+    if p.slots.period and not (ran.date_from or ran.date_to):
+        return "the date of the question was not used"
+    return ""
 
 
 def _anchored(p: Parsed) -> bool:
@@ -113,14 +149,14 @@ class Understanding:
             open_store(s, ssb_role_ids(s, list(roles)), self.storage) as store,
         ):
             t0 = time.perf_counter()
-            previous: Meaning | None = None
-            for q in earlier[-CONTEXT_TURNS:]:
-                previous = self.parser.parse(q, store.index, previous).meaning or previous
+            previous = self._previous(earlier, store)
             skip = self.skip(question) if self.skip else None
             p = self.parser.parse(question, store.index, previous, skip=skip)
             t["understand"] = (time.perf_counter() - t0) * 1000
             if p.meaning is None:
                 return self._not_understood(p, lang, t)
+            if p.meaning.parts and not p.unmet:
+                return Understood(p.meaning, p.source, timings_ms=t, parts=p.meaning.parts)
             if p.meaning.domain != "vessel_data":
                 return Understood(
                     p.meaning,
@@ -130,10 +166,31 @@ class Understanding:
                 )
             t0 = time.perf_counter()
             out = self._respond(p, store, lang, s, roles)
+            problem = _mismatch(p, out)
+            if problem:
+                again = self.parser.repair(p, question, store.index, previous, problem, skip)
+                if again is not None and again.meaning is not None and not again.unmet:
+                    second = self._respond(again, store, lang, s, roles)
+                    if not _mismatch(again, second) and second.answer_state is None:
+                        out, p = second, again
             out.unanchored = out.answer_state == MISSING_INPUT and not _anchored(p)
             t["compute"] = (time.perf_counter() - t0) * 1000
             out.timings_ms = t
+            if out.public is not None and (p.unsure or p.votes):
+                out.public["reading"] = {"unsure": p.unsure, "votes": p.votes}
             return out
+
+    def _previous(self, earlier: list[str], store: Store) -> Meaning | None:
+        """The meaning the conversation has reached, with the vessel it is now about."""
+        previous: Meaning | None = None
+        for q in earlier[-CONTEXT_TURNS:]:
+            m = self.parser.parse(q, store.index, previous).meaning
+            for part in m.parts if m else []:
+                m = self.parser.parse(part, store.index, previous).meaning
+                previous = _found_vessel(m, store) or previous
+            if m is not None and not m.parts:
+                previous = _found_vessel(m, store) or previous
+        return previous
 
     @staticmethod
     def _not_understood(p: Parsed, lang: str, t: dict[str, float]) -> Understood:
@@ -204,6 +261,11 @@ class Understanding:
             file,
             f"{out.sql}\nparams: {out.params}" if out.sql else "",
         )
+        if out.status == "cannot" and out.problem:
+            res.failed = (
+                f"{out.problem[0]} {out.problem[1]} does not exist in dataset {m.dataset}"
+                f" with metric {m.metric}"
+            )
         if out.status == "empty" and out.meaning.date_from:
             res.answer_state = OUT_OF_COVERAGE
         if out.status == "ambiguous" and out.problem:

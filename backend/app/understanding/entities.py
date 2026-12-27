@@ -220,6 +220,7 @@ class EntityIndex:
                 if any(used[i : i + size]):
                     continue
                 words = " ".join(t[0] for t in toks[i : i + size])
+                words = words.removesuffix("'s").removesuffix("\u2019s")
                 out.mentions.append(Mention(words, how, hits, score, (i, i + size)))
                 used[i : i + size] = [True] * size
                 spans.append((toks[i][1], toks[i + size - 1][2]))

@@ -24,6 +24,7 @@ from eval.ssb.synthetic import scoring
 from eval.ssb.synthetic import truth as T
 
 HERE = Path(__file__).parent
+PHASE34 = HERE.parents[1] / "phase34"
 
 
 class NoLLM:
@@ -55,13 +56,22 @@ def items(split: str) -> list[dict[str, Any]]:
             for r in rows
             if not part or r["split"] == part
         ]
-    rows = yaml.safe_load((HERE / f"meanings_{split}.yaml").read_text(encoding="utf-8"))
+    if split == "conversations":
+        rows = yaml.safe_load((PHASE34 / "conversations.yaml").read_text(encoding="utf-8"))
+        return [
+            {"id": r["id"], "lang": r["lang"], "i": 0, "q": r.get("then") or r["first"], "m": {}}
+            | ({"first": r["first"]} if r.get("then") else {})
+            | {"truth": T.together([T.compute(x) for x in r["truth"]])}
+            for r in rows
+        ]
+    file = PHASE34 / f"{split}.yaml" if split.startswith("ssb_") else HERE / f"meanings_{split}.yaml"
+    rows = yaml.safe_load(file.read_text(encoding="utf-8"))
     return [
         {"id": r["id"], "lang": lang, "i": i, "q": q, "m": r["m"], "truth": T.compute(r["truth"])}
-        for i in range(5)
+        for i in range(max(len(r["en"]) for r in rows))
         for r in rows
         for lang in ("en", "ar")
-        for q in [r[lang][i]]
+        for q in r[lang][i : i + 1]
     ]
 
 
@@ -177,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
         r["refused"] = not sc["correct"] and (
             r["not_found"] or str(r["answer_state"] or "") in REFUSALS
         )
-        if r.get("meaning"):
+        if r.get("meaning") and x["m"]:
             from eval.ssb.synthetic.meaning_match import same_meaning
 
             r["meaning_ok"] = same_meaning(x["m"], r["meaning"])

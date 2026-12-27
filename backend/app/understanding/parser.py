@@ -32,6 +32,10 @@ logger = logging.getLogger(__name__)
 #: (prompt, values) -> completion text or None when the LLM is unavailable
 Complete = Callable[[PromptTemplate, dict[str, str]], str | None]
 EXAMPLES_SHOWN = 4
+#: A meaning of a kind that none of the nearest verified examples has is not trusted at once.
+NEAR_GROUPS = 8
+#: Other example sets shown when an unsure question is read again (positions in the ranking).
+OTHER_VIEWS = ((0, 4, 5, 6), (2, 1, 7, 8))
 
 
 @dataclass
@@ -46,6 +50,9 @@ class Parsed:
     #: things written in the question that the meaning does not account for
     unmet: list[str] = field(default_factory=list)
     error: str | None = None
+    #: why the reading is not trusted at once (empty: trusted)
+    unsure: list[str] = field(default_factory=list)
+    votes: int = 0  # readings that agreed, when the question was read three times
 
 
 def prompt() -> PromptTemplate:
@@ -86,8 +93,48 @@ class Parser:
     def __init__(self, examples: ExampleIndex, complete: Complete) -> None:
         self.examples, self.complete = examples, complete
         self.prompt = prompt()
+        self.vote = False  # read an unsure question three times
 
     def parse(
+        self,
+        question: str,
+        index: EntityIndex,
+        previous: Meaning | None = None,
+        *,
+        skip: str | None = None,
+    ) -> Parsed:
+        """The checked reading; an unsure one is confirmed by a majority or withdrawn."""
+        out = self._parse(question, index, previous, skip=skip)
+        if out.meaning is None or out.source == "example" or not (out.unsure and self.vote):
+            return out
+        readings = [out]
+        for view in OTHER_VIEWS:
+            raw = self._ask(question, index, previous, skip, view)
+            m, _ = _load(raw) if raw else (None, "")
+            if m is not None:
+                p = Parsed(None, "none", out.slots, out.linked, unsure=out.unsure)
+                readings.append(self._checked(p, m, "llm", index, previous))
+        same = {id(r): sum(_same(r, x) for x in readings) for r in readings}
+        best = max(readings, key=lambda r: same[id(r)])
+        best.votes = same[id(best)]
+        if best.votes < 2 and not best.unmet:
+            best.unmet = ["the question can be read in more than one way"]
+        return best
+
+    def _ask(
+        self,
+        question: str,
+        index: EntityIndex,
+        previous: Meaning | None,
+        skip: str | None,
+        view: tuple[int, ...],
+    ) -> str | None:
+        linked = index.link(extract(question))
+        groups = diverse(self.examples.nearest(linked.masked, 60, skip=skip), max(view) + 1)
+        shown = [groups[i] for i in view if i < len(groups)]
+        return self.complete(self.prompt, _values(question, shown, previous))
+
+    def _parse(
         self,
         question: str,
         index: EntityIndex,
@@ -104,15 +151,9 @@ class Parser:
             m = fill(same, slots, linked)
             if m is not None:
                 return self._checked(out, m, "example", index, None)
-        hits = self.examples.nearest(linked.masked, 24, skip=skip)
-        shown = diverse(hits, EXAMPLES_SHOWN)
-        values = STATIC | {
-            "examples": "\n  ".join(
-                f"Q: {e.question}\n  JSON: {compact(e.meaning)}" for e in shown
-            ),
-            "context": _context(previous),
-            "question": question.strip(),
-        }
+        hits = self.examples.nearest(linked.masked, 60, skip=skip)
+        near = diverse(hits, NEAR_GROUPS)
+        values = _values(question, near[:EXAMPLES_SHOWN], previous)
         raw = self.complete(self.prompt, values) or self.complete(self.prompt, values)
         if raw is None:  # tried twice: say so, never guess from words or from a neighbour
             out.error = "llm_unavailable"
@@ -120,6 +161,7 @@ class Parser:
         m, error = _load(raw)
         if m is not None:
             out = self._checked(out, m, "llm", index, previous)
+            out.unsure = _doubts(out, near)
             if not out.unmet:
                 return out
             error = "; ".join(out.unmet)
@@ -133,10 +175,28 @@ class Parser:
             again = self._checked(
                 Parsed(None, "none", slots, linked), m2, "llm_repaired", index, previous
             )
+            again.unsure = ["repaired", *_doubts(again, near)]
             if out.meaning is None or len(again.unmet) <= len(out.unmet):
                 return again
         out.error = error2 if out.meaning is None else None
         return out
+
+    def repair(self, out: Parsed, question: str, index: EntityIndex, previous: Meaning | None,
+               problem: str, skip: str | None = None) -> Parsed | None:  # fmt: skip
+        """One more reading after the data showed that ``out`` cannot be what was asked."""
+        if out.meaning is None or out.source not in ("llm", "llm_repaired"):
+            return None
+        near = diverse(self.examples.nearest(out.linked.masked, 60, skip=skip), EXAMPLES_SHOWN)
+        values = _values(question, near, previous)
+        values["context"] += (
+            f"Your previous JSON was {compact(out.meaning)}\n  Problem: {problem}. Correct it.\n  "
+        )
+        raw = self.complete(self.prompt, values)
+        m, _ = _load(raw) if raw else (None, "")
+        if m is None:
+            return None
+        p = Parsed(None, "none", out.slots, out.linked, unsure=["repaired"])
+        return self._checked(p, m, "llm_repaired", index, previous)
 
     def _checked(
         self, out: Parsed, m: Meaning, source: str, index: EntityIndex, previous: Meaning | None
@@ -147,6 +207,38 @@ class Parser:
 
 
 # ---------------------------------------------------------------------- helpers
+def _values(question: str, shown: list[Example], previous: Meaning | None) -> dict[str, str]:
+    return STATIC | {
+        "examples": "\n  ".join(f"Q: {e.question}\n  JSON: {compact(e.meaning)}" for e in shown),
+        "context": _context(previous),
+        "question": question.strip(),
+    }
+
+
+def _doubts(p: Parsed, near: list[Example]) -> list[str]:
+    """Reasons not to trust a reading at once."""
+    m = p.meaning
+    assert m is not None
+    if m.domain != "vessel_data" or m.parts:
+        return []
+    kinds = {
+        (e.meaning.get("dataset", "positions"), e.meaning.get("metric", "records")) for e in near
+    }
+    out = [] if (m.dataset or "positions", m.metric) in kinds or m.record_id else ["new kind"]
+    return out + (["model unsure"] if m.confidence == "low" else [])
+
+
+def _same(a: Parsed, b: Parsed) -> bool:
+    """Two readings ask for the same thing."""
+    if a.meaning is None or b.meaning is None:
+        return False
+    skip = {"confidence", "compare"}
+    x, y = (m.model_dump(exclude=skip) for m in (a.meaning, b.meaning))
+    x["vessels"], y["vessels"] = sorted(map(norm, x["vessels"])), sorted(map(norm, y["vessels"]))
+    x["filters"], y["filters"] = (sorted(map(str, d["filters"])) for d in (x, y))
+    return bool(x == y)
+
+
 def _load(raw: str) -> tuple[Meaning | None, str]:
     a, b = raw.find("{"), raw.rfind("}")
     if a < 0 or b <= a:
@@ -177,6 +269,8 @@ def fill(e: Example, slots: Slots, linked: Linked) -> Meaning | None:
     None when the two questions do not carry the same kinds of things.
     """
     d = json.loads(json.dumps(e.meaning))
+    if d.get("parts"):
+        return None  # the parts hold the names and dates of the example
     if d.get("domain") != "vessel_data":
         return Meaning.model_validate(d).canonical()
     theirs = extract(e.question)
@@ -228,6 +322,8 @@ def check(
     """
     m = m.model_copy(deep=True)
     unmet: list[str] = []
+    if m.parts:
+        return m, {}, _left_out(m.parts, slots, linked)
     if m.domain != "vessel_data":
         return m, {}, []
     known: dict[str, list[Identity]] = {}
@@ -240,6 +336,18 @@ def check(
             m.date_to,
         ) != (previous.date_from, previous.date_to):
             m.vessels = list(previous.vessels)
+        elif m.missing_info == "vessel":
+            m.vessels = list(previous.vessels)  # "its ...": the vessel spoken of
+    if (
+        previous
+        and m.vessels
+        and not linked.mentions
+        and [norm(v) for v in m.vessels] == [norm(v) for v in previous.vessels]
+        and not (slots.dates or slots.bare_months or m.date_from or m.date_to or m.last_days)
+        and DATASETS[m.dataset or "positions"].time
+    ):  # still about the same vessel and no other period named: the period stays too
+        m.date_from, m.date_to = previous.date_from, previous.date_to
+        m.last_days = previous.last_days
     earlier = {norm(v) for v in (previous.vessels if previous else [])}
     if slots.records:
         m.record_id = slots.records[0]
@@ -258,7 +366,8 @@ def check(
         and c.op == "="
         and any(norm(x.text) == norm(c.value) for x in linked.mentions)
     ]
-    for v in dict.fromkeys([*m.vessels, *named]):
+    written = [v.removesuffix("'s").removesuffix("\u2019s") for v in [*m.vessels, *named]]
+    for v in dict.fromkeys(written):
         ids = {_key(i) for i in index.by_id.get(v, []) or index.name_matches(v)}
         hit = next(
             (
@@ -292,6 +401,19 @@ def check(
     for x in linked.mentions:
         if x.matches:
             known[x.text] = x.matches
+
+    # ---- the table that holds what is filtered on
+    fields = {c.field for c in m.filters} - {"gap_hours", "id", *RELATION_FIELDS}
+    here = {f for d in {m.dataset or "positions", "tracked"} for f in DATASETS[d].fields}
+    if (m.dataset or "positions") != "positions":
+        here = set(DATASETS[m.dataset or "positions"].fields)
+    if fields - here and m.metric not in REGISTER:
+        homes = [n for n, d in DATASETS.items() if fields <= set(d.fields)]
+        if len(homes) == 1 and (m.agg == "count" or m.metric in DATASETS[homes[0]].fields):
+            m.dataset = homes[0]
+            if m.metric not in DATASETS[homes[0]].fields and m.metric != "vessels":
+                m.metric = "records"
+            m = m.canonical()
 
     # ---- filters that repeat a vessel, a date or the table's own subject
     m.filters = [
@@ -365,6 +487,23 @@ def check(
         ):
             unmet.append(f"{c.field} is not a field of {m.dataset}")
     return m.canonical(), known, unmet
+
+
+def _left_out(parts: list[str], slots: Slots, linked: Linked) -> list[str]:
+    """Vessels, dates and numbers of the question that no part mentions."""
+    text = " ".join(parts)
+    inside = extract(text)
+    words = f" {norm(text.translate(DIGITS))} "
+    out = [f"the parts leave out {x.text}" for x in linked.mentions if norm(x.text) not in words]
+    if slots.dates and slots.period != inside.period:
+        out.append("the parts leave out the date")
+    known = {n for x in linked.mentions for n in extract(x.text).numbers}
+    out += [
+        f"the number {n:g} in the question is not used"
+        for n in linked.numbers
+        if n not in known and f" {n:g} " not in words
+    ]
+    return out
 
 
 #: Columns whose values are proper names: one of them in a question is always a constraint.

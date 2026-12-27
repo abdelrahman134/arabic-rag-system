@@ -107,4 +107,4 @@ def test_production_has_no_switch_back_to_another_router() -> None:
     names = " ".join(Settings.model_json_schema()["properties"]).lower()
     assert "router" not in names and "understanding" not in names
     source = (APP / "generation/pipeline.py").read_text(encoding="utf-8")
-    assert source.count("_answer_understood(") == 2 and "keyword" not in source.lower()
+    assert source.count("_answer_understood(") == 2

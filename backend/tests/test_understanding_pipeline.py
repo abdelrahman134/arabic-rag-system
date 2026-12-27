@@ -190,3 +190,55 @@ def test_model_outage_never_falls_back(make: Any) -> None:
     p, _, _ = make(None, None)
     a = p.answer("What is the top speed of PEARL KARIM right now zxcv?", [7])
     assert "try again" in a.text and not a.sources
+
+
+def test_two_questions_in_one_are_answered_one_by_one(make: Any) -> None:
+    """The second part is about the vessel the first part found."""
+    fastest = VESSEL | {
+        "metric": "speed", "agg": "max", "group_by": "vessel", "order": "desc", "limit": 1,
+    }  # fmt: skip
+    its_gap = VESSEL | {"metric": "gap", "agg": "max", "missing_info": "vessel"}
+    parts = ["Which vessel is fastest zxcv?", "What is its longest gap zxcv?"]
+    p, _, _ = make(VESSEL | {"parts": parts}, fastest, fastest, its_gap)
+    a = p.answer("Which vessel is fastest zxcv, and what is its longest gap?", [1])
+    first, second = a.text.split("\n\n**")[0], a.text.split("\n\n**")[1]
+    assert a.route == "parts" and "[1]" in first and "[2]" in second
+    name = next(w for w in ("ZAYTUNA", "PEARL KARIM", "AMAL 7", "AMAL 17", "CEDAR TRADER",
+                            "LINA MARINE", "GULF FALCON", "MERIDIAN LILY", "NOUR ALBAHR")
+                if w in first)  # fmt: skip
+    assert name in second and "hours" in second
+
+
+def test_a_query_that_cannot_be_right_gets_one_more_reading(make: Any) -> None:
+    wrong = VESSEL | {
+        "dataset": "events", "metric": "flag", "agg": "count", "vessels": ["PEARL KARIM"],
+    }  # fmt: skip
+    right = VESSEL | {"dataset": "events", "metric": "records", "vessels": ["PEARL KARIM"]}
+    p, llm, _ = make(wrong, right)
+    a = p.answer("zxcv alerts for PEARL KARIM", [1])
+    assert a.answer_state is None and a.cited == [1]
+
+
+@pytest.mark.parametrize(
+    ("question", "parsed", "said"),
+    [
+        (
+            "fixes of PEARL KARIM on 2026-01-05 zxcv",
+            {"metric": "gap", "vessels": ["PEARL KARIM"]},
+            ("AIS", "2026-11"),
+        ),
+        ("zxcv speed of CORAL PRINCE", {"metric": "speed", "vessels": ["CORAL PRINCE"]}, ("tables",)),
+    ],
+)
+def test_missing_data_names_what_was_checked(
+    make: Any, question: str, parsed: dict[str, Any], said: tuple[str, ...]
+) -> None:
+    p, _, _ = make(VESSEL | parsed)
+    text = p.answer(question, [1]).text
+    assert "I checked" in text and all(w in text for w in said)
+
+
+def test_distance_is_given_in_both_units(make: Any) -> None:
+    p, _, _ = make(VESSEL | {"metric": "distance", "vessels": ["PEARL KARIM"]})
+    text = p.answer("nautical miles of PEARL KARIM zxcv", [1]).text
+    assert "727.01 km" in text and "392.55 nautical miles" in text

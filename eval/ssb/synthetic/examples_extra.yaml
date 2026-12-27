@@ -39,3 +39,11 @@
 - {group: g_source, m: {metric: source_records, vessels: ["GULF FALCON"]}, en: ["What records prove who GULF FALCON is?", "Show the raw source rows for GULF FALCON"], ar: ["ما السجلات التي تثبت هوية GULF FALCON؟"]}
 - {group: g_complete, m: {metric: completeness}, en: ["How complete is the vessel data and how many rows were checked?"], ar: ["ما مدى اكتمال بيانات السفن وكم سجلًا فُحص؟"]}
 - {group: g_datasets, m: {metric: datasets}, en: ["Which datasets are missing or not loaded?"], ar: ["ما البيانات التي لم تُحمّل بعد؟"]}
+# ---- questions that ask several things (Phase 34)
+- {group: x_parts_1, m: {domain: vessel_data, parts: ["What is the average speed of LINA MARINE?", "What is the longest AIS gap of LINA MARINE?"]}, en: ["What is LINA MARINE's average speed and how long was its longest gap?"], ar: []}
+- {group: x_parts_2, m: {domain: vessel_data, parts: ["Which vessel has the most AIS fixes?", "What is the flag of that vessel?"]}, en: ["Which vessel has the most AIS fixes, and what flag does it fly?"], ar: []}
+- {group: x_parts_3, m: {domain: vessel_data, parts: ["ما أطول انقطاع للسفينة ZAYTUNA؟", "كم حدثًا حرجًا مسجلًا للسفينة ZAYTUNA؟"]}, en: [], ar: ["ما أطول انقطاع للسفينة ZAYTUNA وكم حدثًا حرجًا مسجلًا لها؟"]}
+- {group: x_parts_4, m: {domain: vessel_data, parts: ["إيه أكتر سفينة قطعت مسافة؟", "كم يومًا ظهرت هذه السفينة؟"]}, en: [], ar: ["إيه أكتر سفينة قطعت مسافة وظهرت كام يوم؟"]}
+- {group: x_parts_5, m: {domain: vessel_data, parts: ["How many tracked vessels are there?", "What is the notice period in the lease contract?"]}, en: ["How many tracked vessels are there, and what notice period does the lease contract set?"], ar: []}
+- {group: x_parts_6, m: {domain: documents, parts: ["من مدير فرع الدمام؟", "متى افتتح فرع الدمام؟"]}, en: [], ar: ["من مدير فرع الدمام ومتى افتتح الفرع؟"]}
+- {group: x_whole_1, m: {metric: speed, agg: max, group: vessel, order: desc, limit: 1}, en: ["Which vessel was the fastest and how fast did it go?"], ar: ["ما أسرع سفينة وكم بلغت سرعتها؟"]}

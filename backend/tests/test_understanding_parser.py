@@ -192,9 +192,11 @@ def test_without_llm_nothing_is_guessed(index: EntityIndex) -> None:
 
 
 def test_example_bank_holds_no_held_out_question() -> None:
-    root = Path(__file__).resolve().parents[2] / "eval/ssb/synthetic"
-    held = yaml.safe_load((root / "meanings_heldout.yaml").read_text(encoding="utf-8"))
+    root = Path(__file__).resolve().parents[2] / "eval/phase34"
+    held = yaml.safe_load((root / "ssb_heldout.yaml").read_text(encoding="utf-8"))
     secret = {q for x in held for lang in ("en", "ar") for q in x[lang]}
+    talks = yaml.safe_load((root / "conversations.yaml").read_text(encoding="utf-8"))
+    secret |= {q for x in talks for q in (x["first"], x.get("then")) if q}
     bank: tuple[Example, ...] = load()
     assert bank and not secret & {e.question for e in bank}
 
@@ -302,3 +304,97 @@ def test_follow_up_that_changes_only_the_date_keeps_the_vessel(index: EntityInde
 def test_how_many_were_built_in_a_year_counts_ships() -> None:
     m = Meaning(domain="vessel_data", dataset="tracked", metric="built", agg="count").canonical()
     assert (m.metric, m.agg) == ("records", "count")
+
+
+# ---------------------------------------------------------------------- Phase 34
+def vessel(**k: object) -> str:
+    return json.dumps({"domain": "vessel_data", **k})
+
+
+def test_asking_which_vessel_never_lacks_a_vessel() -> None:
+    m = Meaning.model_validate_json(
+        vessel(dataset="events", metric="records", group_by="vessel", order="desc", limit=1,
+               missing_info="vessel")  # fmt: skip
+    ).canonical()
+    assert m.missing_info is None
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        (
+            {"metric": "speed", "agg": "avg", "vessels": ["A", "B"], "group_by": "vessel"},
+            {"metric": "speed", "agg": "avg", "vessels": ["A", "B"], "compare": True},
+        ),
+        (
+            {"metric": "gap", "agg": "max", "vessels": ["A"], "group_by": "vessel", "limit": 1,
+             "order": "desc", "filters": [{"field": "gap_hours", "op": ">", "value": "0"}]},
+            {"metric": "gap", "agg": "max", "vessels": ["A"]},
+        ),
+        (
+            {"dataset": "tracked", "metric": "vessels", "agg": "count"},
+            {"dataset": "tracked", "metric": "records", "agg": "count"},
+        ),
+        (
+            {"metric": "records", "vessels": ["A"], "group_by": "month",
+             "date_from": "2026-11-01", "date_to": "2026-11-30"},
+            {"metric": "records", "vessels": ["A"], "date_from": "2026-11-01",
+             "date_to": "2026-11-30"},
+        ),
+    ],
+)  # fmt: skip
+def test_two_spellings_of_one_meaning_are_one(a: dict[str, object], b: dict[str, object]) -> None:
+    x, y = (Meaning.model_validate_json(vessel(**k)).canonical() for k in (a, b))
+    assert x == y
+
+
+def test_a_filter_names_its_table(index: EntityIndex) -> None:
+    raw = vessel(
+        dataset="positions", metric="gap", agg="count",
+        filters=[{"field": "kind", "op": "=", "value": "ais_gap"},
+                 {"field": "severity", "op": "=", "value": "critical"}],
+    )  # fmt: skip
+    p, _ = parser(raw)
+    m = p.parse("critical ais_gap total zxcv", index).meaning
+    assert m and (m.dataset, m.metric, m.agg) == ("events", "records", "count")
+
+
+def test_possessive_is_not_part_of_a_name(index: EntityIndex) -> None:
+    p, _ = parser(vessel(metric="speed", agg="avg", vessels=["SILVER COMET's"]))
+    m = p.parse("SILVER COMET's average knots zxcv", index).meaning
+    assert m and m.vessels == ["SILVER COMET"]
+
+
+def test_a_follow_up_keeps_vessel_and_period(index: EntityIndex) -> None:
+    before = Meaning.model_validate_json(
+        vessel(metric="records", vessels=["PEARL KARIM"], date_from="2026-11-01",
+               date_to="2026-11-30")  # fmt: skip
+    ).canonical()
+    p, _ = parser(vessel(metric="speed", agg="avg", missing_info="vessel"))
+    m = p.parse("And how fast on average zxcv?", index, before).meaning
+    assert m and m.vessels == ["PEARL KARIM"] and m.missing_info is None
+    assert (m.date_from, m.date_to) == ("2026-11-01", "2026-11-30")
+
+
+def test_parts_must_hold_everything_named(index: EntityIndex) -> None:
+    q = "Average speed of PEARL KARIM and gaps over 12 hours of LINA MARINE zxcv"
+    good = vessel(parts=["Average speed of PEARL KARIM?", "Gaps over 12 hours of LINA MARINE?"])
+    p, _ = parser(good)
+    r = p.parse(q, index)
+    assert r.meaning and len(r.meaning.parts) == 2 and not r.unmet
+    p, _ = parser(vessel(parts=["Average speed of PEARL KARIM?", "Its gaps?"]), good)
+    r = p.parse(q, index)
+    assert r.source == "llm_repaired" and not r.unmet
+
+
+def test_an_unsure_reading_needs_a_majority(index: EntityIndex) -> None:
+    odd = vessel(dataset="sightings", metric="records", confidence="low")
+    right = vessel(dataset="events", metric="records")
+    q = "count the zxcv things"
+    p, calls = parser(odd, right, right)
+    p.vote = True
+    r = p.parse(q, index)
+    assert r.meaning and r.meaning.dataset == "events" and r.votes == 2 and len(calls) == 3
+    p, _ = parser(odd, right, vessel(dataset="contacts", metric="records"))
+    p.vote = True
+    assert p.parse(q, index).unmet

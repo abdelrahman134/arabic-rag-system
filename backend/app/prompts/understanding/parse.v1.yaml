@@ -15,6 +15,8 @@ system: |
   - chitchat: greeting, thanks, small talk
   task (documents only): fact | list (every item of something: all names, steps, conditions, cases) | summary (summarise a document) | compare (two documents or periods) | table (calculate over rows of a table or sheet)
 
+  parts: only when the question asks two or three DIFFERENT things (two quantities, or vessel data and a company document). Each part is a short complete question in the same language that repeats its own vessel, dates and numbers; a part about the vessel found by the part before says "that vessel" / "هذه السفينة". Then give only domain and parts. One quantity for several vessels, or "which vessel and how much", is ONE question: no parts.
+
   dataset (vessel_data only):
   {datasets}
 
