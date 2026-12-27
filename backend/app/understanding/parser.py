@@ -94,6 +94,7 @@ class Parser:
         self.examples, self.complete = examples, complete
         self.prompt = prompt()
         self.whose = load_prompt("understanding", "whose")
+        self.covers = load_prompt("understanding", "covers")
         self.vote = False  # read an unsure question three times
 
     def parse(
@@ -186,6 +187,12 @@ class Parser:
         """Does the question point at one vessel without naming it? (True when unsure.)"""
         raw = self.complete(self.whose, {"question": question.strip()})
         return '"all"' not in (raw or "")
+
+    def leaves_out(self, question: str, answer: str) -> bool:
+        """Was something asked that the answer says nothing about? (False when unsure.)"""
+        said = answer.replace(" [1]", "")[:500]
+        raw = self.complete(self.covers, {"question": question.strip(), "answer": said})
+        return '"no"' in (raw or "")
 
     def repair(self, out: Parsed, question: str, index: EntityIndex, previous: Meaning | None,
                problem: str, skip: str | None = None) -> Parsed | None:  # fmt: skip

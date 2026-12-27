@@ -214,7 +214,7 @@ class QueryPipeline(TableLane, AnswerChecks):
         progress.report("understanding")
         lang = question_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
         earlier = [text for who, text in history or [] if who == "user"]
-        u = self.understanding().ask(question, lang, role_ids, earlier)
+        u = self.understanding().ask(question, lang, role_ids, earlier, part=not split)
         if u.unanchored and self._in_documents(question, role_ids):
             from app.understanding.meaning import Meaning
             from app.understanding.service import Understood

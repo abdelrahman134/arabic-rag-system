@@ -99,6 +99,11 @@ ALL_VESSELS = (
     "the question is about all vessels or records, not about one unnamed vessel. Leave "
     "missing_info out and put every condition of the question into filters"
 )
+#: Told to the model when one lookup would answer only a part of the question.
+SEVERAL = (
+    "the question asks for two or more different things and this JSON answers only one of them. "
+    "Give only domain and parts: one short complete question for each thing asked"
+)
 
 
 def _mismatch(p: Parsed, out: Understood) -> str:
@@ -158,8 +163,11 @@ class Understanding:
         """Use the examples that were confirmed since the start."""
         self.parser.examples = self._examples(self.parser.examples.embedder)
 
-    def ask(self, question: str, lang: str, roles: list[int], earlier: list[str]) -> Understood:
-        """``earlier``: the user's previous questions, oldest first."""
+    def ask(
+        self, question: str, lang: str, roles: list[int], earlier: list[str], *, part: bool = False
+    ) -> Understood:
+        """``earlier``: the user's previous questions, oldest first. ``part``: the question is
+        already one part of a longer one."""
         t: dict[str, float] = {}
         with (
             self.session_factory() as s,
@@ -192,11 +200,35 @@ class Understanding:
                     if not _mismatch(again, second) and second.answer_state is None:
                         out, p = second, again
             out.unanchored = out.answer_state == MISSING_INPUT and not _anchored(p)
+            if not part:
+                out.parts = self._all_parts(p, out, question, store, previous, skip)
             t["compute"] = (time.perf_counter() - t0) * 1000
             out.timings_ms = t
             if out.public is not None and (p.unsure or p.votes):
                 out.public["reading"] = {"unsure": p.unsure, "votes": p.votes}
             return out
+
+    def _all_parts(
+        self,
+        p: Parsed,
+        out: Understood,
+        question: str,
+        store: Store,
+        previous: Meaning | None,
+        skip: str | None,
+    ) -> list[str]:
+        """The single questions, when one lookup answered only a part of what was asked."""
+        if out.answer_state is not None or p.source == "example" or p.meaning is None:
+            return []
+        if not self.parser.leaves_out(question, out.text or ""):
+            return []
+        again = self.parser.repair(p, question, store.index, previous, SEVERAL, skip)
+        if again is None or again.meaning is None or again.unmet:
+            return []
+        parts = again.meaning.parts
+        whole = question.strip(" ?؟.").casefold()
+        # A "part" that is the whole question: nothing was missing, the rest is made up.
+        return [] if any(x.strip(" ?؟.").casefold() == whole for x in parts) else parts
 
     def _about_all(
         self, p: Parsed, question: str, store: Store, previous: Meaning | None, skip: str | None

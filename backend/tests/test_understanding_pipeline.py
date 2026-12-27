@@ -141,7 +141,7 @@ def test_follow_up_uses_the_earlier_question(make: Any) -> None:
     )
     hist = [("user", "zxcv distance PEARL KARIM covered?"), ("assistant", "…")]
     a = p.answer("وماذا عن السرعة؟", [1], history=hist)
-    assert "PEARL KARIM" in a.text and llm.calls == ["parse", "parse"]
+    assert "PEARL KARIM" in a.text and llm.calls == ["parse", "parse", "covers"]
 
 
 def test_ambiguous_name_offers_full_questions_to_click(make: Any) -> None:
@@ -208,6 +208,48 @@ def test_two_questions_in_one_are_answered_one_by_one(make: Any) -> None:
                             "LINA MARINE", "GULF FALCON", "MERIDIAN LILY", "NOUR ALBAHR")
                 if w in first)  # fmt: skip
     assert name in second and "hours" in second
+
+
+SPEED = VESSEL | {"metric": "speed", "agg": "max", "vessels": ["PEARL KARIM"]}
+
+
+def test_a_half_read_question_is_split(make: Any) -> None:
+    """The first reading saw one of two things asked: the other half is never dropped silently."""
+    flag = VESSEL | {"dataset": "tracked", "metric": "flag", "vessels": ["PEARL KARIM"]}
+    parts = ["Top speed of PEARL KARIM zxcv?", "Flag of PEARL KARIM zxcv?"]
+    p, llm, _ = make(SPEED, VESSEL | {"parts": parts}, SPEED, SPEED, flag, covers=['{"complete": "no"}'])
+    a = p.answer("Top speed zxcv of PEARL KARIM and the flag it flies?", [1])
+    assert a.route == "parts" and "knots" in a.text and "[2]" in a.text
+
+
+def test_a_single_question_is_not_split(make: Any) -> None:
+    p, _, _ = make(SPEED, covers=['{"complete": "yes"}'])
+    a = p.answer("When it comes to PEARL KARIM zxcv, the top speed?", [1])
+    assert a.route == "vessel_data" and "knots" in a.text
+
+
+def test_a_split_that_loses_something_is_not_used(make: Any) -> None:
+    bad = VESSEL | {"parts": ["Top speed zxcv?", "Its flag zxcv?"]}
+    p, _, _ = make(SPEED, bad, covers=['{"complete": "no"}'])
+    a = p.answer("Top speed zxcv of PEARL KARIM and the flag it flies?", [1])
+    assert a.route == "vessel_data" and "knots" in a.text
+
+
+def test_a_split_that_repeats_the_question_is_not_used(make: Any) -> None:
+    """A "part" that is the whole question means that the other part was made up."""
+    q = "Top speed zxcv of PEARL KARIM?"
+    bad = VESSEL | {"parts": ["top speed zxcv of PEARL KARIM", "Flag of PEARL KARIM zxcv?"]}
+    p, _, _ = make(SPEED, bad, covers=['{"complete": "no"}'])
+    a = p.answer(q, [1])
+    assert a.route == "vessel_data" and "knots" in a.text
+
+
+def test_the_same_answer_is_not_repeated_for_two_wordings(make: Any) -> None:
+    parts = ["Top speed zxcv of PEARL KARIM?", "Top speed of PEARL KARIM zxcv?"]
+    split = VESSEL | {"parts": parts}
+    p, _, _ = make(SPEED, split, SPEED, SPEED, SPEED, SPEED, covers=['{"complete": "no"}'])
+    a = p.answer("Top speed zxcv of PEARL KARIM, its record?", [1])
+    assert a.text.count("knots") == 1 and "**" not in a.text and len(a.sources) == 1
 
 
 def test_a_query_that_cannot_be_right_gets_one_more_reading(make: Any) -> None:

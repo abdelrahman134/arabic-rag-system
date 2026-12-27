@@ -267,7 +267,20 @@ def _attach_coverage(a: Answer, res: Any, lang: str) -> Answer:
 def merge_answers(
     question: str, lang: str, parts: list[str], done: list[Answer], timings: dict[str, float]
 ) -> Answer:
-    """One answer from the answers to its parts, with the citations numbered through."""
+    """One answer from the answers to its parts, with the citations numbered through.
+
+    Two parts that led to the same query and the same answer were one question in two
+    wordings: it is answered once.
+    """
+    for a in done:
+        for k, v in a.timings_ms.items():
+            timings[k] = timings.get(k, 0.0) + v
+    same: dict[Any, int] = {}
+    for i, a in enumerate(done):
+        same.setdefault((a.text, a.sql) if a.answer_state is None and a.sql else i, i)
+    parts, done = [parts[i] for i in same.values()], [done[i] for i in same.values()]
+    if len(done) == 1:
+        return replace(done[0], question=question, timings_ms=timings)
     texts: list[str] = []
     sources: list[SourceRef] = []
     cited: list[int] = []
@@ -280,8 +293,6 @@ def merge_answers(
         texts.append(f"**{part}**\n{text}")
         sources += [replace(s, n=number[s.n]) for s in a.sources]
         cited += [number[c] for c in a.cited if c in number]
-        for k, v in a.timings_ms.items():
-            timings[k] = timings.get(k, 0.0) + v
     states = [a.answer_state for a in done]
     return Answer(
         question, question, lang, "parts", "\n\n".join(texts),
