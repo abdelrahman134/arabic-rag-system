@@ -88,9 +88,14 @@ def docs() -> None:
     """Two wordings per language for every fact."""
     facts = json.loads((HERE.parent / "corpus/manifest.json").read_text("utf-8"))["facts"]
     out = []
+    rows = [json.loads(x) for x in CACHE.read_text("utf-8").splitlines()] if CACHE.exists() else []
+    drafted = {r["key"] for r in rows}
     for i, (fid, contains) in enumerate(
         yaml.safe_load((HERE / "facts.yaml").read_text("utf-8")).items()
     ):
+        if "--cached" in sys.argv and f"doc:{fid}" not in drafted:
+            print("not drafted (daily limit of the free service):", fid)
+            continue
         a = ask(
             f"doc:{fid}",
             f"This fact is written in a company document: {facts[fid]}\n"

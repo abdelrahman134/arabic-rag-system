@@ -11,12 +11,22 @@
  },
  "tesseract__layout+denoise": {
   "real": {
-   "n": 10,
-   "cer": 0.4215,
-   "wer": 0.6817,
-   "digits": 0.2545,
-   "order": 0.2,
-   "s": 2.88
+   "n": 70,
+   "cer": 0.3443,
+   "wer": 0.6071,
+   "digits": 0.2659,
+   "order": 0.3,
+   "s": 2.9186
+  }
+ },
+ "tesseract__layout+light": {
+  "real": {
+   "n": 70,
+   "cer": 0.3455,
+   "wer": 0.6215,
+   "digits": 0.2809,
+   "order": 0.2857,
+   "s": 2.8043
   }
  },
  "tesseract__layout": {
