@@ -38,7 +38,10 @@ def run(out: Path, max_seconds: float) -> None:
     from app.core.settings import get_settings
     from app.db.session import get_engine
     from app.generation.pipeline import QueryPipeline
-    from app.generation.finish import apply_verification
+    try:
+        from app.generation.finish import apply_verification
+    except ImportError:  # the Phase 33 code, measured for comparison
+        from app.generation.pipeline import apply_verification
     from app.retrieval.build import build_retriever, role_ids_for
     from app.services.storage import LocalStorage
     from sqlalchemy.orm import sessionmaker
