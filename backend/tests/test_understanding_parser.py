@@ -449,3 +449,25 @@ def test_an_unsure_reading_needs_a_majority(index: EntityIndex) -> None:
     p, _ = parser(odd, right, vessel(dataset="contacts", metric="records"))
     p.vote = True
     assert p.parse(q, index).unmet
+
+
+@pytest.mark.parametrize(
+    ("question", "wrote", "code"),
+    [
+        ("العلم بنما، كام جهة اتصال ظهرت بالمنطقة؟", "PAN", "PA"),
+        ("How many area contacts fly the flag of Greece?", "GRC", "GR"),
+        # two countries, or none, in the question: nothing is chosen for the user
+        ("contacts with the flag of Greece or Malta", "XX", "XX"),
+        ("How many contacts fly the flag of Atlantis?", "ATL", "ATL"),
+        # a code that exists is never replaced
+        ("How many area contacts fly the flag of Greece?", "MT", "MT"),
+    ],
+)
+def test_a_made_up_country_code_is_read_from_the_question(
+    index: EntityIndex, question: str, wrote: str, code: str
+) -> None:
+    raw = {"domain": "vessel_data", "dataset": "contacts", "metric": "records", "agg": "count"}
+    raw["filters"] = [{"field": "flag", "value": wrote}]
+    p, _ = parser(json.dumps(raw), json.dumps(raw))
+    m = p.parse(question, index).meaning
+    assert m is not None and [c.value for c in m.filters if c.field == "flag"][:1] == [code]

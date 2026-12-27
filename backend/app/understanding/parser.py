@@ -462,6 +462,18 @@ def check(
     elif not (previous and previous.metric == m.metric == "in_area" and m.area == previous.area):
         m.area = []
 
+    # ---- a country code that does not exist: take the country the question names
+    for c in m.filters:
+        if c.field == "flag" and not _is_country(c.value):
+            text = f" {norm(slots.residual)} "
+            named_here = [
+                code
+                for code, names in COUNTRIES.items()
+                if any(f" {norm(n)} " in text for n in names)
+            ]
+            if len(named_here) == 1:
+                c.value = named_here[0]
+
     # ---- places, navies, flags and ports written as they are stored
     for value, fields in _stored_names(linked.masked, index).items():
         said = [t for c in m.filters for t in (c.value, _label(m, c.field), *_country(c))]
@@ -546,6 +558,10 @@ def _label(m: Meaning, name: str) -> str:
 
 def _country(c: Condition) -> tuple[str, ...]:
     return COUNTRIES.get(c.value.upper(), ()) if c.field == "flag" else ()
+
+
+def _is_country(value: str) -> bool:
+    return any(norm(value) in map(norm, (code, *names)) for code, names in COUNTRIES.items())
 
 
 def _key(i: Identity) -> str:
