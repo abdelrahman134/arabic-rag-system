@@ -64,6 +64,14 @@ def items(split: str) -> list[dict[str, Any]]:
             | {"truth": T.together([T.compute(x) for x in r["truth"]])}
             for r in rows
         ]
+    if split in ("twopart-dev", "twopart-new"):
+        rows = yaml.safe_load((PHASE34 / "two_part.yaml").read_text(encoding="utf-8"))
+        return [
+            {"id": r["id"], "lang": r["lang"], "i": 0, "q": r["q"], "m": {}}
+            | {"truth": T.together([T.compute(x) for x in r["truth"]])}
+            for r in rows
+            if r["split"] == split.partition("-")[2]
+        ]
     if split == "dev_all":  # everything that was read before Phase 34
         a, b = items("dev"), items("heldout")
         both = [x for x in a + b if x["m"].get("domain") != "documents"]
@@ -122,13 +130,12 @@ def main(argv: list[str] | None = None) -> int:
 
     left = [x for x in todo if (x["id"], x["lang"], x["i"]) not in done]
     if left and not args.rescore:
-        from sqlalchemy.orm import sessionmaker
-
         from app.core.settings import get_settings
         from app.db.session import get_engine
         from app.generation.pipeline import QueryPipeline
         from app.retrieval.build import build_retriever, role_ids_for
         from app.services.storage import LocalStorage
+        from sqlalchemy.orm import sessionmaker
 
         s = get_settings()
         pipe = QueryPipeline(

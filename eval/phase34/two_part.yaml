@@ -1,0 +1,47 @@
+# Two questions in one. Arabic not yet reviewed by a native speaker.
+- {"id": "d00", "split": "dev", "lang": "en", "q": "How many fixes does NOUR ALBAHR have, and what year was it built?", "truth": [["fix_count", "NOUR ALBAHR"], ["field", "NOUR ALBAHR", "built"]]}
+- {"id": "d00", "split": "dev", "lang": "ar", "q": "كم نقطة AIS للسفينة NOUR ALBAHR وما سنة بنائها؟", "truth": [["fix_count", "NOUR ALBAHR"], ["field", "NOUR ALBAHR", "built"]]}
+- {"id": "d01", "split": "dev", "lang": "en", "q": "When was DELTA QUEEN built? How many events does it have?", "truth": [["field", "DELTA QUEEN", "built"], ["events", {"vessel": "DELTA QUEEN"}]]}
+- {"id": "d01", "split": "dev", "lang": "ar", "q": "متى بنيت DELTA QUEEN؟ وكم حدث عليها؟", "truth": [["field", "DELTA QUEEN", "built"], ["events", {"vessel": "DELTA QUEEN"}]]}
+- {"id": "d02", "split": "dev", "lang": "en", "q": "Give me the top speed of ZAYTUNA and its longest silence.", "truth": [["max_speed", "ZAYTUNA"], ["longest_gap", "ZAYTUNA"]]}
+- {"id": "d02", "split": "dev", "lang": "ar", "q": "عايز أعرف أعلى سرعة ZAYTUNA وأطول فترة سكوت ليها", "truth": [["max_speed", "ZAYTUNA"], ["longest_gap", "ZAYTUNA"]]}
+- {"id": "d03", "split": "dev", "lang": "en", "q": "How many sightings in Piraeus? And how many warning events?", "truth": [["sightings_count", {"place": "Piraeus"}], ["events", {"severity": "warning"}]]}
+- {"id": "d03", "split": "dev", "lang": "ar", "q": "كام مشاهدة في Piraeus؟ وكام حدث بدرجة تحذير؟", "truth": [["sightings_count", {"place": "Piraeus"}], ["events", {"severity": "warning"}]]}
+- {"id": "d04", "split": "dev", "lang": "en", "q": "Average speed of AMAL 17 plus the number of days it was active", "truth": [["avg_speed", "AMAL 17"], ["active_days", "AMAL 17"]]}
+- {"id": "d04", "split": "dev", "lang": "ar", "q": "متوسط سرعة AMAL 17 وعدد أيام نشاطها", "truth": [["avg_speed", "AMAL 17"], ["active_days", "AMAL 17"]]}
+- {"id": "d05", "split": "dev", "lang": "en", "q": "Compare the top speed of ZAYTUNA and AMAL 17", "truth": [["compare_max_speed", "ZAYTUNA", "AMAL 17"]]}
+- {"id": "d05", "split": "dev", "lang": "ar", "q": "قارن بين أعلى سرعة للسفينتين ZAYTUNA و AMAL 17", "truth": [["compare_max_speed", "ZAYTUNA", "AMAL 17"]]}
+- {"id": "d06", "split": "dev", "lang": "en", "q": "Longest gap of PEARL KARIM and when it started", "truth": [["longest_gap", "PEARL KARIM"]]}
+- {"id": "d06", "split": "dev", "lang": "ar", "q": "أطول انقطاع للسفينة PEARL KARIM وتاريخه", "truth": [["longest_gap", "PEARL KARIM"]]}
+- {"id": "d07", "split": "dev", "lang": "en", "q": "Which vessel has the most events, and how many?", "truth": [["rank_events", 1]]}
+- {"id": "d07", "split": "dev", "lang": "ar", "q": "مين أكتر مركب عليها أحداث وعددهم كام؟", "truth": [["rank_events", 1]]}
+- {"id": "n00", "split": "new", "lang": "en", "q": "Distance sailed by GULF FALCONER, and its deadweight tonnage?", "truth": [["distance", "GULF FALCONER"], ["field", "GULF FALCONER", "dwt"]]}
+- {"id": "n00", "split": "new", "lang": "ar", "q": "المسافة التي أبحرتها GULF FALCONER وحمولتها الساكنة؟", "truth": [["distance", "GULF FALCONER"], ["field", "GULF FALCONER", "dwt"]]}
+- {"id": "n01", "split": "new", "lang": "en", "q": "I need two things: AMAL 7's mean speed and its count of AIS positions.", "truth": [["avg_speed", "AMAL 7"], ["fix_count", "AMAL 7"]]}
+- {"id": "n01", "split": "new", "lang": "ar", "q": "أحتاج شيئين: متوسط سرعة AMAL 7 وعدد مواقع AIS الخاصة بها.", "truth": [["avg_speed", "AMAL 7"], ["fix_count", "AMAL 7"]]}
+- {"id": "n02", "split": "new", "lang": "en", "q": "What year was CEDAR TRADER built, and when did we first pick it up?", "truth": [["field", "CEDAR TRADER", "built"], ["first_time", "CEDAR TRADER"]]}
+- {"id": "n02", "split": "new", "lang": "ar", "q": "في أي سنة بنيت CEDAR TRADER ومتى رصدناها لأول مرة؟", "truth": [["field", "CEDAR TRADER", "built"], ["first_time", "CEDAR TRADER"]]}
+- {"id": "n03", "split": "new", "lang": "en", "q": "How often did MERIDIAN LILY go dark for more than 12 hours, and how fast did it go at most?", "truth": [["gap_count", "MERIDIAN LILY", 12], ["max_speed", "MERIDIAN LILY"]]}
+- {"id": "n03", "split": "new", "lang": "ar", "q": "كم مرة اختفت MERIDIAN LILY أكثر من 12 ساعة وكم بلغت أقصى سرعة لها؟", "truth": [["gap_count", "MERIDIAN LILY", 12], ["max_speed", "MERIDIAN LILY"]]}
+- {"id": "n04", "split": "new", "lang": "en", "q": "Total critical events? Total sightings at Souda Bay?", "truth": [["events", {"severity": "critical"}], ["sightings_count", {"place": "Souda Bay"}]]}
+- {"id": "n04", "split": "new", "lang": "ar", "q": "إجمالي الأحداث الحرجة؟ وإجمالي المشاهدات في Souda Bay؟", "truth": [["events", {"severity": "critical"}], ["sightings_count", {"place": "Souda Bay"}]]}
+- {"id": "n05", "split": "new", "lang": "en", "q": "Which ship covered the most distance, and what year was it built?", "truth": [["of_top", "rank_distance", "built"]]}
+- {"id": "n05", "split": "new", "lang": "ar", "q": "مين المركب اللي قطعت أكبر مسافة واتبنت سنة كام؟", "truth": [["of_top", "rank_distance", "built"]]}
+- {"id": "n06", "split": "new", "lang": "en", "q": "Name the vessel with the most fixes and tell me its top speed.", "truth": [["of_top_value", "rank_fixes", "max_speed"]]}
+- {"id": "n06", "split": "new", "lang": "ar", "q": "ما السفينة صاحبة أكثر نقاط AIS؟ وما أقصى سرعة لها؟", "truth": [["of_top_value", "rank_fixes", "max_speed"]]}
+- {"id": "n07", "split": "new", "lang": "en", "q": "LINA MARINE: last seen when, and how far did it go in total?", "truth": [["last_time", "LINA MARINE"], ["distance", "LINA MARINE"]]}
+- {"id": "n07", "split": "new", "lang": "ar", "q": "LINA MARINE: آخر ظهور ليها إمتى، ومشيت قد إيه في المجموع؟", "truth": [["last_time", "LINA MARINE"], ["distance", "LINA MARINE"]]}
+- {"id": "n08", "split": "new", "lang": "en", "q": "Mean speed of PEARL KARIM as well as the longest outage of GULF FALCON", "truth": [["avg_speed", "PEARL KARIM"], ["longest_gap", "GULF FALCON"]]}
+- {"id": "n08", "split": "new", "lang": "ar", "q": "متوسط سرعة PEARL KARIM وكذلك أطول انقطاع للسفينة GULF FALCON", "truth": [["avg_speed", "PEARL KARIM"], ["longest_gap", "GULF FALCON"]]}
+- {"id": "n09", "split": "new", "lang": "en", "q": "How many days did NOUR ALBAHR show up, and how many events were logged for it?", "truth": [["active_days", "NOUR ALBAHR"], ["events", {"vessel": "NOUR ALBAHR"}]]}
+- {"id": "n09", "split": "new", "lang": "ar", "q": "كم يومًا ظهرت NOUR ALBAHR وكم حدثًا سجل عليها؟", "truth": [["active_days", "NOUR ALBAHR"], ["events", {"vessel": "NOUR ALBAHR"}]]}
+- {"id": "n10", "split": "new", "lang": "en", "q": "Which vessel moved fastest and what speed did it reach?", "truth": [["rank_max_speed", 1]]}
+- {"id": "n10", "split": "new", "lang": "ar", "q": "أي سفينة كانت الأسرع وما السرعة التي بلغتها؟", "truth": [["rank_max_speed", 1]]}
+- {"id": "n11", "split": "new", "lang": "en", "q": "How far did CEDAR TRADER and GULF FALCON each travel?", "truth": [["compare_distance", "CEDAR TRADER", "GULF FALCON"]]}
+- {"id": "n11", "split": "new", "lang": "ar", "q": "كم المسافة التي قطعتها كل من CEDAR TRADER و GULF FALCON؟", "truth": [["compare_distance", "CEDAR TRADER", "GULF FALCON"]]}
+- {"id": "n12", "split": "new", "lang": "en", "q": "What was the longest AIS silence of AMAL 7 and on which date did it begin?", "truth": [["longest_gap", "AMAL 7"]]}
+- {"id": "n12", "split": "new", "lang": "ar", "q": "ما أطول صمت AIS للسفينة AMAL 7 وفي أي تاريخ بدأ؟", "truth": [["longest_gap", "AMAL 7"]]}
+- {"id": "n13", "split": "new", "lang": "en", "q": "Which tracked vessel is the oldest, and when was it built?", "truth": [["tracked_extreme", "built", "min"]]}
+- {"id": "n13", "split": "new", "lang": "ar", "q": "ما أقدم سفينة متتبعة ومتى بنيت؟", "truth": [["tracked_extreme", "built", "min"]]}
+- {"id": "n14", "split": "new", "lang": "en", "q": "Where and when was GULF FALCONER last reported?", "truth": [["last_position", "GULF FALCONER"]]}
+- {"id": "n14", "split": "new", "lang": "ar", "q": "أين ومتى كان آخر بلاغ عن GULF FALCONER؟", "truth": [["last_position", "GULF FALCONER"]]}
