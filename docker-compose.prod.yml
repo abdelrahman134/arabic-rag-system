@@ -99,6 +99,7 @@ services:
       - --gpu-memory-utilization=${VLLM_GPU_MEMORY_UTILIZATION:-0.85}
       - --max-model-len=${VLLM_MAX_MODEL_LEN:-8192}
       - --max-num-seqs=${VLLM_MAX_NUM_SEQS:-32}
+      - --enable-prefix-caching  # the instructions and examples of every question are the same
     environment:
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"

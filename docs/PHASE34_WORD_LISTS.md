@@ -26,7 +26,7 @@ step (`Understanding.ask`). The lists below still changed *how* a question was h
 | `understanding/entities.py` | letters-to-sound table for Arabic and Latin spellings | finds a stored vessel *name*, no meaning |
 | `understanding/layer.py` | labels of stored codes (`critical` = حرج), country names | translates stored *values*; also the text the LLM is shown |
 | `understanding/parser.py` | `_NAMED` | column names whose stored values must not be dropped when they stand in the question |
-| `generation/table_rank.py` | page number written in the question | exact value |
+| `generation/table_lane.py` | page number written in the question | exact value |
 | `generation/pipeline.py` | 9- and 7-digit ids | an SQL row of another vessel is refused |
 
 ## Kept, because they read answers or documents, not the question

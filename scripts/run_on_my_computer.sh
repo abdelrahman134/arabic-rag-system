@@ -1,0 +1,264 @@
+#!/usr/bin/env bash
+# Part B of Phase 34: proves and tunes the new versions on this computer (WSL2 + Docker).
+#
+#   scripts/run_on_my_computer.sh            next steps, in order, until something needs you
+#   scripts/run_on_my_computer.sh <step>     one step: check backup build test-phase33
+#                                            test-phase34 tune ocr report rollback
+#   scripts/run_on_my_computer.sh status     what is done
+#
+# A failed step says why and stops. The next run continues there. The script never deploys,
+# merges, deletes data or changes the live collection. Results: data/part-b/RESULTS_TO_SEND.md
+set -euo pipefail
+cd "$(dirname "$0")/.."
+STEPS=(check backup build test-phase33 test-phase34 tune ocr report)
+W=data/part-b; SMALL="${PART_B_BANK:-460}"; LOAD_S="${PART_B_LOAD_SECONDS:-180}"; SOAK_S="${PART_B_SOAK_SECONDS:-3600}"
+P32=a5725b0; P33=c2c4b80
+if [[ -n "${COMPOSE_FILE:-}" ]]; then DC=(docker compose); else DC=(docker compose -f docker-compose.prod.yml); fi
+HELP=(python3 eval/phase34/part_b.py)
+mkdir -p "$W/done" "$W/logs"
+say() { echo "[$(date +%H:%M:%S)] $*"; }
+stop() { echo; echo "STOPPED at '$STEP': $*"; echo "Nothing was lost. After fixing it, run the script again."; exit 1; }
+is_done() { [[ -f "$W/done/$1" ]]; }
+finish() { date -u +%FT%TZ >"$W/done/$1"; say "done: $1"; }
+need() { is_done "$1" || stop "step '$1' must be done first"; }
+env_value() { sed -n "s/^$1=//p" .env | tail -1 | sed 's/[[:space:]]*#.*//; s/^"//; s/"$//'; }
+llm() { local p; p=$(env_value COMPOSE_PROFILES); echo "${p:-vllm}"; }
+
+# a part of a step that is not repeated once it worked; its output goes to a log
+once() {
+  local name=$1; shift
+  is_done "part-$name" && { say "already done: $name"; return 0; }
+  say "running: $name (log: $W/logs/$name.log)"
+  "$@" >"$W/logs/$name.log" 2>&1 || { tail -5 "$W/logs/$name.log"; stop "$name failed, see $W/logs/$name.log"; }
+  finish "part-$name" >/dev/null
+}
+
+only_local() {
+  "${HELP[@]}" guard .env || stop "a remote model is still configured (listed above). Change it in .env"
+}
+
+wait_llm() {
+  local id s end=$((SECONDS + ${LLM_START_TIMEOUT:-900}))
+  while :; do
+    id=$("${DC[@]}" ps -q "$(llm)" | head -1)
+    s=$([[ -n "$id" ]] && docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$id" || true)
+    [[ "$s" == healthy ]] && return 0
+    ((SECONDS < end)) || return 1
+    sleep "${POLL_S:-5}"
+  done
+}
+
+# tests need the GPU memory of the running api, so the application is stopped meanwhile
+pause_app() {
+  if [[ "${PART_B_YES:-}" != 1 ]]; then
+    read -r -p "The application stops during '$STEP' and starts again afterwards. Type YES: " a
+    [[ "$a" == YES ]] || stop "you did not confirm"
+  fi
+  trap 'code=$?; say "starting the application again (same version as before)"; "${DC[@]}" up -d --no-deps "$(llm)" api worker frontend || true; exit $code' EXIT
+  trap 'exit 130' INT TERM HUP
+  "${DC[@]}" stop frontend api worker
+  "${DC[@]}" up -d --no-deps "$(llm)"
+  wait_llm || stop "the language model does not start: docker compose -f docker-compose.prod.yml logs --tail 50 $(llm)"
+}
+resume_app() { trap - EXIT INT TERM HUP; "${DC[@]}" up -d --no-deps "$(llm)" api worker frontend; }
+
+# in_image <image> <source folder> [compose run options --] command...
+in_image() {
+  local image=$1 src=$2; shift 2
+  RAG_BACKEND_IMAGE="$image" "${DC[@]}" run --rm --no-deps -T -v "$PWD/$src/eval:/eval" \
+    -v "$PWD/$W/results:/results" -e PYTHONPATH=/app:/ -e ALLOW_REMOTE_MODELS=false "${EXTRA[@]}" api "$@"
+}
+EXTRA=()
+
+suites() { # <label> <image> <source folder>
+  local l=$1 i=$2 s=$3 e=$W/src-$3/eval
+  one() { once "$1-$l" in_image "$i" "$W/src-$s" "${@:4}"; cp "$e/$2" "$W/$3__$l.json"; }
+  one ssb25 "ssb/results/ssb_eval_$l.json" ssb25 python /eval/ssb/run_ssb_eval.py --label "$l"
+  one inventory36 "ssb/results/inventory_eval_$l.json" inventory36 python /eval/ssb/run_inventory_eval.py --label "$l"
+  one bank "ssb/question_bank_derived/results/question_bank_$l.json" bank \
+    python /eval/ssb/question_bank/run_question_bank_eval.py --dataset /results/bank.jsonl --label "$l"
+  one documents "phase37/results/doc_$l.json" documents python /eval/phase37/run_document_eval.py \
+    --questions /results/documents.jsonl --results "/eval/phase37/results/doc_$l.json" --label "$l"
+}
+
+step_check() {
+  command -v docker >/dev/null || stop "docker is missing. Start Docker Desktop and turn on WSL integration"
+  docker info >/dev/null 2>&1 || stop "docker does not answer. Start Docker Desktop"
+  command -v nvidia-smi >/dev/null && nvidia-smi >/dev/null || stop "nvidia-smi finds no GPU. Update the NVIDIA driver in Windows"
+  command -v python3 >/dev/null || stop "python3 is missing: sudo apt install python3"
+  [[ "$PWD" != *" "* ]] || stop "the folder name contains a space: $PWD"
+  [[ -f .env ]] || stop "there is no .env here. Run this in the folder of the installation"
+  for r in "$P32" "$P33"; do git cat-file -e "$r^{commit}" 2>/dev/null || stop "commit $r is missing: git fetch origin"; done
+  if [[ "$(env_value ALLOW_REMOTE_MODELS)" != false || "$(env_value LLM_PROVIDER)" == remote ]]; then
+    [[ -f "$W/env.before" ]] || { (umask 077; cp .env "$W/env.before"); }
+    sed -i -e '/^ALLOW_REMOTE_MODELS=/d' -e 's/^LLM_PROVIDER=.*/LLM_PROVIDER=local/' .env
+    echo 'ALLOW_REMOTE_MODELS=false' >>.env
+    say "switched .env to the local model (the old file is $W/env.before)"
+  fi
+  only_local
+  local free; free=$(df -Pk . | awk 'NR==2{print int($4/1048576)}')
+  ((free >= ${PART_B_MIN_GB:-60})) || stop "only $free GB free; 60 GB are needed"
+  "${DC[@]}" config -q || stop "docker compose does not accept the configuration (see above)"
+  for f in eval/ssb/questions.jsonl eval/ssb/question_bank_derived/splits/development_questions.jsonl; do
+    [[ -f "$f" ]] || stop "$f is missing"
+  done
+  "${DC[@]}" ps --status running --services | grep -qx api || stop "the application is not running: docker compose -f docker-compose.prod.yml up -d"
+  nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv,noheader
+  finish check
+}
+
+step_backup() {
+  need check
+  local out=data/backups/before-phase34
+  if [[ -e "$out" && ! -f "$out/SHA256SUMS" ]]; then out="$out-$(date +%H%M%S)"; fi
+  [[ -f "$out/SHA256SUMS" ]] || scripts/backup.sh "$out"
+  (cd "$out" && sha256sum --quiet -c SHA256SUMS) || stop "the backup is damaged: $out"
+  (umask 077; cp "$W/env.before" "$out/previous.env" 2>/dev/null || cp .env "$out/previous.env")
+  local id; id=$("${DC[@]}" ps -q api | head -1)
+  docker inspect -f '{{.Image}}' "$id" >"$W/old_image"
+  docker tag "$(cat "$W/old_image")" rag-backend:before-phase34
+  echo "$out" >"$W/backup_folder"
+  finish backup
+}
+
+step_build() {
+  need backup
+  local n r
+  for n in p32 p33 p34; do
+    case $n in p32) r=$P32 ;; p33) r=$P33 ;; *) r=HEAD ;; esac
+    if [[ ! -f "$W/src-$n/.complete" ]]; then
+      rm -rf "$W/src-$n"; mkdir -p "$W/src-$n"
+      git archive "$r" backend frontend eval configs | tar -x -C "$W/src-$n"
+      for f in eval/ssb/*.jsonl; do [[ -e "$W/src-$n/$f" ]] || cp "$f" "$W/src-$n/$f"; done   # question files that are not in git
+      mkdir -p "$W/src-$n/eval/ssb/results" "$W/src-$n/eval/phase37/results"
+      chmod -R a+rwX "$W/src-$n/eval"; touch "$W/src-$n/.complete"
+    fi
+  done
+  for n in p33 p34; do
+    once "image-$n" docker build -t "rag-backend:$n" "$W/src-$n/backend"
+    once "web-$n" docker build -t "rag-frontend:$n" "$W/src-$n/frontend"
+  done
+  mkdir -p "$W/results"; chmod a+rwX "$W/results"
+  "${HELP[@]}" sample eval/ssb/question_bank_derived/splits/development_questions.jsonl "$W/results/bank.jsonl" "$SMALL"
+  cp eval/phase37/document_validation_questions_p33.jsonl "$W/results/documents.jsonl"
+  finish build
+}
+
+step_test-phase33() {
+  need build; only_local; pause_app
+  suites old rag-backend:before-phase34 p32
+  suites p33 rag-backend:p33 p33
+  resume_app
+  if ! "${HELP[@]}" compare "$W" old p33; then
+    "${HELP[@]}" report "$W" .env || true
+    stop "Phase 33 is worse than the old version (listed above). This must be fixed before tuning. Send me $W/RESULTS_TO_SEND.md"
+  fi
+  finish test-phase33
+}
+
+step_test-phase34() {
+  need test-phase33; only_local; pause_app
+  suites p34 rag-backend:p34 p34
+  once security-p34 in_image rag-backend:p34 "$W/src-p34" python /eval/phase37/run_security_eval.py
+  cp "$W/src-p34/eval/phase37/results/security_eval.json" "$W/security__p34.json"
+  resume_app
+  "${HELP[@]}" compare "$W" p33 p34 || say "Phase 34 is worse in the places above; the report says so"
+  finish test-phase34
+}
+
+watch_gpu() { # <file>: peak memory from now on; sets $GPU_PID
+  rm -f "$1"
+  "${HELP[@]}" gpu "$1" & GPU_PID=$!
+  local n; for n in {1..50}; do [[ -s "$1" ]] && return 0; sleep 0.2; done
+}
+unwatch_gpu() { kill "$GPU_PID" 2>/dev/null || true; wait "$GPU_PID" 2>/dev/null || true; }
+
+measure() { # <name> <settings> <users> <seconds> <output>
+  local name=$1 set=$2 users=$3 secs=$4 out=$5 kv
+  EXTRA=(); for kv in $set; do [[ $kv == VLLM_* ]] || EXTRA+=(-e "$kv"); done
+  local v=(); for kv in $set; do [[ $kv == VLLM_* ]] && v+=("$kv"); done
+  env "${v[@]}" "${DC[@]}" up -d --no-deps "$(llm)"
+  wait_llm || return 1
+  watch_gpu "$W/peak"
+  local ok=0
+  in_image rag-backend:p34 "$W/src-p34" python -m eval.phase34.load --questions /results/bank.jsonl \
+    --users "$users" --seconds "$secs" --out /results/load.json || ok=1
+  unwatch_gpu; EXTRA=()
+  ((ok == 0)) || return 1
+  cp "$W/results/load.json" "$W/load.new"
+  "${HELP[@]}" add "$W/load.new" "$name" "$set" "$W/peak" && mv "$W/load.new" "$out"
+}
+
+step_tune() {
+  need test-phase34; only_local; pause_app
+  local name set best
+  while IFS='|' read -r name set; do
+    [[ -z "$name" || "$name" == \#* ]] && continue
+    if [[ -f "$W/tune_$name.json" ]]; then say "already measured: $name"; continue; fi
+    say "measuring: $name"
+    # a setting that does not fit in memory is a result, not a reason to stop
+    measure "$name" "$set" 1,10,50 "$LOAD_S" "$W/tune_$name.json" >"$W/logs/tune-$name.log" 2>&1 ||
+      { say "does not work here: $name"; echo "$name: did not start or failed" >"$W/done/note-tune-$name"; }
+  done <configs/tune_12gb.txt
+  best=$("${HELP[@]}" choose "$W") || stop "no setting stays below 11.8 GB without errors. Send me $W/logs"
+  say "best: $best"; say "one hour of load with it (memory must stay below 11.8 GB)"
+  [[ -f "$W/soak.json" ]] || measure soak "$best" 10 "$SOAK_S" "$W/soak.json" >"$W/logs/soak.log" 2>&1 || stop "the long test failed, see $W/logs/soak.log"
+  resume_app
+  say "Not applied. To use it, put these in .env: $best"
+  finish tune
+}
+
+step_ocr() {
+  need build; only_local
+  once ocr-pages docker run --rm -v "$PWD/$W/src-p34/eval:/eval" -v "$PWD/$W/results:/data/cache/phase34_ocr" \
+    -e PYTHONPATH=/app:/ rag-backend:p34 python -m eval.ocr.real_pages fetch --want 70
+  if [[ ! -f "$W/ocr.json" ]]; then
+    say "the chat shows a maintenance message while pages are read on the GPU"
+    watch_gpu "$W/peak-ocr"
+    local ok=0
+    JOB_IMAGE=rag-backend:p34 INGEST_CMD="python -m eval.ocr.benchmark run --engine nuqta --variant ${PART_B_OCR_VARIANT:-layout}" \
+      INGEST_VOLUMES="-v $PWD/$W/src-p34/eval:/eval -v $PWD/$W/results:/data/cache/phase34_ocr -e PYTHONPATH=/app:/" \
+      scripts/gpu_mode.sh ingest 2>&1 | tee "$W/logs/ocr.log" || ok=1
+    unwatch_gpu
+    ((ok == 0)) || stop "reading failed; pages already read are kept. See $W/logs/ocr.log"
+    in_image rag-backend:p34 "$W/src-p34" python -m eval.ocr.benchmark report >"$W/logs/ocr-report.log" 2>&1 || stop "see $W/logs/ocr-report.log"
+    python3 - "$W" <<'PY'
+import json, sys
+from pathlib import Path
+w = Path(sys.argv[1])
+d = {"scores": json.loads((w / "src-p34/eval/reports/phase34/ocr/summary.json").read_text())}
+d["peak_vram_mb"] = int((w / "peak-ocr").read_text())
+(w / "ocr.json").write_text(json.dumps(d, indent=1))
+PY
+  fi
+  say "Your own scans are not changed. To read them again later, follow the guide."
+  finish ocr
+}
+
+step_report() {
+  only_local
+  "${HELP[@]}" report "$W" .env || stop "the report was not written (reason above)"
+  finish report
+  echo "Send me this file: $W/RESULTS_TO_SEND.md"
+}
+
+step_rollback() {
+  [[ -f "$W/backup_folder" ]] || stop "there is no backup from this script"
+  local b; b=$(cat "$W/backup_folder")
+  cp .env "$W/env.at-rollback"; chmod 600 "$W/env.at-rollback"
+  cp "$b/previous.env" .env
+  scripts/gpu_mode.sh chat || true
+  "${DC[@]}" up -d --no-deps "$(llm)" api worker frontend
+  say "the old settings and the old version are running"
+  echo "Your data was not touched. Only if the data itself is wrong, restore the backup. This"
+  echo "replaces everything added since then, and asks you before it starts:"
+  echo "  scripts/restore.sh $b"
+}
+
+exec 9>"$W/lock"; flock -n 9 || { echo "The script is already running."; exit 1; }
+case "${1:-}" in
+  "") for STEP in "${STEPS[@]}"; do is_done "$STEP" || { say "=== $STEP"; "step_$STEP"; }; done; say "all steps are done" ;;
+  status) for STEP in "${STEPS[@]}"; do is_done "$STEP" && echo "done     $STEP" || echo "waiting  $STEP"; done ;;
+  check | backup | build | test-phase33 | test-phase34 | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
+  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
