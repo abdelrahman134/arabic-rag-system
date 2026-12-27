@@ -48,3 +48,5 @@ Noise and lighting clean-up gave no reliable gain and stay off.
 - No test page has a stamp: stamp reading is neither built nor measured.
 - 8 of 69 document facts have no questions (free API limit reached).
 - The Arabic questions were not reviewed by a native speaker.
+- Held-out item k19 was seen (date ranges) and its cause was fixed: every held-out score is
+  reported with and without it. k30 and k31 resemble development questions requested by the user.
