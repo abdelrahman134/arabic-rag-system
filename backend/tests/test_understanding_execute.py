@@ -170,3 +170,34 @@ def test_no_internal_names_reach_the_reader(store: Store, lang: str) -> None:
         text = write(run(expected(c["m"]), store), store, lang)
         for word in ("vessel_key", "inside_eez", "dest_is_egypt", "gap_hours", "ais_gap", "cls"):
             assert word not in text, (c["id"], word)
+
+
+def test_no_combination_of_table_measure_and_grouping_fails(store: Store) -> None:
+    """The LLM may combine anything: the result is an answer or a clear message, never an error."""
+    import random
+
+    from app.understanding.layer import DATASETS
+    from app.understanding.meaning import METRIC_NAMES, REGISTER
+    from app.understanding.relations import RELATIONS
+
+    pick = random.Random(34)
+    plain = [m for m in METRIC_NAMES if m not in REGISTER and m not in RELATIONS]
+    for _ in range(600):
+        dataset = pick.choice(list(DATASETS))
+        m = Meaning(
+            domain="vessel_data", dataset=dataset, metric=pick.choice(plain),
+            agg=pick.choice([None, "count", "min", "max", "avg", "sum", "range", "list", "value"]),
+            group_by=pick.choice([None, "vessel", "day", "month", "severity"]),
+            vessels=pick.choice([[], ["PEARL KARIM"]]),
+        ).canonical()  # fmt: skip
+        out = run(m, store)
+        assert write(out, store, "en") and write(out, store, "ar")
+
+
+def test_a_list_of_records_shows_rows_and_the_true_total(store: Store) -> None:
+    m = Meaning.model_validate(
+        {"domain": "vessel_data", "dataset": "events", "metric": "records", "agg": "list",
+         "filters": [{"field": "severity", "op": "=", "value": "critical"}]}
+    ).canonical()  # fmt: skip
+    text = write(run(m, store), store, "en")
+    assert "There are 41 vessel events" in text and "first 10" in text and text.count("| Critical") + text.count("| critical") >= 10

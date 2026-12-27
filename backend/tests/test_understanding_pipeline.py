@@ -129,7 +129,7 @@ def test_a_document_question_read_as_a_vessel_question(
 
 def test_pronoun_without_a_vessel_asks_which_one(make: Any) -> None:
     unnamed = VESSEL | {"metric": "speed", "agg": "avg", "missing_info": "vessel"}
-    p, _, _ = make(unnamed, unnamed)  # the model is asked a second time before the user is
+    p, _, _ = make(unnamed, whose=['{"about": "one"}'])
     a = p.answer("so how quick was she on average, zxcv?", [1])
     assert "Which vessel" in a.text and not a.cited
 
@@ -251,14 +251,24 @@ def test_a_question_about_all_vessels_never_asks_which_vessel(make: Any) -> None
                   "missing_info": "vessel"},
         VESSEL | {"dataset": "events", "metric": "records", "agg": "count",
                   "filters": [{"field": "severity", "op": "=", "value": "warning"}]},
+        whose=['{"about": "all"}'],
     )  # fmt: skip
     a = p.answer("How many alarms of the warning kind do we hold?", [1])
     assert "Which vessel" not in a.text and "36" in a.text
 
 
+def test_a_stubborn_reading_still_does_not_ask_which_vessel(make: Any) -> None:
+    """Seen on the development questions: the model kept missing_info in the second reading."""
+    wrong = VESSEL | {"dataset": "events", "metric": "records", "agg": "count",
+                      "group_by": "severity", "missing_info": "vessel"}  # fmt: skip
+    p, _, _ = make(wrong, wrong, whose=['{"about": "all"}'])
+    a = p.answer("How many alarms of the warning kind are in store?", [1])
+    assert "Which vessel" not in a.text and "36" in a.text
+
+
 def test_a_question_about_one_unnamed_vessel_still_asks(make: Any) -> None:
     unnamed = VESSEL | {"metric": "speed", "agg": "max", "missing_info": "vessel"}
-    p, _, _ = make(unnamed, unnamed)
+    p, _, _ = make(unnamed, whose=['{"about": "one"}'])
     assert "Which vessel" in p.answer("And how quick was she at her peak?", [1]).text
 
 
@@ -266,3 +276,19 @@ def test_the_highest_value_of_all_vessels_names_the_vessel(make: Any) -> None:
     p, _, _ = make(VESSEL | {"metric": "speed", "agg": "max"})
     a = p.answer("Who tops the knots in our records, qwx?", [1])
     assert "22.9" in a.text and "PEARL KARIM" in a.text
+
+
+def test_a_period_that_the_model_made_up_is_not_used(make: Any) -> None:
+    daily = VESSEL | {"metric": "records", "agg": "count", "vessels": ["ZAYTUNA"], "group_by": "day"}
+    p, _, _ = make(
+        daily | {"filters": [{"field": "time", "op": ">=", "value": "2023-10-01"}]}, daily
+    )
+    assert "2026-11-2" in p.answer("Activity of ZAYTUNA by day, please qwx", [1]).text
+
+
+def test_vessels_of_one_type_are_counted_in_the_register(make: Any) -> None:
+    p, _, _ = make(
+        VESSEL | {"metric": "unique_vessels",
+                  "filters": [{"field": "ship_type", "op": "=", "value": "Container Ship"}]}
+    )  # fmt: skip
+    assert " 3 " in p.answer("Container ships, qwx: how many?", [1]).text

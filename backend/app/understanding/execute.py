@@ -6,10 +6,12 @@ nothing is dropped silently.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
+import duckdb
 from rapidfuzz import fuzz, process
 
 from app.understanding.entities import Identity, norm
@@ -19,6 +21,7 @@ from app.understanding.relations import RELATION_FIELDS, RELATIONS, run_relation
 from app.understanding.slots import MONTH
 from app.understanding.store import Store, q
 
+logger = logging.getLogger(__name__)
 EARTH_KM = 6371.0088
 #: A silence longer than this is listed as a gap when the question gives no threshold.
 DEFAULT_GAP_HOURS = 6.0
@@ -300,7 +303,9 @@ def normalise(m: Meaning, vessels: list[Identity], store: Store) -> Meaning:
         computed = m.metric not in d.fields or (
             m.dataset == "tracked" and m.agg not in (None, "value")
         )
-        if computed and m.dataset in ("tracked", "positions"):
+        if m.metric == "position" and vessels and "lat" in d.fields and m.dataset != "tracked":
+            m.metric, m.agg, m.group_by = "details", None, None  # its row holds the place
+        elif computed and not (m.metric == "active_days" and d.time == "time"):
             m.dataset = "positions"
     if m.metric in RELATIONS:
         if m.metric in ("gap_cause", "around_events", "shared_names") or (
@@ -375,11 +380,18 @@ def run(m: Meaning, store: Store, known: dict[str, list[Identity]] | None = None
     if m.dataset not in store.datasets:
         return Outcome("unavailable", m, problem=("dataset", m.dataset or ""))
     d = DATASETS[m.dataset or "positions"]
+    if m.group_by not in (None, "vessel", *d.fields) and not (m.group_by in ("day", "month") and d.time):
+        if m.metric not in ("details", "position", "movement"):
+            return Outcome("cannot", m, vessels=vessels, problem=("filter", m.group_by or ""))
+        m.group_by = None  # one row per vessel anyway
     try:
         x = _Query(store, m, d, vessels)
         out = _run(x)
     except Cannot as c:
         return Outcome("cannot", m, vessels=vessels, problem=(c.kind, c.detail), options=c.options)
+    except duckdb.Error as exc:  # a combination no table can answer: say so, never fail
+        logger.warning("query failed: %s of %s: %s", m.metric, m.dataset, str(exc)[:200])
+        return Outcome("cannot", m, vessels=vessels, problem=("metric", m.metric or ""))
     out.vessels = out.vessels or vessels
     if d.time and out.status in ("ok", "empty"):
         col = q(d.time)
@@ -470,7 +482,11 @@ def _run(x: _Query) -> Outcome:
             m.group_by, m.agg, m.metric = "vessel", "count", "records"
         else:
             order = f" ORDER BY {q(d.time)} DESC" if d.time else ""
-            return _cut(done(f"SELECT * FROM {x.base()}{order}"), m.limit or 10)
+            out = done(f"SELECT * FROM {x.base()}{order}")
+            total = len(out.rows)
+            out = _cut(out, m.limit or 10)
+            out.truncated = 0 if m.limit else total - len(out.rows)
+            return out
 
     if m.compare and not m.group_by:
         m.group_by = "vessel"

@@ -137,6 +137,9 @@ class Meaning(BaseModel):
                 version=m.version if m.domain == "documents" else "latest",
                 confidence=m.confidence,
             )
+        tracked = DATASETS["tracked"].fields
+        if m.metric == "unique_vessels" and m.filters and all(c.field in tracked for c in m.filters):
+            m.dataset, m.metric, m.agg = "tracked", "records", "count"  # "how many of this type"
         if m.metric in REGISTER:
             return Meaning(
                 domain=m.domain,
@@ -174,6 +177,8 @@ class Meaning(BaseModel):
             m.agg = None
         if m.metric == "gap" and m.agg in (None, "value"):
             m.agg = "list"
+        if m.metric == "gap" and m.agg == "range":
+            m.agg = "max"
         if m.metric == "position":
             m.agg = "min" if m.agg == "min" else "max"
         if m.metric in RELATIONS:

@@ -427,6 +427,8 @@ class Writer:
             ), ""
         if "latest" in r:
             return self._speed_overview()
+        if "value" not in r and not m.group_by:
+            return self._records()
         if m.group_by or len(rows) > 1:
             return self._grouped()
         if (
@@ -753,6 +755,42 @@ class Writer:
                 f"{n} records{self.scope()}; the most recent:", f"{n} سجلات{self.scope()}؛ أحدثها:"
             )
         return head, self.table(cols, fields(r))
+
+    def _records(self) -> tuple[str, str]:
+        """The rows themselves: vessel, time and the texts recorded in them."""
+        rows, total = self.o.rows, len(self.o.rows) + self.o.truncated
+        shown = [
+            n
+            for n, f in self.d.fields.items()
+            if f.type in ("text", "flag")
+            and n not in ("id", "mmsi", "imo", "name", "ship", "nav_status", "callsign")
+            and any(r.get(n) not in (None, "") for r in rows)
+        ][:4]
+        clock = self.d.time if self.d.time and self.d.time in rows[0] else None
+
+        def line(r: dict[str, Any]) -> list[str]:
+            who = self.who(r["mmsi"]) if r.get("mmsi") else str(r.get("name") or r.get("ship") or "")
+            return (
+                [who]
+                + ([when(r[clock]) if r[clock] else ""] if clock else [])
+                + [
+                    value_label(self.d.name, n, r[n], self.lang) if r.get(n) not in (None, "") else ""
+                    for n in shown
+                ]
+            )
+
+        head = [self.t("Vessel", "السفينة")] + ([self.t("Time", "الوقت")] if clock else [])
+        head += [f.ar if self.ar else f.en[:1].upper() + f.en[1:] for f in map(self.d.fields.get, shown) if f]
+        one = self.t(
+            f"There {'is' if total == 1 else 'are'} {total} {self.rows_word(total)}{self.scope()}",
+            f"العدد {total} {self.rows_word(total)}{self.scope()}",
+        )
+        if self.m.limit:  # "the last 5 events": how many there are in all was not asked
+            last = self.t("Most recent", "أحدث") if self.d.time else self.t("First", "أول")
+            one = f"{last} {total} {self.rows_word(total)}{self.scope()}"
+        if self.o.truncated:
+            one += self.t(f"; the first {len(rows)}:", f"؛ أول {len(rows)}:")
+        return one + ("" if self.o.truncated else ":"), self.table(head, [line(r) for r in rows])
 
     def _subjects(self, ships: set[tuple[Any, Any]]) -> tuple[str, str]:
         """Several vessels fit the conditions: name each one instead of showing one record."""

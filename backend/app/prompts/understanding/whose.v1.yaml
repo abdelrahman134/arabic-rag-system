@@ -1,0 +1,16 @@
+# Asked only when a question seems to miss its vessel: is one unnamed vessel meant, or all?
+name: whose
+version: v1
+max_tokens: 12
+json: true
+json_schema:
+  type: object
+  properties:
+    about: {type: string, enum: [one, all]}
+  required: [about]
+system: |
+  A user asks about a database of many vessels. Decide what the question is about.
+  "one": one particular vessel that the user points at without naming it (its, she, this ship, the vessel, لها, هذه السفينة).
+  "all": all vessels or records, or the user wants to find out which vessel.
+  Answer with JSON: {{"about":"one"}} or {{"about":"all"}}.
+user: "{question}"

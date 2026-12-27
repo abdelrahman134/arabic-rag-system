@@ -93,6 +93,7 @@ class Parser:
     def __init__(self, examples: ExampleIndex, complete: Complete) -> None:
         self.examples, self.complete = examples, complete
         self.prompt = prompt()
+        self.whose = load_prompt("understanding", "whose")
         self.vote = False  # read an unsure question three times
 
     def parse(
@@ -180,6 +181,11 @@ class Parser:
                 return again
         out.error = error2 if out.meaning is None else None
         return out
+
+    def about_one_vessel(self, question: str) -> bool:
+        """Does the question point at one vessel without naming it? (True when unsure.)"""
+        raw = self.complete(self.whose, {"question": question.strip()})
+        return '"all"' not in (raw or "")
 
     def repair(self, out: Parsed, question: str, index: EntityIndex, previous: Meaning | None,
                problem: str, skip: str | None = None) -> Parsed | None:  # fmt: skip
@@ -414,6 +420,15 @@ def check(
             if m.metric not in DATASETS[homes[0]].fields and m.metric != "vessels":
                 m.metric = "records"
             m = m.canonical()
+
+    # ---- a date that is not in the question
+    if not (slots.dates or slots.bare_months):
+        here_now = DATASETS[m.dataset or "positions"].fields.items()
+        clock = {"time"} | {f for f, x in here_now if x.type == "time"}
+        made_up = [c for c in m.filters if c.field in clock]
+        if made_up and not m.last_days:
+            unmet.append("the question contains no date, but the JSON has one")
+            m.filters = [c for c in m.filters if c not in made_up]
 
     # ---- filters that repeat a vessel, a date or the table's own subject
     m.filters = [
