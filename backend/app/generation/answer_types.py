@@ -32,6 +32,8 @@ class SourceRef:
     #: True when the page this source comes from is a structurally unreliable
     #: table or corrupt extraction: its numbers may not be quoted as authoritative.
     unreliable: bool = False
+    #: Numbers of a scanned page that could not be confirmed (second engine, column total).
+    uncertain: list[str] = field(default_factory=list)
 
     def label(self) -> str:
         """Human-readable location."""

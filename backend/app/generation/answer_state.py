@@ -43,6 +43,8 @@ ANSWER_STATES = (
 #: on a page is content, not a machine note.
 _NOTE_PATTERNS = (
     re.compile(r"^note:\s*some numbers in the answer above", re.IGNORECASE),
+    re.compile(r"^note:\s*uncertain values", re.IGNORECASE),
+    re.compile(r"^تنبيه:\s*قيم غير مؤكدة"),
     re.compile(r"^note:\s*the source page may be unreliable", re.IGNORECASE),
     re.compile(r"^the table on (page|sheet)\b.*could not be read reliably", re.IGNORECASE | re.S),
     re.compile(r"^تنبيه:\s*بعض الأرقام في الإجابة أعلاه"),

@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from app.db.models import TableRecord, Unit
 from app.ingestion.pipeline import StageContext
 from app.services.storage import derived_prefix
-from app.tables.extract import TypedTable, detect_tables, schema_description
+from app.tables.extract import TypedTable, detect_tables, schema_description, total_mismatches
 from app.tables.store import write_tables
 
 
@@ -41,6 +41,7 @@ class TablesStage:
             new_blocks = []
             k = 0
             bad_flags: list[str] = []
+            wrong_totals: dict[str, list[str]] = {}
             for b in blocks:
                 new_blocks.append(b)
                 if b.get("kind") not in ("table", "chart") or not b.get("rows"):
@@ -81,6 +82,8 @@ class TablesStage:
                     )
                     bad_flags.extend(f for f in t.structure_flags if f not in bad_flags)
                     out.append((name, t))
+                    if b.get("ocr"):  # a misread digit shows when the column does not add up
+                        wrong_totals |= total_mismatches(t)
                     names.append(
                         {
                             "table": name,
@@ -96,6 +99,15 @@ class TablesStage:
                 for text in free_text:
                     new_blocks.append({"kind": "paragraph", "text": text})
             u.blocks = new_blocks
+            if wrong_totals:
+                flags = dict(u.quality_flags or {})
+                known = list(flags.get("uncertain_numbers") or [])
+                flags["uncertain_numbers"] = list(
+                    dict.fromkeys(known + [n for ns in wrong_totals.values() for n in ns])
+                )
+                flags["total_mismatch"] = sorted(wrong_totals)
+                u.quality_flags = flags
+                ctx.stats["tables_total_mismatch"] += len(wrong_totals)
             if bad_flags:
                 # The page text may be fine while a table on it is not: flag the unit
                 # (shown in admin and in answer warnings) and lower its quality so it

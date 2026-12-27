@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import time
 from collections import Counter
 from collections.abc import Callable
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -66,6 +68,27 @@ def _uuid(s: str) -> Any:
 def _json_part(text: str) -> str:
     m = re.search(r"\{.*\}", text, re.DOTALL)
     return m.group(0) if m else text
+
+
+def _uncertain_note(text: str, lang: str, sources: list[SourceRef]) -> str:
+    """Name every number of the answer that OCR could not confirm, and where to look."""
+    body = set(numbers(strip_notes(text)))
+    notes = []
+    for src in sources:
+        if f"[{src.n}]" not in text:
+            continue
+        known = set(numbers(" ".join(src.uncertain)))
+        hit = [n for n in dict.fromkeys(numbers(src.text)) if n in known and n in body]
+        if hit:
+            vals = ", ".join(hit[:8])
+            notes.append(
+                f"تنبيه: قيم غير مؤكدة لأن قراءة الصفحة الممسوحة ضوئيًا اختلفت ({vals}). "
+                f"قارنها بصورة الصفحة: {src.label()}."
+                if lang == "ar"
+                else f"Note: uncertain values, because the scanned page was read in two ways ({vals}). "
+                f"Compare them with the page image: {src.label()}."
+            )
+    return text.rstrip() + "".join("\n\n" + n for n in dict.fromkeys(notes)) if notes else text
 
 
 class AnswerChecks:
@@ -277,8 +300,28 @@ class AnswerChecks:
             chunks.append(head + "\n" + "\n".join(raw))
         return "\n\n".join(chunks)
 
+    def _mark_uncertain(self, sources: list[SourceRef]) -> None:
+        """Numbers of scanned pages that the OCR check could not confirm, per source."""
+        ids: set[UUID] = set()
+        for s in sources:
+            with contextlib.suppress(ValueError):  # register answers have no version
+                if s.page:
+                    ids.add(_uuid(s.version_id))
+        if not ids:
+            return
+        with self.session_factory() as db:
+            rows = db.execute(
+                select(Unit.version_id, Unit.page, Unit.quality_flags).where(
+                    Unit.version_id.in_(ids)
+                )
+            ).all()
+        found = {(str(v), p): (f or {}).get("uncertain_numbers") or [] for v, p, f in rows}
+        for src in sources:
+            src.uncertain = found.get((str(src.version_id), src.page), [])
+
     def _annotate_quality(self, sources: list[SourceRef]) -> None:
         """Mark sources whose page is a structurally unreliable table or corrupt text."""
+        self._mark_uncertain(sources)
         ids = [c for s in sources for c in s.chunk_ids]
         if not ids:
             return
@@ -426,6 +469,7 @@ class AnswerChecks:
 
         Uses the flags set by :meth:`_annotate_quality` (never re-extracts anything).
         """
+        text = _uncertain_note(text, lang, sources)
         bad: list[str] = []
         for src in sources:
             if not src.unreliable:

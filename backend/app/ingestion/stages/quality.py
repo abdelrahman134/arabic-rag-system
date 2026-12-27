@@ -290,6 +290,10 @@ class QualityStage:
         ).markdown()
         u.extraction_path = path if readable else ExtractionPath.NONE
         u.quality_score = chosen_q.score if chosen_q else 0.0
+        doubtful = chosen_q.uncertain if chosen_q and path is ExtractionPath.OCR else []
+        flags.pop("uncertain_numbers", None)
+        if doubtful:
+            flags["uncertain_numbers"] = doubtful
         flags["quality"] = (
             {"signals": chosen_q.signals, "reasons": chosen_q.reasons}
             if chosen_q
@@ -397,6 +401,7 @@ class QualityStage:
         if doubtful:
             # Kept and searchable, but marked: a person should compare them with the page.
             q.signals["uncertain_numbers"] = len(doubtful)
+            q.uncertain.extend(doubtful[:200])
             q.reasons.append("two OCR engines read these numbers differently: " + ", ".join(doubtful[:20]))
             ctx.stats["ocr_pages_uncertain_numbers"] += 1
         self._record(

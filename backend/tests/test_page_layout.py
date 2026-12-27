@@ -166,3 +166,28 @@ def test_large_text_is_reduced_for_tesseract_and_a_stamp_is_left_alone() -> None
     assert small.width == round(1000 * 28 / 57)
     blank = Image.new("RGB", (400, 400), "white")
     assert TesseractEngine()._fit(blank) is blank
+
+
+def test_a_total_that_does_not_add_up_marks_the_column() -> None:
+    from app.tables.extract import detect_tables, total_mismatches
+
+    def table(total: str) -> Any:
+        rows = [["Item", "Amount", "Share %"], ["a", "100", "10"], ["b", "250", "90"]]
+        ((t,), _) = detect_tables([*rows, ["Total", total, "55"]])
+        return t
+
+    assert total_mismatches(table("350")) == {}
+    assert total_mismatches(table("380")) == {"Amount": ["100", "250", "380"]}
+
+
+def test_the_answer_names_an_unconfirmed_number() -> None:
+    from app.generation.answer_state import strip_notes
+    from app.generation.answer_types import SourceRef
+    from app.generation.checks import _uncertain_note
+
+    src = SourceRef(1, "section", "scan.pdf", "v", "d", page=4, text="Paid 1,250 on 12/11/2026")
+    src.uncertain = ["1,250"]
+    out = _uncertain_note("The amount is 1,250 [1].", "en", [src])
+    assert "uncertain values" in out and "1,250" in out and "page 4" in out
+    assert strip_notes(out) == "The amount is 1,250 [1]."
+    assert _uncertain_note("It was paid on 12/11/2026 [1].", "en", [src]).count("Note") == 0

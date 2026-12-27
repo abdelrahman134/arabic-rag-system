@@ -66,6 +66,8 @@ class Quality:
     ok: bool
     signals: dict[str, float] = field(default_factory=dict)
     reasons: list[str] = field(default_factory=list)
+    #: numbers that a second OCR engine read differently
+    uncertain: list[str] = field(default_factory=list)
 
 
 def detect_corrupted_arabic(

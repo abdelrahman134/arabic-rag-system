@@ -238,6 +238,29 @@ def structure_flags(
     return flags
 
 
+def total_mismatches(t: TypedTable) -> dict[str, list[str]]:
+    """Columns of a scanned table whose stated total is not the sum of the rows above it.
+
+    Columns with a % sign are averages or shares, not sums, and are left alone.
+    """
+    if TOTAL_COLUMN not in t.columns or not t.rows:
+        return {}
+    mark = t.columns.index(TOTAL_COLUMN)
+    totals = [i for i, r in enumerate(t.rows) if r[mark]]
+    if len(totals) != 1 or totals[0] < 2:  # one total under at least two rows
+        return {}
+    out: dict[str, list[str]] = {}
+    for c, (name, kind) in enumerate(zip(t.columns, t.types, strict=True)):
+        if c == mark or kind not in ("BIGINT", "DOUBLE") or "%" in name:
+            continue
+        above, stated = [r[c] for r in t.rows[: totals[0]]], t.rows[totals[0]][c]
+        if stated is None or any(v is None for v in above):
+            continue
+        if abs(sum(above) - stated) > max(0.011 * len(above), 1e-6 * abs(stated)):
+            out[name] = [f"{v:,}" for v in (*above, stated)]
+    return out
+
+
 def structure_score(flags: list[str]) -> float:
     """1.0 for a clean table, lower for each structural defect."""
     return max(0.0, round(1.0 - sum(_FLAG_WEIGHTS.get(f, 0.1) for f in flags), 2))
