@@ -191,3 +191,30 @@ def test_the_answer_names_an_unconfirmed_number() -> None:
     assert "uncertain values" in out and "1,250" in out and "page 4" in out
     assert strip_notes(out) == "The amount is 1,250 [1]."
     assert _uncertain_note("It was paid on 12/11/2026 [1].", "en", [src]).count("Note") == 0
+
+
+def test_numbers_in_a_picture_are_checked_by_the_second_engine(tmp_path: Any) -> None:
+    from collections import Counter
+    from types import SimpleNamespace
+
+    from app.ingestion.ocr import OCRResult
+    from app.ingestion.stages.quality import QualityStage
+
+    Image.new("RGB", (200, 80), "white").save(tmp_path / "p.png")
+
+    def engine(name: str, text: str) -> Any:
+        return SimpleNamespace(name=name, read=lambda im: OCRResult(text, name, 0.0))
+
+    stage = QualityStage(
+        lambda: engine("a", "Total 1,250 on 12/11/2026"), lambda: None,
+        engine("b", "Total 1,750 on 12/11/2026"),
+    )  # fmt: skip
+    stage._record = lambda *a, **k: None  # type: ignore[method-assign]
+    ctx = SimpleNamespace(
+        settings=SimpleNamespace(ocr=SimpleNamespace(layout=False, max_pixels=10**6)),
+        storage=SimpleNamespace(local_path=lambda key: tmp_path / key), stats=Counter(),
+    )  # fmt: skip
+    flags: dict[str, Any] = {}
+    stage._image_regions(ctx, SimpleNamespace(image_key=None),  # type: ignore[arg-type]
+                         [{"kind": "image", "image_key": "p.png"}], "en", flags)  # fmt: skip
+    assert flags["uncertain_numbers"] == ["1,250"]

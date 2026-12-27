@@ -265,6 +265,7 @@ class QualityStage:
                 # OCR unavailable/failed but we know the text is corrupted: keep it flagged.
                 pass
 
+        flags.pop("uncertain_numbers", None)  # filled below, first by the pictures of the page
         image_texts, vision_used = self._image_regions(ctx, u, blocks, lang, flags)
         if (chosen_q is None or not chosen_q.ok) and image_texts:
             q_img = assess(image_texts, min_score=cfg.min_score)
@@ -291,9 +292,9 @@ class QualityStage:
         u.extraction_path = path if readable else ExtractionPath.NONE
         u.quality_score = chosen_q.score if chosen_q else 0.0
         doubtful = chosen_q.uncertain if chosen_q and path is ExtractionPath.OCR else []
-        flags.pop("uncertain_numbers", None)
         if doubtful:
-            flags["uncertain_numbers"] = doubtful
+            seen = flags.get("uncertain_numbers", [])
+            flags["uncertain_numbers"] = list(dict.fromkeys([*doubtful, *seen]))
         flags["quality"] = (
             {"signals": chosen_q.signals, "reasons": chosen_q.reasons}
             if chosen_q
@@ -499,6 +500,8 @@ class QualityStage:
                     scope="region",
                 )
                 ctx.stats["ocr_images"] += 1
+                if doubtful := self._doubtful_numbers(image, ocr_text):
+                    flags["uncertain_numbers"] = [*flags.get("uncertain_numbers", []), *doubtful[:200]]
             except Exception as exc:
                 ocr_text = ""
                 self._record(
