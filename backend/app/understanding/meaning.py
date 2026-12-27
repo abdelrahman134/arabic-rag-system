@@ -186,6 +186,14 @@ class Meaning(BaseModel):
             m.filters = [
                 c for c in m.filters if not (c.field == "gap_hours" and c.value in ("0", "0.0"))
             ]
+        if (
+            m.agg in ("min", "max")
+            and measured
+            and measured.type in ("number", "integer")
+            and ds in ("positions", "tracked")
+            and not (m.vessels or m.group_by or m.record_id or m.missing_info)
+        ):
+            m.group_by = "vessel"  # the highest value of all vessels is told with its vessel
         if m.vessels and m.group_by == "vessel":
             m.group_by = m.order = m.limit = None  # the named vessels are the grouping
         if m.group_by == "month" and m.date_from and (m.date_from[:7] == (m.date_to or "")[:7]):

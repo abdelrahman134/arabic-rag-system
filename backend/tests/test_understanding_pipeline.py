@@ -260,3 +260,9 @@ def test_a_question_about_one_unnamed_vessel_still_asks(make: Any) -> None:
     unnamed = VESSEL | {"metric": "speed", "agg": "max", "missing_info": "vessel"}
     p, _, _ = make(unnamed, unnamed)
     assert "Which vessel" in p.answer("And how quick was she at her peak?", [1]).text
+
+
+def test_the_highest_value_of_all_vessels_names_the_vessel(make: Any) -> None:
+    p, _, _ = make(VESSEL | {"metric": "speed", "agg": "max"})
+    a = p.answer("Who tops the knots in our records, qwx?", [1])
+    assert "22.9" in a.text and "PEARL KARIM" in a.text
