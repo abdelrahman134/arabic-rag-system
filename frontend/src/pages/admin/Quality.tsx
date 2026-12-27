@@ -16,10 +16,8 @@ function Questions({ rows, none }: { rows: QualityRow[]; none: string }) {
         <li key={`${r.message_id}-${r.why}`} className="flex flex-wrap items-center gap-2 py-1.5">
           <Badge tone={r.why === "error" ? "red" : undefined}>{t(`quality.why.${r.why}`)}</Badge>
           <span dir="auto" className="min-w-0 flex-1">{r.question ?? t("quality.hidden")}</span>
-          <span className="text-xs text-slate-500">
-            {r.seconds === null ? "" : <bdi dir="ltr">{r.seconds} s · </bdi>}
-            {formatDate(r.at, i18n.language)}
-          </span>
+          {r.seconds === null ? null : <span dir="ltr" className="text-xs text-slate-500">{r.seconds} s</span>}
+          <span className="text-xs text-slate-500">{formatDate(r.at, i18n.language)}</span>
         </li>
       ))}
     </ul>
