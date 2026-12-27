@@ -70,3 +70,24 @@ def enqueue_version(
         job_id=f"ingest-{version_id}",
     )
     return str(job.id)
+
+
+def requeue_unfinished(settings: Settings) -> list[str]:
+    """Put uploads back in the queue that a crash or a restart left behind.
+
+    Only when no other worker is alive: a version must never be processed twice at once.
+    """
+    from rq import Worker
+
+    from app.db.session import session_scope
+    from app.ingestion.read_scans import waiting_versions
+
+    queue = ingest_queue(settings)
+    if Worker.all(queue=queue):
+        return []
+    queued = set(queue.job_ids)
+    with session_scope(settings) as s:
+        lost = [i for i, _ in waiting_versions(s) if f"ingest-{i}" not in queued]
+    for i in lost:
+        enqueue_version(i, settings=settings)
+    return [str(i) for i in lost]

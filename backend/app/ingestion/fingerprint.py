@@ -120,9 +120,20 @@ def _plain(value: Any) -> Any:
     return value
 
 
+#: where a model runs, not what it reads: pages read on the GPU stay valid on the CPU
+PLACE_ONLY = frozenset({"device", "dtype", "timeout_s"})
+
+
 def settings_hash(settings: Settings, sections: tuple[str, ...]) -> str:
     """SHA-256 over settings sections (secrets masked, model paths reduced to names)."""
-    data = {s: _plain(dict(getattr(settings, s))) for s in sections}
+    data = {
+        s: {
+            k: v
+            for k, v in _plain(dict(getattr(settings, s))).items()
+            if s != "ocr" or k not in PLACE_ONLY
+        }
+        for s in sections
+    }
     return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
 
 

@@ -297,9 +297,11 @@ def cmd_worker(args: argparse.Namespace, settings: Settings) -> int:
     """Run an RQ worker on the ingest queue."""
     from rq import Worker
 
-    from app.workers.jobs import ingest_queue
+    from app.workers.jobs import ingest_queue, requeue_unfinished
 
     queue = ingest_queue(settings)
+    if lost := requeue_unfinished(settings):
+        print(f"{len(lost)} interrupted document(s) put back in the queue")
     Worker([queue], connection=queue.connection).work(with_scheduler=False)
     return 0
 
@@ -369,6 +371,51 @@ def scanned_versions(session: Any) -> list[tuple[Any, str]]:
         .order_by(DocumentVersion.file_name)
     ).all()
     return [(i, n) for i, n in rows]
+
+
+def cmd_read_scans(args: argparse.Namespace, settings: Settings) -> int:
+    """Read the pages of waiting documents (``--all``: also of stored scans) into the OCR cache."""
+    from app.db.session import get_engine
+    from app.ingestion.factory import _ocr
+    from app.ingestion.read_scans import read_version, waiting_versions
+
+    with session_scope(settings) as s:
+        todo = waiting_versions(s)
+        if args.all:
+            have = {i for i, _ in todo}
+            todo += [(i, n) for i, n in scanned_versions(s) if i not in have]
+    print(f"{len(todo)} document(s) to read on {settings.ocr.device.value}", flush=True)
+    failed = 0
+    for n, (vid, name) in enumerate(todo, 1):
+        if args.dry_run:
+            print(f"  {name}")
+            continue
+        try:
+            read_version(get_engine(settings), settings, vid, lambda: _ocr(settings))
+            print(f"{n}/{len(todo)} read     {name}", flush=True)
+        except Exception as exc:  # the normal worker reports it on the document itself
+            failed += 1
+            print(f"{n}/{len(todo)} skipped  {name}: {type(exc).__name__}", flush=True)
+            if "out of memory" in str(exc).lower():
+                print("the GPU has no memory left", file=sys.stderr)
+                return 3
+    return 1 if failed else 0
+
+
+def cmd_maintenance(args: argparse.Namespace, settings: Settings) -> int:
+    """Switch the chat's maintenance message on or off, or show it."""
+    from datetime import UTC, datetime
+
+    from app.core import maintenance
+
+    root = settings.storage_root
+    if args.action == "on":
+        maintenance.start(root, args.reason, datetime.now(UTC).isoformat(timespec="seconds"))
+    elif args.action == "off":
+        maintenance.stop(root)
+    now = maintenance.state(root)
+    print("chat is open" if now is None else f"chat is paused: {json.dumps(now)}")
+    return 0
 
 
 def cmd_reocr(args: argparse.Namespace, settings: Settings) -> int:
@@ -787,6 +834,12 @@ def main(argv: list[str] | None = None) -> int:
     rv.add_argument("action", choices=["export", "import"])
     rv.add_argument("file", type=Path)
     rv.add_argument("--roles", default="admin", help="roles used to read vessel names")
+    rs = sub.add_parser("read-scans", help="read scanned pages into the OCR cache (GPU mode)")
+    rs.add_argument("--all", action="store_true", help="also the scans that are already stored")
+    rs.add_argument("--dry-run", action="store_true")
+    mt = sub.add_parser("maintenance", help="pause the chat with a clear message")
+    mt.add_argument("action", choices=["on", "off", "status"])
+    mt.add_argument("--reason", default="reading scanned documents")
     ro = sub.add_parser("reocr", help="read scanned documents again into a new collection")
     ro.add_argument("collection", help="name of the new collection")
     ro.add_argument("--dry-run", action="store_true", help="only list the documents")
@@ -864,6 +917,8 @@ def main(argv: list[str] | None = None) -> int:
         "ask": cmd_ask,
         "review": cmd_review,
         "reocr": cmd_reocr,
+        "read-scans": cmd_read_scans,
+        "maintenance": cmd_maintenance,
         "versions": cmd_versions,
         "db-upgrade": cmd_db_upgrade,
         "worker": cmd_worker,
