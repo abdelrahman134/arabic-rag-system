@@ -4,20 +4,17 @@ from __future__ import annotations
 
 import json
 
-from app.ssb.inventory import (
+from app.ssb.identity import (
     Inventory,
     Observation,
-    assemble,
-    export_rows,
     normalize_callsign,
     normalize_imo,
     normalize_mmsi,
     normalize_name,
-    observe,
     parse_vessel_key,
-    render,
-    write_export,
 )
+from app.ssb.inventory import assemble, observe
+from app.ssb.inventory_render import export_rows, render, write_export
 
 
 def _obs(

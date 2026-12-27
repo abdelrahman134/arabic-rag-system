@@ -9,7 +9,7 @@ import calendar
 import re
 from dataclasses import dataclass, field
 
-from app.ssb.inventory import imo_check_digit
+from app.ssb.identity import imo_check_digit
 
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 _MONTH_NAMES = (

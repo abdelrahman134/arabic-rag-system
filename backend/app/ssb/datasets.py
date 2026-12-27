@@ -90,7 +90,6 @@ def dataset_inventory(session: Session, roles: list[int]) -> list[dict[str, Any]
         seen.add(did)
         reg = registry.get(did, {})
         ingested = int(reg.get("ingested", 0))
-        available = e.get("available_count")
         if e.get("canonical_or_derived") == "derived":
             status = "derived"
         elif e.get("source_type") == "operational" or did.startswith("source_runs"):

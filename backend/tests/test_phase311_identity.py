@@ -8,16 +8,15 @@ from __future__ import annotations
 
 import pytest
 
-from app.ssb.inventory import (
+from app.ssb.identity import (
     Inventory,
     Observation,
-    assemble,
     imo_check_digit,
     normalize_imo,
     normalize_mmsi,
     normalize_name,
-    observe,
 )
+from app.ssb.inventory import assemble, observe
 
 
 def _obs(
@@ -109,8 +108,10 @@ def test_same_name_on_several_identities_is_not_merged() -> None:
 
 
 def test_name_only_report_mention_is_not_identity() -> None:
-    inv = _inventory(_obs("a", mmsi="636018325", name="MSC LEA II"),
-                     _obs("r", dataset="ship-sightings", name="MSC LEA II"))
+    inv = _inventory(
+        _obs("a", mmsi="636018325", name="MSC LEA II"),
+        _obs("r", dataset="ship-sightings", name="MSC LEA II"),
+    )
     mention = next(o for o in inv.observations if o.record_id == "r")
     assert mention.classification == "POSSIBLE_MATCH"
     assert mention.identity_id is None
@@ -129,8 +130,9 @@ def test_short_mmsi_is_retained_but_never_joins(raw: str, reason: str) -> None:
 
 
 def test_invalid_imo_check_digit_is_retained_but_never_joins() -> None:
-    inv = _inventory(_obs("a", mmsi="111111111", imo="1234570"),
-                     _obs("b", mmsi="222222222", imo="1234570"))
+    inv = _inventory(
+        _obs("a", mmsi="111111111", imo="1234570"), _obs("b", mmsi="222222222", imo="1234570")
+    )
     assert len(inv.identities) == 2
     assert all("invalid_imo" in o.flags for o in inv.observations)
 

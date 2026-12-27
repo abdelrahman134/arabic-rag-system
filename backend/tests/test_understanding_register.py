@@ -8,7 +8,8 @@ from typing import Any
 
 import pytest
 
-from app.ssb.inventory import Inventory, assemble, extract_observation, observe
+from app.ssb.identity import Inventory
+from app.ssb.inventory import assemble, extract_observation, observe
 from app.understanding import register
 from app.understanding.answer import write
 from app.understanding.execute import run

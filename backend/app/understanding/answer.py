@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from app.ssb.inventory import imo_check_digit
+from app.ssb.identity import imo_check_digit
 from app.understanding.entities import Identity
 from app.understanding.execute import DEFAULT_GAP_HOURS, LIST_LIMIT, Outcome
 from app.understanding.layer import DATASETS, METRICS, UNITS, value_label

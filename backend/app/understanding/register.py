@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.settings import get_settings
 from app.services.storage import LocalStorage
-from app.ssb import inventory
+from app.ssb import inventory, inventory_render
 from app.ssb.datasets import dataset_answer, dataset_inventory
 
 if TYPE_CHECKING:
@@ -80,7 +80,7 @@ def answer(
     # An identifier asks for the records that carry it; a name for the identity behind it.
     if m.metric == "source_records" and (request["value"] or "").isdigit():
         request["kind"] = "records"
-    out = inventory.render(
+    out = inventory_render.render(
         inv,
         request,
         lang,

@@ -19,7 +19,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
-from app.ssb.inventory import Inventory, imo_check_digit
+from app.ssb.identity import Inventory, imo_check_digit
 
 NAME_ONLY = "NAME_ONLY_LEAD"
 AMBIGUOUS = "AMBIGUOUS_NAME"

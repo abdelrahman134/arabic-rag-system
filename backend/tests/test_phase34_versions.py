@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+
 from app.generation import pipeline as gp
 from app.generation.answer_types import SourceRef
 from app.ingestion.versions import checked_effective_date, mark_superseded, version_note

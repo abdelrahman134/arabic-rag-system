@@ -10,18 +10,13 @@ from app.generation.identity_guard import (
     identity_findings,
     render,
 )
-from app.ssb.inventory import (
-    Inventory,
-    Observation,
-    assemble,
-    normalize_imo,
-    normalize_mmsi,
-    normalize_name,
-    observe,
-)
+from app.ssb.identity import Inventory, Observation, normalize_imo, normalize_mmsi, normalize_name
+from app.ssb.inventory import assemble, observe
 
 
-def _obs(rid: str, *, dataset: str = "tracked-vessels", name: str | None = None, mmsi=None, imo=None) -> Observation:
+def _obs(
+    rid: str, *, dataset: str = "tracked-vessels", name: str | None = None, mmsi=None, imo=None
+) -> Observation:
     original, normalized = normalize_name(name)
     return Observation(
         dataset=dataset,
@@ -134,8 +129,7 @@ def test_conflicting_identifiers_are_labelled_do_not_merge() -> None:
 
 def test_time_window_association_is_not_relabelled() -> None:
     answer = (
-        "POSSIBLE ASSOCIATION - NOT CONFIRMED: MSC LEA II and X were within 2 km "
-        "and 10 minutes."
+        "POSSIBLE ASSOCIATION - NOT CONFIRMED: MSC LEA II and X were within 2 km and 10 minutes."
     )
     assert already_labelled(answer)
     # the guard is skipped by the pipeline when a label is already present
