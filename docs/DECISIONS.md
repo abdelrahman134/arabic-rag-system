@@ -1465,3 +1465,15 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 - **Relevance limit stays 0.02:** 0.05 would keep 7 English and 3 Arabic unanswerable questions away from the model, but would refuse 9 and 6 answerable ones.
 - **Changes the picture of D-33-11:** with more questions, 22 English and 19 Arabic of 57 unanswerable questions pass the limit. The model has to refuse those itself.
 - **Limit:** synthetic, mostly short documents. Repeat on the real documents.
+
+## D-34-4 - A scanned page with one text block is read whole (2026-12-28)
+
+- **What:** `read_page` splits a page only when it finds a table or columns. Before, every tall page was cut into two or three strips.
+- **Why:** 55 real pages with Nuqta: 8.9 % wrong characters in strips, 8.4 % read whole (difference 0.6 points, 95 % interval 0.3 to 0.9), and strips took 30 % longer.
+- **Limit:** no real page of the set has a table or columns that were found, so the benefit of splitting is measured on synthetic pages only.
+
+## D-34-5 - Table queries may not calculate with invented numbers (2026-12-28)
+
+- **What:** a factor or divisor in a generated query, or a constant it returns, must be in the question; powers of ten are allowed. Otherwise the query is written again once, and then the question is answered from the text (`table_sql.invented_constants`).
+- **Why:** "How many days of annual leave do employees get?" was answered with 900: the query multiplied the 30 days of the table by an invented 30, and the number check trusts query results. Found by the version questions.
+- **Checked:** of 12 stored queries the rule rejects this one and one that divided yearly leave by 12.

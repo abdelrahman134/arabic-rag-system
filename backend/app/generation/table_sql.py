@@ -11,6 +11,7 @@ Safety (the SQL comes from an LLM):
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -118,10 +119,59 @@ def validate(sql: str, allowed: set[str]) -> str:
     return s
 
 
-def run_sql(storage: Storage, tables: list[PermittedTable], sql: str) -> dict[str, Any]:
+def invented_constants(sql: str, question: str) -> list[str]:
+    """Numbers the query calculates with, or returns, that neither the table nor the user gave.
+
+    The result of the query is the evidence for the answer, so a factor made up by the model
+    would look like a fact. Powers of ten (percent, millions) are allowed.
+    """
+    con = duckdb.connect(":memory:")
+    try:
+        row = con.execute("SELECT json_serialize_sql(?::VARCHAR)", [sql]).fetchone()
+    finally:
+        con.close()
+    given = {float(n) for n in re.findall(r"\d+(?:\.\d+)?", question.replace(",", ""))}
+    found: list[str] = []
+
+    def check(e: Any) -> None:
+        while isinstance(e, dict) and e.get("class") == "CAST":
+            e = e.get("child")
+        if not isinstance(e, dict) or e.get("class") != "CONSTANT":
+            return
+        text = str((e.get("literal") or {}).get("text", ""))
+        if not re.fullmatch(r"\d+(\.\d+)?", text) or re.fullmatch(r"10*(\.0+)?", text):
+            return
+        if float(text) not in given:
+            found.append(text)
+
+    def walk(node: Any) -> None:
+        if isinstance(node, list):
+            for x in node:
+                walk(x)
+        elif isinstance(node, dict):
+            for e in node.get("select_list") or []:
+                check(e)
+            if node.get("function_name") in ("*", "/", "//"):
+                for x in node.get("arguments") or []:
+                    check(x.get("expression"))
+            for x in node.values():
+                walk(x)
+
+    walk(json.loads(row[0]) if row else None)
+    return found
+
+
+def run_sql(
+    storage: Storage, tables: list[PermittedTable], sql: str, question: str
+) -> dict[str, Any]:
     """Execute validated SQL over the permitted tables only; return columns and rows."""
     allowed = {t.name for t in tables}
     clean = validate(sql, allowed)
+    if made_up := invented_constants(clean, question):
+        raise SQLRejected(
+            f"the numbers {', '.join(made_up)} are neither in the table nor in the question; "
+            "calculate only with table columns"
+        )
     con = duckdb.connect(":memory:")
     try:
         attached: dict[str, str] = {}

@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from app.generation import pipeline as gp
-from app.generation.table_sql import SQLRejected, validate
+from app.generation.table_sql import SQLRejected, invented_constants, validate
 from app.ingestion.enrich import EnrichResult
 
 
@@ -67,6 +67,25 @@ def test_sql_validation_rejects(sql: str) -> None:
 def test_sql_validation_accepts_select_and_with() -> None:
     assert validate('SELECT count(*) FROM "t1" WHERE "dept" = \'IT\';', {"t1"})
     assert validate("WITH x AS (SELECT * FROM t1) SELECT count(*) FROM x", {"t1", "x"})
+
+
+@pytest.mark.parametrize(
+    ("sql", "question", "found"),
+    [
+        # "How many days of annual leave do employees get?" was answered with 30 * 30 = 900
+        ('SELECT SUM(CAST("d" AS INTEGER)) * 30 AS n FROM "t1"', "How many days?", ["30"]),
+        ('WITH x AS (SELECT "a" / 7 AS w FROM t1) SELECT w FROM x', "How many weeks?", ["7"]),
+        ('SELECT "a" * CAST(30 AS INTEGER) FROM "t1"', "How many days?", ["30"]),
+        ('SELECT 42 AS answer FROM "t1"', "How many days?", ["42"]),
+        ('SELECT "a" * 12 FROM "t1"', "What is the cost for 12 months?", []),
+        ('SELECT "a" * 12 FROM "t1"', "كم التكلفة خلال ١٢ شهراً؟", []),
+        ('SELECT 100.0 * sum("a") / sum("b") FROM "t1"', "What share?", []),
+        ('SELECT "a" / 1000000 FROM "t1" WHERE "b" > 7 LIMIT 5', "In millions?", []),
+        ("SELECT substring(\"a\", 1, 4) FROM \"t1\"", "Which year?", []),
+    ],
+)
+def test_invented_constants_in_sql_are_found(sql: str, question: str, found: list[str]) -> None:
+    assert invented_constants(sql, question) == found
 
 
 class _FakeLLM:

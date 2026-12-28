@@ -163,7 +163,9 @@ class TableLane:
                 break
             try:
                 data = json.loads(_json_part(text))
-                result = run_sql(self.storage, tables, str(data.get("sql", "")))
+                result = run_sql(
+                    self.storage, tables, str(data.get("sql", "")), f"{question} {standalone}"
+                )
             except (json.JSONDecodeError, SQLRejected, Exception) as exc:
                 error = f"The previous query failed: {str(exc)[:300]}. Write a corrected query."
                 self.stats["sql_failures"] += 1
