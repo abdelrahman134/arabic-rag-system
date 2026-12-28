@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from typing import Any
 
 from rapidfuzz import fuzz
 from rapidfuzz.distance import Levenshtein
@@ -150,7 +151,7 @@ _FULL_AR = _SOUND_AR | {
 }
 
 
-def _spelled(word: str) -> str:
+def spelled(word: str) -> str:
     """Rough Latin reading including long vowels (tie-breaker for :func:`sound`)."""
     if _AR.search(word):
         return "".join(_FULL_AR.get(c, "") for c in word)
@@ -172,6 +173,8 @@ class EntityIndex:
         self.identities = identities
         #: dataset -> field -> stored values (set by the store)
         self.values: dict[str, dict[str, list[str]]] = {}
+        #: embeddings of the stored proper names (names.py), computed on first use
+        self.name_vectors: Any = None
         self.by_id: dict[str, list[Identity]] = {}
         self.by_name: dict[str, list[Identity]] = {}
         for i in identities:
@@ -262,7 +265,7 @@ class EntityIndex:
         best: list[tuple[float, str]] = []
         for form in _strip_prefix(words):
             snd = [w if w.isdigit() else sound(w) for w in form]
-            spelled = "".join(map(_spelled, form))
+            whole = "".join(map(spelled, form))
             for n, target in self._sound.items():
                 if abs(len(target) - len(snd)) > 1:
                     continue  # one word more or less: compared joined
@@ -275,7 +278,7 @@ class EntityIndex:
                 sim = Levenshtein.normalized_similarity(a, b)
                 if sim < (1.0 if letters < 4 else 0.81 if letters < 6 else SOUND_MIN):
                     continue
-                full = fuzz.ratio(spelled, "".join(map(_spelled, self._words[n]))) / 100
+                full = fuzz.ratio(whole, "".join(map(spelled, self._words[n]))) / 100
                 score = 0.6 * sim + 0.4 * full
                 if score >= (0.8 if letters < 4 else SOUND_MIN):
                     best.append((100 * score, n))

@@ -125,7 +125,9 @@ class Writer:
         text = number(v)
         u = self.unit()
         if self.m.metric == "distance":  # ships are also measured in nautical miles
-            u += self.t(f" ({number(v / 1.852)} nautical miles)", f" ({number(v / 1.852)} ميل بحري)")
+            u += self.t(
+                f" ({number(v / 1.852)} nautical miles)", f" ({number(v / 1.852)} ميل بحري)"
+            )
         return f"{text} {u}".strip()
 
     def filters(self) -> list[str]:
@@ -485,10 +487,7 @@ class Writer:
                 f"في بيانات {self.d.ar}.",
             ), ""
         if m.metric == "active_days":
-            return self.t(
-                f"Positions were recorded on {n} different days{scope}.",
-                f"سُجلت مواقع في {n} أيام مختلفة{scope}.",
-            ), ""
+            return self._days(int(v), scope), ""
         if m.metric == "distance":
             return self.t(
                 f"The distance travelled{scope} is {self.amount(v)}, measured along the "
@@ -514,6 +513,16 @@ class Writer:
             f"The {label[0]} {self.metric()}{scope} is {self.amount(v)}.",
             f"{self.with_agg(label[1], self.metric())}{scope}: {self.amount(v)}.",
         ), ""
+
+    def _days(self, n: int, scope: str) -> str:
+        """ "AIS fixes were recorded on 5 different days for X"."""
+        many = self.d.row_en[1]
+        one = "يوم مختلف" if n < 3 or n > 10 else "أيام مختلفة"
+        return self.t(
+            f"{many[:1].upper()}{many[1:]} were recorded on {n} different "
+            f"day{'' if n == 1 else 's'}{scope}.",
+            f"سُجلت {self.d.row_ar[1]} في {n} {one}{scope}.",
+        )
 
     def _value_head(self) -> str:
         m = self.m
@@ -620,7 +629,15 @@ class Writer:
                 f"{total} vessel{'' if total == 1 else 's'}, by {what_en}{scope}:",
                 f"{total} سفن، حسب {what}{scope}:",
             ), table
+        if m.group_by == "day" and m.metric == "records" and not self.o.truncated:
+            return self._days(n, scope), table  # "how many days" is answered as well
         g = self.group_label()
+        if m.limit == 1 and m.group_by != "month":
+            least = m.order == "asc"
+            return self.t(
+                f"{name} has the {'lowest' if least else 'highest'} {what_en}{scope}: {value}.",
+                f"{what}{scope}: {'الأقل' if least else 'الأعلى'} {name} ({value}).",
+            ), table if n > 1 else ""
         return self.t(
             f"{what[:1].upper() + what[1:]} by {g.lower()}{scope}:", f"{what} حسب {g}{scope}:"
         ), table
@@ -769,18 +786,26 @@ class Writer:
         clock = self.d.time if self.d.time and self.d.time in rows[0] else None
 
         def line(r: dict[str, Any]) -> list[str]:
-            who = self.who(r["mmsi"]) if r.get("mmsi") else str(r.get("name") or r.get("ship") or "")
+            who = (
+                self.who(r["mmsi"]) if r.get("mmsi") else str(r.get("name") or r.get("ship") or "")
+            )
             return (
                 [who]
                 + ([when(r[clock]) if r[clock] else ""] if clock else [])
                 + [
-                    value_label(self.d.name, n, r[n], self.lang) if r.get(n) not in (None, "") else ""
+                    value_label(self.d.name, n, r[n], self.lang)
+                    if r.get(n) not in (None, "")
+                    else ""
                     for n in shown
                 ]
             )
 
         head = [self.t("Vessel", "السفينة")] + ([self.t("Time", "الوقت")] if clock else [])
-        head += [f.ar if self.ar else f.en[:1].upper() + f.en[1:] for f in map(self.d.fields.get, shown) if f]
+        head += [
+            f.ar if self.ar else f.en[:1].upper() + f.en[1:]
+            for f in map(self.d.fields.get, shown)
+            if f
+        ]
         one = self.t(
             f"There {'is' if total == 1 else 'are'} {total} {self.rows_word(total)}{self.scope()}",
             f"العدد {total} {self.rows_word(total)}{self.scope()}",

@@ -139,7 +139,11 @@ class Meaning(BaseModel):
                 confidence=m.confidence,
             )
         tracked = DATASETS["tracked"].fields
-        if m.metric == "unique_vessels" and m.filters and all(c.field in tracked for c in m.filters):
+        if (
+            m.metric == "unique_vessels"
+            and m.filters
+            and all(c.field in tracked for c in m.filters)
+        ):
             m.dataset, m.metric, m.agg = "tracked", "records", "count"  # "how many of this type"
         if m.metric in REGISTER:
             return Meaning(
@@ -186,6 +190,13 @@ class Meaning(BaseModel):
             m.group_by = m.order = None
             return m
         # ---- equivalent spellings of one meaning
+        said: dict[str, set[str]] = {}
+        for c in m.filters:
+            if c.op == "=":
+                said.setdefault(c.field, set()).add(c.value.strip().lower())
+        several = [f for f, v in said.items() if len(v) > 1 and f in GROUPS]
+        if len(several) == 1 and m.agg == "count" and not m.group_by:
+            m.group_by = several[0]  # no row has two severities: each of them is meant
         if ds in ONE_ROW_PER_VESSEL and m.metric == "vessels":
             m.metric = "records"
         if m.metric == "gap":  # every gap is longer than nothing
@@ -208,6 +219,8 @@ class Meaning(BaseModel):
             m.missing_info = None  # "which vessel ...?" asks for a vessel, it does not lack one
         if len(m.vessels) > 1 and not m.group_by:
             m.compare = True
+            if m.agg != "list":  # every named vessel is shown, not only the first of them
+                m.order = m.limit = None
         if m.compare and len(m.vessels) < 2:
             m.compare = False
         if m.group_by in ("day", "month"):

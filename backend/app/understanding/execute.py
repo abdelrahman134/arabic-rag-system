@@ -26,6 +26,7 @@ EARTH_KM = 6371.0088
 #: A silence longer than this is listed as a gap when the question gives no threshold.
 DEFAULT_GAP_HOURS = 6.0
 LIST_LIMIT = 50
+FEW_GROUPS = 10  # so many categories are shown even when only the first was asked for
 ROW_LIMIT = 100_000  # rows read to describe a selection (never all shown)
 POSITION_METRICS = {"speed", "distance", "gap", "position", "active_days", "movement"}
 
@@ -142,6 +143,7 @@ class _Query:
         self._vessels()
         self._own = len(self.where), len(self.params)  # conditions on the vessels come first
         self._time()
+        self._any: dict[str, tuple[int, int]] = {}
         for c in m.filters:
             self._filter(c)
 
@@ -210,6 +212,14 @@ class _Query:
                 raise Cannot("filter", f"{c.field} {c.op} {c.value}")
             value = resolve_value(self.store, self.d, c.field, c.value)
             c.value = value
+            if c.op == "=" and c.field in self._any:  # another value of the same column
+                w, p = self._any[c.field]
+                self.where[w] = self.where[w].replace(" = ?", " IN (?)").replace("?)", "?, ?)")
+                self.params.insert(p, value)
+                self._any = {k: (a, b + (b > p)) for k, (a, b) in self._any.items()}
+                return
+            if c.op == "=":
+                self._any[c.field] = (len(self.where), len(self.params) + 1)
             self.where.append(f"{q(c.field)} {c.op} ?")
             self.params.append(value)
 
@@ -380,7 +390,9 @@ def run(m: Meaning, store: Store, known: dict[str, list[Identity]] | None = None
     if m.dataset not in store.datasets:
         return Outcome("unavailable", m, problem=("dataset", m.dataset or ""))
     d = DATASETS[m.dataset or "positions"]
-    if m.group_by not in (None, "vessel", *d.fields) and not (m.group_by in ("day", "month") and d.time):
+    if m.group_by not in (None, "vessel", *d.fields) and not (
+        m.group_by in ("day", "month") and d.time
+    ):
         if m.metric not in ("details", "position", "movement"):
             return Outcome("cannot", m, vessels=vessels, problem=("filter", m.group_by or ""))
         m.group_by = None  # one row per vessel anyway
@@ -511,7 +523,10 @@ def _run(x: _Query) -> Outcome:
             f"SELECT {g} AS {q(alias)}, {expr} AS value{extra} FROM {rel} GROUP BY 1{having} "
             f"ORDER BY {order or 'value DESC'}, 1"
         )
-        return _cut(out, m.limit)
+        # "which severity is most frequent" and "split by severity" are easily confused by a
+        # small model: a few categories are all shown, the first one is named
+        few = m.group_by not in ("vessel", "day", "month") and len(out.rows) <= FEW_GROUPS
+        return _cut(out, None if few and m.limit == 1 else m.limit)
     out = done(f"SELECT {expr} AS value FROM {rel}")
     if out.rows and out.rows[0]["value"] is None:
         out.status = "not_recorded"
