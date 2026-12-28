@@ -638,8 +638,13 @@ class Writer:
                 f"{name} has the {'lowest' if least else 'highest'} {what_en}{scope}: {value}.",
                 f"{what}{scope}: {'الأقل' if least else 'الأعلى'} {name} ({value}).",
             ), table if n > 1 else ""
+        in_all = ("", "")
+        if m.metric == "records" and n > 1 and not self.o.truncated and not m.limit:
+            whole = number(sum(r["value"] for r in rows))
+            in_all = (f" ({whole} in total)", f" (المجموع {whole})")
         return self.t(
-            f"{what[:1].upper() + what[1:]} by {g.lower()}{scope}:", f"{what} حسب {g}{scope}:"
+            f"{what[:1].upper() + what[1:]} by {g.lower()}{scope}{in_all[0]}:",
+            f"{what} حسب {g}{scope}{in_all[1]}:",
         ), table
 
     def _gap_list(self) -> tuple[str, str]:

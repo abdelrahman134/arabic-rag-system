@@ -167,3 +167,36 @@ def test_both_named_vessels_are_shown(store: Store) -> None:
     ).canonical()  # fmt: skip
     text = answer(store, m)
     assert "454.59" in text and "41.00" in text
+
+
+@pytest.mark.parametrize(
+    ("question", "wrong", "right"),
+    [
+        ("How many area contacts are heading for Mersin?",
+         ("contacts", "dest_is_egypt", "Mersin"), ("destination", "MERSIN")),
+        ("Sightings of the Azure Coast Guard: count",
+         ("sightings", "ship", "Azure Coast Guard"), ("navy", "Azure Coast Guard")),
+    ],
+)  # fmt: skip
+def test_a_name_in_the_wrong_column_is_moved(
+    store: Store, question: str, wrong: tuple[str, str, str], right: tuple[str, str]
+) -> None:
+    raw = {"dataset": wrong[0], "metric": "records", "agg": "count",
+           "filters": [{"field": wrong[1], "op": "=", "value": wrong[2]}]}  # fmt: skip
+    p, _ = read(store, question, raw)
+    assert p.meaning and [(c.field, c.value) for c in p.meaning.filters] == [right]
+
+
+def test_a_yes_or_no_column_takes_nothing_else(store: Store) -> None:
+    raw = {"dataset": "contacts", "metric": "records", "agg": "count",
+           "filters": [{"field": "dest_is_egypt", "op": "=", "value": "Atlantis"}]}  # fmt: skip
+    p, _ = read(store, "How many area contacts sail for Atlantis?", raw)
+    assert p.unmet
+
+
+def test_a_grouped_count_states_the_total(store: Store) -> None:
+    m = Meaning(
+        domain="vessel_data", dataset="events", metric="records", agg="count",
+        group_by="severity", vessels=["PEARL KARIM"],
+    ).canonical()  # fmt: skip
+    assert "21 in total" in answer(store, m) and "المجموع 21" in answer(store, m, "ar")

@@ -69,3 +69,6 @@
 - {group: b_from_year, m: {dataset: tracked, metric: records, agg: count, filters: ["ship_type=Container Ship", "built>=2012"]}, en: ["How many container ships were built in 2012 or later?"], ar: ["كم سفينة حاويات بُنيت منذ 2012؟", "سفن الحاويات المبنية من 2012 وطالع كام؟"]}
 # number of days in other tables
 - {group: b_days_place, m: {dataset: sightings, metric: active_days, agg: count, filters: ["place=Aqaba"]}, en: ["On how many different days was a ship sighted at Aqaba?"], ar: ["في كم يوم مختلف شوهدت سفن في العقبة؟"]}
+- {group: b_area_all, m: {dataset: contacts, metric: records, agg: count}, en: ["Apart from the vessels we track, how many other ships were picked up around here?", "Count every ship observed around us in the area"], ar: ["كم سفينة أخرى رُصدت حولنا في المنطقة غير السفن المتتبعة؟", "إجمالي المراكب اللي ظهرت حوالينا في المنطقة"]}
+- {group: b_area_turkey, m: {dataset: contacts, metric: records, agg: count, filters: ["flag=TR"]}, en: ["How many Turkish ships are in the area?"], ar: ["كم سفينة تركية في المنطقة؟", "المراكب التركية اللي في المنطقة كام؟"]}
+- {group: b_area_eez, m: {dataset: contacts, metric: records, agg: count, filters: ["inside_eez=yes"]}, en: ["Of the ships in the area, how many are inside the economic zone?"], ar: ["كم من سفن المنطقة داخل المنطقة الاقتصادية؟"]}

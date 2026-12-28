@@ -39,6 +39,7 @@ EXAMPLES_SHOWN = 4
 NEAR_GROUPS = 8
 #: Other example sets shown when an unsure question is read again (positions in the ranking).
 _ARABIC = re.compile(r"[\u0621-\u064a]")
+_YES_NO = {"yes", "no", "1", "0", "true", "false", "y", "n", "نعم", "لا"}
 OTHER_VIEWS = ((0, 4, 5, 6), (2, 1, 7, 8))
 
 
@@ -528,6 +529,12 @@ def check(
     elif not (previous and previous.metric == m.metric == "in_area" and m.area == previous.area):
         m.area = []
 
+    # ---- a yes/no column can only be yes or no
+    for c in list(m.filters):
+        f = DATASETS[m.dataset or "positions"].fields.get(c.field)
+        if f and f.type == "flag" and norm(c.value) not in _YES_NO:
+            unmet.append(f"{c.field} takes yes or no, not {c.value}")
+
     # ---- a country code that does not exist: take the country the question names
     for c in m.filters:
         if c.field == "flag" and not is_country(c.value):
@@ -632,10 +639,16 @@ def _stored_wording(
     keep = []
     for c in m.filters:
         f = columns.get(c.field)
-        if f is None or f.type != "text":
+        if f is None or f.type not in ("text", "flag"):
             keep.append(c)
             continue
         c.value = heard.get(norm(c.value), c.value)
+        # "ship = Azure Coast Guard", "bound for Egypt = Mersin": a name in the wrong column
+        name, homes = known.get(norm(c.value), ("", set()))
+        right = {x for d, x in homes if d == m.dataset}
+        if len(right) == 1 and c.field not in right and norm(c.value) not in ships:
+            c.field, c.value, c.op = right.pop(), name, "="
+            f = columns[c.field]
         itself = {norm(n) for n in (c.field, f.en, f.ar, f.ar.removeprefix("ال"))}
         if norm(c.value) in itself and norm(c.value) not in known and c.field in GROUPS:
             m.group_by = m.group_by or c.field
