@@ -1,6 +1,6 @@
 # PROGRESS - Phase 34: quality on a 12 GB GPU
 
-Updated: 2026-12-27. Branch `phase34-quality-12gb` (from `phase33-semantic-understanding`).
+Updated: 2026-12-28. Branch `phase34-quality-12gb` (from `phase33-semantic-understanding`).
 The earlier log is `docs/archive/PROGRESS_phase33.md`. Results: `eval/reports/phase34/`.
 
 Pushed to `abdelrahman134/arabic-rag-system` (public), branches `phase34-quality-12gb` and
@@ -11,22 +11,17 @@ Pushed to `abdelrahman134/arabic-rag-system` (public), branches `phase34-quality
 | Part | State |
 |---|---|
 | A1 Old keyword routing gone | done: `docs/PHASE34_WORD_LISTS.md` |
-| A2 Understanding | code done, **not measured** |
-| A3 Document search | versions done; question sets and measuring tools ready, **not measured** |
-| A4 OCR | uncertain numbers, table totals, 70 real pages done; Tesseract measured, **Nuqta not measured** |
+| A2 Understanding | done and measured; voting off (D-34-2), check for left-out parts on (D-34-1) |
+| A3 Document search | settings measured, nothing changed (D-34-3); full answers old and new: running |
+| A4 OCR | Tesseract measured; Nuqta on real pages: queued after the document answers |
 | A5 Application | done |
 | B Script and guide | ready, tested only with stand-ins for Docker and the GPU: `RUN_WHEN_I_RETURN.md` |
 
 ## Resume here
 
-1. Old code on 228 held-out vessel questions: `before_ssb_heldout.jsonl` (resumable).
-2. New code on the development questions (`--split dev_all --every 3`); tune only on these.
-3. New code on `ssb_heldout`, both versions on `conversations`, `--vote` on and off.
-   Compare with `python -m eval.compare_runs BEFORE AFTER SPLIT`.
-4. `python -m eval.phase34.retrieval words|score|report` (after `eval.retrieval.ablation index`).
-5. `python -m eval.phase34.run_docs run|report --out FILE`: answers, refusals and the verifier.
-6. Nuqta on a part of the real pages, with the language model stopped.
-7. Keep or revert each change, full checks, one-page report with merge or do not merge.
+1. `python -m eval.phase34.run_docs run|report --out FILE`: answers, refusals and the verifier.
+2. Nuqta on a part of the real pages, with the language model stopped.
+3. Full checks, one-page report with merge or do not merge.
 
 Never tune on the files listed in `eval/phase34/FROZEN.sha256`.
 
@@ -41,6 +36,18 @@ Tesseract, share of wrong characters on real pages (`eval/reports/phase34/ocr/wh
 | 54 other pages, mostly old books | 43.2 % | 43.6 % |
 
 Noise and lighting clean-up gave no reliable gain and stay off.
+
+Vessel questions, correct answers, Phase 33 and Phase 34 (Qwen3-8B on CPU):
+
+| Questions per language | English | Arabic |
+|---|---|---|
+| Held-out, 114 | 97 to 109 | 88 to 97 |
+| Held-out without k19, 111 | 95 to 106 | 86 to 94 |
+| Conversations, 26 | 10 to 17 | 10 to 12 |
+| Two-part set, 15 | 2 to 9 | 1 to 6 |
+
+The first three rows were measured before the check for left-out parts (D-34-1).
+Document questions, right passage reaches the model: English 94 of 103, Arabic 96 of 103.
 
 ## Open
 

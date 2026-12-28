@@ -1443,3 +1443,25 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 
 - **Measured:** no false alarm on 64 clean Wikipedia articles and 2 corpus texts; every damaged version of them (letters without dots, Persian letters, split words) was flagged.
 - **Decision:** the default stays off. The sample holds only modern standard Arabic; turn it on after checking that it flags none of the good documents on the real server.
+
+## D-34-1 - One check whether an answer covers the whole question (2026-12-28)
+
+- **What:** after a vessel answer, the model is asked whether a part of the question was left out (`prompts/understanding/covers.v1.yaml`). Only then is the question split and each part answered. A split in which one part repeats the whole question is rejected.
+- **Why:** new frozen set of 10 two-part and 5 single questions per language: English 7 to 9 of 15, Arabic 5 to 6 of 15; nothing broken. On 105 development questions per language: English 98 to 99, Arabic 101 to 101, nothing broken.
+- **Cost:** about 5 to 6 seconds more per question on the CPU used for the test.
+- **Limit:** 15 questions per language: to confirm on the real computer. The held-out vessel score (114 per language) was measured before this change.
+- **Rejected first:** deciding from the question alone whether it has several parts (it split single questions).
+
+## D-34-2 - Voting between several readings stays off (2026-12-28)
+
+- **What:** `--vote` reads an unsure question three times and takes the majority.
+- **Why:** 40 development questions per language: English 40 to 39, Arabic 37 to 35. It was used on 8 of 80 questions, which then took 50 to 115 seconds each.
+- **Limit:** fewer than 100 questions per language: to confirm on the real computer.
+
+## D-34-3 - Document search settings stay as they are (2026-12-28)
+
+- **What:** 103 answerable and 57 unanswerable questions per language on the synthetic corpus. Today the right passage reaches the model for 94 of 103 English and 96 of 103 Arabic questions.
+- **Not adopted:** 40 candidates, dense search with the translation, a rewritten form of the question (each gains at most one question and loses one), both together (Arabic +1, English +1 and -1), Arabic stems (English -2). Neighbouring sections would add nothing, because most test documents have one section.
+- **Relevance limit stays 0.02:** 0.05 would keep 7 English and 3 Arabic unanswerable questions away from the model, but would refuse 9 and 6 answerable ones.
+- **Changes the picture of D-33-11:** with more questions, 22 English and 19 Arabic of 57 unanswerable questions pass the limit. The model has to refuse those itself.
+- **Limit:** synthetic, mostly short documents. Repeat on the real documents.
