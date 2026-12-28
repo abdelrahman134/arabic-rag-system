@@ -1,0 +1,76 @@
+{
+ "en answerable": {
+  "n": 26,
+  "right": [
+   0.8846153846153846,
+   0.7307692307692307,
+   1.0
+  ],
+  "with verifier": [
+   0.8846153846153846,
+   0.7307692307692307,
+   1.0
+  ],
+  "verifier fixed": 0,
+  "verifier broke": 0,
+  "why": {
+   "not found": 2,
+   "read as vessel_data": 1
+  },
+  "p50_s": 71.3
+ },
+ "en unanswerable": {
+  "n": 26,
+  "right": [
+   0.9230769230769231,
+   0.8076923076923077,
+   1.0
+  ],
+  "with verifier": [
+   0.9230769230769231,
+   0.8076923076923077,
+   1.0
+  ],
+  "verifier fixed": 0,
+  "verifier broke": 0,
+  "why": {},
+  "p50_s": 78.8
+ },
+ "ar answerable": {
+  "n": 26,
+  "right": [
+   0.9230769230769231,
+   0.8076923076923077,
+   1.0
+  ],
+  "with verifier": [
+   0.9230769230769231,
+   0.8076923076923077,
+   1.0
+  ],
+  "verifier fixed": 0,
+  "verifier broke": 0,
+  "why": {
+   "not found": 1,
+   "wrong answer from the right text": 1
+  },
+  "p50_s": 144.8
+ },
+ "ar unanswerable": {
+  "n": 25,
+  "right": [
+   1.0,
+   0.88,
+   1.0
+  ],
+  "with verifier": [
+   1.0,
+   0.88,
+   1.0
+  ],
+  "verifier fixed": 0,
+  "verifier broke": 0,
+  "why": {},
+  "p50_s": 26.2
+ }
+}
