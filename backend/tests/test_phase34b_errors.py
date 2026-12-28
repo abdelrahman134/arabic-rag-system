@@ -208,3 +208,11 @@ def test_yes_and_no_are_accepted(store: Store, value: str) -> None:
            "filters": [{"field": "dest_is_egypt", "op": "=", "value": value}]}  # fmt: skip
     p, _ = read(store, "How many tracked vessels are bound for Egypt?", raw)
     assert p.meaning and not p.unmet
+
+
+def test_the_type_column_has_one_name_per_table(store: Store) -> None:
+    raw = {"dataset": "sightings", "metric": "records", "agg": "count", "group_by": "ship_type",
+           "filters": [{"field": "place", "op": "=", "value": "Souda Bay"}]}  # fmt: skip
+    p, _ = read(store, "Warships that people noticed around Souda Bay, how many?", raw)
+    assert p.meaning and p.meaning.group_by == "vessel_type" and not p.unmet
+    assert "17" in answer(store, p.meaning)

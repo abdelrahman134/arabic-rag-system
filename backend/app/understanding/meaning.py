@@ -190,6 +190,12 @@ class Meaning(BaseModel):
             m.group_by = m.order = None
             return m
         # ---- equivalent spellings of one meaning
+        columns = DATASETS[ds].fields
+        for a, b in (("ship_type", "vessel_type"), ("vessel_type", "ship_type")):
+            if a not in columns and b in columns:  # one column, named differently per table
+                for c in m.filters:
+                    c.field = b if c.field == a else c.field
+                m.group_by = b if m.group_by == a else m.group_by
         said: dict[str, set[str]] = {}
         for c in m.filters:
             if c.op == "=":
