@@ -532,7 +532,7 @@ def check(
     # ---- a yes/no column can only be yes or no
     for c in list(m.filters):
         f = DATASETS[m.dataset or "positions"].fields.get(c.field)
-        if f and f.type == "flag" and norm(c.value) not in _YES_NO:
+        if f and f.type == "flag" and c.value.strip().lower() not in _YES_NO:
             unmet.append(f"{c.field} takes yes or no, not {c.value}")
 
     # ---- a country code that does not exist: take the country the question names

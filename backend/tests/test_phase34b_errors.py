@@ -200,3 +200,11 @@ def test_a_grouped_count_states_the_total(store: Store) -> None:
         group_by="severity", vessels=["PEARL KARIM"],
     ).canonical()  # fmt: skip
     assert "21 in total" in answer(store, m) and "المجموع 21" in answer(store, m, "ar")
+
+
+@pytest.mark.parametrize("value", ["yes", "no", "1", "0", "true", "نعم"])
+def test_yes_and_no_are_accepted(store: Store, value: str) -> None:
+    raw = {"dataset": "tracked", "metric": "records", "agg": "count",
+           "filters": [{"field": "dest_is_egypt", "op": "=", "value": value}]}  # fmt: skip
+    p, _ = read(store, "How many tracked vessels are bound for Egypt?", raw)
+    assert p.meaning and not p.unmet
