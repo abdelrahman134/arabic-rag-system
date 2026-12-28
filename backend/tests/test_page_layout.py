@@ -88,12 +88,13 @@ def test_dense_page_is_cut_between_lines_not_shrunk() -> None:
         assert (a[2] - a[0]) * (a[3] - a[1]) <= 2_400_000
 
 
-def test_page_with_one_block_is_read_whole() -> None:
-    """On 55 real pages Nuqta read a page cut into strips worse than the whole page."""
+def test_one_block_is_read_in_one_piece_without_the_margins() -> None:
+    """Strips read worse (Nuqta, 55 real pages); noisy margins ruin dirty scans (Tesseract)."""
     im = page((100, 100, 2300, 3300), size=(2480, 3508))
     seen: list[tuple[int, int]] = []
     blocks = read_page(im, lambda x: seen.append(x.size) or "نص")  # type: ignore[func-returns-value]
-    assert seen == [im.size] and [b["kind"] for b in blocks] == ["paragraph"]
+    assert len(seen) == 1 and [b["kind"] for b in blocks] == ["paragraph"]
+    assert 2150 <= seen[0][0] <= 2300 and 3150 <= seen[0][1] <= 3300
 
 
 def test_blank_page_has_no_regions() -> None:

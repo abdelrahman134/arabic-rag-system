@@ -302,11 +302,6 @@ def read_page(
     """OCR blocks (``paragraph`` / ``table`` with ``rows``) in reading order."""
     blocks: list[dict[str, Any]] = []
     regions = analyse(im, rtl=rtl)
-    if len(regions) == 1 and regions[0].kind == "text":
-        # nothing to separate: strips lose the context of the lines (55 real pages, Nuqta:
-        # 8.9 % wrong characters in strips, 8.4 % read whole)
-        text = read(im).strip()
-        return [{"kind": "paragraph", "text": text, "ocr": True}] if text else []
     for r in regions:
         cells = (len(r.xs) - 1) * (len(r.ys) - 1)
         if r.kind == "table" and 0 < cells <= MAX_CELLS:
@@ -314,7 +309,11 @@ def read_page(
             if any(any(c for c in row) for row in rows):
                 blocks.append({"kind": "table", "rows": rows, "ocr": True})
             continue
-        parts = [read(im.crop(b)).strip() for b in strips(im, r.box, max_pixels)]
+        # One block is read in one piece: strips lose the context of the lines (55 real pages,
+        # Nuqta: 8.9 % wrong characters in strips, 8.4 % whole). Always without the margins:
+        # their noise makes Tesseract useless on dirty scans.
+        boxes = [r.box] if len(regions) == 1 else strips(im, r.box, max_pixels)
+        parts = [read(im.crop(b)).strip() for b in boxes]
         text = "\n".join(p for p in parts if p)
         if text:
             blocks.append({"kind": "paragraph", "text": text, "ocr": True})
