@@ -301,7 +301,13 @@ def read_page(
 ) -> list[dict[str, Any]]:
     """OCR blocks (``paragraph`` / ``table`` with ``rows``) in reading order."""
     blocks: list[dict[str, Any]] = []
-    for r in analyse(im, rtl=rtl):
+    regions = analyse(im, rtl=rtl)
+    if len(regions) == 1 and regions[0].kind == "text":
+        # nothing to separate: strips lose the context of the lines (55 real pages, Nuqta:
+        # 8.9 % wrong characters in strips, 8.4 % read whole)
+        text = read(im).strip()
+        return [{"kind": "paragraph", "text": text, "ocr": True}] if text else []
+    for r in regions:
         cells = (len(r.xs) - 1) * (len(r.ys) - 1)
         if r.kind == "table" and 0 < cells <= MAX_CELLS:
             rows = _read_table(im, r, read, rtl)

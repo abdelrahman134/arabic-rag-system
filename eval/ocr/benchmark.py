@@ -8,7 +8,7 @@ Resumable (one JSON line per page). Variants:
 
 * ``before``  what ingestion did: 200 dpi render, whole page, shrunk to OCR_MAX_PIXELS;
 * ``dpi``     300 dpi render, whole page (still shrunk by the engine);
-* ``layout``  300 dpi, deskew, columns, table cells, tall blocks cut between lines;
+* ``layout``  300 dpi, deskew, columns, table cells, tall blocks cut between lines (runs up to 28 Dec 2026: also pages with one block);
 * ``layout+denoise`` / ``layout+light``  the same after the named clean-up.
 
 Other models: ``--engine nuqta --model-path models/ocr/<dir> --tag nuqta-4b``.
