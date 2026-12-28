@@ -11,37 +11,24 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-
 from app.understanding.entities import EntityIndex, Identity
 from app.understanding.examples import BANK
 from app.understanding.meaning import Meaning
 from app.understanding.slots import extract
+
 from eval.ssb.synthetic.generate import build
 
 HERE = Path(__file__).parent
+_COPIED = ("domain", "task", "version", "dataset", "metric", "agg", "order", "limit", "compare",
+           "record_id", "missing_info", "page", "parts")  # fmt: skip
 _FILTER = re.compile(r"^(\w+)(>=|<=|!=|=|>|<)(.*)$")
 
 
 def expected(m: dict[str, Any]) -> Meaning:
     """The ``m:`` shorthand of the question files as a canonical Meaning."""
-    d: dict[str, Any] = {
-        k: m[k]
-        for k in (
-            "domain",
-            "task",
-            "dataset",
-            "metric",
-            "agg",
-            "order",
-            "limit",
-            "compare",
-            "record_id",
-            "missing_info",
-            "page",
-            "parts",
-        )
-        if k in m
-    }
+    if unknown := set(m) - set(_COPIED) - {"vessels", "group", "time", "filters"}:
+        raise ValueError(f"unknown keys: {sorted(unknown)}")  # never dropped silently
+    d: dict[str, Any] = {k: m[k] for k in _COPIED if k in m}
     d.setdefault("domain", "vessel_data")
     d["vessels"] = [str(v) for v in m.get("vessels", [])]
     if m.get("group"):

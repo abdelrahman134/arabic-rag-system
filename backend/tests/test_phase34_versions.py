@@ -99,3 +99,14 @@ def test_all_versions(monkeypatch: Any) -> None:
     p, r = _pipe({"all"}, monkeypatch)
     p._versions("q", "q", "en", [1], {}, "all")
     assert r.asked == ["all"]
+
+
+def test_verified_examples_show_the_version() -> None:
+    """The model copies the examples: without the key in them it never asks for an old version."""
+    from app.understanding.examples import load
+
+    shown: dict[str, set[str]] = {}
+    for e in load():
+        shown.setdefault(e.group, set()).add(Meaning.model_validate(e.meaning).version)
+    assert shown["x_doc_earlier"] == {"earlier"}
+    assert shown["x_doc_versions"] == {"all"}

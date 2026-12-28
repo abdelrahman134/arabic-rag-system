@@ -1,9 +1,12 @@
 """Questions about the current and the replaced version of a document (Phase 34, A3).
 
     python -m eval.phase34.versions run --out FILE
+    python -m eval.phase34.versions understand --out FILE
 
-Eight questions per language on the two versions of the leave policy. Too few for a decision:
-they only show whether version questions work at all. Written before the first run.
+``run``: eight questions per language on the two versions of the leave policy. Too few for a
+decision: they only show whether version questions work at all. Written before the first run.
+``understand``: which version is meant, without answering; half of the questions only look as if
+they were about an old version. Written before the first run, and none is in the example bank.
 """
 
 from __future__ import annotations
@@ -12,6 +15,7 @@ import argparse
 import json
 import time
 from pathlib import Path
+from typing import Any
 
 from eval.phase34.doc_sets import holds, load_rows
 
@@ -35,8 +39,44 @@ QUESTIONS = [
      "كيف تغيّر حد ترحيل الإجازة بين إصداري سياسة الإجازات؟", ["10", "15"]),
 ]  # fmt: skip
 
+#: expected version, English, Arabic
+WHICH = [
+    ("earlier", "What was the hotel limit in the old travel policy?",
+     "كم كان حد الفندق في سياسة السفر القديمة؟"),
+    ("earlier", "Before the last update, who had to approve purchases?",
+     "قبل آخر تحديث، من كان يوافق على المشتريات؟"),
+    ("earlier", "What did version 2 of the security policy say about passwords?",
+     "ماذا قال الإصدار الثاني من سياسة الأمن عن كلمات المرور؟"),
+    ("earlier", "How many remote work days were allowed under the replaced rules?",
+     "كم يوم عمل عن بعد كان مسموحاً به في اللائحة الملغاة؟"),
+    ("earlier", "Which training hours did the former training plan require?",
+     "كم ساعة تدريب كانت الخطة السابقة تشترط؟"),
+    ("all", "What is new in the updated purchasing policy compared with the one before?",
+     "ما الجديد في سياسة المشتريات المحدّثة مقارنة بما قبلها؟"),
+    ("all", "Did the password length change when the security policy was revised?",
+     "هل تغيّر طول كلمة المرور عند مراجعة سياسة الأمن؟"),
+    ("all", "Show me the differences between version 1 and version 2 of the travel policy.",
+     "اعرض الفروق بين الإصدار الأول والثاني من سياسة السفر."),
+    ("latest", "How do new employees get a building pass?",
+     "كيف يحصل الموظفون الجدد على بطاقة الدخول؟"),
+    ("latest", "What does the current travel policy say about flights?",
+     "ماذا تقول سياسة السفر الحالية عن الرحلات الجوية؟"),
+    ("latest", "How much revenue did the company make last year?",
+     "كم كانت إيرادات الشركة في السنة الماضية؟"),
+    ("latest", "Which old equipment must be returned to the IT department?",
+     "ما الأجهزة القديمة التي يجب إعادتها إلى قسم تقنية المعلومات؟"),
+    ("latest", "What previous experience does the job require?",
+     "ما الخبرة السابقة المطلوبة للوظيفة؟"),
+    ("latest", "How did sales change between 2024 and 2025?",
+     "كيف تغيّرت المبيعات بين 2024 و2025؟"),
+    ("latest", "How often must a password be changed?",
+     "كل كم يوم يجب تغيير كلمة المرور؟"),
+    ("latest", "What was decided in the previous meeting?",
+     "ماذا تقرر في الاجتماع السابق؟"),
+]  # fmt: skip
 
-def run(out: Path) -> None:
+
+def pipeline() -> tuple[Any, list[int]]:
     from app.core.settings import get_settings
     from app.db.session import get_engine
     from app.generation.pipeline import QueryPipeline
@@ -49,7 +89,26 @@ def run(out: Path) -> None:
         s, build_retriever(s), sessionmaker(bind=get_engine(s), expire_on_commit=False),
         LocalStorage(s.storage_root),
     )  # fmt: skip
-    roles = role_ids_for(s, ["chat_user"])
+    return pipe, role_ids_for(s, ["chat_user"])
+
+
+def understand(out: Path) -> None:
+    pipe, roles = pipeline()
+    done = {(r["lang"], r["i"]) for r in load_rows(out)}
+    for i, (want, *texts) in enumerate(WHICH):
+        for lang, q in zip(("en", "ar"), texts, strict=True):
+            if (lang, i) in done:
+                continue
+            m = pipe.understanding().ask(q, lang, roles, []).meaning
+            got = m.model_dump(exclude_defaults=True) if m else None
+            right = m is not None and m.domain == "documents" and m.version == want
+            row = {"lang": lang, "i": i, "q": q, "want": want, "right": right, "meaning": got}
+            with out.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+
+
+def run(out: Path) -> None:
+    pipe, roles = pipeline()
     done = {(r["lang"], r["i"]) for r in load_rows(out)}
     for i, (kind, en, ar, want) in enumerate(QUESTIONS):
         for lang, q in (("en", en), ("ar", ar)):
@@ -68,6 +127,7 @@ def run(out: Path) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["run"])
+    ap.add_argument("step", choices=["run", "understand"])
     ap.add_argument("--out", type=Path, required=True)
-    run(ap.parse_args().out)
+    a = ap.parse_args()
+    (run if a.step == "run" else understand)(a.out)
