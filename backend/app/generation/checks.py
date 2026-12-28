@@ -345,7 +345,7 @@ class AnswerChecks:
             newer = mine[at + 1] if at + 1 < len(mine) else None
             src.superseded = newer is not None
             starts = (mine[at][3] or {}).get("effective_date")
-            src.pending = newer is None and bool(starts) and starts > date.today().isoformat()
+            src.pending = newer is None and starts is not None and starts > date.today().isoformat()
             src.version = version_note(
                 lang,
                 mine[at][2],

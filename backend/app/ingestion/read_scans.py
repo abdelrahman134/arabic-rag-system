@@ -13,6 +13,7 @@ import tempfile
 import uuid
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
@@ -66,7 +67,7 @@ def read_version(
 ) -> None:
     """Fill the OCR cache for one version; the version itself is not changed."""
     base = LocalStorage(settings.storage_root)
-    run = stages if stages is not None else [ParseStage(), QualityStage(ocr, lambda: None)]
+    run: list[Any] = list(stages or [ParseStage(), QualityStage(ocr, lambda: None)])
     with tempfile.TemporaryDirectory(prefix="scan-") as tmp, engine.connect() as conn:
         outer = conn.begin()
         try:

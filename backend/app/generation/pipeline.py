@@ -224,7 +224,8 @@ class QueryPipeline(TableLane, AnswerChecks):
         if u.parts and split:
             return self._answer_parts(u.parts, question, lang, role_ids, history or [], u)
         if u.parts:  # a part that still asks several things
-            from app.understanding.service import MISSING_INPUT, UNREADABLE
+            from app.generation.answer_state import MISSING_INPUT
+            from app.understanding.service import UNREADABLE
 
             u = replace(u, text=UNREADABLE[lang], answer_state=MISSING_INPUT, parts=[])
         return self._answer_understood(u, question, lang, role_ids, history)
@@ -375,7 +376,7 @@ class QueryPipeline(TableLane, AnswerChecks):
     ) -> Answer:
         t0 = time.perf_counter()
         progress.report("searching")
-        which = {} if versions == "latest" else {"versions": versions}
+        which: dict[str, Any] = {} if versions == "latest" else {"versions": versions}
         res = self.retriever.search(standalone, roles, top_k=top_k, **which)
         t["retrieve"] = (time.perf_counter() - t0) * 1000
         cands = [

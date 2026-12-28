@@ -166,7 +166,8 @@ def review_list(
     db: DB, _: Reviewer, settings: AppSettings, limit: int = 50
 ) -> list[dict[str, Any]]:
     """Answers rated down that nobody has looked at yet, newest first."""
-    seen, out, had = _seen(settings.storage_root), [], set()
+    seen, had = _seen(settings.storage_root), set()
+    out: list[dict[str, Any]] = []
     for f, m in db.execute(
         select(Feedback, Message)
         .join(Message, Message.id == Feedback.message_id)

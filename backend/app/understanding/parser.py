@@ -482,18 +482,18 @@ def check(
                 c.value = named_here[0]
 
     # ---- places, navies, flags and ports written as they are stored
-    for value, fields in _stored_names(linked.masked, index).items():
+    for value, stored in _stored_names(linked.masked, index).items():
         said = [t for c in m.filters for t in (c.value, _label(m, c.field), *_country(c))]
         if any(norm(value) in norm(t) for t in said):
             continue
         columns = DATASETS[m.dataset or "positions"].fields
-        here = [f for d, f in fields if d == m.dataset] or [
-            f for f in sorted({f for _, f in fields}) if f in columns
+        usable = [f for d, f in stored if d == m.dataset] or [
+            f for f in sorted({f for _, f in stored}) if f in columns
         ]
-        if len(here) == 1 and m.metric not in REGISTER:
-            m.filters.append(Condition(field=here[0], value=value))
+        if len(usable) == 1 and m.metric not in REGISTER:
+            m.filters.append(Condition(field=usable[0], value=value))
         else:
-            names = " or ".join(sorted({f for _, f in fields}))
+            names = " or ".join(sorted({f for _, f in stored}))
             unmet.append(f"{value} ({names}) in the question is not used")
 
     if m.metric in REGISTER:  # whole-register answers cannot be narrowed
