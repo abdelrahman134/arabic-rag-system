@@ -110,6 +110,8 @@ def test_verified_examples_show_the_version() -> None:
         shown.setdefault(e.group, set()).add(Meaning.model_validate(e.meaning).version)
     assert shown["x_doc_earlier"] == {"earlier"}
     assert shown["x_doc_versions"] == {"all"}
+    # "under version 2" may name the version in force: searching only older ones would miss it
+    assert shown["x_doc_version_no"] == {"all"}
 
 
 def test_the_model_may_write_every_field_of_a_meaning() -> None:

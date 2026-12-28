@@ -72,7 +72,8 @@ class Meaning(BaseModel):
 
     domain: Domain
     task: Literal["fact", "list", "summary", "compare", "table"] = "fact"
-    #: documents: the version in force, the one before it, or both (what changed)
+    #: documents: the version in force, the one before it, or all (what changed, or a version
+    #: named by its number, which can be the current one)
     version: Literal["latest", "earlier", "all"] = "latest"
     dataset: str | None = None
     metric: str | None = None

@@ -1,10 +1,12 @@
 """Questions about the current and the replaced version of a document (Phase 34, A3).
 
     python -m eval.phase34.versions run --out FILE
+    python -m eval.phase34.versions named --out FILE
     python -m eval.phase34.versions understand --out FILE
 
 ``run``: eight questions per language on the two versions of the leave policy. Too few for a
 decision: they only show whether version questions work at all. Written before the first run.
+``named``: the version is named by its number, mostly the current one.
 ``understand``: which version is meant, without answering; half of the questions only look as if
 they were about an old version. Written before the first run, and none is in the example bank.
 """
@@ -37,6 +39,17 @@ QUESTIONS = [
      "ما الذي تغيّر في مدة الإجازة السنوية بين سياسة الإجازات القديمة والجديدة؟", ["21", "30"]),
     ("change", "How did the carry-over limit change between the two versions of the leave policy?",
      "كيف تغيّر حد ترحيل الإجازة بين إصداري سياسة الإجازات؟", ["10", "15"]),
+]  # fmt: skip
+
+NAMED = [
+    ("current", "How many days of annual leave are given under v2 of the leave policy?",
+     "كم يوماً مدة الإجازة السنوية في الإصدار 2 من سياسة الإجازات؟", ["30"]),
+    ("current", "According to version 2 of the leave policy, how many leave days can be carried over?",
+     "حسب النسخة الثانية من سياسة الإجازات، كم يوم ممكن أرحّل للسنة الجاية؟", ["15"]),
+    ("current", "When did leave policy version 2 take effect?",
+     "متى بدأ العمل بالإصدار الثاني من سياسة الإجازات؟", ["2026"]),
+    ("earlier", "How many days of annual leave did v1 of the leave policy give?",
+     "كم يوماً كانت الإجازة السنوية في الإصدار 1 من سياسة الإجازات؟", ["21"]),
 ]  # fmt: skip
 
 #: expected version, English, Arabic
@@ -120,10 +133,10 @@ def understand(out: Path) -> None:
                 f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
 
 
-def run(out: Path) -> None:
+def run(out: Path, questions: list[Any] = QUESTIONS) -> None:
     pipe, roles = pipeline()
     done = {(r["lang"], r["i"]) for r in load_rows(out)}
-    for i, (kind, en, ar, want) in enumerate(QUESTIONS):
+    for i, (kind, en, ar, want) in enumerate(questions):
         for lang, q in (("en", en), ("ar", ar)):
             if (lang, i) in done:
                 continue
@@ -140,7 +153,10 @@ def run(out: Path) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["run", "understand"])
+    ap.add_argument("step", choices=["run", "named", "understand"])
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    (run if a.step == "run" else understand)(a.out)
+    if a.step == "understand":
+        understand(a.out)
+    else:
+        run(a.out, NAMED if a.step == "named" else QUESTIONS)
