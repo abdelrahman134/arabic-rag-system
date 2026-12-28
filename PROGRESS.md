@@ -12,16 +12,15 @@ Pushed to `abdelrahman134/arabic-rag-system` (public), branches `phase34-quality
 |---|---|
 | A1 Old keyword routing gone | done: `docs/PHASE34_WORD_LISTS.md` |
 | A2 Understanding | done and measured; voting off (D-34-2), check for left-out parts on (D-34-1) |
-| A3 Document search | settings measured, nothing changed (D-34-3); full answers old and new: running |
-| A4 OCR | Tesseract measured; Nuqta on real pages: queued after the document answers |
+| A3 Document search | done: settings unchanged (D-34-3), full answers measured, old versions work (D-34-6) |
+| A4 OCR | done: Nuqta and Tesseract measured, pages read in one piece (D-34-4) |
 | A5 Application | done |
 | B Script and guide | ready, tested only with stand-ins for Docker and the GPU: `RUN_WHEN_I_RETURN.md` |
 
 ## Resume here
 
-1. `python -m eval.phase34.run_docs run|report --out FILE`: answers, refusals and the verifier.
-2. Nuqta on a part of the real pages, with the language model stopped.
-3. Full checks, one-page report with merge or do not merge.
+Part A is finished: `docs/PHASE34_REPORT.md` (do not merge yet). Next is Part B on the user's
+computer: `RUN_WHEN_I_RETURN.md`, then read `data/part-b/RESULTS_TO_SEND.md`.
 
 Never tune on the files listed in `eval/phase34/FROZEN.sha256`.
 
@@ -48,6 +47,9 @@ Vessel questions, correct answers, Phase 33 and Phase 34 (Qwen3-8B on CPU):
 
 The first three rows were measured before the check for left-out parts (D-34-1).
 Document questions, right passage reaches the model: English 94 of 103, Arabic 96 of 103.
+
+Document answers (answerable, 26): English 23 to 24, Arabic 24 to 24. Old versions (8): 3 to 7 in
+both. Nuqta on 15 unseen real pages: 4.2 % to 3.7 % wrong characters, 178 to 82 s per page (CPU).
 
 ## Open
 

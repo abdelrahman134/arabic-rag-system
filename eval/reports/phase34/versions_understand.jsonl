@@ -2,8 +2,8 @@
 {"lang": "ar", "i": 0, "q": "كم كان حد الفندق في سياسة السفر القديمة؟", "want": "earlier", "right": true, "meaning": {"domain": "documents", "version": "earlier"}}
 {"lang": "en", "i": 1, "q": "Before the last update, who had to approve purchases?", "want": "earlier", "right": true, "meaning": {"domain": "documents", "version": "earlier"}}
 {"lang": "ar", "i": 1, "q": "قبل آخر تحديث، من كان يوافق على المشتريات؟", "want": "earlier", "right": true, "meaning": {"domain": "documents", "version": "earlier"}}
-{"lang": "en", "i": 2, "q": "What did version 2 of the security policy say about passwords?", "want": "earlier", "right": true, "meaning": {"domain": "documents", "version": "earlier"}}
-{"lang": "ar", "i": 2, "q": "ماذا قال الإصدار الثاني من سياسة الأمن عن كلمات المرور؟", "want": "earlier", "right": true, "meaning": {"domain": "documents", "version": "earlier"}}
+{"lang": "en", "i": 2, "q": "What did version 2 of the security policy say about passwords?", "want": "earlier", "right": false, "meaning": {"domain": "documents", "version": "all"}}
+{"lang": "ar", "i": 2, "q": "ماذا قال الإصدار الثاني من سياسة الأمن عن كلمات المرور؟", "want": "earlier", "right": false, "meaning": {"domain": "documents", "version": "all"}}
 {"lang": "en", "i": 3, "q": "How many remote work days were allowed under the replaced rules?", "want": "earlier", "right": true, "meaning": {"domain": "documents", "version": "earlier"}}
 {"lang": "ar", "i": 3, "q": "كم يوم عمل عن بعد كان مسموحاً به في اللائحة الملغاة؟", "want": "earlier", "right": true, "meaning": {"domain": "documents", "version": "earlier"}}
 {"lang": "en", "i": 4, "q": "Which training hours did the former training plan require?", "want": "earlier", "right": true, "meaning": {"domain": "documents", "version": "earlier"}}
