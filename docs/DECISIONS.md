@@ -1466,10 +1466,12 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 - **Changes the picture of D-33-11:** with more questions, 22 English and 19 Arabic of 57 unanswerable questions pass the limit. The model has to refuse those itself.
 - **Limit:** synthetic, mostly short documents. Repeat on the real documents.
 
-## D-34-4 - A scanned page with one text block is read whole (2026-12-28)
+## D-34-4 - A scanned page with one text block is read in one piece (2026-12-28)
 
-- **What:** `read_page` splits a page only when it finds a table or columns. Before, every tall page was cut into two or three strips.
+- **What:** `read_page` splits a page only when it finds a table or columns, and always leaves the margins out. Before, every tall page was cut into two or three strips.
 - **Why:** 55 real pages with Nuqta: 8.9 % wrong characters in strips, 8.4 % read whole (difference 0.6 points, 95 % interval 0.3 to 0.9), and strips took 30 % longer.
+- **Confirmed on 15 other real pages:** strips 4.2 %, whole page 3.8 %, one piece without margins 3.7 % (0.55 points better than strips, interval 0.01 to 1.39); 82 instead of 178 seconds per page on the CPU.
+- **Margins:** reading the full page let their noise in: 7 dirty synthetic pages went from 6 % to 118 % wrong characters with Tesseract. Without margins they are at 6 % again; tables, columns and cells are unchanged on all 63 synthetic pages.
 - **Limit:** no real page of the set has a table or columns that were found, so the benefit of splitting is measured on synthetic pages only.
 
 ## D-34-5 - Table queries may not calculate with invented numbers (2026-12-28)
@@ -1477,3 +1479,10 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 - **What:** a factor or divisor in a generated query, or a constant it returns, must be in the question; powers of ten are allowed. Otherwise the query is written again once, and then the question is answered from the text (`table_sql.invented_constants`).
 - **Why:** "How many days of annual leave do employees get?" was answered with 900: the query multiplied the 30 days of the table by an invented 30, and the number check trusts query results. Found by the version questions.
 - **Checked:** of 12 stored queries the rule rejects this one and one that divided yearly leave by 12.
+
+## D-34-6 - Questions about an older document version (2026-12-28)
+
+- **Found:** the search for replaced versions was built but never used. The output schema did not allow the key `version`, and the example bank had lost it. All 10 such test questions failed, and one was answered with the figure of the current version.
+- **What:** the key is allowed, the bank builder stops at a key it does not know, a test compares the schema with the meaning, and examples show look-alikes ("old laptops", "the last meeting").
+- **Measured:** 8 questions per language on the two versions of the leave policy: 3 to 7 in both languages. Understanding only: old versions recognised in 14 of 16 cases (0 before); 12 of 12 look-alikes that were new when the examples were added are read correctly, and 15 of the 16 first ones.
+- **Limit:** one document with two versions; replaced versions must first be indexed with `index-earlier-versions`.

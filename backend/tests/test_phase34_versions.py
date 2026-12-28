@@ -110,3 +110,13 @@ def test_verified_examples_show_the_version() -> None:
         shown.setdefault(e.group, set()).add(Meaning.model_validate(e.meaning).version)
     assert shown["x_doc_earlier"] == {"earlier"}
     assert shown["x_doc_versions"] == {"all"}
+
+
+def test_the_model_may_write_every_field_of_a_meaning() -> None:
+    """Decoding is held to the schema: a field that is missing there can never be filled."""
+    from app.understanding.meaning import json_schema
+
+    allowed = json_schema()["properties"]
+    not_from_the_model = {"compare", "area"}  # unused; coordinates are copied from the question
+    assert set(Meaning.model_fields) - not_from_the_model == set(allowed)
+    assert allowed["version"]["enum"] == ["earlier", "all"]

@@ -73,6 +73,19 @@ WHICH = [
      "كل كم يوم يجب تغيير كلمة المرور؟"),
     ("latest", "What was decided in the previous meeting?",
      "ماذا تقرر في الاجتماع السابق؟"),
+    # added after the first run, when examples of such look-alikes were added to the bank
+    ("latest", "Where should the old laptops be stored?",
+     "أين تُحفظ الحواسيب القديمة؟"),
+    ("latest", "Who was the previous branch manager?",
+     "من كان مدير الفرع السابق؟"),
+    ("latest", "Did customer complaints go down between the first and the second quarter?",
+     "هل انخفضت شكاوى العملاء بين الربع الأول والربع الثاني؟"),
+    ("latest", "What were the results of the last fire drill?",
+     "ما نتائج آخر تجربة إخلاء؟"),
+    ("latest", "Can unused budget from the past year be spent?",
+     "هل يمكن صرف الميزانية المتبقية من العام السابق؟"),
+    ("latest", "How is a change of bank account reported?",
+     "كيف يُبلَّغ عن تغيير الحساب البنكي؟"),
 ]  # fmt: skip
 
 

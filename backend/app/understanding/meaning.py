@@ -228,6 +228,7 @@ def json_schema() -> dict[str, Any]:
             },
             "parts": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
             "task": {"type": "string", "enum": ["fact", "list", "summary", "compare", "table"]},
+            "version": {"type": "string", "enum": ["earlier", "all"]},
             "dataset": {"type": "string", "enum": list(DATASETS)},
             "metric": {"type": "string", "enum": METRIC_NAMES},
             "agg": {
