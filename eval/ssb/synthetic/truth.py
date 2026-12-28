@@ -407,3 +407,116 @@ def compute(spec: list[Any]) -> dict[str, Any]:
     """Evaluate a ``truth:`` entry."""
     fn = globals()[spec[0]]
     return fn(*spec[1:])
+
+
+# ---- Phase 34b: one general description of a question, so that its author is free in what to ask
+#: table -> (rows, {column a question may use: stored column})
+ASKABLE: dict[str, tuple[str, dict[str, str]]] = {
+    "positions": ("fixes", {"vessel": "", "date": "at", "speed": "sog"}),
+    "tracked_vessels": ("vessels", {
+        "name": "name", "flag": "flag", "ship_type": "ship_type", "destination": "destination",
+        "origin": "origin_name", "built": "built", "gt": "gt", "dwt": "dwt",
+        "bound_for_egypt": "dest_is_egypt", "inside_eez": "inside_eez"}),
+    "vessel_events": ("events", {
+        "vessel": "", "kind": "kind", "severity": "severity", "date": "occurred_at"}),
+    "area_contacts": ("area_contacts", {
+        "name": "name", "flag": "flag", "destination": "destination", "built": "built",
+        "gt": "gt", "dwt": "dwt", "length": "length", "draught": "draught", "speed": "sog",
+        "bound_for_egypt": "dest_is_egypt", "inside_eez": "inside_eez",
+        "inside_canal": "inside_canal", "times_observed": "observed_count"}),
+    "military_contacts": ("ais_contacts", {
+        "name": "name", "navy": "navy", "destination": "destination", "speed": "sog"}),
+    "ship_sightings": ("sightings", {
+        "ship": "ship", "navy": "navy", "place": "place", "vessel_type": "vessel_type",
+        "confidence": "confidence", "date": "seen_at"}),
+    "screening": ("screening", {"class": "cls"}),
+}  # fmt: skip
+_NAME = {"tracked_vessels": "name", "area_contacts": "name", "military_contacts": "name",
+         "ship_sightings": "ship", "positions": "vessel", "vessel_events": "vessel"}  # fmt: skip
+ISO_FLAGS = {
+    "EG": "Egypt", "CM": "Cameroon", "MT": "Malta", "TR": "Turkey", "IN": "India",
+    "PA": "Panama", "SA": "Saudi Arabia", "LR": "Liberia", "MH": "Marshall Islands",
+    "GR": "Greece",
+}  # fmt: skip
+
+
+def _cell(table: str, col: str, r: dict[str, Any]) -> Any:
+    if col == "vessel":
+        return _name(int(r["mmsi"] if "mmsi" in r else r["vessel_key"].split(":")[1]))
+    if col in ("day", "month"):
+        return r[ASKABLE[table][1]["date"]][: 10 if col == "day" else 7]
+    v = r[ASKABLE[table][1][col]]
+    if col == "date":
+        return v[:10]
+    if col == "flag":
+        return ISO_FLAGS.get(v, v)
+    return bool(v) if col in ("bound_for_egypt", "inside_eez", "inside_canal") else v
+
+
+def _holds(have: Any, op: str, want: Any) -> bool:
+    if have is None:
+        return False
+    if op == "in":
+        return have in want
+    if op == "between":
+        return bool(want[0] <= have <= want[1])
+    return bool(
+        {"=": have == want, ">": have > want, ">=": have >= want, "<": have < want,
+         "<=": have <= want}[op] if op != "=" else have == want
+    )  # fmt: skip
+
+
+def query(spec: dict[str, Any]) -> dict[str, Any]:
+    """``{table, ask, column?, by?, top?, hours?, where: [[column, op, value], ..]}``."""
+    table, ask = spec["table"], spec["ask"]
+    where = spec.get("where") or []
+    rows = [
+        r
+        for r in tables()[ASKABLE[table][0]]
+        if all(_holds(_cell(table, c, r), op, v) for c, op, v in where)
+    ]
+    # the vessels a question names must be named in its answer
+    named = [
+        n for c, op, v in where if c == "vessel" and op in ("=", "in")
+        for n in ([v] if op == "=" else v)
+    ]  # fmt: skip
+    if ask == "count":
+        return ans([len(rows)], named)
+    if ask == "count_different":
+        got = {_cell(table, spec["column"], r) for r in rows} - {None}
+        return ans([len(got)], named)
+    if ask == "per":
+        c = Counter(_cell(table, spec["by"], r) for r in rows)
+        c.pop(None, None)
+        if spec["by"] in ("day", "month"):
+            days = [_day(_t(f"{d}-01T00:00:00Z"[:20] if len(d) == 7 else f"{d}T00:00:00Z"))
+                    for d in c]  # fmt: skip
+            if spec["by"] == "month":
+                return ans(c.values(), [*named, *c])
+            return ans(c.values(), named, days)
+        top = c.most_common(spec.get("top") or None)
+        return ans([v for _, v in top], dict.fromkeys([*named, *(str(k) for k, _ in top)]))
+    if ask == "list":
+        return ans([], dict.fromkeys(str(_cell(table, _NAME[table], r)) for r in rows))
+    if ask in ("first_date", "last_date"):
+        days = sorted(_cell(table, "date", r) for r in rows)
+        d = days[0 if ask == "first_date" else -1]
+        return ans([], named, [_day(_t(f"{d}T00:00:00Z"))])
+    if ask in ("distance", "longest_gap", "gaps_longer_than"):
+        numbers = []
+        for n in named:
+            mine = [r for r in rows if _cell(table, "vessel", r) == n]
+            numbers.append(
+                _track(mine) if ask == "distance"
+                else max(_gaps(mine))[0] if ask == "longest_gap"
+                else sum(g > spec["hours"] for g, _ in _gaps(mine))
+            )  # fmt: skip
+        return ans(numbers, named)
+    values = [(_cell(table, spec["column"], r), r) for r in rows]
+    values = [(v, r) for v, r in values if v is not None]
+    numbers = [v for v, _ in values]
+    if ask in ("max", "min"):
+        best = (max if ask == "max" else min)(numbers)
+        who = {str(_cell(table, _NAME[table], r)) for v, r in values if v == best}
+        return ans([best], named or who)
+    return ans([sum(numbers) / (len(numbers) if ask == "avg" else 1)], named)

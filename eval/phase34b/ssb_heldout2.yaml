@@ -1,0 +1,1058 @@
+# HELD OUT: never read and never tune on these. Written by a hosted model, checked by
+# another one; the Arabic was not reviewed by a native speaker.
+- id: n00
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: max
+    column: speed
+    where:
+    - - vessel
+      - '='
+      - GULF FALCONER
+  en:
+  - What is the highest speed recorded for the vessel GULF FALCONER in its AIS reports?
+  - Check the peak speed value for GULF FALCONER from the position data.
+  ar:
+  - ما هي أعلى سرعة مسجلة لسفينة GULF FALCONER في التقارير؟
+  - أنا عايز أعرف أقصى سرعة وصلت لها GULF FALCONER في بيانات المواقع.
+- id: n01
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: per
+    by: kind
+    where:
+    - - severity
+      - '='
+      - critical
+  en:
+  - Break down the count of critical severity alerts by event type.
+  - How many critical incidents occurred for each specific event category?
+  ar:
+  - قسّم عدد التنبيهات الحرجة حسب نوع الحدث.
+  - كم عدد الحوادث الحرجة التي حدثت لكل فئة أحداث محددة؟
+- id: n02
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: count
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+    - - inside_eez
+      - '='
+      - true
+  en:
+  - How many non-tracked vessels are currently inside the exclusive economic zone and heading to Egypt?
+  - Count the other ships in the area that are bound for Egypt and within the EEZ.
+  ar:
+  - كم عدد السفن غير المتتبعة الموجودة داخل المنطقة الاقتصادية الخالصة والمتجهة إلى مصر؟
+  - عدّ السفن الأخرى في المنطقة اللي بتروح مصر وهي جوه المنطقة الاقتصادية.
+- id: n03
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: count
+    where:
+    - - place
+      - '='
+      - Souda Bay
+    - - confidence
+      - '='
+      - medium
+  en:
+  - How many medium-confidence sighting reports were recorded at Souda Bay?
+  - Can you tell me the total number of sightings with medium reliability at Souda Bay?
+  ar:
+  - كم عدد تقارير الاستطلاع بموثوقية متوسطة التي سُجّلت في خليج سودا؟
+  - قولي عشان أكون مطمن، كام مرة اتلقت نظرة متوسطة الموثوقية في خليج سودا؟
+- id: n04
+  m: {}
+  truth:
+  - query
+  - table: tracked_vessels
+    ask: per
+    by: ship_type
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+    - - dwt
+      - '>'
+      - 50000
+  en:
+  - How many vessels are bound for Egypt and have a deadweight tonnage greater than 50,000, broken down by ship type?
+  - Count by ship type for vessels bound for Egypt with DWT > 50k.
+  ar:
+  - كم عدد السفن المتجهة إلى مصر والتي يزيد حمولتها الإجمالية عن 50,000 طن، حسب النوع؟
+  - عدد السفن المتجهة إلى مصر (حمولة > 50k) حسب النوع.
+- id: n05
+  m: {}
+  truth:
+  - query
+  - table: military_contacts
+    ask: avg
+    column: speed
+    where:
+    - - navy
+      - '='
+      - Hellenic Navy
+  en:
+  - What is the average speed of Hellenic Navy vessels?
+  - Calculate the mean velocity for ships belonging to the Hellenic Navy.
+  ar:
+  - ما هي متوسط سرعة قطع الأسطول اليوناني؟
+  - احسب السرعة المتوسطة للسفن التابعة للبحرية اليونانية.
+- id: n06
+  m: {}
+  truth:
+  - query
+  - table: screening
+    ask: per
+    by: class
+    where: []
+  en:
+  - Show the number of records for each screening class.
+  - Break down the screening records by their classification type.
+  ar:
+  - اعرض عدد السجلات لكل فئة في الفرز.
+  - عداد السجلات لكل تصنيف في جدول الفرز.
+- id: n07
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: avg
+    column: speed
+    by: day
+    where:
+    - - vessel
+      - in
+      - - CEDAR TRADER
+        - LINA MARINE
+  en:
+  - Calculate the average speed for CEDAR TRADER and LINA MARINE, broken down by each day.
+  - Group the position reports of CEDAR TRADER and LINA MARINE by date and find the mean speed.
+  ar:
+  - احسب متوسط سرعة سفينتي CEDAR TRADER و LINA MARINE لكل يوم على حدة.
+  - نحتاج نعرف متوسط السرعة اليومي لسفينتين CEDAR TRADER و LINA MARINE من بيانات المسار.
+- id: n08
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: count_different
+    column: vessel
+    where:
+    - - kind
+      - '='
+      - ais_gap
+    - - severity
+      - '='
+      - warning
+  en:
+  - How many distinct vessels had a warning-level AIS gap?
+  - Count the unique ships that triggered a warning severity AIS gap event.
+  ar:
+  - كم عدد السفن المختلفة التي حدث بها فجوة AIS بمستوى تحذير؟
+  - احسب عدد السفن الفريدة التي أثار حدث فجوة AIS بمستوى تحذير.
+- id: n09
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: avg
+    column: speed
+    where:
+    - - flag
+      - '='
+      - Liberia
+  en:
+  - What is the average speed of the other ships flying the Liberian flag?
+  - Calculate the mean speed for area contacts registered in Liberia.
+  ar:
+  - ما هو متوسط سرعة السفن الأخرى التي ترفع علم ليبريا؟
+  - احسب متوسط سرعة السفن في المنطقة المسجلة في ليبريا.
+- id: n10
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: count_different
+    column: place
+    where:
+    - - vessel_type
+      - '='
+      - Frigate
+  en:
+  - How many different locations have Frigates been reported from?
+  - Count the unique places where Frigates were sighted.
+  ar:
+  - في كم مكان مختلف تم الإبلاغ عن رؤية فريغات؟
+  - بص، احسبلي في كام ميناء أو منطقة مختلفة اتلقت تقارير عن وجود فريغات.
+- id: n11
+  m: {}
+  truth:
+  - query
+  - table: tracked_vessels
+    ask: max
+    column: built
+    where:
+    - - ship_type
+      - in
+      - - Bulk Carrier
+        - Chemical Tanker
+  en:
+  - When was the newest bulk carrier or chemical tanker in the register built?
+  - Find the maximum build year for vessels that are either bulk carriers or chemical tankers.
+  ar:
+  - متى صُنعت أحدث سفينة شحن صب أو ناقل كيميائي في السجل؟
+  - أحدث سنة بناء للسفن الشحن الصب أو الناقلات الكيميائية.
+- id: n12
+  m: {}
+  truth:
+  - query
+  - table: military_contacts
+    ask: max
+    column: speed
+    where:
+    - - destination
+      - '='
+      - LIMASSOL
+  en:
+  - What is the highest speed recorded for military ships bound for Limassol?
+  - Find the maximum velocity among naval contacts heading to Limassol.
+  ar:
+  - ما هي أعلى سرعة مسجلة للسفن العسكرية المتجهة إلى ليماسول؟
+  - ذروة السرعة للسفن الحاربة إلى ليماسول.
+- id: n13
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: longest_gap
+    where:
+    - - vessel
+      - '='
+      - ZAYTUNA
+  en:
+  - What is the longest period of AIS silence for the vessel ZAYTUNA?
+  - Identify the maximum gap in time between consecutive position reports for ZAYTUNA.
+  ar:
+  - ما هو أطول فترة صمت في نظام AIS لسفينة ZAYTUNA؟
+  - حدد الفرق الزمني الأكبر بين تقارير الموقع المتتالية لسفينة ZAYTUNA.
+- id: n14
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: per
+    by: vessel
+    where:
+    - - kind
+      - '='
+      - risk_alert
+    - - severity
+      - '='
+      - warning
+  en:
+  - Show the number of warning risk alerts for each vessel.
+  - For every ship, count how many warning-level risk alerts were raised.
+  ar:
+  - اعرض عدد تنبيهات المخاطر بمستوى تحذير لكل سفينة.
+  - لكل سفينة، احسب كم مرة أثير تنبيه مخاطر بمستوى تحذير.
+- id: n15
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: count_different
+    column: flag
+    where:
+    - - inside_canal
+      - '='
+      - true
+  en:
+  - How many different flags are flying among the other ships currently inside the canal?
+  - Count the distinct nationalities of non-tracked vessels in the canal.
+  ar:
+  - كم عدد الأعلام المختلفة للسفن الأخرى الموجودة حالياً داخل القناة؟
+  - عدّ الجنسيات المختلفة للسفن غير المتتبعة في القناة.
+- id: n16
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: per
+    by: navy
+    where:
+    - - place
+      - in
+      - - Aqaba
+        - Djibouti
+  en:
+  - How many sightings are there for each navy in Aqaba and Djibouti?
+  - Break down the number of reports by navy for the locations of Aqaba and Djibouti.
+  ar:
+  - ما هو عدد تقارير الاستطلاع لكل أسطول في العقبة وجيبوتي؟
+  - ابيك تفصللي التقارير حسب الأسطول، بس اللي في العقبة وجيبوتى فقط.
+- id: n17
+  m: {}
+  truth:
+  - query
+  - table: tracked_vessels
+    ask: sum
+    column: dwt
+    where:
+    - - destination
+      - '='
+      - JEDDAH
+  en:
+  - What is the total deadweight tonnage of all vessels destined for Jeddah?
+  - Calculate the aggregate DWT for ships heading to Jeddah.
+  ar:
+  - ما هو إجمالي الحمولة الصافية لجميع السفن المتجهة إلى جدة؟
+  - حسب مجموع الحمولة الصافية للسفن المتجهة إلى جدة.
+- id: n18
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: sum
+    column: speed
+    where:
+    - - vessel
+      - '='
+      - NOUR ALBAHR II
+  en:
+  - Sum up all the speed values recorded for NOUR ALBAHR II across all its position reports.
+  - Calculate the total of the speed readings for the vessel NOUR ALBAHR II.
+  ar:
+  - اجمع جميع قيم السرعة المسجلة لسفينة NOUR ALBAHR II عبر تقارير المواقع المختلفة.
+  - مجموع السرعات لـ NOUR ALBAHR II.
+- id: n19
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: count
+    where:
+    - - vessel
+      - in
+      - - GULF FALCON
+        - GULF FALCONER
+    - - kind
+      - '='
+      - position_jump
+  en:
+  - How many position jump events occurred for GULF FALCON or GULF FALCONER?
+  - Count the total number of position jump alerts for the two Gulf Falcon vessels.
+  ar:
+  - احسب العدد الإجمالي للتنبيهات بقفز الموقع للسفينتين من فئة Gulf Falcon.
+  - ما هو العدد الإجمالي لسجلات قفز الموقع لسفينة GULF FALCON و GULF FALCONER؟
+- id: n20
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: max
+    column: dwt
+    where:
+    - - built
+      - <
+      - 2000
+  en:
+  - What is the maximum deadweight tonnage of the other ships built before the year 2000?
+  - Find the highest DWT among non-tracked vessels constructed prior to 2000.
+  ar:
+  - ما هو أقصى حمولة صافية للسفن الأخرى التي بناها قبل عام 2000؟
+  - اعثر على أعلى حمولة صافية للسفن غير المتتبعة المبنية قبل 2000.
+- id: n21
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: count_different
+    column: ship
+    where:
+    - - confidence
+      - '='
+      - high
+    - - place
+      - '='
+      - Piraeus
+  en:
+  - How many distinct ships were confirmed with high confidence in Piraeus?
+  - Count the unique naval vessels seen with high reliability at Piraeus.
+  ar:
+  - كم عدد السفن المختلفة المؤكدة بثقة عالية في بيرايوس؟
+  - اريني كام سفينة مختلفة اتأكدت بأنها في بيرايوس بموثوقية عالية.
+- id: n22
+  m: {}
+  truth:
+  - query
+  - table: tracked_vessels
+    ask: per
+    by: flag
+    where:
+    - - ship_type
+      - in
+      - - Crude Oil Tanker
+        - LNG Tanker
+  en:
+  - For each flag, how many crude oil or LNG tankers are being tracked?
+  - Count by flag for crude oil and LNG tankers.
+  ar:
+  - لكل علم، كم عدد ناقلات النفط الخام أو الغاز الطبيعي المسال التي يتم تتبعها؟
+  - عدد السفن حسب العلم (ناقلات النفط الخام والغاز الطبيعي المسال).
+- id: n23
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: distance
+    where:
+    - - vessel
+      - '='
+      - DELTA QUEEN
+  en:
+  - How many kilometers has the vessel DELTA QUEEN traveled based on its AIS position data?
+  - Calculate the total distance covered by DELTA QUEEN using speed and time from position reports.
+  ar:
+  - كم كيلومتراً قطعتها سفينة DELTA QUEEN بناءً على بيانات مواقع AIS؟
+  - احسب المسافة الإجمالية التي قطعتها DELTA QUEEN باستخدام السرعة والزمن من تقارير المواقع.
+- id: n24
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: count
+    where:
+    - - kind
+      - '='
+      - sanctions_hit
+  en:
+  - How many times has a vessel been flagged for sanctions?
+  - Can you count the total number of sanctions alerts recorded?
+  ar:
+  - كم مرة تم رصد إنذار عقوبات للسفن؟
+  - اكتب لي العدد الكلي لتنبيهات العقوبات المسجلة.
+- id: n25
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: per
+    by: destination
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+  en:
+  - List the number of non-tracked vessels for each destination, only for those bound for Egypt.
+  - Break down the count of area contacts by destination among ships heading to Egypt.
+  ar:
+  - اذكر عدد السفن غير المتتبعة لكل وجهة، فقط لتلك المتجهة إلى مصر.
+  - قسّم عدد السفن في المنطقة حسب الوجهة للسفن المتجهة إلى مصر.
+- id: n26
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: list
+    by: navy
+    where:
+    - - ship
+      - in
+      - - ACG Dolphin
+        - ACG Marlin
+  en:
+  - Which navy operates the ACG Dolphin and ACG Marlin?
+  - What is the naval affiliation for ACG Dolphin and ACG Marlin?
+  ar:
+  - أي أسطول تدير سفينتا ACG Dolphin و ACG Marlin؟
+  - من هوب اللي بيرفعوا العلم على ACG Dolphin و ACG Marlin؟
+- id: n27
+  m: {}
+  truth:
+  - query
+  - table: tracked_vessels
+    ask: count
+    where:
+    - - ship_type
+      - '='
+      - LNG Tanker
+  en:
+  - How many tracked vessels are classified as LNG tankers?
+  - What is the total count of LNG tankers in the tracked fleet?
+  ar:
+  - كم عدد السفن المرصودة من نوع ناقلات الغاز الطبيعي السائل؟
+  - إيه عدد الناقلات اللي بتحمل الغاز الطبيعي السائل في القايمة دي؟
+- id: n28
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: count_different
+    column: date
+    where:
+    - - vessel
+      - '='
+      - PEARL KARIM
+  en:
+  - On how many distinct days did the vessel PEARL KARIM transmit position reports?
+  - Count the unique dates present in the AIS position log for PEARL KARIM.
+  ar:
+  - في كم يوم مختلف أرسلت سفينة PEARL KARIM تقارير مواقع؟
+  - حسب عدد التواريخ الفريدة الموجودة في سجل مواقع AIS لسفينة PEARL KARIM.
+- id: n29
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: first_date
+    where:
+    - - kind
+      - '='
+      - eez_enter
+  en:
+  - When was the first time a vessel was recorded entering the EEZ?
+  - What is the date of the earliest exclusive economic zone entry event?
+  ar:
+  - ما هو التاريخ الأولي لحدث دخول المنطقة الاقتصادية؟
+  - بداية تواريخ دخول المنطقة الاقتصادية.
+- id: n30
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: count
+    where:
+    - - length
+      - '>'
+      - 200
+    - - speed
+      - <
+      - 5.0
+  en:
+  - How many other ships are longer than 200 meters and moving slower than 5 knots?
+  - Count the non-tracked vessels with length over 200m and speed under 5 knots.
+  ar:
+  - كم عدد السفن الأخرى التي يزيد طولها عن 200 متر وتتحرك بأقل من 5 عقد؟
+  - عدّ السفن غير المتتبعة اللي طولها أكتر من 200 متر وسرعتها أقل من 5 عقد.
+- id: n31
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: count_different
+    column: navy
+    where:
+    - - confidence
+      - '='
+      - high
+  en:
+  - How many distinct naval forces have high-confidence sightings?
+  - Count the unique navies associated with high confidence reports.
+  ar:
+  - كم عدد الأساطيل البحرية المختلفة التي لديها رصد عالي الثقة؟
+  - عدّ الأساطيل الفريدة المرتبطة بتقارير عالية الثقة.
+- id: n32
+  m: {}
+  truth:
+  - query
+  - table: tracked_vessels
+    ask: per
+    by: flag
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+  en:
+  - Breakdown the number of tracked vessels destined for Egypt by their flag state.
+  - How many tracked ships sailing to Egypt are there for each flag country?
+  ar:
+  - اعرض عدد السفن المرصودة المتجهة إلى مصر مصنفة حسب علم الدولة.
+  - عايز أعرف كام سلكة رايحة مصر وفرتة إيه، ابعتلي التوزيع حسب العلم.
+- id: n33
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: distance
+    where:
+    - - vessel
+      - '='
+      - AMAL 17
+  en:
+  - What is the total distance in kilometers covered by AMAL 17 according to its AIS tracks?
+  - Please calculate the total distance traveled by AMAL 17 based on the position data.
+  ar:
+  - ما هو إجمالي المسافة المقطوعة بالكيلومترات بواسطة السفينة AMAL 17 بناءً على بيانات التتبع؟
+  - احسب لي إجمالي المسافة اللي قطعتها AMAL 17 حسب سجلات الموضع.
+- id: n34
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: count_different
+    column: vessel
+    where:
+    - - kind
+      - '='
+      - ais_gap
+  en:
+  - How many distinct vessels have had an AIS gap detected?
+  - Count the unique ships with missing AIS data alerts.
+  ar:
+  - كم عدد السفن المختلفة التي لوحظت لديها فراغات في نظام AIS؟
+  - عدد السفن التي تعاني من مشاكل صمت AIS.
+- id: n35
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: list
+    where:
+    - - flag
+      - '='
+      - Greece
+    - - times_observed
+      - '>='
+      - 10
+  en:
+  - List the names of the other Greek-flagged ships that have been observed at least 10 times.
+  - Show the names of non-tracked vessels flying the Greek flag with 10 or more sightings.
+  ar:
+  - اذكر أسماء السفن الأخرى التي ترفع العلم اليوناني والتي رُصدت 10 مرات على الأقل.
+  - اعرض أسماء السفن غير المتتبعة اللي علمها يوناني ورُصدت 10 مرات أو أكتر.
+- id: n36
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: per
+    by: place
+    where:
+    - - vessel_type
+      - '='
+      - Frigate
+  en:
+  - List the number of frigate sightings for each location.
+  - Break down frigate sightings by place.
+  ar:
+  - اذكر عدد رصد الفرقاطات لكل موقع.
+  - قسّم رصد الفرقاطات حسب المكان.
+- id: n37
+  m: {}
+  truth:
+  - query
+  - table: tracked_vessels
+    ask: count_different
+    column: destination
+    where:
+    - - flag
+      - in
+      - - Liberia
+        - Panama
+  en:
+  - How many distinct destinations are there for tracked vessels flying the Liberian or Panamanian flag?
+  - Count the unique ports of destination for ships flagged in Liberia or Panama.
+  ar:
+  - كم عدد الوجهات المختلفة للسفن المرصودة التي ترفع علم ليبيريا أو بنما؟
+  - اعمل لي عدد الأماكن اللي بتروحها السفن اللي علمها ليبيريا أو بنما، بدون تكرار.
+- id: n38
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: gaps_longer_than
+    hours: 48
+    where:
+    - - vessel
+      - '='
+      - NOUR ALBAHR
+  en:
+  - Did NOUR ALBAHR experience any AIS data gaps lasting longer than 48 hours?
+  - Check if there were any tracking silences exceeding 48 hours for NOUR ALBAHR.
+  ar:
+  - هل شهدت السفينة NOUR ALBAHR أي انقطاع في بيانات الأيس تجاوز مدته 48 ساعة؟
+  - أكدلي إذا كانت هناك أي فترات صمت في التتبع لأكثر من يومين لنورة البحر (NOUR ALBAHR).
+- id: n39
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: list
+    column: vessel
+    where:
+    - - severity
+      - '='
+      - warning
+    - - kind
+      - '='
+      - risk_alert
+  en:
+  - Which ships generated a warning-level risk alert?
+  - List the vessels involved in warning severity risk incidents.
+  ar:
+  - ما اسماء السفن التي أصدرت إنذار مخاطر بمستوى تحذيري؟
+  - اذكر القوارب المتورطة في حوادث مخاطر ذات شدة تحذيرية.
+- id: n40
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: sum
+    column: gt
+    where:
+    - - destination
+      - '='
+      - PORT SAID
+  en:
+  - What is the total gross tonnage of the other ships heading to Port Said?
+  - Sum the gross tonnage of non-tracked vessels with Port Said as destination.
+  ar:
+  - ما هو إجمالي الطنوب الإجمالي للسفن الأخرى المتجهة إلى بورسعيد؟
+  - اجمع الطنوب الإجمالي للسفن غير المتتبعة اللي وجهتها بورسعيد.
+- id: n41
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: list
+    where:
+    - - navy
+      - '='
+      - Hellenic Navy
+    - - place
+      - '='
+      - Piraeus
+  en:
+  - Which Hellenic Navy ships were spotted in Piraeus?
+  - List the names of Greek naval vessels seen at Piraeus.
+  ar:
+  - ما هي سفن البحرية اليونانية التي شوهدت في بيريوس؟
+  - اذكر أسماء الوحدات البحرية اليونانية التي رُصدت في بيريوس.
+- id: n42
+  m: {}
+  truth:
+  - query
+  - table: tracked_vessels
+    ask: max
+    column: dwt
+    where:
+    - - destination
+      - '='
+      - PORT SAID
+  en:
+  - What is the maximum deadweight tonnage of any tracked vessel destined for Port Said?
+  - Find the largest DWT among ships going to Port Said.
+  ar:
+  - ما هي أعلى حمولة صافية بين السفن المرصودة المتجهة إلى بورسعيد؟
+  - أريد أعرفة أكبر حمولة صافية لسفينة واحدة رايحة بورسعيد.
+- id: n43
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: max
+    column: speed
+    where:
+    - - vessel
+      - '='
+      - GULF FALCON
+  en:
+  - What was the highest recorded speed for GULF FALCON in its position history?
+  - Determine the maximum speed, in knots, reached by GULF FALCON.
+  ar:
+  - ما هي أعلى سرعة مسجلة للسفينة GULF FALCON في سجل حركتها؟
+  - اعرفلي أقصى سرعة وصلت ليا الخليج فالفكون (GULF FALCON) بالعقدة.
+- id: n44
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: last_date
+    where:
+    - - vessel
+      - '='
+      - GULF FALCON
+  en:
+  - When did GULF FALCON last appear in the event log?
+  - What is the most recent date for any event involving GULF FALCON?
+  ar:
+  - متى ظهرت GULF FALCON آخر مرة في سجل الأحداث؟
+  - ما هو أحدث تاريخ لأي حدث يتعلق بـ GULF FALCON؟
+- id: n45
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: count_different
+    column: flag
+    where:
+    - - inside_eez
+      - '='
+      - 'True'
+    - - inside_canal
+      - '='
+      - 'False'
+  en:
+  - How many different flags are represented by ships inside the exclusive economic zone but not in the canal?
+  - What is the count of unique nationalities for vessels within the EEZ that are not currently in the canal?
+  ar:
+  - كام علم مختلف موجود للسفن اللي جوه المنطقة الاقتصادية الخالصة بس مش جوه القناة؟
+  - عدد الأعلام اللي مختلفة للسفن اللي في الـEEZ ومش في القناة ده قد إيه؟
+- id: n46
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: count
+    where:
+    - - vessel_type
+      - in
+      - - Corvette
+        - Patrol Vessel
+  en:
+  - How many times were corvettes or patrol vessels sighted?
+  - Count the total sightings of small naval craft (corvettes and patrol vessels).
+  ar:
+  - كم مرة شوهدت الكورفيتات أو قواطع الشاطئ؟
+  - عدّ إجمالي رصد السفن البحرية الصغيرة (الكورفيتات وقواطع الشاطئ).
+- id: n47
+  m: {}
+  truth:
+  - query
+  - table: tracked_vessels
+    ask: per
+    by: ship_type
+    where:
+    - - built
+      - <
+      - 2000
+    top: 2
+  en:
+  - Show the top 2 ship types with the most tracked vessels built before the year 2000.
+  - Which two ship types dominate the tracked fleet of pre-2000 vessels?
+  ar:
+  - اعرض نوعي السفن الأكثر انتشاراً بين السفن المرصودة التي تم بناؤها قبل عام 2000.
+  - ايجي لي نوعين بس من أكتر أنواع السفن القديمة اللي عندنا في الرصد.
+- id: n48
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: count
+    where:
+    - - speed
+      - <
+      - 5.0
+    - - date
+      - between
+      - - '2026-11-01'
+        - '2026-11-30'
+  en:
+  - How many position reports in November 2026 recorded a speed of less than 5 knots?
+  - Count the total number of AIS fixes with a speed below 5 knots between Nov 1 and Nov 30, 2026.
+  ar:
+  - كم عدد تقارير الموضع في شهر نوفمبر 2026 التي سجلت سرعة أقل من 5 عقدة؟
+  - عدّي لي إجمالي عدد محطات الأيس اللي لو بتسرعتها أقل من 5 عقدة بين أول نوفمبر وآخره.
+- id: n49
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: count_different
+    column: vessel
+    where:
+    - - severity
+      - '='
+      - critical
+  en:
+  - How many distinct vessels triggered a critical severity event?
+  - Count the unique ships involved in critical alerts.
+  ar:
+  - ما هو عدد السفن المختلفة التي أطلقت حدثًا حرجًا؟
+  - عدد السفن اللي حصلت ليها أحداث كريتكال
+- id: n50
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: count
+    where:
+    - - flag
+      - in
+      - - Cameroon
+        - Panama
+    - - bound_for_egypt
+      - '='
+      - true
+  en:
+  - How many non-tracked ships flying Cameroon or Panama flags are heading to Egypt?
+  - Count the other vessels from Cameroon or Panama that are bound for Egypt.
+  ar:
+  - اعمل لي عداد للسفن الخارجية اللي علمها كاميرون أو بنما وذهابها لمصر.
+  - عدد السفن - كاميرون/بنما - متجهة مصر.
+- id: n51
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: count_different
+    column: ship
+    where:
+    - - place
+      - '='
+      - Souda Bay
+  en:
+  - How many unique ships were spotted in Souda Bay?
+  - Count the distinct naval vessels seen at Souda Bay.
+  ar:
+  - كم عدد السفن الفريدة التي شوهدت في خليج سودا؟
+  - عدّ الوحدات البحرية المختلفة التي رُصدت في خليج سودا.
+- id: n52
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: first_date
+    where:
+    - - vessel
+      - '='
+      - ZAYTUNA
+  en:
+  - When did ZAYTUNA first appear in the AIS position database?
+  - What is the earliest date recorded for the vessel ZAYTUNA in its position history?
+  ar:
+  - متى ظهر السفينة ZAYTUNA لأول مرة في قاعدة بيانات الموضع الأيس؟
+  - اكتب لي تاريخ أول تسجيل وارد للزايتونا (ZAYTUNA) في سجل الملاحة.
+- id: n53
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: per
+    by: kind
+    where:
+    - - vessel
+      - '='
+      - GULF FALCON
+  en:
+  - List the event types and their counts for GULF FALCON.
+  - Break down the events for GULF FALCON by their type.
+  ar:
+  - أعرض أنواع الأحداث وعدد كل نوع للسفينة GULF FALCON.
+  - قسّم أحداث السفينة GULF FALCON حسب نوع الحدث.
+- id: n54
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: avg
+    column: speed
+    where:
+    - - inside_eez
+      - '='
+      - true
+  en:
+  - What is the average speed of all other ships currently inside the exclusive economic zone?
+  - Calculate the mean speed for vessels within the EEZ that are not on our tracked list.
+  ar:
+  - ما هي السرعة المتوسطة لجميع السفن الأخرى الموجودة حالياً في المنطقة الاقتصادية الخالصة؟
+  - احسب متوسط سرعة السفن اللي جوه المنطقة الاقتصادية ولسه مش على قايمة التتبع.
+- id: n55
+  m: {}
+  truth:
+  - query
+  - table: ship_sightings
+    ask: per
+    by: navy
+    where:
+    - - confidence
+      - in
+      - - medium
+        - high
+  en:
+  - Show the number of reliable sightings per navy.
+  - Break down high and medium confidence reports by naval force.
+  ar:
+  - أظهر عدد الرصدات الموثوقة لكل أسطول بحري.
+  - قسّم تقارير الثقة المتوسطة والعالية حسب القوة البحرية.
+- id: n56
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: avg
+    column: speed
+    where:
+    - - vessel
+      - '='
+      - AMAL 7
+  en:
+  - I need the average speed of the vessel named AMAL 7 recorded in its position history.
+  - Hey, can you give me the mean speed for AMAL 7 based on its reported positions?
+  ar:
+  - أرجو تزويدي بالسرعة المتوسطة لسفينة AMAL 7 وفقاً لسجل مواقعها.
+  - متوسط سرعة AMAL 7
+- id: n57
+  m: {}
+  truth:
+  - query
+  - table: vessel_events
+    ask: last_date
+    column: date
+    where:
+    - - kind
+      - '='
+      - sanctions_hit
+  en:
+  - What is the most recent date a sanctions hit was recorded?
+  - When did the last sanctions alert occur?
+  ar:
+  - ما هو التاريخ الأخير الذي سُجل فيه ضربة عقوبات؟
+  - متى كانت آخر مرة حصلت فيها مشكلة عقوبات؟
+- id: n58
+  m: {}
+  truth:
+  - query
+  - table: area_contacts
+    ask: max
+    column: dwt
+    where:
+    - - destination
+      - '='
+      - SUEZ
+  en:
+  - What is the maximum deadweight tonnage of any non-tracked ship bound for Suez?
+  - Find the heaviest other vessel by DWT that has Suez as its destination.
+  ar:
+  - ما هو أقصى حمل (DWT) لأي سفينة غير متتبعه موجهة إلى السويس؟
+  - لاقي أثقل سفينة تانية حسب الحمولة اللي برها للسويس.
+- id: n59
+  m: {}
+  truth:
+  - query
+  - table: positions
+    ask: per
+    column: speed
+    by: vessel
+    where:
+    - - date
+      - '>'
+      - '2026-11-15'
+  en:
+  - Please list the number of position records for each vessel that occurred after November 15, 2026.
+  - I would like to see the count of AIS position reports grouped by ship for dates later than 2026-11-15.
+  ar:
+  - عايز تشوفلي عدد تقارير مواقع AIS متجمعة حسب السفينة للأيام اللي بعد 15 نوفمبر 2026.
+  - عدد المواقع لكل سفينة بعد 15/11/2026

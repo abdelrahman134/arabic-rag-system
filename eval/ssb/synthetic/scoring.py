@@ -37,7 +37,24 @@ CODE_WORDS = {
     "zombie": ["زومبي", "هوية ميتة"],
     "sanctioned": ["معاقب", "خاضع للعقوبات", "خاضعة للعقوبات"],
     "shadow": ["أسطول الظل", "ظل"],
-    "Saudi Arabia": ["السعودية"],
+}
+#: Country names as an Arabic answer writes them (own list, not the one of the application).
+COUNTRY_WORDS = {
+    "Egypt": ["مصر"],
+    "United Arab Emirates": ["الإمارات", "الامارات", "الإمارات العربية المتحدة", "UAE"],
+    "Bahrain": ["البحرين"],
+    "Saudi Arabia": ["السعودية", "المملكة العربية السعودية"],
+    "Lebanon": ["لبنان"],
+    "Panama": ["بنما", "باناما"],
+    "Marshall Islands": ["جزر مارشال", "جزر المارشال"],
+    "Tunisia": ["تونس"],
+    "Liberia": ["ليبيريا"],
+    "Malta": ["مالطا", "مالطة"],
+    "Cyprus": ["قبرص"],
+    "Cameroon": ["الكاميرون", "الكامرون"],
+    "Turkey": ["تركيا", "Türkiye"],
+    "India": ["الهند"],
+    "Greece": ["اليونان"],
 }
 _NOT_FOUND = re.compile(
     r"not found|no vessel|couldn.t find|could not find|no match|does not (?:exist|appear)|"
@@ -94,6 +111,9 @@ def _has_name(name: str, text: str, found: set[str]) -> bool:
             return True
         ids = [str(v["mmsi"]) for v in T.tables()["vessels"] if v["name"] == name]
         return any(i in text for i in ids)
+    if name in COUNTRY_WORDS:  # as a word of its own: "المنطقة المصرية" does not name Egypt
+        words = "|".join(map(re.escape, [name, *COUNTRY_WORDS[name]]))
+        return bool(re.search(rf"(?<!\w)[وفبل]?(?:{words})(?!\w)", text, re.IGNORECASE))
     low = text.lower().replace("_", " ")
     options = [name, *CODE_WORDS.get(name, [])]
     return any(o.lower().replace("_", " ") in low for o in options)

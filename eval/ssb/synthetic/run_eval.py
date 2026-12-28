@@ -77,9 +77,11 @@ def items(split: str) -> list[dict[str, Any]]:
         both = [x for x in a + b if x["m"].get("domain") != "documents"]
         return sorted(both, key=lambda x: x["i"])
     file = PHASE34 / f"{split}.yaml" if split.startswith("ssb_") else HERE / f"meanings_{split}.yaml"
+    if split in ("dev34b", "ssb_heldout2"):
+        file = PHASE34.parent / "phase34b" / f"{split}.yaml"
     rows = yaml.safe_load(file.read_text(encoding="utf-8"))
     return [
-        {"id": r["id"], "lang": lang, "i": i, "q": q, "m": r["m"], "truth": T.compute(r["truth"])}
+        {"id": r["id"], "lang": lang, "i": i, "q": q, "m": r.get("m") or {}, "truth": T.compute(r["truth"])}
         for i in range(max(len(r["en"]) for r in rows))
         for r in rows
         for lang in ("en", "ar")
