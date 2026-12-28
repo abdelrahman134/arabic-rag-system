@@ -208,7 +208,12 @@ def report() -> None:
                 seen = [by_id[p] for p in parents if p in by_id]
                 near = {seen[0] + d for d in range(-width, width + 1)} if seen else set()
                 near = {n for n in near if 0 <= n < len(stored) and stored[n][2] == stored[seen[0]][2]}
-                ok[k] = any(
+                # as in SearchService._expand: a passage without a stored section is read itself
+                alone = any(
+                    h[2] and h[0] in qs[k]["files"] and (h[1] or i) not in by_id
+                    for i, h in ((i, rows[k]["hits"][i]) for _, i in order)
+                )
+                ok[k] = alone or any(
                     stored[n][0] in qs[k]["files"] and holds(stored[n][3], qs[k]["contains"])
                     for n in {*seen, *near}
                 )

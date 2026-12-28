@@ -15,6 +15,7 @@ from typing import Any
 import yaml
 
 HERE = Path(__file__).parent
+LEAVE = ["leave_policy_v1.docx", "leave_policy_v2.docx"]
 ANSWERED = {
     "u001": "false premise: 75 %, not 50 %", "u002": "leave requests: 14 days' notice",
     "u003": "the policy says at most two days", "u006": "both versions state their own limit",
@@ -50,7 +51,9 @@ def files_of(fact: str) -> list[str]:
     sys.path.insert(0, str(HERE.parent / "phase37"))
     from build_document_sets import files_for
 
-    return [f.split("/")[-1] for f in files_for(fact)]
+    names = [f.split("/")[-1] for f in files_for(fact)]
+    # "leave_policy" means both versions; no stored file has that name
+    return [n for f in names for n in (LEAVE if f == "leave_policy" else [f])]
 
 
 def questions(wordings: int = 2) -> list[dict[str, Any]]:
