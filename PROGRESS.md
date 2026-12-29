@@ -1,6 +1,6 @@
 # PROGRESS - Phase 34: quality on a 12 GB GPU
 
-Updated: 2026-12-28. Branch `phase34-quality-12gb` (from `phase33-semantic-understanding`).
+Updated: 2026-12-29. Branch `phase34-quality-12gb` (from `phase33-semantic-understanding`).
 The earlier log is `docs/archive/PROGRESS_phase33.md`. Results: `eval/reports/phase34/`.
 
 Pushed to `abdelrahman134/arabic-rag-system` (public), branches `phase34-quality-12gb` and
@@ -15,11 +15,14 @@ Pushed to `abdelrahman134/arabic-rag-system` (public), branches `phase34-quality
 | A3 Document search | done: settings unchanged (D-34-3), full answers measured, old versions work (D-34-6) |
 | A4 OCR | done: Nuqta and Tesseract measured, pages read in one piece (D-34-4) |
 | A5 Application | done |
+| 34b Seven error types | done and measured on a new held-out set: `docs/PHASE34B_REPORT.md` (D-34-7, D-34-8) |
 | B Script and guide | ready, tested only with stand-ins for Docker and the GPU: `RUN_WHEN_I_RETURN.md` |
 
 ## Resume here
 
-Part A is finished: `docs/PHASE34_REPORT.md` (do not merge yet). Next is Part B on the user's
+Part A and Phase 34b are finished: `docs/PHASE34B_REPORT.md`, `docs/PHASE34_REPORT.md` (do not merge yet).
+Proposed next: ask back when a condition of the question is not in the reading (58 of 224 held-out
+answers are wrong). `eval/phase34b/ssb_heldout2.yaml` has been read: a new held-out set is needed. Next is Part B on the user's
 computer: `RUN_WHEN_I_RETURN.md`, then read `data/part-b/RESULTS_TO_SEND.md`.
 
 Never tune on the files listed in `eval/phase34/FROZEN.sha256`.

@@ -1487,3 +1487,16 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 - **Measured:** 8 questions per language on the two versions of the leave policy: 3 to 7 in both languages. Understanding only: old versions recognised in 12 of 16 cases (0 before; 14 before the examples for numbered versions, which now send 2 of these questions to all versions instead of only old ones); 12 of 12 look-alikes that were new when the examples were added are read correctly, and 15 of the 16 first ones.
 - **A version named by its number** was taken for an old one, even when it is the current one: asked in Arabic for the leave under version 2, the answer was 21 days (version 1) instead of 30. Examples now send such questions to all versions. 8 new questions: 6 to 7 right. Still open: one English question about version 1 is refused, and two right English answers carry a wrong note that no earlier version was found.
 - **Limit:** one document with two versions; replaced versions must first be indexed with `index-earlier-versions`.
+
+## D-34-7 - Seven error types fixed without word lists (2026-12-29)
+
+- **What:** Arabic place names are matched to stored names by sound and embedding (`names.py`); "after" and "from ... on" are decided by one yes/no question to the model (`bound.v1`); a name in the wrong column is moved to the column that holds it; yes/no columns take only yes or no; new examples for groupings and for ships in the area.
+- **Measured (Qwen3-8B, CPU):** new held-out set, 120 per language: English 47.5 to 57.5 %, Arabic 38.3 to 45.0 %. The Arabic change is not certain (-0.8 to +15.0 points).
+- **Cost:** 1 English and 2 Arabic of 165 older development questions each; "youngest vessel" gives the oldest.
+- **Dropped:** asking again when a reading contradicts itself; the second reading was wrong too.
+- **Open:** wrong answers did not go down (54 to 58 of 224). Conditions left out silently are the next thing to fix.
+
+## D-34-8 - Four faulty expected answers stay in the frozen set (2026-12-29)
+
+- **What:** n07, n23, n26 and n45 of `ssb_heldout2.yaml` expect a wrong answer. The file is not edited: the score as frozen is the main one, a second score leaves them out for all versions (`eval/phase34b/score_heldout2.py`).
+- **How found:** by one rule over all 60 meanings (part of the query ignored, no matching rows, text compared with yes/no), not by looking at which version failed.
