@@ -269,7 +269,7 @@ class Meaning(BaseModel):
         if m.having and not m.group_by:
             m.group_by = None if m.vessels else "vessel"
             m.having = m.having if m.group_by else None
-        if m.having:
+        if m.having and m.agg == "count":  # "the heaviest ship" keeps its one
             m.limit = None if m.limit in (1, int(m.having.value)) else m.limit
         if m.group_by in ("day", "month") and not m.limit:
             m.order = None  # a calendar, unless the busiest days are asked for

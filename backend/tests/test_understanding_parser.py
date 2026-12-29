@@ -16,6 +16,7 @@ from app.understanding.examples import Example, ExampleIndex, by_structure, load
 from app.understanding.meaning import Meaning
 from app.understanding.parser import Parser
 from app.understanding.slots import extract
+from app.understanding.values import ValueIndex
 from eval.ssb.synthetic.build_examples import fixture_index
 
 
@@ -935,6 +936,72 @@ def test_the_place_that_is_a_condition_is_not_the_split() -> None:
     q = "Reports zxcv by navy for the locations of Aqaba and Djibouti?"
     r, _ = read(q, raw | {"group_by": "navy"}, per=per)
     assert r.meaning.group_by == "navy"
+
+
+def test_the_split_that_is_written_stays_when_the_check_only_finds_the_places() -> None:
+    both = [flt("place", "Djibouti", "Djibouti"), flt("place", "Aqaba", "Aqaba")]
+    raw = {"dataset": "sightings", "metric": "records", "agg": "count", "filters": both}
+    places = '{"words":"for the locations of Aqaba","per":"place"}'
+    q = "Reports zxcv by navy for the locations of Aqaba and Djibouti?"
+    per = [places, '{"words":"","per":"nothing"}']
+    r, _ = read(q, raw | {"group_by": "navy"}, per=per)
+    assert r.meaning.group_by == "navy"
+    # the check names the column that is written in the question, but quotes it wrongly
+    r, _ = read(q, raw, per='{"words":"for each navy","per":"navy"}')
+    assert r.meaning.group_by == "navy"
+    r, _ = read(q.replace("by navy ", ""), raw, per='{"words":"for each navy","per":"navy"}')
+    assert r.meaning.group_by == "place"
+
+
+def test_a_number_of_different_places_has_no_limit_on_ships() -> None:
+    h = {"from": "the ships", "op": "=", "value": 1}
+    raw = NAVIES | {"group_by": "place", "having": h}
+    unique = '{"words":"unique places","counted":"place"}'
+    per = '{"words":"unique places","per":"place"}'
+    r, _ = read("Count the unique places zxcv of the ships", raw, per=per, counted=unique)
+    assert (r.meaning.metric, r.meaning.group_by, r.meaning.having) == ("place", None, None)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Reports zxcv of medium and high confidence?",
+        "High or medium confidence reports zxcv?",
+        "قسّم zxcv تقارير الثقة المتوسطة والعالية",
+        "التقارير zxcv عالية ومتوسطة الثقة",
+    ],
+)
+def test_two_values_that_share_a_word_are_both_linked(question: str) -> None:
+    index = ValueIndex({"sightings": {"confidence": ["high", "medium", "low"]}})
+    assert {x.label for x in index.link(question)} == {"high", "medium"}
+
+
+def test_a_neighbour_without_the_shared_word_is_no_value() -> None:
+    index = ValueIndex({"sightings": {"confidence": ["high", "medium", "low"]}})
+    assert [x.label for x in index.link("Medium confidence and speed zxcv?")] == ["medium"]
+
+
+def test_an_invented_limit_does_not_cost_the_one_that_is_asked_for() -> None:
+    h = {"from": "Suez", "op": "=", "value": 2000}
+    raw = CONTACTS | {"metric": "dwt", "agg": "max", "group_by": "vessel", "limit": 1, "having": h}
+    r, _ = read("Find zxcv the heaviest other ship", raw, per='{"words":"ship","per":"vessel"}')
+    assert (r.meaning.limit, r.meaning.having) == (1, None)
+
+
+def test_different_destinations_of_tracked_ships_are_one_number() -> None:
+    raw = CONTACTS | {"dataset": "tracked", "metric": "vessels", "group_by": "destination"}
+    per = '{"words":"unique destinations","per":"destination"}'
+    q = "Count the unique destinations zxcv of our tracked ships"
+    r, _ = read(q, raw, per=per, counted='{"words":"unique","counted":"destination"}')
+    assert (r.meaning.metric, r.meaning.agg) == ("destination", "different")
+
+
+def test_two_values_quoted_together_are_never_answered_with_one() -> None:
+    both = "corvettes or shore cutters"
+    raw = {"dataset": "sightings", "metric": "records", "agg": "count"}
+    raw["filters"] = [flt("vessel_type", v, both) for v in ("Corvette", "Coast Guard")]
+    r, _ = read("How often zxcv were corvettes or shore cutters seen?", raw, raw)
+    assert any("shore cutters" in u for u in r.unmet)
 
 
 def test_unique_places_are_one_number_and_ships_per_place_are_not() -> None:

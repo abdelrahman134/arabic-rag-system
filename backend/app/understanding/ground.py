@@ -14,7 +14,7 @@ from typing import Any
 
 from app.understanding.entities import Linked, norm
 from app.understanding.layer import DATASETS, Field
-from app.understanding.meaning import GROUPS, Condition, Meaning
+from app.understanding.meaning import GROUPS, ONE_ROW_PER_VESSEL, Condition, Meaning
 from app.understanding.names import Spoken
 from app.understanding.relations import RELATION_FIELDS
 from app.understanding.slots import DIGITS, Slots, numbers_said
@@ -179,11 +179,20 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
         kept.remove(c)
         if norm(c.value) in ("ANY", "ALL", ""):
             continue  # "any event": every value will do
+        if at <= e.used and _half_read(c, at, kept, e):
+            misread.append(f'"{c.said}" in the question names more than one {label}')
         whole = at == set(range(len(e.words)))
         if at and not at <= e.used and not whole and not _names_table(at, m, e):
             misread.append(f'"{c.said}" in the question was read as {c.field} {c.op} {c.value}')
     m.filters = kept
     return _amounts(m, e, previous), misread + left_over(m, e, free)
+
+
+def _half_read(c: Condition, at: set[int], kept: list[Condition], e: Evidence) -> bool:
+    """ "corvettes or cutters", quoted for two values of one column: only one of them is known."""
+    twin = any(o.field == c.field and norm(o.said) == norm(c.said) for o in kept)
+    known = {i for x in e.links for i in range(x.start, x.end)}
+    return twin and any(len(e.words[i]) > 3 for i in at - known)
 
 
 def _beside(c: Condition, at: set[int], free: list[Link], m: Meaning) -> list[Condition]:
@@ -264,6 +273,10 @@ def _take(c: Condition, x: Link, m: Meaning) -> None:
     c.said = c.said or x.words.lower()
 
 
+def _titles(f: Field) -> tuple[str, ...]:
+    return (f.en, f.ar, *f.also)
+
+
 def _titled_measure(m: Meaning, e: Evidence) -> Meaning:
     """ "gross tonnage" is written in the question: the result is not the deadweight."""
     fields = DATASETS[m.dataset or "positions"].fields
@@ -272,7 +285,7 @@ def _titled_measure(m: Meaning, e: Evidence) -> Meaning:
         return m
 
     def named(f: Field) -> bool:
-        return any(find(title, e.words) for title in (f.en, f.ar, *f.also))
+        return any(find(title, e.words) for title in _titles(f))
 
     used = {c.field for c in m.filters}
     numbers = {n: f for n, f in fields.items() if f.type in ("number", "integer")}
@@ -352,12 +365,17 @@ def grouped(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     said = e.per(options, taken)
     if sum(c.field == said and c.op == "=" for c in m.filters) > 1:
         # "by navy, for Aqaba and Djibouti": the two places are conditions; is there a split too?
-        said = e.per([o for o in options if o != said], taken) or said
+        again = e.per([o for o in options if o != said], taken)
+        rest = [w for w in e.words if w not in words_of(taken)]
+        named = by in fields and any(find(t, rest) for t in _titles(fields[by]))
+        said = by if again == "nothing" and by != said and named else again or said
     if said in options:
         m.group_by = said
-        unique = m.metric == "vessels" and not m.vessels and said in fields
+        ships = m.metric == "vessels" or (rows and m.dataset in ONE_ROW_PER_VESSEL)
+        unique = ships and not m.vessels and said in fields
         if unique and e.counted([g for g in GROUPS if g in fields]) == said:
-            m.metric, m.agg, m.group_by = said, "different", None  # "the unique places"
+            m.metric, m.agg = said, "different"  # "the unique places"
+            m.group_by = m.having = None
     elif said == "nothing":
         if rows and sum(c.field == by and c.op == "=" for c in m.filters) > 1:
             return m  # "A or B": both are shown, with their sum
@@ -398,7 +416,8 @@ def _what(m: Meaning, e: Evidence) -> Meaning:
 def _amounts(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     """``limit`` and ``having``: the number must be in the question."""
     h = m.having
-    if h and (m.agg != "count" or not m.group_by or m.metric not in ("records", "vessels")):
+    elsewhere = m.agg != "count" or not m.group_by or m.metric not in ("records", "vessels")
+    if h and elsewhere and said_number(h.value, e):
         home = _measure(f"{h.op} {h.value:g}", h.said, m, e)
         if home:  # "built before 2000" is about the ships, not about the result
             m.filters.append(Condition(field=home, op=h.op, value=f"{h.value:g}", said=h.said))

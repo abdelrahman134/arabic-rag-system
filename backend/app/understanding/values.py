@@ -201,7 +201,26 @@ class ValueIndex:
                         any(h[3] for h in hits),
                     )
                 )
+        out += self._shared(words, plain, out, taken)
         return sorted(out, key=lambda x: x.start)
+
+    def _shared(
+        self, words: list[str], plain: list[str], links: list[Link], taken: set[int]
+    ) -> list[Link]:
+        """ "medium and high confidence": the second value shares a word with its neighbour."""
+        out: list[Link] = []
+        for x in [x for x in links if x.sure and x.homes and x.end - x.start == 2]:
+            first, last = plain[x.start], plain[x.end - 1]
+            for i in (x.end, x.end + 1, x.start - 1, x.start - 2):
+                if i in taken or not 0 <= i < len(words):
+                    continue
+                keys = [k for w in _heads(words[i]) for k in ((first, w), (w, last))]
+                hits = [h for k in keys for h in self.forms.get(k, ()) if h[3] and h[1] == x.group]
+                other = next((h for h in hits if h[0] != x.label and h[2]), None)
+                if other:
+                    taken.add(i)
+                    out.append(Link(words[i], i, i + 1, other[0], x.group, other[2], True))
+        return out
 
 
 def find(phrase: str, words: list[str]) -> set[int]:

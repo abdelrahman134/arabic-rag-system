@@ -261,6 +261,32 @@ def test_conditions_on_the_same_ships_are_not_split(make: Any) -> None:
     assert p.answer(q, [1]).route == "vessel_data"
 
 
+def test_a_part_that_lost_the_table_too_is_not_a_second_question(make: Any) -> None:
+    """Alone, "slower than 5 knots" is read among the positions: the whole said "other ships"."""
+    long_ = {"from": "longer than 200", "field": "length", "op": ">", "value": "200"}
+    slow = {"from": "slower than 5 knots", "field": "speed", "op": "<", "value": "5"}
+    other = VESSEL | {"dataset": "contacts", "metric": "vessels", "agg": "count"}
+    whole, a = other | {"filters": [long_, slow]}, other | {"filters": [long_]}
+    b = other | {"dataset": "positions", "filters": [slow]}
+    parts = ["Other ships zxcv longer than 200 metres?", "Ships zxcv slower than 5 knots?"]
+    p, _, _ = make(
+        whole, VESSEL | {"parts": parts}, a, b, a, b, covers=['{"complete": "no"}'],
+        ships=['{"words": "", "ships": ""}'] * 9,
+    )  # fmt: skip
+    q = "Other ships zxcv longer than 200 metres and slower than 5 knots?"
+    assert p.answer(q, [1]).route == "vessel_data"
+
+
+def test_a_part_without_a_word_of_the_question_is_made_up(make: Any) -> None:
+    parts = ["Top speed zxcv of PEARL KARIM", "which vessel and how much"]
+    fuel = VESSEL | {"metric": "records", "agg": "count"}
+    p, _, _ = make(
+        SPEED, VESSEL | {"parts": parts}, SPEED, fuel, SPEED, fuel, covers=['{"complete": "no"}']
+    )
+    a = p.answer("Find top speed zxcv of PEARL KARIM.", [1])
+    assert a.route == "vessel_data" and "knots" in a.text
+
+
 def test_a_split_that_loses_something_is_not_used(make: Any) -> None:
     bad = VESSEL | {"parts": ["Top speed zxcv?", "Its flag zxcv?"]}
     p, _, _ = make(SPEED, bad, covers=['{"complete": "no"}'])

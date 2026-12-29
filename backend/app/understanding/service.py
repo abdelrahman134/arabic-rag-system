@@ -24,6 +24,7 @@ from app.understanding.parser import Complete, Parsed, Parser
 from app.understanding.register import NEEDS_VESSEL, REGISTER
 from app.understanding.slots import extract
 from app.understanding.store import Store, open_store
+from app.understanding.values import words_of
 from app.understanding.visual import visual
 
 #: Turns of the conversation that are read again to recover the previous meaning.
@@ -138,11 +139,11 @@ def _within(part: Meaning, whole: Meaning) -> bool:
                  if getattr(m, k)]  # fmt: skip
         return {(c.field, c.op, c.value) for c in m.filters} | set(times)
 
-    return (
-        what(part) == what(whole)
-        and set(part.vessels) <= set(whole.vessels)
-        and said(part) <= said(whole)
+    # A part that lost a condition may also have lost the words that name the table.
+    same = what(part) == what(whole) or (
+        said(part) < said(whole) and what(part)[2:] == what(whole)[2:]
     )
+    return same and set(part.vessels) <= set(whole.vessels) and said(part) <= said(whole)
 
 
 def _anchored(p: Parsed) -> bool:
@@ -299,6 +300,10 @@ class Understanding:
             return []
         parts = again.meaning.parts
         whole = question.strip(" ?؟.").casefold()
+        words = set(words_of(question))
+        parts = [x for x in parts if words & set(words_of(x))]  # made up, not asked
+        if len(parts) < 2:
+            return []
         # A "part" that is the whole question: nothing was missing, the rest is made up.
         if any(x.strip(" ?؟.").casefold() == whole for x in parts):
             return []

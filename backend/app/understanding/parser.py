@@ -274,7 +274,12 @@ class Parser:
         schema["properties"]["per"]["enum"] = [*options, "nothing"]
         prompt = self.per.model_copy(update={"json_schema": schema})
         quote: list[str] = []
-        said = self._quoted(prompt, "per", question, {"options": ", ".join(options)}, quote)
+        loose: list[str] = []
+        said = self._quoted(prompt, "per", question, {"options": ", ".join(options)}, quote, loose)
+        if not said and loose and loose[0] in options:
+            # A wrong quote, but the column is written in the question: "by fleet, only in ..."
+            rest = [w for w in words_of(question) if w not in words_of(taken)]
+            return loose[0] if any(find(t, rest) for t in _titled(loose[0])) else ""
         if said not in options:
             return said
         if taken and set(quote) <= set(words_of(taken)):
@@ -290,9 +295,10 @@ class Parser:
         question: str,
         more: dict[str, str],
         quote: list[str] | None = None,
+        loose: list[str] | None = None,
     ) -> str:
         """The answer, when the words it quotes are in the question. A wrong quote proves nothing,
-        neither that the words are there nor that they are not."""
+        neither that the words are there nor that they are not (``loose``: such an answer)."""
         raw = self.complete(prompt, {"question": question.strip()} | more) or ""
         try:
             d = json.loads(raw)
@@ -302,7 +308,11 @@ class Parser:
         if quote is not None:
             quote += words_of(words)
         none = value in ("unsaid", "nothing")
-        return value if none or find(words, words_of(question)) else ""
+        if none or find(words, words_of(question)):
+            return value
+        if loose is not None:
+            loose.append(value)
+        return ""
 
     def unwanted(self, question: str, value: str) -> bool:
         """Is the named value excluded ("except the Greek ones")?"""
