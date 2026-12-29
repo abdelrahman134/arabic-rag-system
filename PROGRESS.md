@@ -1,64 +1,61 @@
-# PROGRESS - Phase 34: quality on a 12 GB GPU
+# PROGRESS - Phase 35: fewer wrong answers
 
-Updated: 2026-12-29. Branch `phase34-quality-12gb` (from `phase33-semantic-understanding`).
-The earlier log is `docs/archive/PROGRESS_phase33.md`. Results: `eval/reports/phase34/`.
+Updated: 2026-12-29. Branch `phase35-fewer-wrong-answers` (from `phase34-quality-12gb`);
+`new-version` is always the same commit. Draft pull request `new-version` -> `main`, not merged.
+The earlier log is `docs/archive/PROGRESS_phase34.md`.
 
-Pushed to `abdelrahman134/arabic-rag-system` (public), branches `phase34-quality-12gb` and
-`new-version` (always the same commit). `datanewabdo-tech/arabic-rag-system` refuses the push (403).
+Goal: fewer wrong answers. Every result has three numbers: right, asked back, wrong.
+Models unchanged (Qwen3-8B). No keyword lists for meaning.
+
+## Rules for the tests
+
+- `eval/phase35/FROZEN.sha256` lists the four held-out files, frozen before the first code change
+  (commit `0b26ce1`). Do not open the `heldout_*.yaml` files, do not tune on any of them, never
+  edit an expected answer. Single failures are read only after the final run.
+- `claude_questions.jsonl` was shown in the chat when it was attached. It is not used for tuning.
+- `dev35` (the Phase 34b held-out set) is the development set now. Errors are fixed on it, so its
+  scores say little about new questions.
 
 ## State
 
-| Part | State |
+| Step | State |
 |---|---|
-| A1 Old keyword routing gone | done: `docs/PHASE34_WORD_LISTS.md` |
-| A2 Understanding | done and measured; voting off (D-34-2), check for left-out parts on (D-34-1) |
-| A3 Document search | done: settings unchanged (D-34-3), full answers measured, old versions work (D-34-6) |
-| A4 OCR | done: Nuqta and Tesseract measured, pages read in one piece (D-34-4) |
-| A5 Application | done |
-| 34b Seven error types | done and measured on a new held-out set: `docs/PHASE34B_REPORT.md` (D-34-7, D-34-8) |
-| B Script and guide | ready, tested only with stand-ins for Docker and the GPU: `RUN_WHEN_I_RETURN.md` |
+| 0 Five review findings | all confirmed |
+| 1 Conditions carry their words | built (`understanding/ground.py`) |
+| 2 Nothing important left over | built; a free-form model check was tried and **not kept**: alarm on 15 of 31 right and 14 of 21 wrong answers |
+| 3 Value index | built (`values.py`, `values.yaml`); forms reviewed by a model only, not by a native Arabic speaker |
+| 4 Table definitions | built (`layer.py`) |
+| 5 Different values, "at least", "or", "not" | built |
+| 6 Balanced examples, chosen by structure | built (1154 examples) |
+| 7 Two-pass reading | not started; only if 1-6 are not enough |
+| Steps measured one at a time | **open** |
+| Question bank, understanding only | **open** (`eval/phase35/bank.py`) |
+| Held-out comparison 34b / 35 | 34b baselines queued, Phase 35 after the code freeze |
+| Report, decisions, pull request text | **open** |
+
+## Measured so far (dev35, 98 questions per language, Qwen3-8B on CPU)
+
+| Version | Language | Right | Asked back | Wrong |
+|---|---|---|---|---|
+| Phase 34b | English | 56.1 % (43.9-68.4) | 15.3 % | 28.6 % |
+| Phase 34b | Arabic | 42.9 % (30.6-55.1) | 21.4 % | 35.7 % |
+
+Phase 35 has only partial development runs so far; the complete one is running.
+
+Cost: a question takes about 85 s on this CPU instead of about 50 s, because of the short checks.
 
 ## Resume here
 
-Part A and Phase 34b are finished: `docs/PHASE34B_REPORT.md`, `docs/PHASE34_REPORT.md` (do not merge yet).
-Proposed next: ask back when a condition of the question is not in the reading (58 of 224 held-out
-answers are wrong). `eval/phase34b/ssb_heldout2.yaml` has been read: a new held-out set is needed. Next is Part B on the user's
-computer: `RUN_WHEN_I_RETURN.md`, then read `data/part-b/RESULTS_TO_SEND.md`.
-
-Never tune on the files listed in `eval/phase34/FROZEN.sha256`.
-
-## Measured so far
-
-Tesseract, share of wrong characters on real pages (`eval/reports/phase34/ocr/when_to_clean.json`):
-
-| Pages | Before | Layout reading |
-|---|---|---|
-| All 70 | 34.0 % | 34.3 % |
-| 16 modern printed laws | 2.9 % | 2.7 % |
-| 54 other pages, mostly old books | 43.2 % | 43.6 % |
-
-Noise and lighting clean-up gave no reliable gain and stay off.
-
-Vessel questions, correct answers, Phase 33 and Phase 34 (Qwen3-8B on CPU):
-
-| Questions per language | English | Arabic |
-|---|---|---|
-| Held-out, 114 | 97 to 109 | 88 to 97 |
-| Held-out without k19, 111 | 95 to 106 | 86 to 94 |
-| Conversations, 26 | 10 to 17 | 10 to 12 |
-| Two-part set, 15 | 2 to 9 | 1 to 6 |
-
-The first three rows were measured before the check for left-out parts (D-34-1).
-Document questions, right passage reaches the model: English 94 of 103, Arabic 96 of 103.
-
-Document answers (answerable, 26): English 23 to 24, Arabic 24 to 24. Old versions (8): 3 to 7 in
-both. Nuqta on 15 unseen real pages: 4.2 % to 3.7 % wrong characters, 178 to 82 s per page (CPU).
+1. `python -m eval.phase35.run --split dev35 --out FILE` with the local model; `--rescore --show`
+   prints the failures, `--compare dev35 BEFORE AFTER` the change with 95 % intervals.
+2. Switch the steps off one at a time (`P35_STEPS`), revert what does not help, remove the switch.
+3. Freeze the code, run `claude`, `everyday`, `hard` and `none` with commit `e05a8ff` (Phase 34b)
+   and with this branch. Report the parts separately.
+4. Document questions and permission tests must not lose anything.
+5. `docs/PHASE35_REPORT.md` (one page), `docs/DECISIONS.md` (D-35-...), pull request text.
 
 ## Open
 
-- Passwords in the git history are public now and must be changed on the server.
-- No test page has a stamp: stamp reading is neither built nor measured.
-- 8 of 69 document facts have no questions (free API limit reached).
-- The Arabic questions were not reviewed by a native speaker.
-- Held-out item k19 was seen (date ranges) and its cause was fixed: every held-out score is
-  reported with and without it. k30 and k31 resemble development questions requested by the user.
+- Passwords in the git history are public and must be changed on the server.
+- Part B on the user's computer: `RUN_WHEN_I_RETURN.md`; it must score at least 460 questions of
+  the question bank.
