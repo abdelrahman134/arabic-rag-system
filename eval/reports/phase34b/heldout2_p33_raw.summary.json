@@ -1,0 +1,37 @@
+{
+ "label": "p33 code, Qwen3-8B Q4_K_M local CPU",
+ "split": "ssb_heldout2",
+ "done": 240,
+ "of": 240,
+ "en": {
+  "n": 120,
+  "correct": 0.4,
+  "direct": 0.36666666666666664,
+  "consistency": 0.6666666666666666,
+  "all_wordings_correct": 0.25,
+  "wrong_same_answer": 0.25833333333333336,
+  "false_not_found": 0.39166666666666666,
+  "language_match": 1.0,
+  "median_ms": 24622,
+  "correct_ci95": [
+   0.3,
+   0.508
+  ]
+ },
+ "ar": {
+  "n": 120,
+  "correct": 0.3,
+  "direct": 0.25833333333333336,
+  "consistency": 0.6583333333333333,
+  "all_wordings_correct": 0.21666666666666667,
+  "wrong_same_answer": 0.21666666666666667,
+  "false_not_found": 0.525,
+  "language_match": 0.9666666666666667,
+  "median_ms": 24881,
+  "correct_ci95": [
+   0.2,
+   0.408
+  ]
+ },
+ "gap_points": 10.0
+}
