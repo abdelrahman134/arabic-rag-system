@@ -32,7 +32,7 @@ from app.understanding.names import Spoken, is_country, spoken_names, stored
 from app.understanding.register import REGISTER
 from app.understanding.relations import RELATION_FIELDS
 from app.understanding.slots import DIGITS, Slots, extract
-from app.understanding.values import ValueIndex
+from app.understanding.values import ValueIndex, find, words_of
 
 logger = logging.getLogger(__name__)
 #: (prompt, values) -> completion text or None when the LLM is unavailable
@@ -126,6 +126,7 @@ class Parser:
         self.bound = _prompt("bound")
         self.states = _prompt("states")
         self.ships = _prompt("ships")
+        self.per = _prompt("per")
         self.role = _prompt("role")
         self.single = _prompt("single")
         self.end = _prompt("end")
@@ -236,20 +237,33 @@ class Parser:
             index.value_index = ValueIndex(index.values)
         out = gather(slots, linked, spoken, index.value_index, lambda c: self.stated(question, c))
         out.whose = lambda: self.whose_ships(question)
+        out.per = lambda options: self.split_by(question, options)
         out.without = lambda words: self.unwanted(question, words)
         return out
 
     def whose_ships(self, question: str) -> str:
         """The tracked ships ("ours"), the "others" in the area, or "unsaid"."""
-        raw = self.complete(self.ships, {"question": question.strip()}) or ""
+        ships = self._quoted(self.ships, "ships", question, {})
+        return ships if ships in ("ours", "others", "unsaid") else ""
+
+    def split_by(self, question: str, options: list[str]) -> str:
+        """What the result is split by, "nothing", or "" when the model gives no usable answer."""
+        schema = json.loads(json.dumps(self.per.json_schema or {}))
+        schema["properties"]["per"]["enum"] = [*options, "nothing"]
+        prompt = self.per.model_copy(update={"json_schema": schema})
+        return self._quoted(prompt, "per", question, {"options": ", ".join(options)})
+
+    def _quoted(self, prompt: PromptTemplate, key: str, question: str, more: dict[str, str]) -> str:
+        """The answer, when the words it quotes are in the question. A wrong quote proves nothing,
+        neither that the words are there nor that they are not."""
+        raw = self.complete(prompt, {"question": question.strip()} | more) or ""
         try:
             d = json.loads(raw)
-            words, ships = str(d["words"]).strip(), str(d["ships"])
+            words, value = str(d["words"]).strip(), str(d[key]).strip()
         except (ValueError, KeyError, TypeError):
             return ""
-        if ships in ("ours", "others") and not (words and words.casefold() in question.casefold()):
-            return "unsaid"  # no words, no condition
-        return ships if ships in ("ours", "others", "unsaid") else ""
+        none = value in ("unsaid", "nothing")
+        return value if none or find(words, words_of(question)) else ""
 
     def unwanted(self, question: str, value: str) -> bool:
         """Is the named value excluded ("except the Greek ones")?"""

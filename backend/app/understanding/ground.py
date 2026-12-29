@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from app.understanding.entities import Linked, norm
 from app.understanding.layer import DATASETS
-from app.understanding.meaning import Condition, Meaning
+from app.understanding.meaning import GROUPS, Condition, Meaning
 from app.understanding.names import Spoken
 from app.understanding.relations import RELATION_FIELDS
 from app.understanding.slots import DIGITS, Slots, numbers_said
@@ -37,6 +37,7 @@ class Evidence:
     index: ValueIndex
     confirm: Confirm = lambda _: None
     whose: Callable[[], str] = lambda: ""  # "ours", "others" or "unsaid" ships
+    per: Callable[[list[str]], str] = lambda _: ""  # what the result is split by; or "nothing"
     without: Callable[[str], bool] = lambda _: False  # is this value excluded?
     used: set[int] = field(default_factory=set)  # words that a condition accounts for
 
@@ -93,7 +94,7 @@ def said_number(value: float, e: Evidence) -> bool:
 
 def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, list[str]]:
     """The meaning without conditions that the question does not state, and what is left over."""
-    m = _whose(_table(m, e), e, previous)
+    m = _per(_whose(_table(m, e), e, previous), e, previous)
     columns = DATASETS[m.dataset or "positions"].fields
     before = {(c.field, norm(c.value)) for c in (previous.filters if previous else [])}
     for c in m.filters:  # "non-tracked ships bound for Egypt": the "non" belongs elsewhere
@@ -123,6 +124,9 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             ok = _yes_no(c, f.en, at, e)
         else:
             hit = next((x for x in free if _is(x, c, e)), None)
+            if hit is None:  # "a critical event" written as an event type
+                hit = next((x for x in free if x.sure and x.start in at and _moves(x, c, m)), None)
+                c.field = _column(hit, m.dataset) if hit else c.field
             if hit is not None:
                 free.remove(hit)
                 _take(c, hit, m)
@@ -156,6 +160,19 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             misread.append(f'"{c.said}" in the question was read as {c.field} {c.op} {c.value}')
     m.filters = kept
     return _amounts(m, e, previous), misread + left_over(m, e, free)
+
+
+def _column(x: Link, dataset: str | None) -> str:
+    """The one column of the table that holds the value; "" when there are none or several."""
+    here = {f for d, f, _ in x.homes if d == (dataset or "positions")}
+    if "destination" in here:
+        here.discard("dest_port")
+    return here.pop() if len(here) == 1 else ""
+
+
+def _moves(x: Link, c: Condition, m: Meaning) -> bool:
+    """The words of ``c`` name a value that only another column of the table holds."""
+    return c.field not in x.fields and bool(_column(x, m.dataset))
 
 
 def _numeric(value: str, e: Evidence) -> bool:
@@ -211,7 +228,9 @@ def _table(m: Meaning, e: Evidence) -> Meaning:
 def _whose(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     """Our tracked ships or the others in the area: decided by the wording, not by habit."""
     ds = m.dataset or "positions"
-    other = {"tracked": "contacts", "contacts": "tracked"}.get(ds)
+    other = {"tracked": "contacts", "contacts": "tracked", "positions": "contacts"}.get(ds)
+    if ds == "positions" and (m.metric in ("records", "gap") or m.date_from or m.date_to):
+        return m
     if other is None or m.vessels or m.record_id or (previous and previous.dataset == ds):
         return m
     sure = [x for x in e.links if x.sure and x.homes]
@@ -223,16 +242,46 @@ def _whose(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     if needs - fields - same_column:
         return m
     said = e.whose()
-    if (said == "others" and ds == "tracked") or (said in ("ours", "unsaid") and ds == "contacts"):
+    if (said == "others" and ds != "contacts") or (said in ("ours", "unsaid") and ds == "contacts"):
         m.dataset = other
         return m.canonical()
     return m
 
 
+def _per(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
+    """A result is split into groups only when the question asks for it, and by what it asks."""
+    by = m.group_by
+    if not by or m.vessels or m.record_id or (previous and previous.group_by == by):
+        return m
+    if m.agg not in ("count", "different", "sum", "avg", "median"):
+        return m
+    if m.limit and by != "vessel":
+        return m  # "the busiest day": another check decides about one or all
+    if sum(c.field == by and c.op == "=" for c in m.filters) > 1 and m.agg == "count":
+        return m  # "A or B": both are shown, with their sum
+    fields = DATASETS[m.dataset or "positions"].fields
+    options = ["vessel", "day", "month", *(g for g in GROUPS if g in fields)]
+    said = e.per(options)
+    if said == "nothing":
+        m.group_by = m.order = m.limit = m.having = None
+    elif said in options:
+        m.group_by = said
+    return m.canonical()
+
+
 def _amounts(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     """``limit`` and ``having``: the number must be in the question."""
-    if m.having and not said_number(m.having.value, e):
-        m.having = None
+    h = m.having
+    if h and not (
+        said_number(h.value, e) and (not h.said or find(h.said.translate(DIGITS), e.words))
+    ):
+        m.having = h = None
+    if h and m.dataset == "contacts" and m.metric in ("records", "vessels"):
+        # one row for each ship: how often it was seen is a column of its own
+        m.filters.append(
+            Condition(field="observations", op=h.op, value=f"{h.value:g}", said=h.said)
+        )
+        m.having, m.group_by = None, "vessel"
     old = previous.limit if previous else None
     if m.limit and m.limit > 1 and m.limit != old and not said_number(m.limit, e):
         m.limit = None
@@ -256,7 +305,11 @@ def left_over(m: Meaning, e: Evidence, free: list[Link]) -> list[str]:
             if (
                 column
                 and column not in {c.field for c in m.filters}
-                and e.confirm(f"{columns[column].en} = {x.label.replace('_', ' ')}")
+                and e.confirm(
+                    columns[column].en
+                    if columns[column].type == "flag"
+                    else f"{columns[column].en} = {x.label.replace('_', ' ')}"
+                )
             ):
                 _add(m, x, e)
             continue

@@ -233,3 +233,6 @@ place:
   Southampton: [[southampton], [ساوثهامبتون]]
   Shanghai: [[shanghai], [شنغهاي]]
   New York: [[new york], [نيويورك]]
+yes_no:  # areas that a table answers with yes or no
+  inside_eez: [["?eez", "?exclusive economic zone", "?economic zone"], ["?المنطقة الاقتصادية الخالصة", "?المنطقة الاقتصادية"]]
+  inside_canal: [["?canal", "?suez canal"], ["?القناة", "?قناة السويس"]]

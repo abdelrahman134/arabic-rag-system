@@ -45,7 +45,7 @@ def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
         monkeypatch.setattr(service, "ssb_role_ids", lambda _s, r: r)
         replies = {
             "states": ['{"stated": "yes"}'] * 9,
-            "ships": ['{"words": "", "ships": "unsaid"}'] * 9,
+            "per": ["{}"] * 9, "ships": ['{"words": "", "ships": "unsaid"}'] * 9,
             "role": ['{"role": "only"}'] * 9,
             "single": ['{"wanted": "one"}'] * 9,
         } | replies

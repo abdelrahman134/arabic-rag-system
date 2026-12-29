@@ -51,4 +51,5 @@ def load_prompt(
         user=data["user"],
         max_tokens=int(data.get("max_tokens", 512)),
         json_mode=bool(data.get("json", False)),
+        json_schema=data.get("json_schema"),
     )

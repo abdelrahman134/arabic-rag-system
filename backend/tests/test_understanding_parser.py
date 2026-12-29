@@ -40,7 +40,7 @@ class HashEmbedder:
 
 
 def parser(
-    *replies: str | None, stated: tuple[str, ...] = ()
+    *replies: str | None, stated: tuple[str, ...] = (), per: str = ""
 ) -> tuple[Parser, list[dict[str, str]]]:
     """``replies``: the readings; ``stated``: the conditions that the short check says yes to."""
     calls: list[dict[str, str]] = []
@@ -51,6 +51,8 @@ def parser(
             return '{"stated":"%s"}' % ("yes" if values["condition"] in stated else "no")
         if p.name == "role":
             return '{"role":"%s"}' % ("except" if "except" in values["question"] else "only")
+        if p.name == "per":
+            return per
         if p.name == "ships":
             other = "other" in values["question"]
             return json.dumps(
@@ -519,10 +521,13 @@ VALUES = {
 }  # fmt: skip
 
 
-def read(question: str, *replies: dict[str, Any], stated: tuple[str, ...] = ()) -> Any:
+def read(
+    question: str, *replies: dict[str, Any], stated: tuple[str, ...] = (), per: str = ""
+) -> Any:
     index = fixture_index()
     index.values = VALUES
-    p, calls = parser(*(json.dumps({"domain": "vessel_data"} | r) for r in replies), stated=stated)
+    raw = (json.dumps({"domain": "vessel_data"} | r) for r in replies)
+    p, calls = parser(*raw, stated=stated, per=per)
     return p.parse(question, index), calls
 
 
@@ -690,8 +695,9 @@ def test_a_weak_match_needs_the_agreement_of_the_model() -> None:
     ("reply", "want"),
     [
         ('{"words":"other","ships":"others"}', "others"),
-        ('{"words":"in the area","ships":"others"}', "unsaid"),
-        ('{"words":"","ships":"others"}', "unsaid"),
+        ('{"words":"in the area","ships":"others"}', ""),
+        ('{"words":"","ships":"others"}', ""),
+        ('{"words":"","ships":"unsaid"}', "unsaid"),
         ("not json", ""),
     ],
 )
@@ -706,3 +712,68 @@ def test_a_range_with_a_short_arabic_to(to: str) -> None:
     s = extract(f"كام إشارة من 16 {to}22 نوفمبر 2026؟")
     assert s.dates == [("2026-11-16", "2026-11-16"), ("2026-11-22", "2026-11-22")]
     assert not s.numbers
+
+
+CONTACTS = {"dataset": "contacts", "metric": "records", "agg": "count"}
+
+
+@pytest.mark.parametrize(
+    ("per", "want"),
+    [
+        ('{"words":"","per":"nothing"}', None),
+        ('{"words":"for every port","per":"destination"}', "destination"),
+        ('{"words":"not in it","per":"destination"}', "ship_type"),  # a wrong quote changes nothing
+        ("", "ship_type"),
+    ],
+)
+def test_a_split_must_be_asked_for(per: str, want: str | None) -> None:
+    r, _ = read(
+        "The other ships zxcv for every port?", CONTACTS | {"group_by": "ship_type"}, per=per
+    )
+    assert r.meaning.group_by == want
+
+
+def test_how_often_a_contact_was_seen_is_a_column() -> None:
+    raw = CONTACTS | {"group_by": "vessel", "having": {"from": "at least 6 times", "value": 6}}
+    r, _ = read("Which other ships zxcv were seen at least 6 times?", raw)
+    assert [(c.field, c.op, c.value) for c in r.meaning.filters] == [("observations", ">=", "6")]
+    assert r.meaning.having is None and r.meaning.group_by == "vessel"
+
+
+def test_a_condition_on_the_count_needs_its_words() -> None:
+    h = {"from": "speed below 6 knots", "op": "<", "value": 6}
+    raw = {"dataset": "events", "metric": "records", "group_by": "vessel", "having": h}
+    r, _ = read("Events zxcv per ship, speed under 6 knots?", raw)
+    assert r.meaning.having is None
+
+
+def test_a_named_value_goes_to_the_column_that_holds_it() -> None:
+    index = fixture_index()
+    index.values = {"events": {"severity": ["critical", "info"], "kind": ["ais_gap"]}}
+    raw = {
+        "dataset": "events",
+        "metric": "vessels",
+        "filters": [flt("kind", "critical", "critical")],
+    }
+    p, _ = parser(json.dumps({"domain": "vessel_data"} | raw))
+    r = p.parse("How many ships zxcv had a critical event?", index)
+    assert [(c.field, c.value) for c in r.meaning.filters] == [("severity", "critical")]
+    assert not r.unmet
+
+
+def test_a_named_area_is_not_lost() -> None:
+    q = "Mean speed zxcv of the other ships in the economic zone?"
+    raw = {"dataset": "positions", "metric": "speed", "agg": "avg"}
+    for stated, n in ((("inside Egypt's EEZ",), 1), ((), 0)):
+        r, _ = read(q, raw, stated=stated)
+        assert r.meaning.dataset == "contacts" and len(r.meaning.filters) == n
+
+
+@pytest.mark.parametrize(
+    "name", ["whose", "covers", "bound", "states", "role", "ships", "per", "single", "end"]
+)
+def test_the_schema_of_a_short_check_reaches_the_model(name: str) -> None:
+    from app.understanding.parser import _prompt
+
+    schema = _prompt(name).json_schema
+    assert schema and schema["type"] == "object"

@@ -1,0 +1,27 @@
+# Asked when a reading splits a result into groups: does the question ask for that split?
+# The words are quoted first; the code ignores an answer whose words are not in the question.
+name: per
+version: v1
+max_tokens: 50
+json: true
+json_schema:
+  type: object
+  properties:
+    words: {type: string, maxLength: 60}
+    per: {type: string}
+  required: [words, per]
+system: |
+  A question asks for a number or a list from ship records. Is the result one single answer, or is it split: one line for each ship, each place, each type ...?
+  First copy the exact words of the question that ask for the split, or "" when there are none. Then say what the lines are.
+  Words that only say which records count (a place, a flag, a type, a date) ask for no split. "How many different places" is one number: no split.
+  "Which ships ..." and "list the ships ..." give one line for each vessel.
+  Examples:
+  How many tugs were seen at Malta? {{"words":"","per":"nothing"}}
+  How many different ports did they report? {{"words":"","per":"nothing"}}
+  Tugs seen per port {{"words":"per port","per":"place"}}
+  كم عدد القاطرات المختلفة التي ترفع علم مالطا؟ {{"words":"","per":"nothing"}}
+  عدد القاطرات لكل علم {{"words":"لكل علم","per":"flag"}}
+  أي السفن وصلت أكثر من خمس مرات؟ {{"words":"أي السفن","per":"vessel"}}
+user: |
+  Question: {question}
+  The lines can be: {options}, or nothing.

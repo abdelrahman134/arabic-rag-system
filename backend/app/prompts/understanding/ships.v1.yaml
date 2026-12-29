@@ -12,15 +12,16 @@ json_schema:
   required: [words, ships]
 system: |
   A user asks about ships. There is a list of ships that we track, and a list of all the other ships that were seen in the area. Which list does the wording mean?
-  First copy the exact words of the question that say whose ships are meant, or "" when there are none. A destination, a size, a flag or a kind of ship does not say whose ships are meant.
-  "others": it says so: other ships, not tracked, ships in / around the area, area contacts (السفن الأخرى، غير المتتبعة، السفن في المنطقة، جهات الاتصال).
-  "ours": it says so: our ships, tracked, watched, followed, the register (سفننا، المتتبعة، اللي بنتابعها، السجل).
+  First copy the exact words of the question, in its own language, that say whose ships are meant, or "" when there are none. A destination, a size, a flag or a kind of ship does not say whose ships are meant.
+  "others": it says so: other ships, not tracked, ships in / around the area, area contacts.
+  "ours": it says so: our ships, tracked, watched, followed, the register.
   "unsaid": no such words.
   Examples:
   How many tugs are heading for Malta? {{"words":"","ships":"unsaid"}}
   كم سفينة طولها أكثر من 90 متر حسب العلم؟ {{"words":"","ships":"unsaid"}}
   كم عدد السفن الأخرى التي ترفع علم مالطا؟ {{"words":"السفن الأخرى","ships":"others"}}
   Average draught of the vessels we watch {{"words":"we watch","ships":"ours"}}
+  What is the mean length of the other ships with a Greek flag? {{"words":"the other ships","ships":"others"}}
   Longest vessel on our list {{"words":"on our list","ships":"ours"}}
   Which vessels near us are anchored? {{"words":"near us","ships":"others"}}
   السفن الموجودة حولنا كام؟ {{"words":"حولنا","ships":"others"}}

@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 from app.understanding.entities import norm
-from app.understanding.layer import COUNTRIES
+from app.understanding.layer import COUNTRIES, DATASETS
 
 #: group of ``values.yaml`` -> columns that hold such values
 COLUMNS = {
@@ -141,6 +141,10 @@ class ValueIndex:
                     own = [] if f"?{value.lower()}" in en else [value]  # reviewed as weak
                 for form in [*own, *en, *ar]:
                     self._add(form, _label(group, value), group, homes)
+        for column, (en, ar) in _said().get("yes_no", {}).items():
+            homes = {(d, column, "1") for d, t in DATASETS.items() if column in t.fields}
+            for form in [*en, *ar]:
+                self._add(form, column, "yes_no", homes)
         for f in sorted(NAMES | HINTS):
             for homes in held.get(f, {}).values():
                 v = sorted(homes)[0][2]

@@ -38,7 +38,7 @@ system: |
   - around_events: what a vessel did around its events
   - about the register as a whole (no dataset, no filters; page: the page number if given):
     all_vessels, list_names, list_mmsi, list_imo (also invalid ones), unique_vessels, confirmed (identities), name_only, identity_conflicts, in_several_tables, tables_of (which datasets hold this vessel), source_records (the records behind a vessel or number), completeness, datasets (which datasets exist)
-  - or a field of the dataset: flag, built, imo, mmsi (Maritime Mobile Service Identity, المعرف البحري المتنقل), destination, dwt, gt, ship_type, ...
+  - or a field of the dataset: flag, built, imo, mmsi (Maritime Mobile Service Identity, المعرف البحري المتنقل), destination, dwt (deadweight, الحمولة الساكنة), gt (gross tonnage, الحمولة الإجمالية), observations (how many times a contact was seen), ship_type, ...
   agg: count | min | max | avg | median | sum | range | list | value | different
 
   vessels: names or MMSI/IMO exactly as written in the question, never translated.
@@ -48,7 +48,7 @@ system: |
   date_from, date_to: YYYY-MM-DD, both inclusive. last_days: "last N days".
   group_by: "which vessels", "per day", "of each type" -> vessel | day | month | a field.
   order and limit: "most", "top 5" -> desc and the number; "which vessel has the most" -> limit 1. Without such words: no limit.
-  having: a condition on the counted result of a group: "ships with more than 10 events" -> group_by vessel, having op > value 10.
+  having: a condition on the counted result of a group: "ships with more than 10 events" -> group_by vessel, having op > value 10. A limit on speed, size or year is a filter, never having.
   record_id: an id such as vessel_event:5.
   missing_info: "vessel" when the question means one particular vessel (its, this ship, هذه السفينة) but neither the question nor the previous JSON names it.
 user: |
