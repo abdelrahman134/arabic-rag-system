@@ -1,0 +1,937 @@
+# HELD OUT: never read and never tune on these. Written by a hosted model; a second one
+# understood every wording the same way. Not reviewed by a native speaker of Arabic.
+- id: h00
+  query:
+    table: area_contacts
+    ask: per
+    by: destination
+    top: 3
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+    - - speed
+      - '>'
+      - 12.0
+  en:
+  - Which are the top three destinations for untracked ships bound for Egypt that are moving faster than 12 knots?
+  - Look at the other ships in the area; if they're heading to Egypt and doing over 12 knots, where are they bound for? Give me the top 3.
+  ar:
+  - توب 3 لوجهات السفن السريعة (أكثر من 12 عقدة) المتجهة لمصر من غير المتتبعة.
+  - ما هي الوجهات الثلاث الرئيسية للسفن غير المتتبعة المتجهة إلى مصر والتي تتحرك بسرعة تتجاوز 12 عقدة؟
+- id: h01
+  query:
+    table: vessel_events
+    ask: count_different
+    column: kind
+    where:
+    - - vessel
+      - in
+      - - GULF FALCON
+        - ZAYTUNA
+    - - severity
+      - '!='
+      - info
+  en:
+  - Skip the info-level stuff; what distinct event kinds do we have for GULF FALCON and ZAYTUNA together?
+  - Distinct non-info event kinds for GULF FALCON or ZAYTUNA.
+  ar:
+  - كم عدد أنواع الأحداث المختلفة المسجلة لـ GULF FALCON أو ZAYTUNA، مع استثناء التنبيهات المعلوماتية؟
+  - أنواع الأحداث المختلفة غير المعلوماتية للـ GULF FALCON أو ZAYTUNA.
+- id: h02
+  query:
+    table: ship_sightings
+    ask: per
+    by: navy
+    top: 2
+    where:
+    - - confidence
+      - '='
+      - high
+  en:
+  - Top 2 navies for high confidence sightings.
+  - List the top two navies by the number of high-confidence sightings.
+  ar:
+  - أعلى جيشين بحريين في رصد المرتفع الثقة.
+  - سيدي، يا ريت تعرفي أي جيشين بحريين عندهم أكتر رصد موثق؟ وقولي العدد.
+- id: h03
+  query:
+    table: tracked_vessels
+    ask: count_different
+    column: flag
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+  en:
+  - Among the tracked ships bound for Egypt, how many different national flags are represented?
+  - I'm curious about the diversity of flags among our tracked vessels heading to Egypt. How many unique flags do we have there?
+  ar:
+  - عدد الأعلام المميزة للسفن المتتبعة المتجهة إلى مصر.
+  - بصراحة، عايز أعرف كام دولة مختلفة سوافنها موجودة ضمن السفن اللي بتروح مصر من عندنا؟
+- id: h04
+  query:
+    table: positions
+    ask: count_different
+    column: vessel
+    where:
+    - - speed
+      - '>'
+      - 20.0
+    - - date
+      - between
+      - - '2026-11-10'
+        - '2026-11-15'
+  en:
+  - How many different tracked vessels recorded a speed greater than 20 knots between November 10 and 15, 2026?
+  - Count distinct vessels with speed > 20 knots, dates Nov 10 to 15, 2026.
+  ar:
+  - عايز أعرف عدد السفن المختلفة من قايمة المتبوعين اللي كانت سرعتها أكتر من 20 عقدة في نص الأسبوع اللي فات (10-15 نوفمبر).
+  - كم عدد السفن المختلفة التي تتبناها والتي سجلت سرعة أكبر من 20 عقدة بين 10 و15 نوفمبر 2026؟
+- id: h05
+  query:
+    table: military_contacts
+    ask: list
+    where:
+    - - navy
+      - '='
+      - Hellenic Navy
+    - - speed
+      - '!='
+      - 6.0
+  en:
+  - Hellenic Navy ships not at 6.0 knots.
+  - Name all Hellenic Navy ships that are not moving at 6.0 knots.
+  ar:
+  - اذكر أسماء جميع سفن البحرية اليونانية التي سرعتها ليست 6 عقد.
+  - قائمة الوحدات البحرية اليونانية التي تختلف سرعتها عن 6 عقد.
+- id: h06
+  query:
+    table: area_contacts
+    ask: count_different
+    column: flag
+    where:
+    - - inside_canal
+      - '='
+      - true
+    - - built
+      - '>'
+      - 2015
+  en:
+  - For the non-tracked vessels currently in the canal with a build year later than 2015, count the distinct flags.
+  - Distinct flag count for untracked ships in the canal, built after 2015.
+  ar:
+  - كم عدد أعلام الدول المختلفة التي ترفعها السفن غير المتتبعة داخل القناة إذا تم بناؤها بعد عام 2015؟
+  - عدد الأعلام المختلفة للسفن غير المتتبعة داخل القناة، المبني بعد 2015.
+- id: h07
+  query:
+    table: vessel_events
+    ask: count_different
+    column: vessel
+    where:
+    - - kind
+      - '='
+      - risk_alert
+    - - severity
+      - '='
+      - critical
+  en:
+  - How many different tracked ships have logged a critical risk alert?
+  - Count the unique vessels that triggered a critical risk alert.
+  ar:
+  - احسب عدد السفن الفريدة التي أفرزت تنبيه خطر حرجي.
+  - كم عدد السفن المختلفة التي تم تتبعها وسجلت تنبيه خطر حرج؟
+- id: h08
+  query:
+    table: ship_sightings
+    ask: count
+    where:
+    - - place
+      - in
+      - - Aqaba
+        - Djibouti
+    - - vessel_type
+      - '!='
+      - Frigate
+  en:
+  - How many sightings were recorded in Aqaba or Djibouti that were not frigates?
+  - 'Sightings in Aqaba or Djibouti, excluding frigates: what''s the total?'
+  ar:
+  - احسبي لي كام مرة شوفنا جنود بحريين في العقبة وجيبوتي ولما كانوا مش فرقاطات.
+  - كم عدد مرات رصد السفن الحربية في العقبة أو جيبوتي التي لم تكن فرقاطات؟
+- id: h09
+  query:
+    table: tracked_vessels
+    ask: count_different
+    column: ship_type
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+    - - gt
+      - '>='
+      - 50000
+  en:
+  - How many different types of ships are in our tracking list that are bound for Egypt and have a gross tonnage of at least 50000?
+  - Can you tell me the variety of ship types among the big vessels (50k GT or more) heading to Egypt?
+  ar:
+  - قولي يا زيك، إيه عدد الأنواع المختلفة للسفن الكبيرة (50 ألف طن أو أكتر) اللي ماشية على مصر؟
+  - عدّ الأنواع différente للسفن المتتبعة المتجهة إلى مصر بإزاحة 50000 فأكثر.
+- id: h10
+  query:
+    table: positions
+    ask: count_different
+    column: vessel
+    where:
+    - - speed
+      - '>'
+      - 15.0
+    - - date
+      - between
+      - - '2026-11-05'
+        - '2026-11-10'
+  en:
+  - How many different tracked vessels were recorded with a speed greater than 15 knots between November 5 and November 10, 2026?
+  - I need to know the count of distinct ships from our list that moved faster than 15 knots in the first week of the tracking period shown.
+  ar:
+  - عدد السفن المختلفة بسرعة أعلى من 15 عقدة من 5 إلى 10 نوفمبر.
+  - كم عدد السفن المختلفة التي نتتبعها التي سُجلت بسرعة أكبر من 15 عقدة بين 5 و10 نوفمبر 2026؟
+- id: h11
+  query:
+    table: military_contacts
+    ask: which_max
+    column: speed
+    where:
+    - - navy
+      - '!='
+      - Hellenic Navy
+  en:
+  - Which military contact, excluding those from the Hellenic Navy, is moving at the highest speed?
+  - Name the non-Hellenic warship with max speed.
+  ar:
+  - ما هو اسم الاتصال العسكري الأسرع حركة، باستثناء تلك التابعة للبحرية اليونانية (هيلينيك)؟
+  - عايز اسم أسرع سفينة حربية شايها على الـ AIS إلا اللي بتاعت البحرية اليونانية.
+- id: h12
+  query:
+    table: area_contacts
+    ask: count_different
+    column: flag
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+    - - length
+      - '>'
+      - 150
+  en:
+  - How many different flag states do the other ships in the area have if they are bound for Egypt and longer than 150 meters?
+  - Looking at the non-tracked vessels going to Egypt that are over 150m, how many distinct flags are represented?
+  ar:
+  - عدد الأعلام المختلفة للسفن في المنطقة المتجهة لمصر وطولها أكثر من 150 متر.
+  - كم عدد الدول الحاملة للعلم المختلفة للسفن الأخرى في المنطقة المتجهة إلى مصر وطولها يتجاوز 150 مترًا؟
+- id: h13
+  query:
+    table: vessel_events
+    ask: per
+    by: kind
+    where:
+    - - vessel
+      - in
+      - - MERIDIAN LILY
+        - ZAYTUNA
+        - BLUE HERON
+  en:
+  - Break down the event types for MERIDIAN LILY, ZAYTUNA, or BLUE HERON.
+  - Event kind distribution for MERIDIAN LILY, ZAYTUNA, and BLUE HERON.
+  ar:
+  - اعرض عدد كل نوع حدث عبر هذه السفن الثلاث المحددة.
+  - توزيع أنواع الأحداث للسفن MERIDIAN LILY و ZAYTUNA و BLUE HERON.
+- id: h14
+  query:
+    table: ship_sightings
+    ask: per
+    by: place
+    where:
+    - - vessel_type
+      - in
+      - - Frigate
+        - Destroyer
+    - - confidence
+      - '='
+      - high
+  en:
+  - Can you break down the sightings per location for just the Frigates and Destroyers that we're confident about?
+  - How many times were Frigates or Destroyers seen in each location with high confidence?
+  ar:
+  - قولي لي عدد مرات الاستطلاع لكل ميناء بس بالفرقاطات والمدمرات اللي ثقة فيها عالية.
+  - كم مرة شوهدت الفرقاطات أو المدمرات في كل موقع بثقة مرتفعة؟
+- id: h15
+  query:
+    table: tracked_vessels
+    ask: per
+    by: flag
+    where:
+    - - ship_type
+      - in
+      - - Crude Oil Tanker
+        - Chemical Tanker
+    - - bound_for_egypt
+      - '='
+      - true
+    having:
+    - '>'
+    - 1
+  en:
+  - Can you tell me which flags have multiple crude or chemical tankers bound for Egypt in our registry?
+  - Flags with more than one tracked tanker (crude or chemical) going to Egypt.
+  ar:
+  - قولي لي مين العلم اللي عندنا أكتر من ناولو بنزين أو كيماوي ماشي على مصر في سجلاتنا؟
+  - قائمة بعلم السفن التجارية التي تتبعها من نوع ناقلات النفط الخام أو المواد الكيميائية المتوجهة إلى مصر، ولكن فقط للعواصم التي لديها أكثر من سفينة واحدة بهذا الوصف.
+- id: h16
+  query:
+    table: military_contacts
+    ask: count_different
+    column: navy
+    where:
+    - - speed
+      - '>'
+      - 9.0
+    - - speed
+      - <
+      - 17.0
+  en:
+  - Distinct navies for mid-speed (9-17 kn) military contacts.
+  - Count the distinct navies of warships whose current speed is strictly greater than 9 and less than 17 knots.
+  ar:
+  - عدد الأساطيل المختلفة للسرعات المتوسطة (9-17).
+  - حسبلي عدد الأساطيل المختلفة للسفن الحربية اللي سرعتها أكتر من 9 وأقل من 17 عقدة.
+- id: h17
+  query:
+    table: area_contacts
+    ask: per
+    by: destination
+    top: 3
+    where:
+    - - inside_eez
+      - '='
+      - true
+    - - flag
+      - not_in
+      - - Liberia
+        - Panama
+        - Marshall Islands
+  en:
+  - Which are the top 3 destinations for non-tracked vessels inside the EEZ, excluding those with Liberian, Panamanian, or Marshall Islands flags?
+  - Top 3 destinations for area contacts within EEZ, filtering out ships from Liberia, Panama, and Marshall Islands.
+  ar:
+  - ما هي الأماكن الثلاث الأكثر تكرارًا كوجهة للسفن الأخرى داخل المنطقة الاقتصادية الخالصة، مع استبعاد السفن التي تحمل علم ليبيريا أو بانااما أو جزر مارشال؟
+  - قولي أهم 3 ميناء برضه للسفن في المنطقة الاقتصادية اللي علمها مش ليبيري ولا بنامي ولا مارشال.
+- id: h18
+  query:
+    table: vessel_events
+    ask: per
+    by: vessel
+    where:
+    - - kind
+      - '='
+      - sanctions_hit
+    - - severity
+      - '='
+      - critical
+    having:
+    - '>'
+    - 1
+  en:
+  - Counts per ship for critical sanctions hits, but only those with more than 1 record.
+  - List the tracked vessels that have logged more than one critical sanctions alert, showing the count for each.
+  ar:
+  - Counts per ship for critical sanctions alerts, but only those with more than 1 record.
+  - Which of our vessels received the critical sanctions flag at least twice? Give me the breakdown per vessel.
+- id: h19
+  query:
+    table: ship_sightings
+    ask: count_different
+    column: ship
+    where:
+    - - navy
+      - '!='
+      - Hellenic Navy
+    - - confidence
+      - '='
+      - high
+  en:
+  - Count the unique ship names from non-Hellenic navies that have high-confidence sightings.
+  - How many different ships from navies other than Hellenic was seen with high confidence?
+  ar:
+  - عدّي لي أسماء السفن المختلفة من غير أسطول اليونان اللي استطلاعها عالي الثقة.
+  - كم عدد السفن المختلفة من الأساطيل غير اليونانية التي شوهدت بثقة مرتفعة؟
+- id: h20
+  query:
+    table: tracked_vessels
+    ask: count_different
+    column: origin
+    where:
+    - - built
+      - '>'
+      - 2010
+    - - gt
+      - '>='
+      - 70000
+  en:
+  - Distinct origins for tracked ships built after 2010 and GT >= 70,000.
+  - How many different ports of origin do we have among our tracked ships built after 2010 with a gross tonnage of at least 70,000?
+  ar:
+  - موانئ المنشأ المختلفة للسفن المتتبعة المبنية بعد 2010 وحجمها 70 ألف طن أو أكثر.
+  - عد لي موانئ الإنشاء المختلفة للسفن الكبيرة والجديدة اللي بنفحصها (مبنية 2010 أو بعد كده، حجمها 70 ألف أو أكتر).
+- id: h21
+  query:
+    table: area_contacts
+    ask: list
+    where:
+    - - dwt
+      - '>='
+      - 10000
+    - - speed
+      - <
+      - 10
+    - - inside_canal
+      - '='
+      - true
+  en:
+  - List the names of the other ships in the area that are currently inside the canal, have a DWT of at least 10,000, and are moving slower than 10 knots.
+  - Names of area contacts inside the canal, DWT >= 10,000, and speed < 10 knots.
+  ar:
+  - أسماء السفن في القناة، حمولتها 10000 فأكثر، وسرعتها أقل من 10.
+  - مين هي سفن المنطقة اللي داخل القناة دلوقتي، حمولتها ما تقلش عن 10 آلاف طن، وسرعتها بتقل عن 10 عقدة؟
+- id: h22
+  query:
+    table: vessel_events
+    ask: per
+    by: severity
+    where:
+    - - date
+      - between
+      - - '2026-12-01'
+        - '2026-12-13'
+    - - vessel
+      - not_in
+      - - AMAL 17
+        - AMAL 7
+  en:
+  - Event counts by severity for tracked ships (excluding AMAL 17 and AMAL 7) between Dec 1 and Dec 13, 2026.
+  - In December 2026, count the events by severity for all tracked vessels except AMAL 17 and AMAL 7.
+  ar:
+  - In December 2026, count the events by severity for all tracked vessels except AMAL 17 and AMAL 7.
+  - Event counts by severity for tracked ships (excluding AMAL 17 and AMAL 7) between Dec 1 and Dec 13, 2026.
+- id: h23
+  query:
+    table: ship_sightings
+    ask: per
+    by: vessel_type
+    having:
+    - '>'
+    - 5
+    where:
+    - - date
+      - between
+      - - '2025-07-06'
+        - '2026-01-01'
+  en:
+  - Which vessel types had more than 5 sightings before January 2026?
+  - Break down the sightings by vessel type for those with over 5 reports in the early period.
+  ar:
+  - قسّم لي الاستطلاعات حسب نوع السفينة بس اللي تجاوزت 5 مرات في الفترة الأولى.
+  - استطلاعات حسب نوع السفينة، بس اللي عندها أكتر من 5 قبل 2026.
+- id: h24
+  query:
+    table: tracked_vessels
+    ask: list
+    where:
+    - - inside_eez
+      - '='
+      - true
+    - - ship_type
+      - '!='
+      - Container Ship
+    - - destination
+      - in
+      - - SUEZ
+        - PORT SAID
+        - ALEXANDRIA
+  en:
+  - Which non-container tracked ships are inside our EEZ and heading to one of the main Egyptian ports (Suez, Port Said, Alexandria)?
+  - Tracked non-container ships in EEZ bound for Suez, Port Said, or Alexandria.
+  ar:
+  - السفن المتتبعة غير الحاويات جوا المنطقة الاقتصادية المتحدة والمتوجهة للسويس او بورسعيد او الاسكندرية.
+  - إيه اسم السفن اللي بنفحصها اللي مش حاويات وغير دي جوا المنطقة الاقتصادية الخالصة ومشيت على السويس أو بورسعيد أو الإسكندرية؟
+- id: h25
+  query:
+    table: area_contacts
+    ask: count
+    where:
+    - - flag
+      - in
+      - - Greece
+        - Turkey
+    - - bound_for_egypt
+      - '='
+      - false
+  en:
+  - Count the non-Egypt-bound area contacts from Greece or Turkey.
+  - How many Greek or Turkish ships in the area are not bound for Egypt?
+  ar:
+  - عدد السفن اليونانية/التركية غير المتجهة لمصر.
+  - كم عدد السفن التركية أو اليونانية في المنطقة غير المتجهة إلى مصر؟
+- id: h26
+  query:
+    table: vessel_events
+    ask: count_different
+    column: kind
+    where:
+    - - severity
+      - '!='
+      - info
+    - - date
+      - between
+      - - '2026-11-01'
+        - '2026-11-15'
+  en:
+  - Count the distinct non-trivial event kinds from Nov 1 to Nov 15.
+  - How many different kinds of warning or critical events happened in early Nov?
+  ar:
+  - كم نوع مختلف من تنبيهات أو أحداث حرجة حصلت في بداية نوفمبر؟
+  - كم نوع مختلف من الأحداث غير المعلوماتية التي حدثت في النصف الأول من نوفمبر؟
+- id: h27
+  query:
+    table: ship_sightings
+    ask: count_different
+    column: place
+    where:
+    - - vessel_type
+      - in
+      - - Frigate
+        - Destroyer
+    - - navy
+      - '!='
+      - Azure Coast Guard
+  en:
+  - How many different places were Frigates or Destroyers from the Hellenic or Royal Meridian Navy sighted?
+  - Count the distinct sighting spots for Hellenic or Meridian Frigates/Destroyers.
+  ar:
+  - عدد المواقع الفريدة لراصدات الفرقاطات والمدمرات اليونانية أو الوسطى.
+  - كم عدد الأماكن المختلفة التي شوهدت فيها الفرقاطات أو المدمرات التابعة للبحرية اليونانية أو البحرية الملكية الوسطى؟
+- id: h28
+  query:
+    table: tracked_vessels
+    ask: count_different
+    column: origin
+    where:
+    - - bound_for_egypt
+      - '='
+      - false
+    - - ship_type
+      - in
+      - - Crude Oil Tanker
+        - LNG Tanker
+  en:
+  - Count distinct origins for tracked tankers (crude/LNG) not heading to Egypt.
+  - How many different ports of origin do our tracked tankers not bound for Egypt have?
+  ar:
+  - عد الأماكن المختلفة لي ناقلات البترول والغاز المش مالها نية تروح مصر؟
+  - يمكنك أن تخبرني بعدد أماكن الشحن المختلفة لناقلات النفط والغاز اللي مش بتروح مصر؟
+- id: h29
+  query:
+    table: area_contacts
+    ask: per
+    by: flag
+    having:
+    - '>'
+    - 5
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+    - - built
+      - '>='
+      - 2010
+  en:
+  - Flags with >5 untracked ships, built 2010+, bound for Egypt.
+  - Group the other ships in the area by their flag and tell me which flags have more than five vessels built in 2010 or later that are headed to Egypt.
+  ar:
+  - جمّع السفن الأخرى في المنطقة حسب علمها، وأخبرني عن الأعلام التي لديها أكثر من خمس سفن مبنية في 2010 أو بعد ذلك والمتجهة إلى مصر.
+  - أحتاج إلى تفصيل الأعلام للسفن غير المتتبعة المتجهة لمصر، لكن我只 السفن الحديثة (2010+) فقط. أي الأعلام تظهر أكثر من خمس مرات؟
+- id: h30
+  query:
+    table: vessel_events
+    ask: per
+    by: severity
+    where:
+    - - kind
+      - in
+      - - risk_alert
+        - sanctions_hit
+    - - severity
+      - '!='
+      - info
+  en:
+  - I'm checking the log for any serious risk alerts or sanctions hits that aren't just info level. Can you break those down by severity for me?
+  - How many non-informational risk alerts or sanctions hits do we have, broken down by severity?
+  ar:
+  - كم عدد تنبيهات المخاطر أو ضغوطات العقوبات غير المعلوماتية، مقسمة حسب درجة الخطورة؟
+  - عايز أتحقق من السجل لأية تنبيهات مخاطر خطيرة أو ضغوطات عقوبات مش بالدرجة المعلوماتية بس. تقدر تقسم ليهم حسب درجة الخطورة؟
+- id: h31
+  query:
+    table: ship_sightings
+    ask: per
+    by: navy
+    top: 2
+    where:
+    - - confidence
+      - '='
+      - high
+    - - vessel_type
+      - '!='
+      - Patrol Vessel
+  en:
+  - I need to know the top two navies by the number of confirmed sightings of Corvettes, Frigates, or Destroyers.
+  - Which two navies had the most high-confidence sightings of non-patrol vessels?
+  ar:
+  - رتب البحريات حسب رصديات الثقة العالية للسفن الحربية الكبرى، واعرض أول اثنتين.
+  - ما هما البحريتان اللتان سجلتا أعلى عدد من رصديات عالية الثقة لسفن ليست زورق دورية؟
+- id: h32
+  query:
+    table: tracked_vessels
+    ask: per
+    by: ship_type
+    where:
+    - - flag
+      - in
+      - - Cyprus
+        - Malta
+  en:
+  - Ship type counts for Cyprus and Malta flagged tracked ships.
+  - I want to see the breakdown of ship types for the Cypriot and Maltese vessels we are tracking.
+  ar:
+  - اذكر عدد السفن المتتبعه لكل نوع سفينة، ولكن فقط للسفن التي ترفع علم قبرص أو مالطا.
+  - عايز أشوف تقسيم أنواع السفن للسفن القبرصية والمالطية اللي إحنا بنتابعها.
+- id: h33
+  query:
+    table: area_contacts
+    ask: per
+    by: flag
+    having:
+    - '>'
+    - 5
+    where:
+    - - inside_canal
+      - '='
+      - true
+    - - bound_for_egypt
+      - '='
+      - true
+  en:
+  - How many ships of each flag are in the canal heading to Egypt? List only flags with more than 5.
+  - Count the number of ships for each flag that are in the canal and bound for Egypt, but only show me the flags with over five such ships.
+  ar:
+  - احسب عدد السفن لكل علم تكون في القناة ومتجهة إلى مصر، ولكن أظهر لي فقط الأعلام التي لديها أكثر من خمس سفن من هذا النوع.
+  - كم عدد سفن كل علم في القناة والمتجهة إلى مصر؟ اذكر فقط الأعلام التي تضم أكثر من 5 سفن.
+- id: h34
+  query:
+    table: vessel_events
+    ask: per
+    by: kind
+    having:
+    - '>'
+    - 2
+    where:
+    - - date
+      - between
+      - - '2026-11-01'
+        - '2026-11-30'
+  en:
+  - Event types occurring more than twice in November 2026.
+  - Looking at the events from November 2026, I want to know what kind of things happened at least three times.
+  ar:
+  - في نوفمبر 2026، ما هي أنواع الأحداث التي وقعت أكثر من مرتين لكل نوع؟
+  - أنواع الأحداث التي وقع كل منها أكثر من مرتين في نوفمبر 2026.
+- id: h35
+  query:
+    table: ship_sightings
+    ask: count_different
+    column: place
+    where:
+    - - vessel_type
+      - in
+      - - Corvette
+        - Frigate
+    - - confidence
+      - '='
+      - high
+  en:
+  - I need to know the count of distinct places where we confirmed high-confidence sightings of either Corvettes or Frigates.
+  - Count the unique locations for high-confidence Corvette or Frigate sightings.
+  ar:
+  - كم عدد المواقع المختلفة التي سُجلت فيها رصدات عالية الثقة للفرقاطات أو الغواصات؟
+  - محتاج أعرف كم في أماكن مختلفة اتأكدنا فيها من رصد فرقاطة أو غواصة بثقة عالية.
+- id: h36
+  query:
+    table: tracked_vessels
+    ask: count
+    where:
+    - - ship_type
+      - '!='
+      - Crude Oil Tanker
+    - - gt
+      - '>'
+      - 50000
+  en:
+  - How many tracked vessels are not crude oil tankers and have a gross tonnage greater than 50,000?
+  - Count of non-tanker tracked ships with GT over 50,000.
+  ar:
+  - كم عدد السفن المتتبعه التي ليست ناقلات نفط خام ولديها إجمالي أحمال أكبر من 50,000؟
+  - عدد السفن غير الناقلات اللي أحمالها فوق 50K.
+- id: h37
+  query:
+    table: area_contacts
+    ask: count_different
+    column: destination
+    where:
+    - - dwt
+      - '>'
+      - 100000
+    - - flag
+      - in
+      - - Panama
+        - Marshall Islands
+        - Liberia
+  en:
+  - Count the unique destinations of the heavy non-tracked ships from Panama, Marshall Islands, or Liberia that exceed 100k DWT.
+  - How many different destinations are there for area-contact ships carrying more than 100,000 DWT that are flagged under Panama, Marshall Islands, or Liberia?
+  ar:
+  - كم عدد الوجهات المختلفة للسفن غير المتتبَّعة في المنطقة التي تحمل أكثر من 100,000 طن ميتريكون وتحمل علم بنما أو جزر مارشال أو ليبريا؟
+  - كم عدد الموانئ المستهدفة من قبل سفن المنطقة الكبيرة (أكبر من 100,000 طن) من بنما أو جزر مارشال أو ليبريا؟
+- id: h38
+  query:
+    table: vessel_events
+    ask: count_different
+    column: vessel
+    where:
+    - - severity
+      - '!='
+      - info
+  en:
+  - How many different tracked ships have generated any event that is not merely informational?
+  - Distinct number of ships in our watch list that raised non-info events.
+  ar:
+  - تحقق في السجل وقولي عدد السفن الفريدة اللي ليها حدث تحذيري أو حرج، واستبعد اللي بتاعتهم معلومة بس؟
+  - عدد السفن المختلفة في قائمة المراقبة دي اللي عملت أحداث مش معلوماتية فقط.
+- id: h39
+  query:
+    table: ship_sightings
+    ask: per
+    by: navy
+    top: 2
+    where:
+    - - place
+      - '='
+      - Piraeus
+    - - vessel_type
+      - '!='
+      - Patrol Vessel
+  en:
+  - Which two navies have recorded the highest number of sightings for Corvettes, Destroyers, or Frigates in Piraeus?
+  - List the top two navies with the most sightings of non-patrol vessels at Piraeus.
+  ar:
+  - اذكر الأسطولين اللذين سجلا أعلى عدد من رصدات السفن غير الدوريات في بيرايوس.
+  - أي أسطولين سجلوا أكتر عدد من رصدات الكورفيت أو المدمرة أو الفرقاطة في بيرايوس؟
+- id: h40
+  query:
+    table: area_contacts
+    ask: count_different
+    column: destination
+    where:
+    - - gt
+      - '>'
+      - 50000
+    - - dwt
+      - <
+      - 100000
+  en:
+  - How many unique destinations do the area contacts have if we filter for ships with GT over 50k and DWT under 100k?
+  - Count the number of different destinations for the other ships in the area that have a gross tonnage greater than 50,000 but a deadweight tonnage less than 100,000.
+  ar:
+  - كام مدى مختلف عندها السفن الخارجية اللي حجمها (جروتون) كبر من 50 ألف ووزنها الميت (دويت) أقل من 100 ألف؟
+  - عدّ العدد الإجمالي للأهداف المختلفة للسفن الأخرى في المنطقة التي يزيد حجمها الإجمالي عن 50,000 طن لكن تكون حمولتها الكلية (دويت) أقل من 100,000 طن.
+- id: h41
+  query:
+    table: vessel_events
+    ask: list
+    where:
+    - - kind
+      - '='
+      - ais_gap
+    - - date
+      - '>='
+      - '2026-11-10'
+  en:
+  - Identify the list of our tracked vessels that experienced an AIS gap starting from November 10th, 2026, onwards.
+  - List the ships that had an AIS gap event dated November 10, 2026, or later.
+  ar:
+  - حدد قائمة سفننا التي تتبعها والتي تعرضت لفجوة في نظام التعريف الآلي (AIS) ابتداءً من 10 نوفمبر 2026 وما بعده.
+  - عايز أعرف إيه السفن في قاعدة بياناتنا اللي قطعت إشارة الـ AIS في 10 نوفمبر أو بعده. هاتلي الأسماء.
+- id: h42
+  query:
+    table: ship_sightings
+    ask: per
+    by: navy
+    having:
+    - '>'
+    - 5
+    where:
+    - - confidence
+      - '='
+      - high
+    - - vessel_type
+      - not_in
+      - - Frigate
+        - Destroyer
+  en:
+  - How many high-confidence sightings of non-fighter naval vessels are there per navy, but only for navies with more than 5 such records?
+  - Break down the high-confidence sightings by navy, excluding frigates and destroyers, and keep only the ones with more than 5 entries.
+  ar:
+  - كم عدد مشاهدات سفن القوات البحرية غير المدمرة وغير الفرقاطات بثقة عالية لكل جيش بحري، ولكن فقط لأولئك الذين لديهم أكثر من 5 سجلات؟
+  - احسب عدد المشاهدات عالية الثقة للكورڤيتات وسفن الدوريات لكل جيش بحري، مع تصفية النتائج لتلك التي لديها أكثر من 5 سجلات.
+- id: h43
+  query:
+    table: area_contacts
+    ask: sum
+    column: dwt
+    where:
+    - - flag
+      - in
+      - - Greece
+        - Malta
+    - - inside_eez
+      - '='
+      - false
+  en:
+  - I need the sum of DWT for the non-EEZ contacts from Greece and Malta. Do the math.
+  - Total DWT of Greek and Maltese ships outside EEZ.
+  ar:
+  - احسب مجموع الحمولة الكلية (دويت) للسفن الأخرى في المنطقة التي ترفع علم اليونان أو مالطا وتكون حالياً خارج المنطقة الاقتصادية الخالصة.
+  - مجموع حمولة السفن اليونانية والمالطية خارج المنطقة الاقتصادية.
+- id: h44
+  query:
+    table: vessel_events
+    ask: count
+    where:
+    - - kind
+      - '='
+      - ais_gap
+    - - date
+      - between
+      - - '2026-11-15'
+        - '2026-11-20'
+  en:
+  - Total AIS gap incidents for tracked ships within the date range of 2026-11-15 to 2026-11-20.
+  - Count the number of times tracked ships lost AIS signal specifically in the week from Nov 15 to Nov 20, 2026.
+  ar:
+  - كم عدد أحداث فجوة نظام تحديد الهوية الآلي المسجلة لسفننا المتتبعة بين 15 و20 نوفمبر 2026؟
+  - احسب عدد المرات التي فقدت فيها السفن المتتبعة إشارة النظام تحديدًا في الأسبوع من 15 إلى 20 نوفمبر 2026.
+- id: h45
+  query:
+    table: ship_sightings
+    ask: count_different
+    column: place
+    where:
+    - - navy
+      - in
+      - - Hellenic Navy
+        - Royal Meridian Navy
+    - - date
+      - between
+      - - '2026-01-01'
+        - '2026-12-31'
+  en:
+  - List the count of unique locations where Hellenic or Royal Meridian naval ships were reported in 2026.
+  - How many unique ports did Greek or Meridian warships visit in 2026?
+  ar:
+  - كم عدد الأماكن المختلفة التي شوهدت فيها سفن البحرية اليونانية أو البحرية الملكية للميريديان خلال عام 2026؟
+  - أعطني عدد المواقع الفريدة التي تم الإبلاغ عن وجود سفن بحرية يونانية أو ميريديانية فيها خلال عام 2026.
+- id: h46
+  query:
+    table: area_contacts
+    ask: count
+    where:
+    - - flag
+      - in
+      - - Greece
+        - Turkey
+    - - bound_for_egypt
+      - '='
+      - true
+    - - inside_eez
+      - '='
+      - false
+  en:
+  - How many non-tracked ships flying Greek or Turkish flags are bound for Egypt but currently outside our exclusive economic zone?
+  - Count the Greek/Turkish ships bound for Egypt, outside EEZ.
+  ar:
+  - كم عدد السفن غير المتتبَّع عليها العلم اليوناني أو التركي، ومتجهة إلى مصر، ولاتزال خارج المنطقة الاقتصادية الخالصة؟
+  - قولي عشان أفهم، كام سفينة يونانية أو تركية ورايحة مصر ومش جوه المنطقة الاقتصادية عندنا؟
+- id: h47
+  query:
+    table: ship_sightings
+    ask: count
+    where:
+    - - place
+      - in
+      - - Aqaba
+        - Piraeus
+    - - vessel_type
+      - not_in
+      - - Patrol Vessel
+  en:
+  - How many sighting records are there for Aqaba or Piraeus, excluding any Patrol Vessels?
+  - Total count of non-Patrol Vessel sightings in Aqaba or Piraeus.
+  ar:
+  - اعملي إحصائية للرصدات في العقبة أو البيريوس اللي مش سفن دورية.
+  - كم عدد سجلات الرصد في العقبة أو البيريوس، باستثناء سفن الدورية؟
+- id: h48
+  query:
+    table: area_contacts
+    ask: per
+    by: destination
+    top: 3
+    where:
+    - - inside_canal
+      - '='
+      - true
+  en:
+  - List the top 3 destinations for the other ships in the area that are currently inside the canal.
+  - Which 3 ports have the most non-tracked vessels passing through the canal right now?
+  ar:
+  - أرني قائمة بأعلى 3 وجهات للسفن الأخرى الموجودة في المنطقة والتي تقع حاليًا داخل القناة.
+  - إيه أكتر 3 موانئ فيها سفن غير متتبَّعة دايمة داخل القناة دلوقتي؟
+- id: h49
+  query:
+    table: ship_sightings
+    ask: count_different
+    column: place
+    where:
+    - - vessel_type
+      - in
+      - - Corvette
+        - Frigate
+    - - confidence
+      - '='
+      - high
+    - - navy
+      - '!='
+      - Hellenic Navy
+  en:
+  - Distinct places for high-conf Corvette/Frigate sightings, non-Hellenic only.
+  - Quickly, I need the count of unique places where we saw high-confidence Corvettes or Frigates, but don't count any Hellenic Navy ships.
+  ar:
+  - المواقع المختلفة لرصد الكورفيت والفرقاطة بدقة عالية غير اليونانية.
+  - كم عدد المواقع المختلفة التي رُصدت فيها فرقاطات أو قطع حربية من نوع كورفيت بدقة عالية، مع استثناء البحرية اليونانية؟
