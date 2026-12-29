@@ -21,6 +21,9 @@ system: |
   Tugs seen per port {{"words":"per port","per":"place"}}
   كم عدد القاطرات المختلفة التي ترفع علم مالطا؟ {{"words":"","per":"nothing"}}
   عدد القاطرات لكل علم {{"words":"لكل علم","per":"flag"}}
+  How many different ships had an engine failure? {{"words":"","per":"nothing"}}
+  كم مركبًا مختلفًا أبلغ عن عطل؟ {{"words":"","per":"nothing"}}
+  Number of ships leaving Malta by type {{"words":"by type","per":"ship_type"}}
   أي السفن وصلت أكثر من خمس مرات؟ {{"words":"أي السفن","per":"vessel"}}
 user: |
   Question: {question}

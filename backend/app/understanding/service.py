@@ -125,6 +125,25 @@ def _mismatch(p: Parsed, out: Understood) -> str:
     return ""
 
 
+def _within(part: Meaning, whole: Meaning) -> bool:
+    """The part asks for the same thing with the same or fewer conditions."""
+
+    def what(m: Meaning) -> tuple[object, ...]:
+        rows = m.metric in ("records", "vessels", None) and m.agg in ("count", "list", None)
+        return (m.domain, m.dataset, "rows") if rows else (m.domain, m.dataset, m.metric, m.agg)
+
+    def said(m: Meaning) -> set[tuple[str, ...]]:
+        times = [(k, str(getattr(m, k))) for k in ("date_from", "date_to", "last_days", "group_by")
+                 if getattr(m, k)]  # fmt: skip
+        return {(c.field, c.op, c.value) for c in m.filters} | set(times)
+
+    return (
+        what(part) == what(whole)
+        and set(part.vessels) <= set(whole.vessels)
+        and said(part) <= said(whole)
+    )
+
+
 def _anchored(p: Parsed) -> bool:
     """The question names something only the vessel data has: a vessel, an id or a place."""
     s = p.slots
@@ -261,7 +280,13 @@ class Understanding:
         parts = again.meaning.parts
         whole = question.strip(" ?؟.").casefold()
         # A "part" that is the whole question: nothing was missing, the rest is made up.
-        return [] if any(x.strip(" ?؟.").casefold() == whole for x in parts) else parts
+        if any(x.strip(" ?؟.").casefold() == whole for x in parts):
+            return []
+        for q in parts:
+            read = self.parser.parse(q, store.index, previous, skip=skip).meaning
+            if read is None or not _within(read, p.meaning):
+                return parts
+        return []  # the parts ask for nothing new, they only lose conditions
 
     def _about_all(
         self, p: Parsed, question: str, store: Store, previous: Meaning | None, skip: str | None

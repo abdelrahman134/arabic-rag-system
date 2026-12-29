@@ -231,9 +231,8 @@ def test_a_half_read_question_is_split(make: Any) -> None:
     """The first reading saw one of two things asked: the other half is never dropped silently."""
     flag = VESSEL | {"dataset": "tracked", "metric": "flag", "vessels": ["PEARL KARIM"]}
     parts = ["Top speed of PEARL KARIM zxcv?", "Flag of PEARL KARIM zxcv?"]
-    p, _llm, _ = make(
-        SPEED, VESSEL | {"parts": parts}, SPEED, SPEED, flag, covers=['{"complete": "no"}']
-    )
+    read = [SPEED, flag, SPEED, SPEED, flag]  # compared with the whole, then answered
+    p, _llm, _ = make(SPEED, VESSEL | {"parts": parts}, *read, covers=['{"complete": "no"}'])
     a = p.answer("Top speed zxcv of PEARL KARIM and the flag it flies?", [1])
     assert a.route == "parts" and "knots" in a.text and "[2]" in a.text
 
@@ -242,6 +241,21 @@ def test_a_single_question_is_not_split(make: Any) -> None:
     p, _, _ = make(SPEED, covers=['{"complete": "yes"}'])
     a = p.answer("When it comes to PEARL KARIM zxcv, the top speed?", [1])
     assert a.route == "vessel_data" and "knots" in a.text
+
+
+def test_conditions_on_the_same_ships_are_not_split(make: Any) -> None:
+    """ "longer than 200 m and slower than 5 knots" is one number, not two."""
+    long_ = {"from": "longer than 200", "field": "length", "op": ">", "value": "200"}
+    slow = {"from": "slower than 5 knots", "field": "speed", "op": "<", "value": "5"}
+    other = VESSEL | {"dataset": "contacts", "metric": "records", "agg": "count"}
+    whole, a, b = (other | {"filters": f} for f in ([long_, slow], [long_], [slow]))
+    parts = ["Other ships zxcv longer than 200 metres?", "Other ships zxcv slower than 5 knots?"]
+    p, _, _ = make(
+        whole, VESSEL | {"parts": parts}, a, b, a, b, covers=['{"complete": "no"}'],
+        ships=['{"words": "Other ships", "ships": "others"}'] * 9,
+    )  # fmt: skip
+    q = "Other ships zxcv longer than 200 metres and slower than 5 knots?"
+    assert p.answer(q, [1]).route == "vessel_data"
 
 
 def test_a_split_that_loses_something_is_not_used(make: Any) -> None:

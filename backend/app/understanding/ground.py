@@ -110,6 +110,8 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
         if (c.field, norm(c.value)) in before:
             c.inherited = not at
             ok = True
+        elif c.field == "name":  # "non-tracked ships" is no ship called "tracked"
+            ok = e.confirm(f"the ship is called {c.value}") is not False
         elif c.field in _IDENTITY and c.field != "hull":
             ok = True
         elif (
@@ -122,6 +124,9 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             ok = True  # dates are checked against the dates of the question
         elif f and f.type == "flag":
             ok = _yes_no(c, f.en, at, e)
+            for x in e.links:  # "bound for Suez" says more than "bound for Egypt"
+                if x.sure and x.homes and norm(x.label) not in norm(f.en):
+                    at -= set(range(x.start, x.end))
         else:
             hit = next((x for x in free if _is(x, c, e)), None)
             if hit is None:  # "a critical event" written as an event type
@@ -156,10 +161,19 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             e.used |= at
             continue
         kept.remove(c)
-        if at and not at <= e.used and at != set(range(len(e.words))):
+        whole = at == set(range(len(e.words)))
+        if at and not at <= e.used and not whole and not _names_table(at, m, e):
             misread.append(f'"{c.said}" in the question was read as {c.field} {c.op} {c.value}')
     m.filters = kept
     return _amounts(m, e, previous), misread + left_over(m, e, free)
+
+
+def _names_table(at: set[int], m: Meaning, e: Evidence) -> bool:
+    """ "in the event log": the words are about the table itself and state no condition."""
+    d = DATASETS[m.dataset or "positions"]
+    about = norm(" ".join((d.en, d.ar, *d.row_en, *d.row_ar, d.description, d.definition)))
+    long_ = [e.words[i].removeprefix("ال") for i in at if len(e.words[i]) > 3]
+    return bool(long_) and all(f" {w}" in f" {about}" for w in long_)
 
 
 def _column(x: Link, dataset: str | None) -> str:
@@ -251,6 +265,10 @@ def _whose(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
 def _per(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     """A result is split into groups only when the question asks for it, and by what it asks."""
     by = m.group_by
+    if not by and m.metric == "vessels" and m.agg == "count" and not m.vessels:
+        if e.per(["vessel"]) == "vessel":  # "which ships ...": the ships, not how many
+            m.group_by = "vessel"
+        return m.canonical()
     if not by or m.vessels or m.record_id or (previous and previous.group_by == by):
         return m
     if m.agg not in ("count", "different", "sum", "avg", "median"):

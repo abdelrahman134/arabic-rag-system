@@ -119,7 +119,7 @@ severity:
   warning: [[warning, warn], [تحذير, تحذيري, تحذيرات]]
   info: [[info, informational, information level, information severity], [معلوماتي, معلوماتية, مستوى معلومات]]
 kind:
-  ais_gap: [[ais gap, signal loss, signal losses, "?gap", "?blackout"], [فجوة AIS, فجوات AIS, انقطاع AIS, انقطاع الإشارة, انقطاع إشارة, فقدان الإشارة, "?فجوة", "?انقطاع"]]
+  ais_gap: [[ais gap, signal loss, signal losses, "?gap", "?blackout"], [فجوة AIS, فجوات AIS, انقطاع AIS, انقطاع الإشارة, انقطاع إشارة, فقدان الإشارة, فراغ AIS, فراغات AIS, "?فجوة", "?فجوات", "?فراغات", "?انقطاع"]]
   dest_changed: [[destination change, change of destination, destination changed, changed destination], [تغيير الوجهة, تغير الوجهة, تغييرات الوجهة, تغيير وجهة, تغيير في الوجهة]]
   dest_egypt: [["?new egyptian destination"], []]
   eta_changed: [[eta change, eta changed, change of eta, arrival time change, changed eta], [تغيير موعد الوصول, تغير موعد الوصول, تغيير وقت الوصول, تغيير ETA]]

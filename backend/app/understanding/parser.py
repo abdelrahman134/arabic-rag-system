@@ -251,9 +251,21 @@ class Parser:
         schema = json.loads(json.dumps(self.per.json_schema or {}))
         schema["properties"]["per"]["enum"] = [*options, "nothing"]
         prompt = self.per.model_copy(update={"json_schema": schema})
-        return self._quoted(prompt, "per", question, {"options": ", ".join(options)})
+        quote: list[str] = []
+        said = self._quoted(prompt, "per", question, {"options": ", ".join(options)}, quote)
+        if said not in options:
+            return said
+        named = {o for o in options for f in _titled(o) if find(f, quote)}
+        return named.pop() if len(named) == 1 else said  # "by their flag state" is the flag
 
-    def _quoted(self, prompt: PromptTemplate, key: str, question: str, more: dict[str, str]) -> str:
+    def _quoted(
+        self,
+        prompt: PromptTemplate,
+        key: str,
+        question: str,
+        more: dict[str, str],
+        quote: list[str] | None = None,
+    ) -> str:
         """The answer, when the words it quotes are in the question. A wrong quote proves nothing,
         neither that the words are there nor that they are not."""
         raw = self.complete(prompt, {"question": question.strip()} | more) or ""
@@ -262,6 +274,8 @@ class Parser:
             words, value = str(d["words"]).strip(), str(d[key]).strip()
         except (ValueError, KeyError, TypeError):
             return ""
+        if quote is not None:
+            quote += words_of(words)
         none = value in ("unsaid", "nothing")
         return value if none or find(words, words_of(question)) else ""
 
@@ -374,6 +388,12 @@ def _values(
         "context": _context(previous) + hints,
         "question": question.strip(),
     }
+
+
+def _titled(name: str) -> set[str]:
+    """What the tables call this column, in both languages."""
+    fields = (d.fields.get(name) for d in DATASETS.values())
+    return {title for f in fields if f for title in (f.en, f.ar)}
 
 
 def _hint(s: Spoken) -> str:
@@ -611,6 +631,7 @@ def check(
         c
         for c in m.filters
         if not (c.field in ("mmsi", "imo", "name", "ship") and _repeats(c.value, m.vessels, index))
+        and norm(c.value) not in {norm(v) for v in m.vessels}
         and not (c.field == "id" and slots.records)
         and not (c.field in ("time", "last_seen", "first_seen") and slots.dates)
     ]

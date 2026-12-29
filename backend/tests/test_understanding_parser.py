@@ -722,6 +722,7 @@ CONTACTS = {"dataset": "contacts", "metric": "records", "agg": "count"}
     [
         ('{"words":"","per":"nothing"}', None),
         ('{"words":"for every port","per":"destination"}', "destination"),
+        ('{"words":"every port?","per":"flag"}', "flag"),
         ('{"words":"not in it","per":"destination"}', "ship_type"),  # a wrong quote changes nothing
         ("", "ship_type"),
     ],
@@ -777,3 +778,37 @@ def test_the_schema_of_a_short_check_reaches_the_model(name: str) -> None:
 
     schema = _prompt(name).json_schema
     assert schema and schema["type"] == "object"
+
+
+def test_a_ship_name_is_no_type_and_no_condition() -> None:
+    raw = {"dataset": "events", "metric": "records", "vessels": ["PEARL KARIM"]}
+    r, _ = read("Alerts zxcv of the PEARL KARIM class?", raw | {
+        "filters": [flt("ship_type", "Pearl Karim", "class")]})  # fmt: skip
+    assert r.meaning.filters == [] and not r.unmet
+    r, _ = read("How many non-tracked other ships zxcv?", CONTACTS | {
+        "filters": [flt("name", "tracked", "non-tracked")]})  # fmt: skip
+    assert r.meaning.filters == [] and not r.unmet
+
+
+def test_a_port_is_more_than_its_country() -> None:
+    """ "bound for Suez" read as "bound for Egypt" must not lose Suez."""
+    raw = CONTACTS | {"filters": [flt("dest_is_egypt", "yes", "bound for Suez")]}
+    r, _ = read("The other ships zxcv bound for Suez?", raw, stated=("bound for Egypt",))
+    assert ("destination", "SUEZ") in [(c.field, c.value) for c in r.meaning.filters]
+
+
+def test_words_that_name_the_table_are_not_a_lost_condition() -> None:
+    raw = {"dataset": "events", "metric": "time", "agg": "max", "vessels": ["PEARL KARIM"]}
+    for q, said in (
+        ("When zxcv was PEARL KARIM last in the event log?", "in the event log"),
+        ("متى ظهرت PEARL KARIM آخر مرة zxcv في سجل الأحداث؟", "في سجل الأحداث"),
+    ):
+        r, _ = read(q, raw | {"filters": [flt("kind", "register", said)]})
+        assert r.meaning.filters == [] and not r.unmet, q
+
+
+def test_the_split_is_the_column_that_is_named() -> None:
+    raw = CONTACTS | {"group_by": "destination"}
+    per = '{"words":"by their flag state","per":"destination"}'
+    r, _ = read("Other ships zxcv bound for Suez by their flag state?", raw, per=per)
+    assert r.meaning.group_by == "flag"
