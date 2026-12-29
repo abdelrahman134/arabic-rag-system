@@ -1,0 +1,18 @@
+# Asked for "the vessel with the highest / lowest ...": which end of the scale is wanted?
+name: end
+version: v1
+max_tokens: 12
+json: true
+json_schema:
+  type: object
+  properties:
+    end: {type: string, enum: [highest, lowest]}
+  required: [end]
+system: |
+  A question looks for the ships at one end of a scale. Say which end.
+  For the year built: the youngest or newest ship (أحدث، الأحدث، أجدد) has the highest year, the oldest ship (أقدم، الأقدم) has the lowest year.
+  For everything else: most, largest, fastest = highest; least, smallest, slowest = lowest.
+  Answer with JSON: {{"end":"highest"}} or {{"end":"lowest"}}.
+user: |
+  Question: {question}
+  Scale: {scale}

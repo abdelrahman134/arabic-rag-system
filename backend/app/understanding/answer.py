@@ -36,6 +36,29 @@ _GAP_AGG = {
 }
 #: singular after 11-99 takes the accusative (36 حدثًا)
 _TAMYIZ = {"حدث": "حدثًا"}
+#: "10 different flags" (the other columns are called by their name)
+_MANY = {
+    "flag": ("flags", "أعلام"),
+    "ship_type": ("ship types", "أنواع سفن"),
+    "vessel_type": ("vessel types", "أنواع سفن"),
+    "destination": ("destinations", "وجهات"),
+    "dest_port": ("destination ports", "موانئ وجهة"),
+    "origin": ("origin ports", "موانئ انطلاق"),
+    "navy": ("navies", "بحريات"),
+    "place": ("places", "أماكن"),
+    "kind": ("event types", "أنواع أحداث"),
+    "severity": ("severity levels", "مستويات خطورة"),
+    "confidence": ("confidence levels", "درجات ثقة"),
+    "class": ("classes", "تصنيفات"),
+    "theater": ("theatres", "مسارح عمليات"),
+}
+_OP = {
+    ">": ("more than", "أكثر من"),
+    ">=": ("at least", "على الأقل"),
+    "<": ("fewer than", "أقل من"),
+    "<=": ("at most", "على الأكثر"),
+    "=": ("exactly", "بالضبط"),
+}
 _GROUP = {
     "vessel": ("Vessel", "السفينة"),
     "day": ("Day", "اليوم"),
@@ -100,6 +123,9 @@ class Writer:
 
     def metric(self) -> str:
         name = self.m.metric or "records"
+        if self.m.agg == "different":
+            many = _MANY.get(name) or (f"values of {name}", f"قيم {name}")
+            return self.t(f"number of different {many[0]}", f"عدد {many[1]} مختلفة")
         if name in self.d.fields and name not in ("speed",):
             f = self.d.fields[name]
             return f.ar if self.ar else f.en
@@ -146,6 +172,9 @@ class Writer:
                 }[c.op]
                 out.append(self.t(f"{op[0]} {c.value} hours", f"{op[1]} {c.value} ساعة"))
                 continue
+            if c.op == "!=" and c.field in ("mmsi", "imo", "name", "ship"):
+                out.append(self.t(f"without {c.value}", f"باستثناء {c.value}"))
+                continue
             f = self.d.fields.get(c.field)
             if f is None:
                 continue
@@ -156,8 +185,16 @@ class Writer:
                 out.append((self.t("not ", "ليست ") if neg else "") + label)
             else:
                 v = value_label(self.d.name, c.field, c.value, self.lang)
+                if c.op == "!=":
+                    out.append(self.t(f"{label}: not {v}", f"{label}: ليس {v}"))
+                    continue
                 sep = ": " if c.op == "=" else f" {c.op} "
                 out.append(f"{label}{sep}{v}")
+        if self.m.having:
+            h, op = self.m.having, _OP[self.m.having.op]
+            n = number(h.value)
+            after = h.op in (">=", "<=", "=")
+            out.append(self.t(f"{op[0]} {n} each", f"{n} {op[1]}" if after else f"{op[1]} {n}"))
         return out
 
     def period(self) -> str:
@@ -480,6 +517,12 @@ class Writer:
                 f"There {'is' if v == 1 else 'are'} {n} {self.rows_word(v)}{scope}.",
                 f"العدد {n} {self.rows_word(v)}{scope}.",
             ), ""
+        if m.agg == "different":
+            many = _MANY.get(m.metric or "") or (f"values of {m.metric}", f"قيم {m.metric}")
+            return self.t(
+                f"There are {n} different {many[0]}{scope} in the data on {self.d.en}.",
+                f"{self.metric()}{scope} في بيانات {self.d.ar}: {n}.",
+            ), ""
         if m.metric == "vessels":
             return self.t(
                 f"There are {n} different vessels{scope} in the data on {self.d.en}.",
@@ -595,6 +638,9 @@ class Writer:
                 f"{ka} لديها القيمة الأعلى في {what}{scope}: {self.amount(a['value'])}، مقابل "
                 f"{self.amount(b['value'])} للسفينة {kb}.",
             )
+            if m.metric == "records" and not m.limit:
+                both = number(sum(r["value"] for r in rows))
+                s += self.t(f" Together: {both}.", f" المجموع: {both}.")
             if isinstance(a["value"], int | float):
                 diff = self.amount(round(a["value"] - b["value"], 6))
                 s += self.t(f" The difference is {diff}.", f" الفرق {diff}.")
@@ -629,7 +675,7 @@ class Writer:
                 f"{total} vessel{'' if total == 1 else 's'}, by {what_en}{scope}:",
                 f"{total} سفن، حسب {what}{scope}:",
             ), table
-        if m.group_by == "day" and m.metric == "records" and not self.o.truncated:
+        if m.group_by == "day" and m.metric == "records" and not self.o.truncated and not m.limit:
             return self._days(n, scope), table  # "how many days" is answered as well
         g = self.group_label()
         if m.limit == 1 and m.group_by != "month":

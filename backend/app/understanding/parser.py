@@ -13,6 +13,7 @@ import contextlib
 import hashlib
 import json
 import logging
+import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -23,18 +24,22 @@ from pydantic import ValidationError
 
 from app.generation.prompts import PromptTemplate, load_prompt
 from app.understanding.entities import EntityIndex, Identity, Linked, norm
-from app.understanding.examples import Example, ExampleIndex, diverse
+from app.understanding.examples import Example, ExampleIndex, by_structure, diverse
+from app.understanding.ground import Evidence, gather, ground
 from app.understanding.layer import COUNTRIES, DATASETS
 from app.understanding.meaning import GROUPS, Condition, Meaning, json_schema
 from app.understanding.names import Spoken, is_country, spoken_names, stored
 from app.understanding.register import REGISTER
 from app.understanding.relations import RELATION_FIELDS
 from app.understanding.slots import DIGITS, Slots, extract
+from app.understanding.values import ValueIndex
 
 logger = logging.getLogger(__name__)
 #: (prompt, values) -> completion text or None when the LLM is unavailable
 Complete = Callable[[PromptTemplate, dict[str, str]], str | None]
 EXAMPLES_SHOWN = 4
+#: TEMPORARY, for measuring the steps of Phase 35 one at a time
+STEPS = set(os.environ.get("P35_STEPS", "1 2 3 4 5 6").split())
 #: A meaning of a kind that none of the nearest verified examples has is not trusted at once.
 NEAR_GROUPS = 8
 #: Other example sets shown when an unsure question is read again (positions in the ranking).
@@ -59,18 +64,28 @@ class Parsed:
     unsure: list[str] = field(default_factory=list)
     votes: int = 0  # readings that agreed, when the question was read three times
     spoken: list[Spoken] = field(default_factory=list)  # stored names written in Arabic
+    evidence: Evidence | None = None  # words, linked values and numbers of the question
+
+
+def _prompt(name: str, version: str = "v1", **update: Any) -> PromptTemplate:
+    """A prompt whose version carries a hash of its text and schema: replies are cached by version,
+    so an edited prompt never gets the replies of the text before."""
+    p = load_prompt("understanding", name, version).model_copy(update=update)
+    text = json.dumps([p.system, p.user, p.json_schema], sort_keys=True, ensure_ascii=False)
+    tag = hashlib.sha256(text.encode()).hexdigest()[:8]
+    return p.model_copy(update={"version": f"{version}-{tag}"})
 
 
 def prompt() -> PromptTemplate:
-    """Parser prompt with its schema; the schema is part of the cache key."""
-    p = load_prompt("understanding", "parse")
-    schema = json_schema()
-    tag = hashlib.sha256(json.dumps(schema, sort_keys=True).encode()).hexdigest()[:8]
-    return p.model_copy(update={"json_schema": schema, "version": f"{p.version}-{tag}"})
+    """Parser prompt with its schema."""
+    return _prompt("parse", "v2", json_schema=json_schema())
 
 
 def _static_values() -> dict[str, str]:
-    datasets = "\n  ".join(f"- {d.name}: {d.description}" for d in DATASETS.values())
+    datasets = "\n  ".join(
+        f"- {d.name}: {(d.definition if '4' in STEPS else '') or d.description}"
+        for d in DATASETS.values()
+    )
     lines = []
     for d in DATASETS.values():
         names = []
@@ -86,8 +101,15 @@ STATIC = _static_values()
 
 def compact(m: Meaning | dict[str, Any]) -> str:
     """Meaning as the short JSON the prompt shows."""
-    d = m.model_dump(exclude_defaults=True, exclude_none=True) if isinstance(m, Meaning) else m
+    d = (
+        m.model_dump(exclude_defaults=True, exclude_none=True, by_alias=True)
+        if isinstance(m, Meaning)
+        else m
+    )
     d = {k: v for k, v in d.items() if k not in ("compare", "confidence")}
+    if d.get("filters"):  # the quoted words first: the model reads them before it names the value
+        order = ("from", "field", "op", "value")
+        d["filters"] = [{k: c[k] for k in order if k in c} for c in d["filters"]]
     if d.get("domain") == "documents" and "task" not in d:
         d["task"] = "fact"
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
@@ -99,9 +121,14 @@ class Parser:
     def __init__(self, examples: ExampleIndex, complete: Complete) -> None:
         self.examples, self.complete = examples, complete
         self.prompt = prompt()
-        self.whose = load_prompt("understanding", "whose")
-        self.covers = load_prompt("understanding", "covers")
-        self.bound = load_prompt("understanding", "bound")
+        self.whose = _prompt("whose")
+        self.covers = _prompt("covers")
+        self.bound = _prompt("bound")
+        self.states = _prompt("states")
+        self.ships = _prompt("ships")
+        self.role = _prompt("role")
+        self.single = _prompt("single")
+        self.end = _prompt("end")
         self.vote = False  # read an unsure question three times
 
     def parse(
@@ -163,9 +190,12 @@ class Parser:
             if m is not None:
                 return self._checked(out, m, "example", index, None)
         hits = self.examples.nearest(linked.masked, 60, skip=skip)
-        near = diverse(hits, NEAR_GROUPS)
         out.spoken = spoken_names(linked.masked, index, self.examples.embedder)
-        values = _values(question, near[:EXAMPLES_SHOWN], previous, out.spoken)
+        out.evidence = self._evidence(question, slots, linked, out.spoken, index)
+        if out.evidence and "6" in STEPS:
+            hits = by_structure(hits, [x.fields for x in out.evidence.links if x.homes])
+        near = diverse(hits, NEAR_GROUPS)
+        values = _values(question, near[:EXAMPLES_SHOWN], previous, out.spoken, out.evidence)
         raw = self.complete(self.prompt, values) or self.complete(self.prompt, values)
         if raw is None:  # tried twice: say so, never guess from words or from a neighbour
             out.error = "llm_unavailable"
@@ -185,7 +215,7 @@ class Parser:
         m2, error2 = _load(raw2) if raw2 is not None else (None, "unavailable")
         if m2 is not None:
             again = self._checked(
-                Parsed(None, "none", slots, linked, spoken=out.spoken),
+                Parsed(None, "none", slots, linked, spoken=out.spoken, evidence=out.evidence),
                 m2,
                 "llm_repaired",
                 index,
@@ -196,6 +226,40 @@ class Parser:
                 return again
         out.error = error2 if out.meaning is None else None
         return out
+
+    def _evidence(
+        self, question: str, slots: Slots, linked: Linked, spoken: list[Spoken], index: EntityIndex
+    ) -> Evidence | None:
+        if "3" not in STEPS:
+            return None
+        if index.value_index is None:
+            index.value_index = ValueIndex(index.values)
+        out = gather(slots, linked, spoken, index.value_index, lambda c: self.stated(question, c))
+        out.whose = lambda: self.whose_ships(question)
+        out.without = lambda words: self.unwanted(question, words)
+        return out
+
+    def whose_ships(self, question: str) -> str:
+        """The tracked ships ("ours"), the "others" in the area, or "unsaid"."""
+        raw = self.complete(self.ships, {"question": question.strip()}) or ""
+        try:
+            d = json.loads(raw)
+            words, ships = str(d["words"]).strip(), str(d["ships"])
+        except (ValueError, KeyError, TypeError):
+            return ""
+        if ships in ("ours", "others") and not (words and words.casefold() in question.casefold()):
+            return "unsaid"  # no words, no condition
+        return ships if ships in ("ours", "others", "unsaid") else ""
+
+    def unwanted(self, question: str, value: str) -> bool:
+        """Is the named value excluded ("except the Greek ones")?"""
+        raw = self.complete(self.role, {"question": question.strip(), "value": value})
+        return '"except"' in (raw or "")
+
+    def stated(self, question: str, condition: str) -> bool | None:
+        """Does the question say this condition?"""
+        raw = self.complete(self.states, {"question": question.strip(), "condition": condition})
+        return True if '"yes"' in (raw or "") else False if '"no"' in (raw or "") else None
 
     def about_one_vessel(self, question: str) -> bool:
         """Does the question point at one vessel without naming it? (True when unsure.)"""
@@ -214,7 +278,7 @@ class Parser:
         if out.meaning is None or out.source not in ("llm", "llm_repaired"):
             return None
         near = diverse(self.examples.nearest(out.linked.masked, 60, skip=skip), EXAMPLES_SHOWN)
-        values = _values(question, near, previous, out.spoken)
+        values = _values(question, near, previous, out.spoken, out.evidence)
         values["context"] += (
             f"Your previous JSON was {compact(out.meaning)}\n  Problem: {problem}. Correct it.\n  "
         )
@@ -223,6 +287,7 @@ class Parser:
         if m is None:
             return None
         p = Parsed(None, "none", out.slots, out.linked, unsure=["repaired"], spoken=out.spoken)
+        p.evidence = out.evidence
         return self._limits(question, self._checked(p, m, "llm_repaired", index, previous))
 
     def _limits(self, question: str, out: Parsed) -> Parsed:
@@ -243,6 +308,22 @@ class Parser:
                     c.op = {(">", True): ">=", ("<", True): "<="}.get(  # type: ignore[assignment]
                         (c.op[0], inside), c.op[0]
                     )
+        if "1" in STEPS and m.limit == 1 and m.group_by and m.agg == "count":
+            raw = self.complete(self.single, {"question": question.strip(), "group": m.group_by})
+            if '"all"' in (raw or ""):
+                m.limit = m.order = None
+        scale = DATASETS[m.dataset or "positions"].fields.get(m.metric or "")
+        if (
+            scale
+            and m.group_by == "vessel"
+            and m.limit
+            and m.agg in ("min", "max")
+            and (m.metric == "built" or (m.agg == "min") != (m.order == "asc"))
+        ):  # the youngest ship has the highest year: easily turned around
+            raw = self.complete(self.end, {"question": question.strip(), "scale": scale.en}) or ""
+            if ('"highest"' in raw) != ('"lowest"' in raw):
+                low = '"lowest"' in raw
+                m.agg, m.order = ("min", "asc") if low else ("max", "desc")
         day = out.slots.dates[0] if len(out.slots.dates) == 1 else None
         one_sided = (m.date_from is None) != (m.date_to is None)
         if day and one_sided and (m.date_from or m.date_to) == day[0] == day[1]:
@@ -256,7 +337,7 @@ class Parser:
     ) -> Parsed:
         out.source = source
         out.meaning, out.known, out.unmet = check(
-            m, out.slots, out.linked, index, previous, out.spoken
+            m, out.slots, out.linked, index, previous, out.spoken, out.evidence
         )
         return out
 
@@ -267,10 +348,16 @@ def _values(
     shown: list[Example],
     previous: Meaning | None,
     spoken: list[Spoken] | None = None,
+    evidence: Evidence | None = None,
 ) -> dict[str, str]:
+    hints = (
+        "".join(f"{x}.\n  " for x in evidence.hints())
+        if evidence
+        else "".join(map(_hint, spoken or []))
+    )
     return STATIC | {
         "examples": "\n  ".join(f"Q: {e.question}\n  JSON: {compact(e.meaning)}" for e in shown),
-        "context": _context(previous) + "".join(map(_hint, spoken or [])),
+        "context": _context(previous) + hints,
         "question": question.strip(),
     }
 
@@ -301,7 +388,9 @@ def _same(a: Parsed, b: Parsed) -> bool:
     skip = {"confidence", "compare"}
     x, y = (m.model_dump(exclude=skip) for m in (a.meaning, b.meaning))
     x["vessels"], y["vessels"] = sorted(map(norm, x["vessels"])), sorted(map(norm, y["vessels"]))
-    x["filters"], y["filters"] = (sorted(map(str, d["filters"])) for d in (x, y))
+    x["filters"], y["filters"] = (
+        sorted(str((c["field"], c["op"], c["value"])) for c in d["filters"]) for d in (x, y)
+    )
     return bool(x == y)
 
 
@@ -385,6 +474,7 @@ def check(
     index: EntityIndex,
     previous: Meaning | None,
     spoken: list[Spoken] | None = None,
+    evidence: Evidence | None = None,
 ) -> tuple[Meaning, dict[str, list[Identity]], list[str]]:
     """Make the meaning agree with what is literally in the question.
 
@@ -402,7 +492,7 @@ def check(
         # "And December?": only the date changed, so it is still about the same vessel.
         dates: dict[str, Any] = dict.fromkeys(("date_from", "date_to", "last_days"))
         dates["vessels"] = []
-        if m.model_copy(update=dates) == previous.model_copy(update=dates) and (
+        if _bare(m.model_copy(update=dates)) == _bare(previous.model_copy(update=dates)) and (
             m.date_from,
             m.date_to,
         ) != (previous.date_from, previous.date_to):
@@ -475,6 +565,11 @@ def check(
         if x.matches:
             known[x.text] = x.matches
 
+    # ---- every condition is in the question, and every value of the question in a condition
+    if evidence is not None and m.metric not in REGISTER:
+        m, left = ground(m, evidence, previous)
+        unmet += left
+
     # ---- the table that holds what is filtered on
     fields = {c.field for c in m.filters} - {"gap_hours", "id", *RELATION_FIELDS}
     here = {f for d in {m.dataset or "positions", "tracked"} for f in DATASETS[d].fields}
@@ -536,7 +631,7 @@ def check(
             unmet.append(f"{c.field} takes yes or no, not {c.value}")
 
     # ---- a country code that does not exist: take the country the question names
-    for c in m.filters:
+    for c in m.filters if evidence is None else []:
         if c.field == "flag" and not is_country(c.value):
             text = f" {norm(slots.residual)} "
             named_here = [
@@ -552,7 +647,7 @@ def check(
     for s in spoken or []:
         if s.sure:
             in_question.setdefault(s.name, set(s.homes))
-    for value, columns_of in in_question.items():
+    for value, columns_of in in_question.items() if evidence is None else ():
         said = [t for c in m.filters for t in (c.value, _label(m, c.field), *_country(c))]
         if any(norm(value) in norm(t) for t in said):
             continue
@@ -573,6 +668,7 @@ def check(
 
     # ---- numbers
     pool = [float(m.limit or 0), float(m.last_days or 0), float(m.page or 0)]
+    pool += [m.having.value] if m.having else []
     for c in m.filters:
         with contextlib.suppress(ValueError):
             pool.append(float(c.value))
@@ -591,6 +687,16 @@ def check(
         ):
             unmet.append(f"{c.field} is not a field of {m.dataset}")
     return m.canonical(), known, unmet
+
+
+def _bare(m: Meaning) -> Meaning:
+    """Without the quoted words, to compare what is asked."""
+    m = m.model_copy(deep=True)
+    for c in m.filters:
+        c.said, c.inherited = "", False
+    if m.having:
+        m.having.said = ""
+    return m
 
 
 def _left_out(parts: list[str], slots: Slots, linked: Linked) -> list[str]:

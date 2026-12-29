@@ -43,6 +43,12 @@ def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
 
         monkeypatch.setattr(service, "open_store", fake_open)
         monkeypatch.setattr(service, "ssb_role_ids", lambda _s, r: r)
+        replies = {
+            "states": ['{"stated": "yes"}'] * 9,
+            "ships": ['{"words": "", "ships": "unsaid"}'] * 9,
+            "role": ['{"role": "only"}'] * 9,
+            "single": ['{"wanted": "one"}'] * 9,
+        } | replies
         llm = _FakeLLM({"parse": [p if p is None else json.dumps(p) for p in parses], **replies})
         s = Settings()
         p = gp.QueryPipeline(
@@ -53,7 +59,15 @@ def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
             llm=llm,  # type: ignore[arg-type]
         )
         lanes: list[str] = []
-        for name in ("_fact", "_list", "_summary", "_compare", "_table_calc", "_metadata", "_chitchat"):
+        for name in (
+            "_fact",
+            "_list",
+            "_summary",
+            "_compare",
+            "_table_calc",
+            "_metadata",
+            "_chitchat",
+        ):
 
             def lane(q: str, st: str, lang: str, *_: Any, _n: str = name, **__: Any) -> Any:
                 lanes.append(_n)
@@ -200,7 +214,7 @@ def test_two_questions_in_one_are_answered_one_by_one(make: Any) -> None:
     }  # fmt: skip
     its_gap = VESSEL | {"metric": "gap", "agg": "max", "missing_info": "vessel"}
     parts = ["Which vessel is fastest zxcv?", "What is its longest gap zxcv?"]
-    p, _, _ = make(VESSEL | {"parts": parts}, fastest, fastest, its_gap)
+    p, _, _ = make(VESSEL | {"parts": parts}, fastest, fastest, fastest, its_gap)
     a = p.answer("Which vessel is fastest zxcv, and what is its longest gap?", [1])
     first, second = a.text.split("\n\n**")[0], a.text.split("\n\n**")[1]
     assert a.route == "parts" and "[1]" in first and "[2]" in second
@@ -217,7 +231,9 @@ def test_a_half_read_question_is_split(make: Any) -> None:
     """The first reading saw one of two things asked: the other half is never dropped silently."""
     flag = VESSEL | {"dataset": "tracked", "metric": "flag", "vessels": ["PEARL KARIM"]}
     parts = ["Top speed of PEARL KARIM zxcv?", "Flag of PEARL KARIM zxcv?"]
-    p, llm, _ = make(SPEED, VESSEL | {"parts": parts}, SPEED, SPEED, flag, covers=['{"complete": "no"}'])
+    p, _llm, _ = make(
+        SPEED, VESSEL | {"parts": parts}, SPEED, SPEED, flag, covers=['{"complete": "no"}']
+    )
     a = p.answer("Top speed zxcv of PEARL KARIM and the flag it flies?", [1])
     assert a.route == "parts" and "knots" in a.text and "[2]" in a.text
 
@@ -257,7 +273,7 @@ def test_a_query_that_cannot_be_right_gets_one_more_reading(make: Any) -> None:
         "dataset": "events", "metric": "flag", "agg": "count", "vessels": ["PEARL KARIM"],
     }  # fmt: skip
     right = VESSEL | {"dataset": "events", "metric": "records", "vessels": ["PEARL KARIM"]}
-    p, llm, _ = make(wrong, right)
+    p, _llm, _ = make(wrong, right)
     a = p.answer("zxcv alerts for PEARL KARIM", [1])
     assert a.answer_state is None and a.cited == [1]
 
@@ -270,7 +286,11 @@ def test_a_query_that_cannot_be_right_gets_one_more_reading(make: Any) -> None:
             {"metric": "gap", "vessels": ["PEARL KARIM"]},
             ("AIS", "2026-11"),
         ),
-        ("zxcv speed of CORAL PRINCE", {"metric": "speed", "vessels": ["CORAL PRINCE"]}, ("tables",)),
+        (
+            "zxcv speed of CORAL PRINCE",
+            {"metric": "speed", "vessels": ["CORAL PRINCE"]},
+            ("tables",),
+        ),
     ],
 )
 def test_missing_data_names_what_was_checked(
@@ -288,7 +308,7 @@ def test_distance_is_given_in_both_units(make: Any) -> None:
 
 
 def test_a_question_about_all_vessels_never_asks_which_vessel(make: Any) -> None:
-    p, llm, _ = make(
+    p, _llm, _ = make(
         VESSEL | {"dataset": "events", "metric": "records", "group_by": "severity",
                   "missing_info": "vessel"},
         VESSEL | {"dataset": "events", "metric": "records", "agg": "count",
@@ -321,7 +341,12 @@ def test_the_highest_value_of_all_vessels_names_the_vessel(make: Any) -> None:
 
 
 def test_a_period_that_the_model_made_up_is_not_used(make: Any) -> None:
-    daily = VESSEL | {"metric": "records", "agg": "count", "vessels": ["ZAYTUNA"], "group_by": "day"}
+    daily = VESSEL | {
+        "metric": "records",
+        "agg": "count",
+        "vessels": ["ZAYTUNA"],
+        "group_by": "day",
+    }
     p, _, _ = make(
         daily | {"filters": [{"field": "time", "op": ">=", "value": "2023-10-01"}]}, daily
     )
@@ -334,3 +359,17 @@ def test_vessels_of_one_type_are_counted_in_the_register(make: Any) -> None:
                   "filters": [{"field": "ship_type", "op": "=", "value": "Container Ship"}]}
     )  # fmt: skip
     assert " 3 " in p.answer("Container ships, qwx: how many?", [1]).text
+
+
+def test_one_table_for_two_places(make: Any) -> None:
+    whole = VESSEL | {"parts": ["sightings per navy in Aqaba", "sightings per navy in Djibouti"]}
+    one = VESSEL | {"dataset": "sightings", "metric": "records", "agg": "count", "group_by": "navy"}
+    p, _, _ = make(whole, *[
+        one | {"filters": [{"from": x, "field": "place", "op": "=", "value": x}]}
+        for x in ("Aqaba", "Djibouti")
+    ])  # fmt: skip
+    a = p.answer("zxcv sightings for every navy in Aqaba and Djibouti", [1])
+    assert (
+        "Aqaba, Djibouti" in a.meaning["understood"] or a.meaning["understood"].count("place") >= 1
+    )
+    assert "parts" not in a.meaning and len(a.meaning["filters"]) == 2

@@ -1,0 +1,20 @@
+# Asked when a question names a value: records with it, or without it? Only "except" is used; the
+# other two answers are there because a choice of two makes the model say "without" too often.
+name: role
+version: v1
+max_tokens: 12
+json: true
+json_schema:
+  type: object
+  properties:
+    role: {type: string, enum: [only, except, other]}
+  required: [role]
+system: |
+  A question about ship records contains some words. Say what these words do.
+  "only": the user wants records that have this value. Also when several values are named (in A and B, A or B).
+  "except": the user wants records without this value (not, except, other than, غير، ليس، ليست، لا ترفع، مش، ما عدا، باستثناء، من غير، بدون).
+  "other": the words mean something else here.
+  Answer with JSON: {{"role":"only"}}, {{"role":"except"}} or {{"role":"other"}}.
+user: |
+  Question: {question}
+  Words: "{value}"

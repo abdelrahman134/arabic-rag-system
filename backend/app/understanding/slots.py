@@ -51,7 +51,7 @@ _DAY = r"\d{1,2}(?:st|nd|rd|th)?"
 _DASH = r"\s*[-\u2010-\u2015\u2212]\s*"
 _TO = (
     rf"(?:{_DASH}|\s+(?:to|until|till|through)\s+(?:the\s+)?"
-    r"|\s+(?:إلى|الى|حتى|لغاية|لحد)\s+(?:يوم\s+)?|\s+ل\s*)"
+    r"|\s+(?:إلى|الى|حتى|لغاية|لحد)\s+(?:يوم\s+)?|\s+لـ?\s*)"
 )
 _AND = r"(?:\s+and\s+(?:the\s+)?|\s+و\s*)"
 _BETWEEN = r"(?P<between>(?:between|بين)\s+(?:the\s+|يوم\s+)?)"
@@ -167,6 +167,44 @@ def numbers_in(text: str) -> list[float]:
             text,
         )
     ]
+
+
+#: Numbers written as words. They only confirm a number that was read; they are not extracted.
+_WORDS = {
+    n: i
+    for i, names in enumerate(
+        (
+            "one واحد واحدة",
+            "two twice اثنين اثنان اثنتين مرتين",
+            "three ثلاث ثلاثة تلات تلاتة",
+            "four أربع أربعة اربع اربعة",
+            "five خمس خمسة",
+            "six ست ستة",
+            "seven سبع سبعة",
+            "eight ثمان ثماني ثمانية تمن تمانية",
+            "nine تسع تسعة",
+            "ten عشر عشرة",
+            "eleven",
+            "twelve dozen",
+        ),
+        1,
+    )
+    for n in names.split()
+} | {"twenty": 20, "عشرين": 20, "عشرون": 20, "thirty": 30, "ثلاثين": 30, "fifty": 50, "خمسين": 50,
+     "hundred": 100, "مئة": 100, "مائة": 100, "ألف": 1000}  # fmt: skip
+_DUAL = re.compile(r"[\u0621-\u064a]{2,}(?:تين|ين|تان|ان)$")
+
+
+def numbers_said(text: str) -> set[float]:
+    """Every number in the text, in digits, as a word or as an Arabic dual (سفينتين)."""
+    out = set(numbers_in(text.translate(DIGITS)))
+    for w in re.findall(r"\w+", text.lower()):
+        for form in (w, w.removeprefix("و"), w.removeprefix("ال"), w.removeprefix("ب")):
+            if form in _WORDS:
+                out.add(float(_WORDS[form]))
+        if _DUAL.search(w):
+            out.add(2.0)
+    return out
 
 
 def extract(question: str) -> Slots:

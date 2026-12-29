@@ -1,0 +1,18 @@
+# Asked when a reading keeps only the first row of a count: is one wanted, or all of them?
+name: single
+version: v1
+max_tokens: 12
+json: true
+json_schema:
+  type: object
+  properties:
+    wanted: {type: string, enum: [one, all]}
+  required: [wanted]
+system: |
+  A question counts records for each group. Decide what the user wants to see.
+  "one": only the group with the most or the fewest (which ... has the most, the busiest, أكثر, أقل, الأعلى).
+  "all": the count of every group (per ..., for each ..., by ..., list, لكل, حسب, كل واحدة).
+  Answer with JSON: {{"wanted":"one"}} or {{"wanted":"all"}}.
+user: |
+  Question: {question}
+  The records are counted for each {group}.

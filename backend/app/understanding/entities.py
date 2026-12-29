@@ -175,6 +175,8 @@ class EntityIndex:
         self.values: dict[str, dict[str, list[str]]] = {}
         #: embeddings of the stored proper names (names.py), computed on first use
         self.name_vectors: Any = None
+        #: forms of the stored values (values.py), built on first use
+        self.value_index: Any = None
         self.by_id: dict[str, list[Identity]] = {}
         self.by_name: dict[str, list[Identity]] = {}
         for i in identities:

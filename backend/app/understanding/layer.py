@@ -43,6 +43,8 @@ class Dataset:
     time: str | None = None  # default time field (semantic name)
     vessel_name: str | None = None
     vessel_id: str | None = "mmsi"
+    #: what one row is and what it is not, in contrast to the other tables (for the model)
+    definition: str = ""
 
 
 SEVERITY = {
@@ -58,6 +60,7 @@ EVENT_KIND = {
         "destination changed",
         "تغير الوجهة",
     ),
+    "dest_egypt": ("new Egyptian destination", "وجهة جديدة في مصر"),
     "eta_changed": ("ETA change", "تغيير موعد الوصول", "arrival time changed", "تغير موعد الوصول"),
     "risk_alert": ("risk alert", "تنبيه مخاطر", "risk", "تنبيه خطر"),
     "position_jump": ("position jump", "قفزة في الموقع", "jump", "spoofing"),
@@ -130,6 +133,9 @@ DATASETS: dict[str, Dataset] = {
                 "source": Field("source", "text", "source", "المصدر"),
             },
             time="time",
+            definition="AIS position reports (fixes, pings, signals) that our tracked ships sent "
+            "over time: speed, place, movement, distance, gaps. One row is one report, "
+            "not one ship",
         ),
         Dataset(
             "tracked",
@@ -150,6 +156,10 @@ DATASETS: dict[str, Dataset] = {
             },
             time="last_seen",
             vessel_name="name",
+            definition="the register of the ships WE TRACK (our ships, tracked vessels, السفن "
+            "المتتبعة): one row is one ship with flag, type, build year, tonnage, "
+            "origin, destination. Used when a question about ships names no other "
+            "table. Holds none of the other ships in the area",
         ),
         Dataset(
             "events",
@@ -168,14 +178,16 @@ DATASETS: dict[str, Dataset] = {
                 "lon": _MOTION["lon"],
             },
             time="time",
+            definition="events and alerts raised for our tracked ships (AIS gap, destination "
+            "change, risk alert, sanctions hit ...), each with a kind and a severity",
         ),
         Dataset(
             "contacts",
             "ssb:table:area-contacts",
-            "area contacts",
-            "جهات اتصال المنطقة",
-            ("area contact", "area contacts"),
-            ("جهة اتصال بالمنطقة", "جهات اتصال بالمنطقة"),
+            "the other ships in the area (area contacts)",
+            "السفن الأخرى في المنطقة",
+            ("other ship in the area", "other ships in the area"),
+            ("سفينة أخرى في المنطقة", "سفن أخرى في المنطقة"),
             "area AIS contacts: other ships observed in the monitored area (not the tracked ones)",
             {
                 **_ID,
@@ -192,6 +204,10 @@ DATASETS: dict[str, Dataset] = {
             },
             time="last_seen",
             vessel_name="name",
+            definition="the OTHER ships in the monitored area, which we do NOT track (area "
+            "contacts, other ships around, non-tracked ships, السفن الأخرى في المنطقة, "
+            "غير المتتبعة): one row is one ship with flag, destination, size and how "
+            "often it was observed",
         ),
         Dataset(
             "military",
@@ -215,6 +231,8 @@ DATASETS: dict[str, Dataset] = {
             },
             time="last_seen",
             vessel_name="name",
+            definition="military AIS contacts: naval ships picked up by their AIS signal, with "
+            "navy, speed and destination. Not reports of people who saw a ship",
         ),
         Dataset(
             "sightings",
@@ -242,6 +260,8 @@ DATASETS: dict[str, Dataset] = {
             time="time",
             vessel_name="ship",
             vessel_id=None,
+            definition="reports that somebody SAW a naval ship at a place (sighted, spotted, "
+            "شوهدت, مشاهدات): ship, navy, place, vessel type, confidence, date. Not AIS",
         ),
         Dataset(
             "screening",
@@ -261,6 +281,8 @@ DATASETS: dict[str, Dataset] = {
                 ),
             },
             time="first_seen",
+            definition="the sanctions and identity screening of ships: one row is one ship with a "
+            "class (sanctioned, zombie, shadow)",
         ),
     )
 }
@@ -393,6 +415,20 @@ COUNTRIES: dict[str, tuple[str, ...]] = {
     "TV": ("Tuvalu", "توفالو"),
     "VU": ("Vanuatu", "فانواتو"),
     "MN": ("Mongolia", "منغوليا"),
+    "SN": ("Senegal", "السنغال"),
+    "ST": ("Sao Tome and Principe", "ساو تومي وبرينسيب"),
+    "MZ": ("Mozambique", "موزمبيق"),
+    "NI": ("Nicaragua", "نيكاراغوا"),
+    "VG": ("British Virgin Islands", "جزر العذراء البريطانية"),
+    "GW": ("Guinea-Bissau", "غينيا بيساو"),
+    "LT": ("Lithuania", "ليتوانيا"),
+    "ML": ("Mali", "مالي"),
+    "GQ": ("Equatorial Guinea", "غينيا الاستوائية"),
+    "CW": ("Curacao", "كوراساو"),
+    "MM": ("Myanmar", "ميانمار"),
+    "WS": ("Samoa", "ساموا"),
+    "TL": ("Timor-Leste", "تيمور الشرقية"),
+    "NR": ("Nauru", "ناورو"),
     "CH": ("Switzerland", "سويسرا"),
     "AZ": ("Azerbaijan", "أذربيجان"),
 }

@@ -184,9 +184,7 @@ def check(rows: list[dict[str, Any]], reader: str) -> list[dict[str, Any]]:
             except Exception:  # noqa: BLE001 - no usable reading
                 ok = False
             if not ok:
-                bad.append(
-                    f"{row['id']} {row['q']}\n    read as {json.dumps(got, ensure_ascii=False)}"
-                )
+                bad.append(row | {"read": got})
     return bad
 
 

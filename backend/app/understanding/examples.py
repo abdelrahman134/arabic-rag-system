@@ -22,6 +22,7 @@ import numpy as np
 from app.understanding.meaning import Meaning
 
 logger = logging.getLogger(__name__)
+_AMOUNTS = {"gap_hours", "radius_km", "minutes"}
 BANK = Path(__file__).with_name("examples.jsonl")
 
 
@@ -120,6 +121,33 @@ class ExampleIndex:
             if len(out) == k:
                 break
         return out
+
+
+#: how much a fitting structure counts next to the wording (cosine similarity)
+STRUCTURE = 0.06
+
+
+def by_structure(
+    hits: list[tuple[float, Example]], named: list[set[str]]
+) -> list[tuple[float, Example]]:
+    """The same hits, those first that filter on the columns the question names values of.
+
+    ``named``: for each stored value in the question, the columns that hold it. Two values of one
+    column ("Greek or Panamanian") ask for an example with two conditions on one column.
+    """
+
+    def fit(e: Example) -> float:
+        theirs = [c["field"] for c in e.meaning.get("filters", []) if c["field"] not in _AMOUNTS]
+        both = 0
+        left = list(theirs)
+        for fields in named:
+            hit = next((f for f in left if f in fields), None)
+            if hit:
+                left.remove(hit)
+                both += 1
+        return both / max(len(named), len(theirs)) if named or theirs else 1.0
+
+    return sorted(((s + STRUCTURE * fit(e), e) for s, e in hits), key=lambda x: -x[0])
 
 
 def diverse(hits: list[tuple[float, Example]], n: int) -> list[Example]:

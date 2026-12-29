@@ -12,7 +12,7 @@ from app.understanding.register import REGISTER
 from app.understanding.relations import RELATION_FIELDS, RELATIONS
 
 Domain = Literal["vessel_data", "documents", "library", "chitchat"]
-Agg = Literal["count", "min", "max", "avg", "median", "sum", "range", "list", "value"]
+Agg = Literal["count", "min", "max", "avg", "median", "sum", "range", "list", "value", "different"]
 Op = Literal["=", "!=", ">", ">=", "<", "<="]
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FILTER_FIELDS = sorted(
@@ -54,15 +54,28 @@ ONE_ROW_PER_VESSEL = ("tracked",)
 class Condition(BaseModel):
     """One constraint of the question."""
 
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
     field: str
     op: Op = "="
     value: str
+    #: the words of the question that state it
+    said: str = Field(default="", alias="from")
+    #: taken over from the previous question, not from this one
+    inherited: bool = False
 
     @field_validator("value", mode="before")
     @classmethod
     def _text(cls, v: Any) -> str:
         return {True: "yes", False: "no"}.get(v, str(v)) if isinstance(v, bool) else str(v)
+
+
+class Having(BaseModel):
+    """A condition on the counted result: "seen at least 10 times"."""
+
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+    op: Literal[">", ">=", "<", "<=", "="] = ">="
+    value: float
+    said: str = Field(default="", alias="from")
 
 
 class Meaning(BaseModel):
@@ -86,6 +99,7 @@ class Meaning(BaseModel):
     group_by: str | None = None
     order: Literal["asc", "desc"] | None = None
     limit: int | None = Field(default=None, ge=1, le=1000)
+    having: Having | None = None
     compare: bool = False
     record_id: str | None = None
     page: int | None = Field(default=None, ge=1, le=10000)
@@ -171,6 +185,27 @@ class Meaning(BaseModel):
             m.agg = "count"
         if m.metric == "distance":
             m.agg = "sum"
+        if m.metric == "vessels" and m.group_by in ("vessel", "ship", "name", "mmsi"):
+            m.group_by = None  # different ships per ship are always 1
+        same = [c for c in m.filters if c.field == m.group_by]
+        if m.agg in ("sum", "avg", "median") and (
+            (m.group_by == "vessel" and ds in ("tracked", "contacts"))
+            or (len(same) == 1 and same[0].op == "=")
+        ):
+            m.group_by = m.order = m.limit = None  # a total of single values is one number
+        if m.agg == "different":  # different ships and days have a metric of their own
+            if m.group_by in DATASETS[ds].fields and m.metric not in GROUPS:
+                m.metric, m.group_by = m.group_by, None  # "how many different places"
+            clock = DATASETS[ds].fields.get(m.metric or "")
+            if m.metric in ("records", "vessels", "mmsi", "imo", "name", "ship", "details"):
+                m.metric, m.agg = "vessels", "count"
+            elif m.metric in ("time", "active_days", "position") or (
+                clock and clock.type == "time"
+            ):
+                m.metric, m.agg = "active_days", "count"
+            elif m.group_by == m.metric:
+                m.group_by = None
+            m.order = m.limit = None
         measured = DATASETS[ds].fields.get(m.metric or "")
         if not measured or measured.type not in ("number", "integer"):
             pass
@@ -229,8 +264,13 @@ class Meaning(BaseModel):
                 m.order = m.limit = None
         if m.compare and len(m.vessels) < 2:
             m.compare = False
-        if m.group_by in ("day", "month"):
-            m.order = None
+        if m.having and not m.group_by:
+            m.group_by = None if m.vessels else "vessel"
+            m.having = m.having if m.group_by else None
+        if m.having:
+            m.limit = None if m.limit in (1, int(m.having.value)) else m.limit
+        if m.group_by in ("day", "month") and not m.limit:
+            m.order = None  # a calendar, unless the busiest days are asked for
         if m.agg in ("min", "max") and m.group_by == "vessel" and not m.vessels and not m.order:
             m.order, m.limit = ("asc" if m.agg == "min" else "desc"), m.limit or 1
         return m
@@ -253,7 +293,18 @@ def json_schema() -> dict[str, Any]:
             "metric": {"type": "string", "enum": METRIC_NAMES},
             "agg": {
                 "type": "string",
-                "enum": ["count", "min", "max", "avg", "median", "sum", "range", "list", "value"],
+                "enum": [
+                    "count",
+                    "min",
+                    "max",
+                    "avg",
+                    "median",
+                    "sum",
+                    "range",
+                    "list",
+                    "value",
+                    "different",
+                ],
             },
             "vessels": {"type": "array", "maxItems": 5, "items": {"type": "string"}},
             "filters": {
@@ -263,11 +314,12 @@ def json_schema() -> dict[str, Any]:
                     "type": "object",
                     "additionalProperties": False,
                     "properties": {
+                        "from": {"type": "string", "maxLength": 80},
                         "field": {"type": "string", "enum": FILTER_FIELDS},
                         "op": {"type": "string", "enum": ["=", "!=", ">", ">=", "<", "<="]},
                         "value": {"type": "string"},
                     },
-                    "required": ["field", "op", "value"],
+                    "required": ["from", "field", "op", "value"],
                 },
             },
             "date_from": {"type": "string"},
@@ -276,6 +328,16 @@ def json_schema() -> dict[str, Any]:
             "group_by": {"type": "string", "enum": GROUPS},
             "order": {"type": "string", "enum": ["asc", "desc"]},
             "limit": {"type": "integer"},
+            "having": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "from": {"type": "string", "maxLength": 60},
+                    "op": {"type": "string", "enum": [">", ">=", "<", "<=", "="]},
+                    "value": {"type": "number"},
+                },
+                "required": ["from", "op", "value"],
+            },
             "record_id": {"type": "string"},
             "page": {"type": "integer"},
             "confidence": {"type": "string", "enum": ["high", "low"]},

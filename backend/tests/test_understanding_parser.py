@@ -5,13 +5,14 @@ from __future__ import annotations
 import json
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
 
 from app.generation.prompts import PromptTemplate
 from app.understanding.entities import EntityIndex, Identity
-from app.understanding.examples import Example, ExampleIndex, load
+from app.understanding.examples import Example, ExampleIndex, by_structure, load
 from app.understanding.meaning import Meaning
 from app.understanding.parser import Parser
 from app.understanding.slots import extract
@@ -38,11 +39,27 @@ class HashEmbedder:
         return out
 
 
-def parser(*replies: str | None) -> tuple[Parser, list[dict[str, str]]]:
+def parser(
+    *replies: str | None, stated: tuple[str, ...] = ()
+) -> tuple[Parser, list[dict[str, str]]]:
+    """``replies``: the readings; ``stated``: the conditions that the short check says yes to."""
     calls: list[dict[str, str]] = []
     queue = list(replies)
 
-    def complete(_: PromptTemplate, values: dict[str, str]) -> str | None:
+    def complete(p: PromptTemplate, values: dict[str, str]) -> str | None:
+        if p.name == "states":
+            return '{"stated":"%s"}' % ("yes" if values["condition"] in stated else "no")
+        if p.name == "role":
+            return '{"role":"%s"}' % ("except" if "except" in values["question"] else "only")
+        if p.name == "ships":
+            other = "other" in values["question"]
+            return json.dumps(
+                {"words": "other" if other else "", "ships": "others" if other else "unsaid"}
+            )
+        if p.name == "single":
+            return '{"wanted":"one"}'
+        if p.name == "end":
+            return '{"end":"highest"}'
         calls.append(values)
         return queue.pop(0) if queue else None
 
@@ -264,21 +281,17 @@ SIGHTINGS = {"domain": "vessel_data", "dataset": "sightings", "metric": "records
 
 
 def test_a_stored_place_in_the_question_is_never_dropped() -> None:
-    p, _ = parser(json.dumps(SIGHTINGS))
+    p, _ = parser(json.dumps(SIGHTINGS), stated=("place = Souda Bay",))
     r = p.parse("كم مشاهدة عندنا في Souda Bay هذا العام تقريباً؟", _places(fixture_index()))
     assert r.meaning and not r.unmet
     assert [(c.field, c.value) for c in r.meaning.filters] == [("place", "Souda Bay")]
 
 
-def test_a_place_that_fits_two_columns_or_none_is_reported() -> None:
-    tracked = SIGHTINGS | {"dataset": "tracked"}
-    for raw, question in (
-        (tracked, "how many of our ships have to do with Alexandria?"),
-        (tracked, "how many of our ships have to do with Souda Bay?"),
-    ):
-        p, calls = parser(json.dumps(raw), json.dumps(raw))
-        r = p.parse(question, _places(fixture_index()))
-        assert len(calls) == 2 and r.unmet
+def test_a_place_that_fits_two_columns_is_reported() -> None:
+    raw = json.dumps(SIGHTINGS | {"dataset": "tracked"})
+    p, calls = parser(raw, raw)
+    r = p.parse("how many of our ships have to do with Alexandria?", _places(fixture_index()))
+    assert len(calls) == 2 and r.unmet
 
 
 def test_a_place_already_used_is_not_asked_for_again() -> None:
@@ -288,7 +301,7 @@ def test_a_place_already_used_is_not_asked_for_again() -> None:
         (inside, "how many ships do we have inside the EEZ of Egypt right now?"),
         (used, "how often did anyone see something at Souda Bay?"),
     ):
-        p, calls = parser(json.dumps(raw))
+        p, calls = parser(json.dumps(raw), stated=("inside Egypt's EEZ",))
         r = p.parse(question, _places(fixture_index()))
         assert r.meaning and not r.unmet and len(calls) == 1 and len(r.meaning.filters) == 1
 
@@ -364,8 +377,14 @@ def vessel(**k: object) -> str:
 
 def test_asking_which_vessel_never_lacks_a_vessel() -> None:
     m = Meaning.model_validate_json(
-        vessel(dataset="events", metric="records", group_by="vessel", order="desc", limit=1,
-               missing_info="vessel")  # fmt: skip
+        vessel(
+            dataset="events",
+            metric="records",
+            group_by="vessel",
+            order="desc",
+            limit=1,
+            missing_info="vessel",
+        )
     ).canonical()
     assert m.missing_info is None
 
@@ -418,8 +437,9 @@ def test_possessive_is_not_part_of_a_name(index: EntityIndex) -> None:
 
 def test_a_follow_up_keeps_vessel_and_period(index: EntityIndex) -> None:
     before = Meaning.model_validate_json(
-        vessel(metric="records", vessels=["PEARL KARIM"], date_from="2026-11-01",
-               date_to="2026-11-30")  # fmt: skip
+        vessel(
+            metric="records", vessels=["PEARL KARIM"], date_from="2026-11-01", date_to="2026-11-30"
+        )
     ).canonical()
     p, _ = parser(vessel(metric="speed", agg="avg", missing_info="vessel"))
     m = p.parse("And how fast on average zxcv?", index, before).meaning
@@ -452,22 +472,237 @@ def test_an_unsure_reading_needs_a_majority(index: EntityIndex) -> None:
 
 
 @pytest.mark.parametrize(
-    ("question", "wrote", "code"),
+    ("question", "wrote", "codes"),
     [
-        ("العلم بنما، كام جهة اتصال ظهرت بالمنطقة؟", "PAN", "PA"),
-        ("How many area contacts fly the flag of Greece?", "GRC", "GR"),
-        # two countries, or none, in the question: nothing is chosen for the user
-        ("contacts with the flag of Greece or Malta", "XX", "XX"),
-        ("How many contacts fly the flag of Atlantis?", "ATL", "ATL"),
-        # a code that exists is never replaced
-        ("How many area contacts fly the flag of Greece?", "MT", "MT"),
+        ("العلم بنما، كام جهة اتصال ظهرت بالمنطقة؟", "PAN", ["PA"]),
+        ("How many area contacts fly the flag of Greece?", "GRC", ["GR"]),
+        # the words of the question decide, not a value the model made up
+        ("How many area contacts fly the flag of Greece?", "MT", ["MT -> GR"]),
+        ("How many Cameroonian contacts are in the area?", "LR", ["CM"]),
+        # known in the question, held by no table: never replaced by another country
+        ("How many contacts fly the flag of Norway?", "SE", None),
+        # not a country at all: never dropped silently
+        ("How many contacts fly the flag of Atlantis?", "ATL", None),
     ],
 )
-def test_a_made_up_country_code_is_read_from_the_question(
-    index: EntityIndex, question: str, wrote: str, code: str
+def test_the_country_is_the_one_in_the_question(
+    question: str, wrote: str, codes: list[str] | None
 ) -> None:
+    index = fixture_index()
+    index.values = {"contacts": {"flag": ["PA", "GR", "MT", "CM", "LR", "SE"]}}
     raw = {"domain": "vessel_data", "dataset": "contacts", "metric": "records", "agg": "count"}
-    raw["filters"] = [{"field": "flag", "value": wrote}]
+    raw["filters"] = [
+        {
+            "from": " ".join(question.rstrip("?؟").split()[-3:]),
+            "field": "flag",
+            "op": "=",
+            "value": wrote,
+        }
+    ]
     p, _ = parser(json.dumps(raw), json.dumps(raw))
-    m = p.parse(question, index).meaning
-    assert m is not None and [c.value for c in m.filters if c.field == "flag"][:1] == [code]
+    r = p.parse(question, index)
+    assert r.meaning is not None
+    if codes is None:
+        assert r.unmet
+    else:
+        got = [c.value for c in r.meaning.filters if c.field == "flag"]
+        assert got == [codes[0].split(" -> ")[-1]] and not r.unmet
+
+
+# ---------------------------------------------------------------- Phase 35: conditions and words
+VALUES = {
+    "tracked": {"flag": ["Egypt", "Liberia"], "ship_type": ["LNG Tanker"], "origin": ["Salalah"],
+                "destination": ["LIMASSOL", "SUEZ"]},
+    "events": {"kind": ["ais_gap", "risk_alert"], "severity": ["warning", "critical", "info"]},
+    "contacts": {"flag": ["GR", "CM", "PA", "EG", "LR"], "destination": ["SUEZ"]},
+    "sightings": {"vessel_type": ["Frigate", "Corvette"], "place": ["Djibouti"]},
+}  # fmt: skip
+
+
+def read(question: str, *replies: dict[str, Any], stated: tuple[str, ...] = ()) -> Any:
+    index = fixture_index()
+    index.values = VALUES
+    p, calls = parser(*(json.dumps({"domain": "vessel_data"} | r) for r in replies), stated=stated)
+    return p.parse(question, index), calls
+
+
+def flt(field: str, value: str, said: str = "", op: str = "=") -> dict[str, str]:
+    return {"from": said, "field": field, "op": op, "value": value}
+
+
+TRACKED = {"dataset": "tracked", "metric": "records", "agg": "count"}
+
+
+@pytest.mark.parametrize(
+    ("invented", "said"),
+    [
+        (flt("origin", "Salalah"), ""),
+        (flt("destination", "LIMASSOL", "bound for Limassol"), "quoted, but not in the question"),
+        (flt("built", "2010", "gas", ">"), "a number that is not there"),
+        (flt("dest_is_egypt", "yes", "gas tankers"), "the short check says no"),
+    ],
+)
+def test_a_condition_without_words_is_removed(invented: dict[str, str], said: str) -> None:
+    type_ = flt("ship_type", "LNG Tanker", "LNG tankers")
+    r, _ = read("How many LNG tankers do we follow at present?", TRACKED | {"filters": [type_, invented]})  # fmt: skip
+    assert [c.field for c in r.meaning.filters] == ["ship_type"] and not r.unmet, said
+
+
+def test_a_limit_needs_its_number_in_the_question() -> None:
+    per_type = TRACKED | {"group_by": "ship_type", "order": "desc"}
+    assert read("Give me the ship types we follow, zxcv", per_type | {"limit": 5})[0].meaning.limit is None  # fmt: skip
+    for q in (
+        "The three commonest ship types we follow, zxcv",
+        "أكثر ثلاثة أنواع سفن نتابعها zxcv",
+    ):
+        assert read(q, per_type | {"limit": 3})[0].meaning.limit == 3
+
+
+def test_a_named_value_is_never_dropped() -> None:
+    events = {"dataset": "events", "metric": "records", "agg": "count", "group_by": "vessel"}
+    risk = flt("kind", "risk_alert", "risk alerts")
+    # only one column can hold "warning": taken over, with or without
+    for q, op in (
+        ("For all the ships zxcv, how many warning-level risk alerts came in?", "="),
+        ("For all the ships zxcv, how many risk alerts except warning ones came in?", "!="),
+    ):
+        r, calls = read(q, events | {"filters": [risk]})
+        assert {(c.field, c.op, c.value) for c in r.meaning.filters} == {
+            ("kind", "=", "risk_alert"),
+            ("severity", op, "warning"),
+        }
+        assert len(calls) == 1 and not r.unmet
+
+
+def test_a_value_of_two_columns_is_asked_about() -> None:
+    raw = TRACKED | {"filters": []}
+    index = fixture_index()
+    index.values = {"tracked": {"origin": ["Salalah"], "destination": ["SALALAH"]}}
+    q = "How many of our ships, zxcv, are linked to Salalah?"
+    for stated, field in ((("destination = Salalah",), "destination"), ((), None)):
+        p, calls = parser(*[json.dumps({"domain": "vessel_data"} | raw)] * 2, stated=stated)
+        r = p.parse(q, index)
+        if field:
+            assert [c.field for c in r.meaning.filters] == [field] and len(calls) == 1
+        else:  # read again with the words named, then the user is asked about them
+            assert len(calls) == 2 and "salalah" in calls[1]["context"]
+            assert r.unmet and r.unmet[0].startswith('"salalah"')
+
+
+def test_the_only_table_that_holds_a_value_is_taken() -> None:
+    raw = TRACKED | {"filters": [flt("flag", "Cameroon", "Cameroonian")]}
+    r, _ = read("How many Cameroonian ships are there zxcv?", raw)
+    assert r.meaning.dataset == "contacts" and r.meaning.filters[0].value == "CM"
+
+
+def test_words_are_linked_before_the_model_reads() -> None:
+    _, calls = read("كم سفينة ليبيرية رايحة السويس zxcv", TRACKED)
+    assert '"ليبيرية" is the stored value "Liberia"' in calls[0]["context"]
+    assert '"السويس" is the stored value "Suez"' in calls[0]["context"]
+
+
+def test_a_condition_may_come_from_the_previous_question() -> None:
+    index = fixture_index()
+    index.values = VALUES
+    raw = {"domain": "vessel_data"} | TRACKED | {"filters": [flt("flag", "Liberia", "Liberian")]}
+    before = Meaning.model_validate(raw)
+    p, _ = parser(json.dumps(raw | {"metric": "gt", "agg": "sum"}))
+    m = p.parse("and their total gross tonnage zxcv?", index, before).meaning
+    assert m is not None and m.filters[0].value == "Liberia" and m.filters[0].inherited
+
+
+@pytest.mark.parametrize(("agg", "order"), [("max", "asc"), ("min", "asc"), ("max", "desc")])
+def test_the_youngest_vessel_is_not_the_oldest_one(agg: str, order: str) -> None:
+    raw = {"dataset": "tracked", "metric": "built", "agg": agg, "group_by": "vessel",
+           "order": order, "limit": 1}  # fmt: skip
+    m = read("Which is the youngest vessel zxcv?", raw)[0].meaning
+    assert (m.agg, m.order, m.limit) == ("max", "desc", 1)
+
+
+def test_examples_with_the_same_structure_come_first() -> None:
+    def ex(group: str, *fields: str) -> Example:
+        return Example("q", "q", "en", {"filters": [{"field": f} for f in fields]}, group)
+
+    hits = [(0.80, ex("none")), (0.79, ex("one", "flag")), (0.77, ex("two", "flag", "flag"))]
+    assert by_structure(hits, [{"flag"}, {"flag"}])[0][1].group == "two"
+    assert by_structure(hits, [{"flag"}])[0][1].group == "one"
+    assert by_structure(hits, [])[0][1].group == "none"
+
+
+def test_how_many_different_places_counts_places() -> None:
+    m = Meaning(domain="vessel_data", dataset="sightings", metric="author", agg="different",
+                group_by="place").canonical()  # fmt: skip
+    assert (m.metric, m.agg, m.group_by) == ("place", "different", None)
+
+
+def test_different_ships_are_not_counted_per_ship() -> None:
+    m = Meaning(domain="vessel_data", dataset="sightings", metric="vessels", group_by="ship")
+    assert m.canonical().group_by is None
+
+
+def test_a_not_that_belongs_to_another_word_is_no_condition() -> None:
+    raw = TRACKED | {"dataset": "contacts", "filters": [flt("flag", "PA", "Panamanian", "!=")]}
+    r, _ = read("How many of the other, non-tracked ships zxcv are Panamanian?", raw)
+    assert [(c.op, c.value) for c in r.meaning.filters] == [("=", "PA")]
+
+
+@pytest.mark.parametrize(
+    ("question", "wrote", "table"),
+    [
+        ("How many other ships zxcv are bound for Suez?", "tracked", "contacts"),
+        ("How many ships zxcv are bound for Suez?", "contacts", "tracked"),
+        ("How many ships zxcv are bound for Suez?", "tracked", "tracked"),
+    ],
+)
+def test_the_wording_says_whose_ships(question: str, wrote: str, table: str) -> None:
+    raw = TRACKED | {"dataset": wrote, "filters": [flt("destination", "SUEZ", "bound for Suez")]}
+    r, _ = read(question, raw)
+    assert r.meaning.dataset == table and not r.unmet
+
+
+@pytest.mark.parametrize("group", ["vessel", "destination"])
+def test_a_total_is_one_number(group: str) -> None:
+    m = Meaning.model_validate(
+        TRACKED | {"domain": "vessel_data", "metric": "dwt", "agg": "sum", "group_by": group,
+                   "filters": [flt("destination", "SUEZ", "Suez")]}
+    ).canonical()  # fmt: skip
+    assert m.group_by is None and m.agg == "sum"
+
+
+def test_an_edited_prompt_has_a_version_of_its_own() -> None:
+    from app.understanding.parser import _prompt
+
+    assert _prompt("role").version != _prompt("role", system="other text").version
+    assert _prompt("role").version == _prompt("role").version
+
+
+def test_a_weak_match_needs_the_agreement_of_the_model() -> None:
+    raw = {"dataset": "events", "metric": "records", "agg": "count"}
+    index = fixture_index()
+    index.values = {"events": {"kind": ["sanctions_hit"]}}
+    for stated, want in ((("event type = sanctions hit",), ["sanctions_hit"]), ((), [])):
+        p, _ = parser(json.dumps({"domain": "vessel_data"} | raw), stated=stated)
+        r = p.parse("How often zxcv was a ship flagged for sanctions?", index)
+        assert [c.value for c in r.meaning.filters] == want and not r.unmet
+
+
+@pytest.mark.parametrize(
+    ("reply", "want"),
+    [
+        ('{"words":"other","ships":"others"}', "others"),
+        ('{"words":"in the area","ships":"others"}', "unsaid"),
+        ('{"words":"","ships":"others"}', "unsaid"),
+        ("not json", ""),
+    ],
+)
+def test_whose_ships_needs_words_of_the_question(reply: str, want: str) -> None:
+    p, _ = parser("{}")
+    p.complete = lambda prompt, values: reply
+    assert p.whose_ships("How many other ships are there?") == want
+
+
+@pytest.mark.parametrize("to", ["لـ ", "ل ", "ل", "لـ"])
+def test_a_range_with_a_short_arabic_to(to: str) -> None:
+    s = extract(f"كام إشارة من 16 {to}22 نوفمبر 2026؟")
+    assert s.dates == [("2026-11-16", "2026-11-16"), ("2026-11-22", "2026-11-22")]
+    assert not s.numbers

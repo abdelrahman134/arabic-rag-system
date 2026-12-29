@@ -181,7 +181,10 @@ class Understanding:
             if p.meaning is None:
                 return self._not_understood(p, lang, t)
             if p.meaning.parts and not p.unmet:
+                p = self._joined(p, store, previous, skip)
+            if p.meaning is not None and p.meaning.parts and not p.unmet:
                 return Understood(p.meaning, p.source, timings_ms=t, parts=p.meaning.parts)
+            assert p.meaning is not None
             if p.meaning.domain != "vessel_data":
                 return Understood(
                     p.meaning,
@@ -207,6 +210,36 @@ class Understanding:
             if out.public is not None and (p.unsure or p.votes):
                 out.public["reading"] = {"unsure": p.unsure, "votes": p.votes}
             return out
+
+    def _joined(
+        self, p: Parsed, store: Store, previous: Meaning | None, skip: str | None
+    ) -> Parsed:
+        """ "... for each navy in Aqaba and Djibouti" is one table, not one for every place."""
+        assert p.meaning is not None
+        parts = p.meaning.parts
+        read = [self.parser.parse(parts[0], store.index, previous, skip=skip)]
+        first = read[0].meaning
+        if first is None or not first.group_by or first.limit or not first.filters:
+            return p
+        read += [self.parser.parse(q, store.index, previous, skip=skip) for q in parts[1:]]
+        ms = [r.meaning for r in read]
+        if any(r.unmet for r in read):
+            return p
+
+        def rest(m: Meaning, field: str) -> str:
+            d = m.model_dump(exclude={"filters", "confidence", "missing_info"})
+            left = sorted((c.field, c.op, c.value) for c in m.filters if c.field != field)
+            return str((d, left))
+
+        for name in {c.field for c in first.filters} - {first.group_by}:
+            values = [[c for c in m.filters if c.field == name] for m in ms if m is not None]
+            one = all(len(v) == 1 and v[0].op == "=" for v in values)
+            if one and len(values) == len(ms) and len({rest(m, name) for m in ms if m}) == 1:
+                joined = first.model_copy(deep=True)
+                joined.filters += [v[0] for v in values[1:]]
+                read[0].meaning = joined.canonical()
+                return read[0]
+        return p
 
     def _all_parts(
         self,
@@ -309,6 +342,9 @@ class Understanding:
         out: Outcome = run(m, store, p.known)
         if out.status == "cannot" and out.problem and out.problem[0] == "value" and out.options:
             near = self._nearest_value(out.problem[1], store, out.meaning)
+            # only a similar name: used when the model agrees that the question says it
+            if near is not None and self.parser.stated(p.slots.residual, f"{near}") is not True:
+                near = None
             if near is not None:
                 for c in m.filters:
                     if c.value == out.problem[1]:
@@ -397,6 +433,9 @@ def _plain(problem: str, ar: bool) -> str:
     if problem.startswith("the number "):
         n = problem.split()[2]
         return f"الرقم {n}" if ar else f"the number {n}"
+    if problem.startswith('"'):  # the words of the question that no condition uses
+        words = problem[1:].split('"')[0]
+        return f"«{words}»" if ar else f"“{words}”"
     if "date" in problem:
         return "التاريخ" if ar else "the date"
     return "أحد الشروط" if ar else "one of the conditions"

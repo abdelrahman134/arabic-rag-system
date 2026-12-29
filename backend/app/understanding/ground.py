@@ -1,0 +1,295 @@
+"""Every condition must be in the question, and every value the question names in a condition.
+
+The model quotes the words of each condition (``from``). Code looks for these words, for the
+value itself (:mod:`app.understanding.values`) and for the numbers. A condition without words is
+removed. A stored value that the question names and no condition uses is reported, so that the
+question is read again or the user is asked about exactly these words.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+
+from app.understanding.entities import Linked, norm
+from app.understanding.layer import DATASETS
+from app.understanding.meaning import Condition, Meaning
+from app.understanding.names import Spoken
+from app.understanding.relations import RELATION_FIELDS
+from app.understanding.slots import DIGITS, Slots, numbers_said
+from app.understanding.values import Link, ValueIndex, find, words_of
+
+#: is this condition stated in the question? None: the model gave no answer
+Confirm = Callable[[str], bool | None]
+#: columns that name a vessel: the vessel linker decides about them
+_IDENTITY = {"mmsi", "imo", "name", "ship", "callsign", "hull", "id"}
+#: units a number can be converted by (days -> hours, weeks -> days, ...)
+_SCALES = (1, 24, 7, 30, 1000)
+
+
+@dataclass
+class Evidence:
+    """What the question says, for the checks."""
+
+    words: list[str]
+    links: list[Link]
+    numbers: set[float]
+    index: ValueIndex
+    confirm: Confirm = lambda _: None
+    whose: Callable[[], str] = lambda: ""  # "ours", "others" or "unsaid" ships
+    without: Callable[[str], bool] = lambda _: False  # is this value excluded?
+    used: set[int] = field(default_factory=set)  # words that a condition accounts for
+
+    def hints(self) -> list[str]:
+        """Lines for the prompt: which words name which stored value."""
+        out = []
+        for x in self.links:
+            homes = sorted({(f, d) for d, f, _ in x.homes})
+            where: dict[str, list[str]] = {}
+            for f, d in homes:
+                where.setdefault(f, []).append(d)
+            text = "; ".join(f"{f} in {', '.join(ds)}" for f, ds in where.items())
+            may = "is" if x.sure else "may be"
+            out.append(f'"{x.words.lower()}" {may} the stored value "{_shown(x)}" ({text})')
+        return out
+
+
+def _shown(x: Link) -> str:
+    return x.label
+
+
+def gather(
+    slots: Slots,
+    linked: Linked,
+    spoken: Iterable[Spoken],
+    index: ValueIndex,
+    confirm: Confirm | None = None,
+) -> Evidence:
+    """Words, linked values and numbers of a question."""
+    words = words_of(slots.residual)
+    ships: set[int] = set()
+    for m in linked.mentions:
+        name = words_of(m.text)
+        for i in range(len(words) - len(name) + 1):
+            if name and words[i : i + len(name)] == name:
+                ships |= set(range(i, i + len(name)))
+    links = index.link(slots.residual, ships)
+    taken = ships | {i for x in links for i in range(x.start, x.end)}
+    for s in spoken:  # a name written in Arabic that the forms do not have
+        at = find(s.words, words)
+        if at and not at & taken:
+            homes = frozenset((d, f, s.name) for d, f in s.homes)
+            links.append(Link(s.words, min(at), max(at) + 1, s.name, "place", homes, s.sure))
+    out = Evidence(words, sorted(links, key=lambda x: x.start), numbers_said(slots.residual), index)
+    out.used |= ships
+    if confirm:
+        out.confirm = confirm
+    return out
+
+
+def said_number(value: float, e: Evidence) -> bool:
+    return any(abs(value - k * n) < 1e-6 for n in e.numbers for k in _SCALES)
+
+
+def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, list[str]]:
+    """The meaning without conditions that the question does not state, and what is left over."""
+    m = _whose(_table(m, e), e, previous)
+    columns = DATASETS[m.dataset or "positions"].fields
+    before = {(c.field, norm(c.value)) for c in (previous.filters if previous else [])}
+    for c in m.filters:  # "non-tracked ships bound for Egypt": the "non" belongs elsewhere
+        if c.op == "!=" and (c.field, norm(c.value)) not in before:
+            c.op = "!=" if e.without(c.said or c.value) else "="
+    kept: list[Condition] = []
+    open_: list[Condition] = []
+    free = list(e.links)
+    e.used = set(e.used)
+    for c in m.filters:
+        f = columns.get(c.field)
+        at = find(c.said.translate(DIGITS), e.words)
+        if (c.field, norm(c.value)) in before:
+            c.inherited = not at
+            ok = True
+        elif c.field in _IDENTITY and c.field != "hull":
+            ok = True
+        elif (
+            c.field in RELATION_FIELDS
+            or c.field == "gap_hours"
+            or (f and f.type in ("number", "integer"))
+        ):
+            ok = _numeric(c.value, e)
+        elif f and f.type == "time":
+            ok = True  # dates are checked against the dates of the question
+        elif f and f.type == "flag":
+            ok = _yes_no(c, f.en, at, e)
+        else:
+            hit = next((x for x in free if _is(x, c, e)), None)
+            if hit is not None:
+                free.remove(hit)
+                _take(c, hit, m)
+                at |= set(range(hit.start, hit.end))
+                ok = True
+            else:
+                at |= find(c.value, e.words)
+                ok = bool(find(c.value, e.words))
+                if not ok:
+                    open_.append(c)
+                    kept.append(c)
+                    continue
+        if ok:
+            kept.append(c)
+            e.used |= at
+    misread: list[str] = []
+    for c in open_:  # the wrong value of the right column, or a condition out of thin air
+        hit = next((x for x in free if x.sure and any(f == c.field for _, f, _ in x.homes)), None)
+        if hit is not None:
+            free.remove(hit)
+            _take(c, hit, m)
+            e.used |= set(range(hit.start, hit.end))
+            continue
+        at = find(c.said.translate(DIGITS), e.words)
+        label = columns[c.field].en if c.field in columns else c.field
+        if at and e.confirm(f"{label} {c.op} {c.value}"):
+            e.used |= at
+            continue
+        kept.remove(c)
+        if at and not at <= e.used and at != set(range(len(e.words))):
+            misread.append(f'"{c.said}" in the question was read as {c.field} {c.op} {c.value}')
+    m.filters = kept
+    return _amounts(m, e, previous), misread + left_over(m, e, free)
+
+
+def _numeric(value: str, e: Evidence) -> bool:
+    try:
+        return said_number(float(value.replace(",", "").split()[0]), e)
+    except (ValueError, IndexError):
+        return False
+
+
+def _yes_no(c: Condition, label: str, at: set[int], e: Evidence) -> bool:
+    """ "bound for Egypt": the place in the label is in the quoted words, or the model agrees."""
+    places = [x for x in e.links if set(range(x.start, x.end)) <= at]
+    if places and any(norm(x.label) in norm(label) for x in places):
+        return True
+    no = c.value.strip().lower() in ("0", "no", "false", "لا")
+    return e.confirm(("not " if no else "") + label) is not False
+
+
+def _is(x: Link, c: Condition, e: Evidence) -> bool:
+    if not any(f == c.field for _, f, _ in x.homes) and x.homes:
+        return False
+    return x.says(c.field, c.value) or any(
+        y.label == x.label and y.group == x.group for y in e.index.link(c.value)
+    )
+
+
+def _take(c: Condition, x: Link, m: Meaning) -> None:
+    """Write the value as the table stores it."""
+    stored = sorted((d != m.dataset, s) for d, f, s in x.homes if f == c.field)
+    c.value = stored[0][1] if stored else x.label
+    c.said = c.said or x.words.lower()
+
+
+def _table(m: Meaning, e: Evidence) -> Meaning:
+    """A value that only one table holds is strong evidence for that table."""
+    sure = [x for x in e.links if x.sure and x.homes]
+    ds = m.dataset or "positions"
+    if not sure or m.record_id or m.vessels:
+        return m
+    common = set.intersection(*(x.datasets for x in sure))
+    here = {ds, "tracked"} if ds == "positions" else {ds}
+    if len(common) != 1 or common & here:
+        return m
+    home = common.pop()
+    fields = DATASETS[home].fields
+    if m.metric in ("records", "vessels", "details", None) or m.metric in fields:
+        m.dataset = home
+        if m.group_by and m.group_by not in ("vessel", "day", "month", *fields):
+            m.dataset = ds
+    return m.canonical()
+
+
+def _whose(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
+    """Our tracked ships or the others in the area: decided by the wording, not by habit."""
+    ds = m.dataset or "positions"
+    other = {"tracked": "contacts", "contacts": "tracked"}.get(ds)
+    if other is None or m.vessels or m.record_id or (previous and previous.dataset == ds):
+        return m
+    sure = [x for x in e.links if x.sure and x.homes]
+    if sure and other not in set.intersection(*(x.datasets for x in sure)):
+        return m
+    needs = {c.field for c in m.filters} | {m.metric or "records", m.group_by or "vessel"}
+    fields = set(DATASETS[other].fields) | {"records", "vessels", "details", "vessel"}
+    same_column = {"ship_type", "vessel_type"}
+    if needs - fields - same_column:
+        return m
+    said = e.whose()
+    if (said == "others" and ds == "tracked") or (said in ("ours", "unsaid") and ds == "contacts"):
+        m.dataset = other
+        return m.canonical()
+    return m
+
+
+def _amounts(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
+    """``limit`` and ``having``: the number must be in the question."""
+    if m.having and not said_number(m.having.value, e):
+        m.having = None
+    old = previous.limit if previous else None
+    if m.limit and m.limit > 1 and m.limit != old and not said_number(m.limit, e):
+        m.limit = None
+    return m
+
+
+def left_over(m: Meaning, e: Evidence, free: list[Link]) -> list[str]:
+    """Values the question names and no condition uses, as problems for one more reading."""
+    out = []
+    columns = DATASETS[m.dataset or "positions"].fields
+    labels = [
+        columns[c.field].en
+        for c in m.filters
+        if c.field in columns and columns[c.field].type == "flag"
+    ]
+    for x in free:
+        if set(range(x.start, x.end)) <= e.used:
+            continue
+        if not x.sure:  # "flagged for sanctions": only used when the model agrees
+            column = next((f for d, f, _ in sorted(x.homes) if d == m.dataset), None)
+            if (
+                column
+                and column not in {c.field for c in m.filters}
+                and e.confirm(f"{columns[column].en} = {x.label.replace('_', ' ')}")
+            ):
+                _add(m, x, e)
+            continue
+        if x.group == "kind" and m.metric in ("gap", "gap_cause", "around_events"):
+            continue
+        label = next((t for t in labels if norm(x.label) in norm(t)), None)
+        if label:
+            labels.remove(label)
+            continue
+        if _add(m, x, e):
+            continue
+        where = sorted({f"{f} in {d}" for d, f, _ in x.homes})
+        out.append(
+            f'"{x.words.lower()}" in the question is not used '
+            f"({x.label}: {', '.join(where) or 'no table holds it'})"
+        )
+    return out
+
+
+def _add(m: Meaning, x: Link, e: Evidence) -> bool:
+    """Take a named value as a condition when only one column of the table can hold it."""
+    here = {f: s for d, f, s in x.homes if d == m.dataset}
+    if "destination" in here:
+        here.pop("dest_port", None)  # the same thing, written differently
+    columns = DATASETS[m.dataset or "positions"].fields
+    yes = sorted(here)
+    if len(yes) > 1:
+        yes = [f for f in yes if e.confirm(f"{columns[f].en} = {x.label}")]
+    if len(yes) != 1:
+        return False
+    op = "!=" if e.without(x.words.lower()) else "="
+    m.filters.append(Condition(field=yes[0], op=op, value=here[yes[0]], said=x.words.lower()))
+    return True
+
+
+__all__ = ["Evidence", "gather", "ground", "left_over", "said_number"]

@@ -20,6 +20,7 @@ from app.understanding.meaning import Condition, Meaning
 from app.understanding.relations import RELATION_FIELDS, RELATIONS, run_relation
 from app.understanding.slots import MONTH
 from app.understanding.store import Store, q
+from app.understanding.values import ValueIndex, words_of
 
 logger = logging.getLogger(__name__)
 EARTH_KM = 6371.0088
@@ -68,6 +69,15 @@ def resolve_value(store: Store, d: Dataset, name: str, raw: str) -> str:
         yes = {"1", "yes", "true", "نعم", "y"}
         return "1" if text.lower() in yes else "0"
     stored = store.values.get(d.name, {}).get(name, [])
+    if store.index.value_index is None:
+        store.index.value_index = ValueIndex(store.values)
+    hits = store.index.value_index.link(text)
+    if len(hits) == 1 and hits[0].start == 0 and len(words_of(text)) == hits[0].end:
+        homes = {str(s) for ds, f, s in hits[0].homes if (ds, f) == (d.name, name)}
+        if len(homes) == 1:
+            return homes.pop()
+        if name == hits[0].group == "flag" and not homes:
+            return str(hits[0].label)  # a country that no row has: counted as none, never replaced
     if name == "flag":
         for code, names in COUNTRIES.items():
             if text.lower() in {code.lower(), *(n.lower() for n in names)}:
@@ -196,6 +206,9 @@ class _Query:
             self.params.append(c.value)
             return
         f = self.d.fields.get(c.field)
+        if c.op == "!=" and c.field in ("mmsi", "imo", "name", "ship", self.d.vessel_name):
+            self._except(c)
+            return
         if f is None:
             raise Cannot("filter", f"{c.field} {c.op} {c.value}")
         if f.type in ("number", "integer"):
@@ -222,6 +235,19 @@ class _Query:
                 self._any[c.field] = (len(self.where), len(self.params) + 1)
             self.where.append(f"{q(c.field)} {c.op} ?")
             self.params.append(value)
+
+    def _except(self, c: Condition) -> None:
+        """All but one vessel, named in any way."""
+        hits = self.store.index.by_id.get(c.value) or self.store.index.name_matches(c.value)
+        if not hits:
+            raise Cannot("value", c.value)
+        if self.d.vessel_id:
+            keys, column = sorted({h.mmsi for h in hits if h.mmsi}), "mmsi"
+        else:
+            keys = sorted({(h.name or "").upper() for h in hits})
+            column = f"upper({q(self.d.vessel_name or 'name')})"
+        self.where.append(f"{column} NOT IN ({', '.join('?' * len(keys))})")
+        self.params += keys
 
     @property
     def clause(self) -> str:
@@ -283,7 +309,9 @@ def _value_sql(x: _Query, metric: str, agg: str | None) -> tuple[str, str]:
         col = "mmsi" if x.d.vessel_id else q(x.d.vessel_name or "name")
         return x.base(), f"count(DISTINCT {col})"
     if metric == "active_days":
-        return x.base(), 'count(DISTINCT CAST("time" AS DATE))'
+        if not x.d.time:
+            raise Cannot("metric", metric)
+        return x.base(), f"count(DISTINCT CAST({q(x.d.time)} AS DATE))"
     if metric == "distance":
         return x.steps(), "sum(km)"
     if metric == "gap":
@@ -296,6 +324,8 @@ def _value_sql(x: _Query, metric: str, agg: str | None) -> tuple[str, str]:
     f = x.d.fields.get(metric)
     if f is None or metric == "time":
         raise Cannot("metric", metric)
+    if agg == "different":
+        return x.base(), f"count(DISTINCT {q(metric)})"
     if f.type not in ("number", "integer") and agg != "count":
         raise Cannot("metric", metric)
     how = agg if agg in _AGG else "avg"
@@ -376,6 +406,8 @@ def normalise(m: Meaning, vessels: list[Identity], store: Store) -> Meaning:
         m.group_by, m.order, m.limit = "vessel", "asc" if m.agg == "min" else "desc", 1
     if m.metric == "vessels" and m.group_by == "vessel":
         m.metric, m.agg = "records", "count"
+    if m.having and m.metric in ("records", "vessels"):
+        m.agg = "count"  # "list the ships seen at least 10 times" counts them first
     return m
 
 
@@ -509,7 +541,7 @@ def _run(x: _Query) -> Outcome:
     if m.group_by:
         g, alias = _group_columns(d, m.group_by)
         order = {"asc": "value ASC", "desc": "value DESC"}.get(m.order or "", "")
-        if m.group_by in ("day", "month"):
+        if m.group_by in ("day", "month") and not (m.limit and m.order):
             order = "1"
         extra = ""
         if m.group_by == "vessel" and m.metric == "gap" and agg == "count":
@@ -519,6 +551,8 @@ def _run(x: _Query) -> Outcome:
             if m.metric == "gap" and agg == "count"
             else " HAVING value IS NOT NULL"
         )
+        if m.having:
+            having += f" AND value {m.having.op} {float(m.having.value)!r}"
         out = done(
             f"SELECT {g} AS {q(alias)}, {expr} AS value{extra} FROM {rel} GROUP BY 1{having} "
             f"ORDER BY {order or 'value DESC'}, 1"

@@ -33,6 +33,8 @@ REVIEWED = {
     ("understanding/slots.py", "_MONTH_NAMES"): "month names in dates",
     ("understanding/slots.py", "_DATES"): "date formats",
     ("understanding/slots.py", "numbers_in"): "units after a number",
+    ("understanding/slots.py", "_WORDS"): "numbers as words; they only confirm a number",
+    ("understanding/slots.py", "_DUAL"): "Arabic dual ending; it only confirms the number two",
 }
 _WORD = re.compile(r"[A-Za-z]{3,}|[\u0621-\u064a]{2,}")
 

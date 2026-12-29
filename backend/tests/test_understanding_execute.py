@@ -200,4 +200,75 @@ def test_a_list_of_records_shows_rows_and_the_true_total(store: Store) -> None:
          "filters": [{"field": "severity", "op": "=", "value": "critical"}]}
     ).canonical()  # fmt: skip
     text = write(run(m, store), store, "en")
-    assert "There are 41 vessel events" in text and "first 10" in text and text.count("| Critical") + text.count("| critical") >= 10
+    assert (
+        "There are 41 vessel events" in text
+        and "first 10" in text
+        and text.count("| Critical") + text.count("| critical") >= 10
+    )
+
+
+# ---------------------------------------------------------------- Phase 35: missing abilities
+@pytest.mark.parametrize(
+    ("m", "query"),
+    [
+        ({"dataset": "contacts", "metric": "flag", "agg": "different"},
+         {"table": "area_contacts", "ask": "count_different", "column": "flag"}),
+        ({"dataset": "contacts", "metric": "destination", "agg": "different",
+          "filters": [{"field": "flag", "op": "!=", "value": "Greek"}]},
+         {"table": "area_contacts", "ask": "count_different", "column": "destination",
+          "where": [["flag", "!=", "Greece"]]}),
+        ({"dataset": "sightings", "metric": "navy", "agg": "different"},
+         {"table": "ship_sightings", "ask": "count_different", "column": "navy"}),
+        ({"dataset": "sightings", "metric": "ship", "agg": "different"},
+         {"table": "ship_sightings", "ask": "count_different", "column": "ship"}),
+        ({"dataset": "events", "metric": "kind", "agg": "different",
+          "filters": [{"field": "severity", "value": "critical"}]},
+         {"table": "vessel_events", "ask": "count_different", "column": "kind",
+          "where": [["severity", "=", "critical"]]}),
+        # the busiest days, not the first days of the calendar
+        ({"dataset": "positions", "metric": "records", "group_by": "day", "order": "desc",
+          "limit": 3, "filters": [{"field": "speed", "op": ">", "value": "14"}]},
+         {"table": "positions", "ask": "per", "by": "day", "top": 3, "where": [["speed", ">", 14]]}),
+        ({"dataset": "positions", "metric": "records", "agg": "count",
+          "filters": [{"field": "mmsi", "op": "!=", "value": "CEDAR TRADER"}]},
+         {"table": "positions", "ask": "count", "where": [["vessel", "!=", "CEDAR TRADER"]]}),
+        ({"dataset": "events", "metric": "time", "agg": "different"},
+         {"table": "vessel_events", "ask": "count_different", "column": "day"}),
+        ({"dataset": "events", "metric": "records", "group_by": "vessel",
+          "having": {"op": ">", "value": 10}},
+         {"table": "vessel_events", "ask": "per", "by": "vessel", "having": [">", 10]}),
+        ({"dataset": "contacts", "metric": "records", "group_by": "flag",
+          "having": {"op": ">=", "value": 10}},
+         {"table": "area_contacts", "ask": "per", "by": "flag", "having": [">=", 10]}),
+        ({"dataset": "sightings", "metric": "records", "group_by": "navy",
+          "filters": [{"field": "place", "value": "Djibouti"}, {"field": "place", "value": "Piraeus"}]},
+         {"table": "ship_sightings", "ask": "per", "by": "navy",
+          "where": [["place", "in", ["Djibouti", "Piraeus"]]]}),
+        ({"dataset": "contacts", "metric": "records",
+          "filters": [{"field": "flag", "value": "Greek"}, {"field": "flag", "value": "بنمية"}]},
+         {"table": "area_contacts", "ask": "count", "where": [["flag", "in", ["Greece", "Panama"]]]}),
+        ({"dataset": "contacts", "metric": "records",
+          "filters": [{"field": "flag", "op": "!=", "value": "Egypt"},
+                      {"field": "flag", "op": "!=", "value": "Malta"}]},
+         {"table": "area_contacts", "ask": "count", "where": [["flag", "not_in", ["Egypt", "Malta"]]]}),
+        ({"dataset": "events", "metric": "records", "group_by": "vessel",
+          "filters": [{"field": "severity", "op": "!=", "value": "critical"}]},
+         {"table": "vessel_events", "ask": "per", "by": "vessel",
+          "where": [["severity", "!=", "critical"]]}),
+    ],
+)  # fmt: skip
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_new_abilities_give_the_known_answer(
+    store: Store, m: dict[str, Any], query: dict[str, Any], lang: str
+) -> None:
+    from eval.phase35 import score
+    from eval.phase35 import truth as known
+
+    _, text = ask(store, lang, **m)
+    assert score.verdict(known.expected(query), {"text": text}) == ("right", []), text
+
+
+def test_a_known_country_that_no_ship_has_counts_nothing(store: Store) -> None:
+    raw = {"dataset": "contacts", "metric": "records", "agg": "count"}
+    _, text = ask(store, **raw, filters=[{"field": "flag", "value": "Norwegian"}])
+    assert "0" in text and "Norway" in text
