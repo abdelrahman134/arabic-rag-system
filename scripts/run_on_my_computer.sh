@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# Part B of Phase 34: proves and tunes the new versions on this computer (WSL2 + Docker).
+# Part B of Phases 34 and 35: proves and tunes the new versions on this computer (WSL2 + Docker).
 #
 #   scripts/run_on_my_computer.sh            next steps, in order, until something needs you
 #   scripts/run_on_my_computer.sh <step>     one step: check backup build test-phase33
-#                                            test-phase34 tune ocr report rollback
+#                                            test-phase35 tune ocr report rollback
 #   scripts/run_on_my_computer.sh status     what is done
 #
 # A failed step says why and stops. The next run continues there. The script never deploys,
 # merges, deletes data or changes the live collection. Results: data/part-b/RESULTS_TO_SEND.md
 set -euo pipefail
 cd "$(dirname "$0")/.."
-STEPS=(check backup build test-phase33 test-phase34 tune ocr report)
-W=data/part-b; SMALL="${PART_B_BANK:-460}"; LOAD_S="${PART_B_LOAD_SECONDS:-180}"; SOAK_S="${PART_B_SOAK_SECONDS:-3600}"
+STEPS=(check backup build test-phase33 test-phase35 tune ocr report)
+# at least 460 questions of the bank: fewer say too little about a language
+W=data/part-b; SMALL="${PART_B_BANK:-460}"; ((SMALL >= 460)) || SMALL=460; LOAD_S="${PART_B_LOAD_SECONDS:-180}"; SOAK_S="${PART_B_SOAK_SECONDS:-3600}"
 P32=a5725b0; P33=c2c4b80
 if [[ -n "${COMPOSE_FILE:-}" ]]; then DC=(docker compose); else DC=(docker compose -f docker-compose.prod.yml); fi
 HELP=(python3 eval/phase34/part_b.py)
@@ -77,6 +78,7 @@ suites() { # <label> <image> <source folder>
   one inventory36 "ssb/results/inventory_eval_$l.json" inventory36 python /eval/ssb/run_inventory_eval.py --label "$l"
   one bank "ssb/question_bank_derived/results/question_bank_$l.json" bank \
     python /eval/ssb/question_bank/run_question_bank_eval.py --dataset /results/bank.jsonl --label "$l"
+  "${HELP[@]}" enough "$W/bank__$l.json" "$SMALL" || stop "fewer than $SMALL questions of the bank were scored"
   one documents "phase37/results/doc_$l.json" documents python /eval/phase37/run_document_eval.py \
     --questions /results/documents.jsonl --results "/eval/phase37/results/doc_$l.json" --label "$l"
 }
@@ -124,7 +126,7 @@ step_backup() {
 step_build() {
   need backup
   local n r
-  for n in p32 p33 p34; do
+  for n in p32 p33 p35; do
     case $n in p32) r=$P32 ;; p33) r=$P33 ;; *) r=HEAD ;; esac
     if [[ ! -f "$W/src-$n/.complete" ]]; then
       rm -rf "$W/src-$n"; mkdir -p "$W/src-$n"
@@ -134,7 +136,7 @@ step_build() {
       chmod -R a+rwX "$W/src-$n/eval"; touch "$W/src-$n/.complete"
     fi
   done
-  for n in p33 p34; do
+  for n in p33 p35; do
     once "image-$n" docker build -t "rag-backend:$n" "$W/src-$n/backend"
     once "web-$n" docker build -t "rag-frontend:$n" "$W/src-$n/frontend"
   done
@@ -156,14 +158,14 @@ step_test-phase33() {
   finish test-phase33
 }
 
-step_test-phase34() {
+step_test-phase35() {
   need test-phase33; only_local; pause_app
-  suites p34 rag-backend:p34 p34
-  once security-p34 in_image rag-backend:p34 "$W/src-p34" python /eval/phase37/run_security_eval.py
-  cp "$W/src-p34/eval/phase37/results/security_eval.json" "$W/security__p34.json"
+  suites p35 rag-backend:p35 p35
+  once security-p35 in_image rag-backend:p35 "$W/src-p35" python /eval/phase37/run_security_eval.py
+  cp "$W/src-p35/eval/phase37/results/security_eval.json" "$W/security__p35.json"
   resume_app
-  "${HELP[@]}" compare "$W" p33 p34 || say "Phase 34 is worse in the places above; the report says so"
-  finish test-phase34
+  "${HELP[@]}" compare "$W" p33 p35 || say "Phase 35 is worse in the places above; the report says so"
+  finish test-phase35
 }
 
 watch_gpu() { # <file>: peak memory from now on; sets $GPU_PID
@@ -181,7 +183,7 @@ measure() { # <name> <settings> <users> <seconds> <output>
   wait_llm || return 1
   watch_gpu "$W/peak"
   local ok=0
-  in_image rag-backend:p34 "$W/src-p34" python -m eval.phase34.load --questions /results/bank.jsonl \
+  in_image rag-backend:p35 "$W/src-p35" python -m eval.phase34.load --questions /results/bank.jsonl \
     --users "$users" --seconds "$secs" --out /results/load.json || ok=1
   unwatch_gpu; EXTRA=()
   ((ok == 0)) || return 1
@@ -190,7 +192,7 @@ measure() { # <name> <settings> <users> <seconds> <output>
 }
 
 step_tune() {
-  need test-phase34; only_local; pause_app
+  need test-phase35; only_local; pause_app
   local name set best
   while IFS='|' read -r name set; do
     [[ -z "$name" || "$name" == \#* ]] && continue
@@ -210,23 +212,23 @@ step_tune() {
 
 step_ocr() {
   need build; only_local
-  once ocr-pages docker run --rm -v "$PWD/$W/src-p34/eval:/eval" -v "$PWD/$W/results:/data/cache/phase34_ocr" \
-    -e PYTHONPATH=/app:/ rag-backend:p34 python -m eval.ocr.real_pages fetch --want 70
+  once ocr-pages docker run --rm -v "$PWD/$W/src-p35/eval:/eval" -v "$PWD/$W/results:/data/cache/phase34_ocr" \
+    -e PYTHONPATH=/app:/ rag-backend:p35 python -m eval.ocr.real_pages fetch --want 70
   if [[ ! -f "$W/ocr.json" ]]; then
     say "the chat shows a maintenance message while pages are read on the GPU"
     watch_gpu "$W/peak-ocr"
     local ok=0
-    JOB_IMAGE=rag-backend:p34 INGEST_CMD="python -m eval.ocr.benchmark run --engine nuqta --variant ${PART_B_OCR_VARIANT:-layout}" \
-      INGEST_VOLUMES="-v $PWD/$W/src-p34/eval:/eval -v $PWD/$W/results:/data/cache/phase34_ocr -e PYTHONPATH=/app:/" \
+    JOB_IMAGE=rag-backend:p35 INGEST_CMD="python -m eval.ocr.benchmark run --engine nuqta --variant ${PART_B_OCR_VARIANT:-layout}" \
+      INGEST_VOLUMES="-v $PWD/$W/src-p35/eval:/eval -v $PWD/$W/results:/data/cache/phase34_ocr -e PYTHONPATH=/app:/" \
       scripts/gpu_mode.sh ingest 2>&1 | tee "$W/logs/ocr.log" || ok=1
     unwatch_gpu
     ((ok == 0)) || stop "reading failed; pages already read are kept. See $W/logs/ocr.log"
-    in_image rag-backend:p34 "$W/src-p34" python -m eval.ocr.benchmark report >"$W/logs/ocr-report.log" 2>&1 || stop "see $W/logs/ocr-report.log"
+    in_image rag-backend:p35 "$W/src-p35" python -m eval.ocr.benchmark report >"$W/logs/ocr-report.log" 2>&1 || stop "see $W/logs/ocr-report.log"
     python3 - "$W" <<'PY'
 import json, sys
 from pathlib import Path
 w = Path(sys.argv[1])
-d = {"scores": json.loads((w / "src-p34/eval/reports/phase34/ocr/summary.json").read_text())}
+d = {"scores": json.loads((w / "src-p35/eval/reports/phase34/ocr/summary.json").read_text())}
 d["peak_vram_mb"] = int((w / "peak-ocr").read_text())
 (w / "ocr.json").write_text(json.dumps(d, indent=1))
 PY
@@ -259,6 +261,6 @@ exec 9>"$W/lock"; flock -n 9 || { echo "The script is already running."; exit 1;
 case "${1:-}" in
   "") for STEP in "${STEPS[@]}"; do is_done "$STEP" || { say "=== $STEP"; "step_$STEP"; }; done; say "all steps are done" ;;
   status) for STEP in "${STEPS[@]}"; do is_done "$STEP" && echo "done     $STEP" || echo "waiting  $STEP"; done ;;
-  check | backup | build | test-phase33 | test-phase34 | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
+  check | backup | build | test-phase33 | test-phase35 | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
   *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

@@ -40,7 +40,8 @@ elif "run" in a and "-v" in a:
     if "run_ssb_eval" in line: put(f"/eval/ssb/results/ssb_eval_{lab}.json", {"results": rows})
     if "run_inventory" in line: put(f"/eval/ssb/results/inventory_eval_{lab}.json", {"results": rows})
     if "question_bank_eval" in line:
-        put(f"/eval/ssb/question_bank_derived/results/question_bank_{lab}.json", {"rows": rows})
+        put(f"/eval/ssb/question_bank_derived/results/question_bank_{lab}.json",
+            {"rows": rows * int(os.environ.get("FAKE_BANK", "58"))})
     if "document_eval" in line: put(a[a.index("--results") + 1], {"rows": rows})
     if "security" in line: put("/eval/phase37/results/security_eval.json",
         {"authorization": {"a": {"unauthorized_count": 0}}, "prompt_injection_summary": {"n": 10}})
@@ -68,7 +69,7 @@ def box(tmp_path: Path) -> Any:
         (d / p).write_bytes((ROOT / p).read_bytes())
     rows = "".join(
         json.dumps({"id": i, "category": "c", "language": x, "question": "q"}) + "\n"
-        for i in range(5) for x in ("ar", "en")
+        for i in range(230) for x in ("ar", "en")
     )  # fmt: skip
     (d / "eval/ssb/questions.jsonl").write_text(rows)
     (d / "eval/ssb/question_bank_derived/splits/development_questions.jsonl").write_text(rows)
@@ -119,7 +120,7 @@ def test_all_steps_then_rollback(box: Any) -> None:
     r = run()
     assert r.returncode == 0, r.stdout + r.stderr
     text = (d / "data/part-b/RESULTS_TO_SEND.md").read_text()
-    assert "| bank | ar | 3/4" in text and "Best setting: **llm" in text
+    assert "| bank | ar | 174/232" in text and "Best setting: **llm" in text
     assert "SECRET QUESTION" not in text and "hunter2" not in text
     assert "ALLOW_REMOTE_MODELS=false" in (d / ".env").read_text()
     c = calls(d)
@@ -148,9 +149,15 @@ def test_worse_phase_33_blocks_tuning(box: Any) -> None:
     d, run = box
     r = run(FAKE_P33="1")
     assert r.returncode == 1 and "worse than the old version" in r.stdout
-    assert "WORSE bank ar: 3/4 -> 1/4" in r.stdout
+    assert "WORSE bank ar: 174/232 -> 58/232" in r.stdout
     r = run("tune")
     assert r.returncode == 1 and "must be done first" in r.stdout
+
+
+def test_the_bank_is_scored_on_at_least_460_questions(box: Any) -> None:
+    d, run = box
+    r = run(FAKE_BANK="50", PART_B_BANK="20")  # a wish for fewer is not followed
+    assert r.returncode == 1 and "fewer than 460 questions of the bank were scored" in r.stdout
 
 
 def test_remote_address_stops_everything(box: Any) -> None:
@@ -166,7 +173,9 @@ def test_gpu_mode_returns_to_chat_after_a_crash(box: Any) -> None:
     d, run = box
     r = run("ingest", script="gpu_mode.sh", FAKE_FAIL="read-scans")
     assert r.returncode == 1 and "chat is open" in r.stdout
-    order = [x for x in calls(d) if "maintenance" in x or "stop" in x or "up -d" in x or "scans" in x]
+    order = [
+        x for x in calls(d) if "maintenance" in x or "stop" in x or "up -d" in x or "scans" in x
+    ]
     marks = [next(k for k in ("maintenance on", "stop", "read-scans", "up -d", "maintenance off")
                   if k in x) for x in order]  # fmt: skip
     assert marks == ["maintenance on", "stop", "read-scans", "up -d", "maintenance off"]

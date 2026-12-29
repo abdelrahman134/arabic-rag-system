@@ -152,10 +152,10 @@ def report(folder: Path) -> dict[str, Any]:
     out: dict[str, Any] = {"date": time.strftime("%Y-%m-%d"), "steps": {}, "suites": {}}
     for p in sorted((folder / "done").glob("*")):
         out["steps"][p.name] = p.read_text("utf-8").strip() or "done"
-    for label in ("old", "p33", "p34"):
+    for label in ("old", "p33", "p35"):
         out["suites"][label] = scores(folder, label)
     out["p33_worse_than_old"] = compare(out["suites"]["old"], out["suites"]["p33"])
-    out["p34_worse_than_p33"] = compare(out["suites"]["p33"], out["suites"]["p34"])
+    out["p35_worse_than_p33"] = compare(out["suites"]["p33"], out["suites"]["p35"])
     for p in sorted(folder.glob("security__*.json")):
         d = json.loads(p.read_text("utf-8"))
         out.setdefault("security", {})[p.stem.split("__")[1]] = {
@@ -183,14 +183,14 @@ def report(folder: Path) -> dict[str, Any]:
 def markdown(r: dict[str, Any]) -> str:
     lines = [f"# Results from the real computer, {r['date']}", ""]
     lines += [
-        "| Test | Language | Old | Phase 33 | Phase 34 |",
+        "| Test | Language | Old | Phase 33 | Phase 35 |",
         "|---|---|---|---|---|",
     ]
     s = r["suites"]
     for suite in sorted({k for v in s.values() for k in v}):
         for name in ("ar", "en"):
             cells = []
-            for label in ("old", "p33", "p34"):
+            for label in ("old", "p33", "p35"):
                 x = s[label].get(suite, {}).get(name)
                 cells.append(
                     f"{x['passed']}/{x['n']} ({x['ci95'][0]:.0%}-{x['ci95'][1]:.0%})"
@@ -199,7 +199,7 @@ def markdown(r: dict[str, Any]) -> str:
                 )
             if any(c != "-" for c in cells):
                 lines.append(f"| {suite} | {name} | " + " | ".join(cells) + " |")
-    for k in ("p33_worse_than_old", "p34_worse_than_p33"):
+    for k in ("p33_worse_than_old", "p35_worse_than_p33"):
         lines += ["", f"**{k.replace('_', ' ')}:** " + ("; ".join(r[k]) or "nowhere")]
     if r["tune"]:
         lines += [
@@ -246,11 +246,18 @@ def main(argv: list[str]) -> int:
         got = stratified(
             items, n, language="lang" if "lang" in items[0] else "language"
         )
+        if len(got) < n:
+            print(f"only {len(got)} questions in {src}, {n} are needed")
+            return 1
         dst.write_text(
             "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in got), "utf-8"
         )
         print(f"{len(got)} questions")
         return 0
+    if cmd == "enough":  # were so many questions really scored?
+        got_n = len(rows_of(Path(rest[0])))
+        print(f"{got_n} questions scored")
+        return 0 if got_n >= int(rest[1]) else 1
     if cmd == "compare":
         worse = compare(scores(Path(rest[0]), rest[1]), scores(Path(rest[0]), rest[2]))
         for w in worse:

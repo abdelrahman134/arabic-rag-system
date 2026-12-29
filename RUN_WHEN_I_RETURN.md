@@ -10,11 +10,11 @@ collection. Plan a quiet day: the application is stopped while the tests run.
 cd /mnt/d/arabic-rag-system
 ```
 ```bash
-git fetch origin && git switch phase34-quality-12gb
+git fetch origin && git switch phase35-fewer-wrong-answers
 ```
 If GitHub does not have the branch, use the `.bundle` file from the chat instead:
 ```bash
-git fetch /path/to/phase34.bundle phase34-quality-12gb:phase34-quality-12gb && git switch phase34-quality-12gb
+git fetch /path/to/phase35.bundle phase35-fewer-wrong-answers:phase35-fewer-wrong-answers && git switch phase35-fewer-wrong-answers
 ```
 
 **2. Start the script**
@@ -28,9 +28,9 @@ It does these steps in order and asks you to type YES before it stops the applic
 |---|---|
 | `check` | Docker, graphics card, disk, settings; switches to the local model |
 | `backup` | full backup, and remembers the version that runs now |
-| `build` | builds Phase 33 and Phase 34 beside it |
+| `build` | builds Phase 33 and Phase 35 beside it |
 | `test-phase33` | old version against Phase 33 on your real data |
-| `test-phase34` | Phase 34 on the same questions, permissions, prompt injection |
+| `test-phase35` | Phase 35 on the same questions, permissions, prompt injection |
 | `tune` | six graphics-card settings with 1, 10 and 50 users, then one hour of load |
 | `ocr` | reads 70 real test pages on the graphics card |
 | `report` | writes one results file with numbers only |
