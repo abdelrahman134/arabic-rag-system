@@ -28,8 +28,8 @@ Models unchanged (Qwen3-8B). No keyword lists for meaning.
 | 5 Different values, "at least", "or", "not" | built |
 | 6 Balanced examples, chosen by structure | built (1154 examples) |
 | 7 Two-pass reading | not started; only if 1-6 are not enough |
-| Steps measured one at a time | **open** |
-| Question bank, understanding only | **open** (`eval/phase35/bank.py`) |
+| Steps measured one at a time | queued: 33 questions per language each (`P35_STEPS`) |
+| Question bank, understanding only | running (`eval/phase35/bank.py`) |
 | Held-out comparison 34b / 35 | 34b baselines queued, Phase 35 after the code freeze |
 | Report, decisions, pull request text | **open** |
 
@@ -40,7 +40,14 @@ Models unchanged (Qwen3-8B). No keyword lists for meaning.
 | Phase 34b | English | 56.1 % (43.9-68.4) | 15.3 % | 28.6 % |
 | Phase 34b | Arabic | 42.9 % (30.6-55.1) | 21.4 % | 35.7 % |
 
-Phase 35 has only partial development runs so far; the complete one is running.
+| Phase 35 (`7e95401`) | English | 86.7 % | 4.1 % | 9.2 % |
+| Phase 35 (`7e95401`) | Arabic | 72.4 % | 7.1 % | 20.4 % |
+| Phase 35 (`93cd8c9`) | English | 92.9 % (87.8-96.9) | 2.0 % | 5.1 % |
+| Phase 35 (`93cd8c9`) | Arabic | 76.5 % (68.4-84.7) | 7.1 % | 16.3 % |
+| Phase 35 (`1939ec4`) | English | 96.9 % (93.9-100) | 2.0 % | 1.0 % |
+| Phase 35 (`1939ec4`) | Arabic | 81.6 % (73.5-89.8) | 9.2 % | 9.2 % |
+
+Errors were fixed on these same questions between the runs. No more tuning on them.
 
 Cost: a question takes about 85 s on this CPU instead of about 50 s, because of the short checks.
 
