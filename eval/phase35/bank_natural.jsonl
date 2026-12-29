@@ -1,0 +1,60 @@
+{"id": "SSBQA-00798", "en": "How many AIS signals did we get in total on 2026-11-13?", "ar": "كام عدد إشارات AIS اللي وصلتنا في 2026-11-13 بالظبط؟"}
+{"id": "SSBQA-00867", "en": "What's the time range covered by the AIS fix data?", "ar": "إيه الفترة الزمنية اللي بتغطيها بيانات مواقع AIS دي؟"}
+{"id": "SSBQA-00872", "en": "Which ships have the highest number of AIS fixes? List the top ten.", "ar": "إيه السفن اللي لقيت أكتر عدد من إشارات AIS؟ اكتبلي أول عشر."}
+{"id": "SSBQA-04908", "en": "Which vessels were most active in the last seven days of the dataset? Specify the exact date window used.", "ar": "إيه السفن اللي كانت أنشط في آخر أسبوع من البيانات؟ حدد الفترة الزمنية المستخدمة بالظبط."}
+{"id": "SSBQA-04862", "en": "What is the total distance traveled by NINGBO based on its consecutive AIS fixes?", "ar": "ما هي المسافة الإجمالية اللي قطعتها NINGBO حسب المواقع المتتالية من AIS؟"}
+{"id": "SSBQA-04910", "en": "Compare MSC LEA II and SEAPEAK CREOLE based on AIS fix count, tracking coverage, reporting gaps, and total track distance.", "ar": "قارن بين MSC LEA II و SEAPEAK CREOLE في كمية إشارات AIS، وتغطية التتبع، والفجوات في التقارير، والمسافة الإجمالية للمسار."}
+{"id": "SSBQA-00585", "en": "When was the last AIS ping for MAERSK SENANG?", "ar": "إمتى كانت آخر قراءة AIS للسفينة MAERSK SENANG؟"}
+{"id": "SSBQA-04900", "en": "Which ships sent AIS signals on 2026-12-12 (UTC), and how many pings did each log?", "ar": "إيه السفن اللي بعتت إشارات AIS في 2026-12-12 (UTC)، وكل واحدة عملت كام قراءة؟"}
+{"id": "SSBQA-02799", "en": "What's on file for the area AIS contact LINDA CEM, MMSI 351521000?", "ar": "إيه اللي مسجل عن تواصل AIS في المنطقة LINDA CEM، برقم MMSI 351521000؟"}
+{"id": "SSBQA-01404", "en": "How many area sweeps are in the list?", "ar": "كام مسح للمنطقة موجود في القائمة؟"}
+{"id": "SSBQA-01411", "en": "How many military AIS contacts are in the naval collection?", "ar": "كام جهة عسكرية بتتبعت من AIS موجودة في المجموعة البحرية؟"}
+{"id": "SSBQA-04822", "en": "What makes a ship 'sanctioned' according to the screening guide?", "ar": "إيه اللي يخلي السفينة تعتبر 'مقاطعة' حسب دليل الفرز؟"}
+{"id": "SSBQA-01503", "en": "According to the manifest, how many alert observations were there before we did any sampling?", "ar": "حسب القائمة، كام كان عدد الملاحظات التنبيهية قبل ما نعمل أي عينة؟"}
+{"id": "SSBQA-01431", "en": "How many records are in the sample file naval/place-cache.jsonl?", "ar": "كام سجّل موجود في ملف العينة naval/place-cache.jsonl؟"}
+{"id": "SSBQA-02309", "en": "What details do we have on the military AIS contact ROS DUMITRESCU (MMSI 264800099)?", "ar": "وش التفاصيل اللي عندنا عن الاتصال العسكري ROS DUMITRESCU (MMSI 264800099)؟"}
+{"id": "SSBQA-01397", "en": "How many screening-state records are marked as shadow?", "ar": "كام سجّل حالة فحص موصوف كـ shadow؟"}
+{"id": "SSBQA-04151", "en": "What does the ship-sighting record say about USCGC Active at San Diego (source record ship_sighting:baa82630e05999e2)?", "ar": "وش اللي مكتوب في سجل رصد السفينة عن USCGC Active في سان دييغو (سجل المصدر ship_sighting:baa82630e05999e2)؟"}
+{"id": "SSBQA-01241", "en": "What origin or last-origin port is listed for MAERSK SENANG?", "ar": "وش ميناء المنشأ أو آخر منشأ مسجل للسفينة MAERSK SENANG؟"}
+{"id": "SSBQA-01389", "en": "How many hulls do we have in the tracked vessels list?", "ar": "كام سفينة عندنا في قائمة السفن المتتبعة؟"}
+{"id": "SSBQA-00899", "en": "How many risk_alert events are in the sample?", "ar": "كام حدث من نوع risk_alert في العينة دي؟"}
+{"id": "SSBQA-02107", "en": "What was the event for ZIM NORFOLK (vessel_event:7320)?", "ar": "إيه اللي حصل في الحدث vessel_event:7320 للسفينة ZIM NORFOLK؟"}
+{"id": "SSBQA-00909", "en": "How many vessel events are marked with warning severity?", "ar": "كام حدث سفينة معلق عليه مستوى خطورة warning؟"}
+{"id": "SSBQA-00949", "en": "How many stored events are linked to GASLOG WELLINGTON (MMSI 310817000)?", "ar": "كام حدث محفوظ مرتبط بالسفينة GASLOG WELLINGTON (MMSI 310817000)؟"}
+{"id": "SSBQA-00829", "en": "How many AIS fixes did we record on 2026-12-07 (UTC)?", "ar": "كام قراءة AIS سجلناها في 2026-12-07 (UTC)؟"}
+{"id": "SSBQA-00865", "en": "How many AIS fixes are in the fixes file?", "ar": "كام عدد قراءات AIS اللي في ملف الـ fixes؟"}
+{"id": "SSBQA-00871", "en": "Which ten vessels have the most AIS fixes?", "ar": "إيه هي العشر سفن اللي عندها أكتر قراءات AIS؟"}
+{"id": "SSBQA-04864", "en": "What is the cumulative distance along consecutive recorded AIS fixes for GOLD STAR?", "ar": "إيه هي المسافة الكلية على طول قراءات AIS المتتالية المسجلة للسفينة GOLD STAR؟"}
+{"id": "SSBQA-00170", "en": "How many times did the interval between consecutive fixes for GASLOG WELLINGTON exceed one day?", "ar": "كام مرة الـ interval بين قراءات GASLOG WELLINGTON المتتالية تجاوز يوم واحد؟"}
+{"id": "SSBQA-04904", "en": "Which vessels transmitted AIS on 2026-12-14 (UTC), and how many fixes did each have?", "ar": "إيه السفن اللي بثت AIS في 2026-12-14 (UTC)، وكم قراءات كان عند كل واحدة؟"}
+{"id": "SSBQA-02369", "en": "What is recorded for area AIS contact ELKA COSMOS, MMSI 636016724?", "ar": "إيه اللي مسجل بخصوص تواصل AIS في المنطقة للسفينة ELKA COSMOS، MMSI 636016724؟"}
+{"id": "SSBQA-01403", "en": "Do we have any area-sweep records in this sample?", "ar": "في السيمبل ده، عندنا سجلات مسح مساحي ولا لأ؟"}
+{"id": "SSBQA-01409", "en": "How many area-contact records are in here?", "ar": "كم سجل تفاعل مساحي موجود هنا؟"}
+{"id": "SSBQA-04824", "en": "How many map-event markers showed up in the 20–30 November situation report, and how many got saved for that day?", "ar": "كام علامة حدث على الخريطة ظهرت في تقرير الموقف من 20–30 نوفمبر، وكم واحد تم حفظه لليوم ده؟"}
+{"id": "SSBQA-01491", "en": "According to the manifest, how many full-source conflict observations were there before we sampled?", "ar": "حسب قائمة الحمولة، كم ملاحظة تعارض من المصدر الكامل كانت موجودة قبل أخذ العينة؟"}
+{"id": "SSBQA-01475", "en": "How many records are in the sample file vessels/tracks.jsonl?", "ar": "كم سجل موجود في ملف العينة vessels/tracks.jsonl؟"}
+{"id": "SSBQA-02299", "en": "What details do we have on the military AIS contact ORP BALTYK (MMSI 261217000)?", "ar": "إيه التفاصيل اللي عندنا عن الاتصال العسكري ORP BALTYK (MMSI 261217000)؟"}
+{"id": "SSBQA-01395", "en": "How many screening-state records are classified as sanctioned?", "ar": "كام سجل حالة الفحص مصنّف كمُحاصَر؟"}
+{"id": "SSBQA-04479", "en": "What does the ship-sighting record say about USS Minneapolis-Saint Paul at Guantanamo (source record ship_sighting:d81ceed39f142365)?", "ar": "إيه اللي مكتوب في سجل رصد السفينة عن USS Minneapolis-Saint Paul في جواتيمانا (السجل المصدر ship_sighting:d81ceed39f142365)؟"}
+{"id": "SSBQA-01191", "en": "What AIS destination is listed for MAERSK KARACHI?", "ar": "إيه ميناء الوصول المضاف في AIS لسفينة MAERSK KARACHI؟"}
+{"id": "SSBQA-01390", "en": "How many tracked vessels are marked inside Egypt's EEZ?", "ar": "كام سفينة قيد التتبع محددّة جوه المنطقة الاقتصادية الخالصة لمصر؟"}
+{"id": "SSBQA-00891", "en": "How many vessel events of type eta_changed are in the sample?", "ar": "كام حدث نوعه eta_changed موجودين في العينة دي؟"}
+{"id": "SSBQA-01925", "en": "What happened in vessel event vessel_event:3843 for NAVIOS FELIX?", "ar": "إيه اللي حصل في الحدث vessel_event:3843 الخاص بالسفينة NAVIOS FELIX؟"}
+{"id": "SSBQA-00911", "en": "How many vessel events are marked as info severity?", "ar": "كام حدث للسفن اللي مستواه معلوماتي (info)؟"}
+{"id": "SSBQA-00950", "en": "What's the total count of recorded events for GASLOG WELLINGTON?", "ar": "إجمالي كام حدث مسجّل للسفينة GASLOG WELLINGTON؟"}
+{"id": "SSBQA-00809", "en": "How many AIS fixes were logged on 2026-12-02 (UTC)?", "ar": "كام قفل AIS اتسجل في 2026-12-02 (UTC)؟"}
+{"id": "SSBQA-00866", "en": "How many unique MMSIs show up in the AIS fixes data?", "ar": "كام MMSI مختلف له قفلات AIS متسجلين؟"}
+{"id": "SSBQA-04842", "en": "What is the total distance covered by consecutive AIS fixes for ALLIANCE NORFOLK?", "ar": "إجمالي المسافة المتراكمة من قفلات AIS المتتالية للسفينة ALLIANCE NORFOLK كام؟"}
+{"id": "SSBQA-00646", "en": "What is the highest recorded SOG for NINGBO?", "ar": "أقصى سرعة SOG متسجله للسفينة NINGBO كام؟"}
+{"id": "SSBQA-04874", "en": "Which ships sent AIS signals on 2026-11-13 (UTC), and how many positions did each one log?", "ar": "إيه السفن اللي بثّت إشارات AIS في 2026-11-13 (UTC)، وكم نقطة موقع سجلت كل واحدة؟"}
+{"id": "SSBQA-02399", "en": "What’s in the file for the area AIS contact named ROYA 1, MMSI 667002378?", "ar": "إيه اللي مسجل في ملف تلامس AIS في المنطقة باسم ROYA 1، MMSI 667002378؟"}
+{"id": "SSBQA-01405", "en": "What’s the time range covered by the area-sweep records?", "ar": "إيه الفترة الزمنية اللي تغطيها سجلات مسح المنطقة؟"}
+{"id": "SSBQA-01413", "en": "How many ship-sighting records are in there?", "ar": "كم سجل رؤية سفينة موجود؟"}
+{"id": "SSBQA-04793", "en": "How many vessels were being watched in the 8–9 December 2026 merchant-vessel report?", "ar": "كم سفينة كانت تحت المراقبة في تقرير السفن التجارية بتاريخ 8–9 ديسمبر 2026؟"}
+{"id": "SSBQA-01495", "en": "According to the manifest, how many full-source strike observations were there before sampling?", "ar": "حسب القائمة، كم ملاحظة صدمة من المصدر الكامل كانت موجودة قبل أخذ العينات؟"}
+{"id": "SSBQA-01471", "en": "How many records are in the sample file vessels/screening-state.jsonl?", "ar": "كام عدد السجلات اللي في ملف العينة vessels/screening-state.jsonl؟"}
+{"id": "SSBQA-02287", "en": "What details are recorded for military AIS contact LV WARSHIP M-04 (MMSI 275336000)?", "ar": "إيه التفاصيل المسجلة للتواصل العسكري LV WARSHIP M-04 (MMSI 275336000)؟"}
+{"id": "SSBQA-01399", "en": "How many screening-state records are classified as zombie?", "ar": "كام سجل screening-state متصنف كـ zombie؟"}
+{"id": "SSBQA-03911", "en": "What does the ship-sighting record say about JS Kashima at Yokosuka (source record ship_sighting:bbcdf3169f325c8a)?", "ar": "إيه اللي كاتبه سجل رصد السفينة عن JS Kashima في Yokosuka (سجل المصدر ship_sighting:bbcdf3169f325c8a)؟"}
+{"id": "SSBQA-01305", "en": "What origin or last-origin port is listed for GENCO LIBERTY?", "ar": "ميناء المنشأ أو آخر ميناء منشأ المسجل للسفينة GENCO LIBERTY إيه؟"}
+{"id": "SSBQA-01391", "en": "How many tracked vessels are marked as bound for an Egyptian destination?", "ar": "كام سفينة متتبعة متعلّم عليها إنها رايحة لمصر؟"}

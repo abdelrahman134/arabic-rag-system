@@ -26,6 +26,7 @@ HERE = Path(__file__).parent
 BANK = HERE.parent / "ssb/question_bank/SSB_RAG_QA_Evaluation_Question_Bank.jsonl"
 NATURAL = HERE / "bank_natural.jsonl"
 DOCS = {"document_report_facts", "manifest_sample_counts", "manifest_full_source_counts", "area_sweep_availability"}  # fmt: skip
+YES = dict.fromkeys(("1", "true", "yes", "نعم"), "yes")
 METRIC = {
     "first": ("time", "min"), "last": ("time", "max"), "days": ("active_days", None),
     "fix_count": ("records", "count"), "max_speed": ("speed", "max"), "mean_speed": ("speed", "avg"),
@@ -52,7 +53,7 @@ def wants(r: dict[str, Any]) -> list[tuple[str, Callable[[Any], bool]]]:
         """Exactly these conditions, no invented one."""
 
         def ok(m: Any) -> bool:
-            got = {(x.field, x.value.strip().lower()) for x in m.filters}
+            got = {(x.field, YES.get(x.value.strip().lower(), x.value.strip().lower())) for x in m.filters}  # fmt: skip
             return got == {(f, v.lower()) for f, v in want}
 
         return "conditions", ok
