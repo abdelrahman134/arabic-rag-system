@@ -66,9 +66,13 @@ class Link:
         return {d for d, _, _ in self.homes}
 
 
+#: "حدثًا حرجًا": the alef only carries the ending of "حدث حرج"
+_TANWEEN = re.compile("(?:\u064b\u0627|\u0627\u064b)(?!\\w)")
+
+
 def words_of(text: str) -> list[str]:
     """The words of a question, as :func:`norm` splits them."""
-    return norm(text).split()
+    return norm(_TANWEEN.sub("", text)).split()
 
 
 def core(word: str) -> str:

@@ -158,8 +158,12 @@ def _in_full(m: re.Match[str]) -> str:
     return f"{g.get('between') or ''}{a} {g['join'].strip()} {b}"
 
 
+_THOUSANDS = re.compile(r"(?<![\w.,])(\d+(?:\.\d+)?)(?:[kK]| ?(?:ألف|الف|آلاف|thousand))(?!\w)")
+
+
 def numbers_in(text: str) -> list[float]:
-    """Free-standing numbers, in order."""
+    """Free-standing numbers, in order; "50k" and "50 ألف" are 50000."""
+    text = _THOUSANDS.sub(lambda m: f"{float(m.group(1)) * 1000:.0f}", text)
     return [
         float(x.replace(",", ""))
         for x in re.findall(

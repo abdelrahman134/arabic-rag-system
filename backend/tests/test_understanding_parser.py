@@ -40,7 +40,7 @@ class HashEmbedder:
 
 
 def parser(
-    *replies: str | None, stated: tuple[str, ...] = (), per: str = ""
+    *replies: str | None, stated: tuple[str, ...] = (), per: str = "", counted: str = ""
 ) -> tuple[Parser, list[dict[str, str]]]:
     """``replies``: the readings; ``stated``: the conditions that the short check says yes to."""
     calls: list[dict[str, str]] = []
@@ -53,6 +53,8 @@ def parser(
             return '{"role":"%s"}' % ("except" if "except" in values["question"] else "only")
         if p.name == "per":
             return per
+        if p.name == "counted":
+            return counted
         if p.name == "ships":
             other = "other" in values["question"]
             return json.dumps(
@@ -522,12 +524,16 @@ VALUES = {
 
 
 def read(
-    question: str, *replies: dict[str, Any], stated: tuple[str, ...] = (), per: str = ""
+    question: str,
+    *replies: dict[str, Any],
+    stated: tuple[str, ...] = (),
+    per: str = "",
+    counted: str = "",
 ) -> Any:
     index = fixture_index()
     index.values = VALUES
     raw = (json.dumps({"domain": "vessel_data"} | r) for r in replies)
-    p, calls = parser(*raw, stated=stated, per=per)
+    p, calls = parser(*raw, stated=stated, per=per, counted=counted)
     return p.parse(question, index), calls
 
 
@@ -765,13 +771,13 @@ def test_a_named_value_goes_to_the_column_that_holds_it() -> None:
 def test_a_named_area_is_not_lost() -> None:
     q = "Mean speed zxcv of the other ships in the economic zone?"
     raw = {"dataset": "positions", "metric": "speed", "agg": "avg"}
-    for stated, n in ((("inside Egypt's EEZ",), 1), ((), 0)):
+    for stated, n in ((("inside the exclusive economic zone (EEZ)",), 1), ((), 0)):
         r, _ = read(q, raw, stated=stated)
         assert r.meaning.dataset == "contacts" and len(r.meaning.filters) == n
 
 
 @pytest.mark.parametrize(
-    "name", ["whose", "covers", "bound", "states", "role", "ships", "per", "single", "end"]
+    "name", ["whose", "covers", "bound", "states", "role", "ships", "per", "counted", "single", "end"]
 )
 def test_the_schema_of_a_short_check_reaches_the_model(name: str) -> None:
     from app.understanding.parser import _prompt
@@ -811,4 +817,101 @@ def test_the_split_is_the_column_that_is_named() -> None:
     raw = CONTACTS | {"group_by": "destination"}
     per = '{"words":"by their flag state","per":"destination"}'
     r, _ = read("Other ships zxcv bound for Suez by their flag state?", raw, per=per)
+    assert r.meaning.group_by == "flag"
+
+
+NAVIES = {"dataset": "sightings", "metric": "vessels", "agg": "count"}
+
+
+@pytest.mark.parametrize(
+    ("raw", "per", "counted", "want"),
+    [
+        (NAVIES, "", ("different navies", "navy"), ("navy", "different", None)),
+        (NAVIES, "", ("Which", "list of ships"), ("records", "count", "vessel")),
+        (NAVIES, "", ("How many", "number of ships"), ("vessels", "count", None)),
+        (NAVIES, "", ("not in the question", "navy"), ("vessels", "count", None)),
+        (NAVIES | {"group_by": "navy"}, "nothing", ("navies", "navy"), ("navy", "different", None)),
+    ],
+)
+def test_what_is_counted(raw: Any, per: str, counted: tuple[str, str], want: Any) -> None:
+    c = json.dumps(dict(zip(("words", "counted"), counted, strict=True)))
+    q = "Which / How many different navies zxcv spotted?"
+    r, _ = read(q, raw, per=per and '{"words":"","per":"%s"}' % per, counted=c)
+    assert (r.meaning.metric, r.meaning.agg, r.meaning.group_by) == want
+
+
+def test_two_places_do_not_hide_the_split_that_is_asked_for() -> None:
+    both = [flt("place", "Djibouti", "Djibouti"), flt("place", "Aqaba", "Aqaba")]
+    raw = {"dataset": "sightings", "metric": "records", "agg": "count", "filters": both}
+    per = '{"words":"by navy","per":"navy"}'
+    r, _ = read("Reports zxcv by navy for Aqaba and Djibouti?", raw, per=per)
+    assert r.meaning.group_by == "navy" and len(r.meaning.filters) == 2
+
+
+def test_a_highest_value_is_split_only_when_asked() -> None:
+    raw = {"dataset": "military", "metric": "speed", "agg": "max", "group_by": "navy"}
+    r, _ = read("Top speed zxcv of the naval ships?", raw, per='{"words":"","per":"nothing"}')
+    assert r.meaning.group_by is None
+
+
+def test_not_tracked_is_not_not_inside() -> None:
+    raw = CONTACTS | {"filters": [flt("dest_is_egypt", "no", "heading to Egypt")]}
+    r, _ = read("How many other non-tracked ships zxcv heading to Egypt?", raw)
+    assert [c.value for c in r.meaning.filters] == ["1"]
+
+
+def test_a_limit_on_the_result_that_belongs_to_a_column() -> None:
+    h = {"from": "built before 2000", "op": "<", "value": 2000}
+    raw = CONTACTS | {"metric": "dwt", "agg": "max", "having": h}
+    q = "Highest deadweight zxcv of the other ships built before 2000?"
+    r, _ = read(q, raw, stated=("year built < 2000",))
+    assert [(c.field, c.op, c.value) for c in r.meaning.filters] == [("built", "<", "2000")]
+    assert r.meaning.having is None and not r.unmet
+
+
+def test_words_have_no_more_and_less() -> None:
+    f = {"from": "warning", "field": "severity", "op": ">=", "value": "warning"}
+    r, _ = read("zxcv warning events?", {"dataset": "events", "metric": "records", "filters": [f]})
+    assert [(c.op, c.value) for c in r.meaning.filters] == [("=", "warning")]
+
+
+def test_a_value_that_names_the_table_is_no_condition() -> None:
+    raw = NAVIES | {"filters": [flt("vessel_type", "Naval", "naval ships")]}
+    r, _ = read("How many naval ships zxcv were spotted?", raw)
+    assert r.meaning.filters == [] and not r.unmet
+
+
+def test_a_made_up_period_is_dropped() -> None:
+    raw = {"dataset": "events", "metric": "records", "date_from": "2026-01-01"}
+    r, calls = read("How many zxcv warnings?", raw)
+    assert r.meaning.date_from is None and not r.unmet and len(calls) == 1
+    r, _ = read("zxcv recently?", raw, raw, stated=("limited to a certain date or period",))
+    assert r.unmet
+
+
+def test_a_column_of_the_other_ships_only() -> None:
+    raw = {"dataset": "positions", "metric": "speed", "agg": "avg"}
+    r, _ = read("Mean speed zxcv of the Liberian ships?", raw | {
+        "filters": [flt("flag", "Liberia", "Liberian")]})  # fmt: skip
+    assert r.meaning.dataset == "contacts" and not r.unmet
+
+
+@pytest.mark.parametrize("text", ["over 50k", "over 50 thousand", "أكثر من 50 ألف طن", "50,000"])
+def test_thousands(text: str) -> None:
+    assert 50000 in extract(text).numbers
+
+
+def test_arabic_case_endings_do_not_hide_a_value() -> None:
+    from app.understanding.values import words_of
+
+    assert words_of("حدثًا حرجًا") == words_of("حدث حرج")
+
+
+def test_the_words_of_a_condition_are_no_split() -> None:
+    raw = CONTACTS | {
+        "group_by": "destination",
+        "filters": [flt("dest_is_egypt", "yes", "destined for Egypt")],
+    }
+    per = '{"words":"destined for Egypt","per":"destination"}'
+    r, _ = read("Other ships zxcv destined for Egypt by their flag state?", raw, per=per)
     assert r.meaning.group_by == "flag"

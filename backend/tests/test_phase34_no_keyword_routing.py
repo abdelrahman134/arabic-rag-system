@@ -33,6 +33,7 @@ REVIEWED = {
     ("understanding/slots.py", "_MONTH_NAMES"): "month names in dates",
     ("understanding/slots.py", "_DATES"): "date formats",
     ("understanding/slots.py", "numbers_in"): "units after a number",
+    ("understanding/slots.py", "_THOUSANDS"): "a number written as 50k or 50 thousand",
     ("understanding/slots.py", "_WORDS"): "numbers as words; they only confirm a number",
     ("understanding/slots.py", "_DUAL"): "Arabic dual ending; it only confirms the number two",
 }

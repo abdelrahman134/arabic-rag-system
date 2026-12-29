@@ -67,6 +67,10 @@ class Parsed:
     evidence: Evidence | None = None  # words, linked values and numbers of the question
 
 
+#: what a count can be about, as the short check says it
+COUNTED = {"number of records": "rows", "number of ships": "ships", "list of ships": "names"}
+
+
 def _prompt(name: str, version: str = "v1", **update: Any) -> PromptTemplate:
     """A prompt whose version carries a hash of its text and schema: replies are cached by version,
     so an edited prompt never gets the replies of the text before."""
@@ -127,6 +131,7 @@ class Parser:
         self.states = _prompt("states")
         self.ships = _prompt("ships")
         self.per = _prompt("per")
+        self.counted = _prompt("counted")
         self.role = _prompt("role")
         self.single = _prompt("single")
         self.end = _prompt("end")
@@ -237,7 +242,8 @@ class Parser:
             index.value_index = ValueIndex(index.values)
         out = gather(slots, linked, spoken, index.value_index, lambda c: self.stated(question, c))
         out.whose = lambda: self.whose_ships(question)
-        out.per = lambda options: self.split_by(question, options)
+        out.per = lambda options, taken: self.split_by(question, options, taken)
+        out.counted = lambda options: self.what_is_counted(question, options)
         out.without = lambda words: self.unwanted(question, words)
         return out
 
@@ -246,8 +252,19 @@ class Parser:
         ships = self._quoted(self.ships, "ships", question, {})
         return ships if ships in ("ours", "others", "unsaid") else ""
 
-    def split_by(self, question: str, options: list[str]) -> str:
-        """What the result is split by, "nothing", or "" when the model gives no usable answer."""
+    def what_is_counted(self, question: str, columns: list[str]) -> str:
+        """ "rows", "ships", "names" or a column; "" when the model gives no usable answer."""
+        schema = json.loads(json.dumps(self.counted.json_schema or {}))
+        schema["properties"]["counted"]["enum"] = [*columns, *COUNTED]
+        prompt = self.counted.model_copy(update={"json_schema": schema})
+        titles = "; ".join(f"{c}: {', '.join(sorted(_titled(c)))}" for c in columns)
+        what = self._quoted(prompt, "counted", question, {"options": titles})
+        return COUNTED.get(what, what)
+
+    def split_by(self, question: str, options: list[str], taken: str = "") -> str:
+        """What the result is split by, "nothing", or "" when the model gives no usable answer.
+
+        ``taken``: the words of the conditions. They say which rows count, not how to split them."""
         schema = json.loads(json.dumps(self.per.json_schema or {}))
         schema["properties"]["per"]["enum"] = [*options, "nothing"]
         prompt = self.per.model_copy(update={"json_schema": schema})
@@ -255,6 +272,9 @@ class Parser:
         said = self._quoted(prompt, "per", question, {"options": ", ".join(options)}, quote)
         if said not in options:
             return said
+        if taken and set(quote) <= set(words_of(taken)):
+            quote = [w for w in words_of(question) if w not in words_of(taken)]
+            said = ""
         named = {o for o in options for f in _titled(o) if find(f, quote)}
         return named.pop() if len(named) == 1 else said  # "by their flag state" is the flag
 
@@ -393,7 +413,7 @@ def _values(
 def _titled(name: str) -> set[str]:
     """What the tables call this column, in both languages."""
     fields = (d.fields.get(name) for d in DATASETS.values())
-    return {title for f in fields if f for title in (f.en, f.ar)}
+    return {title for f in fields if f for title in (f.en, f.ar, *f.also)}
 
 
 def _hint(s: Spoken) -> str:
@@ -646,7 +666,8 @@ def check(
             m.date_from, m.date_to = a, b
         m.last_days = None
     elif (m.date_from or m.date_to) and not inherited and not slots.bare_months:
-        unmet.append("the question contains no date, but the JSON has one")
+        if evidence is None or evidence.confirm("limited to a certain date or period") is not False:
+            unmet.append("the question contains no date, but the JSON has one")
         m.date_from = m.date_to = None
     if m.last_days:
         m.date_from = m.date_to = None

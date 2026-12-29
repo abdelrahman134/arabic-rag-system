@@ -25,6 +25,12 @@ class Field:
     also: tuple[str, ...] = ()
     #: stored value -> (English label, Arabic label, other accepted words...)
     values: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    #: how the short yes/no check words it: "the EEZ" is enough, nobody has to say "Egypt's"
+    asked: str = ""
+
+    @property
+    def question(self) -> str:
+        return self.asked or self.en
 
 
 @dataclass(frozen=True)
@@ -97,10 +103,20 @@ _SHIP = {
     "gt": Field("gt", "integer", "gross tonnage", "الحمولة الإجمالية", "gt"),
     "dwt": Field("dwt", "integer", "deadweight", "الحمولة الساكنة", "t"),
     "inside_eez": Field(
-        "inside_eez", "flag", "inside Egypt's EEZ", "داخل المنطقة الاقتصادية المصرية", values=YES_NO
+        "inside_eez",
+        "flag",
+        "inside Egypt's EEZ",
+        "داخل المنطقة الاقتصادية المصرية",
+        values=YES_NO,
+        asked="inside the exclusive economic zone (EEZ)",
     ),
     "inside_canal": Field(
-        "inside_canal", "flag", "inside the Suez Canal", "داخل قناة السويس", values=YES_NO
+        "inside_canal",
+        "flag",
+        "inside the Suez Canal",
+        "داخل قناة السويس",
+        values=YES_NO,
+        asked="inside the canal",
     ),
     "dest_is_egypt": Field(
         "dest_is_egypt", "flag", "bound for Egypt", "متجهة إلى مصر", values=YES_NO
@@ -220,7 +236,7 @@ DATASETS: dict[str, Dataset] = {
             {
                 **_ID,
                 "ship_type": _SHIP["ship_type"],
-                "navy": Field("navy", "text", "navy", "البحرية"),
+                "navy": Field("navy", "text", "navy", "البحرية", also=("fleet", "أسطول")),
                 "destination": _SHIP["destination"],
                 **_MOTION,
                 "reason": Field(
@@ -244,7 +260,7 @@ DATASETS: dict[str, Dataset] = {
             "reported sightings of (naval) ships at places, from posts and open sources",
             {
                 "ship": Field("ship", "text", "ship", "السفينة"),
-                "navy": Field("navy", "text", "navy", "البحرية"),
+                "navy": Field("navy", "text", "navy", "البحرية", also=("fleet", "أسطول")),
                 "place": Field("place", "text", "place", "المكان"),
                 "theater": Field("theater", "text", "theatre", "مسرح العمليات"),
                 "vessel_type": Field("vessel_type", "text", "vessel type", "نوع السفينة"),

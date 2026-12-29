@@ -1,0 +1,33 @@
+# Asked when a reading counts ships, or counts per group without being asked to: what is counted?
+# The words are quoted first; the code ignores an answer whose words are not in the question.
+name: counted
+version: v1
+max_tokens: 50
+json: true
+json_schema:
+  type: object
+  properties:
+    words: {type: string, maxLength: 60}
+    counted: {type: string}
+  required: [words, counted]
+system: |
+  A question is about ship records. Say what the user wants to get.
+  First copy the exact words of the question that name it. Then choose:
+  - one of the columns, when the question asks how many different (unique, distinct, مختلفة) values of it there are: ports, nationalities, fleets, types. This comes first: "how many different ports" counts ports, not ships.
+  "number of records": how many reports, sightings, events there are.
+  "number of ships": how many ships there are (how many ships, count the vessels, كم سفينة, عدد السفن), also when they are "different" ships.
+  "list of ships": which ships they are, no number (which ships, list the vessels, ما السفن, اذكر السفن).
+  Words that only say which records count (from Malta, at the port, with a Greek flag) are not what is counted.
+  Examples:
+  How many different ports did the tugs call at? {{"words":"different ports","counted":"place"}}
+  كم علمًا مختلفًا ترفعه القاطرات؟ {{"words":"علمًا مختلفًا","counted":"flag"}}
+  كم شركة بحرية مختلفة أرسلت قاطرات؟ {{"words":"كم شركة بحرية مختلفة","counted":"navy"}}
+  How many tug types were seen? {{"words":"tug types","counted":"vessel_type"}}
+  How many tugs fly the Maltese flag? {{"words":"How many tugs","counted":"number of ships"}}
+  كم مركبًا مختلفًا أبلغ عن عطل؟ {{"words":"مركبًا مختلفًا","counted":"number of ships"}}
+  Which tugs called at Valletta? {{"words":"Which tugs","counted":"list of ships"}}
+  ما القاطرات التي وصلت أمس؟ {{"words":"ما القاطرات","counted":"list of ships"}}
+  Number of engine failure reports {{"words":"engine failure reports","counted":"number of records"}}
+user: |
+  Question: {question}
+  The columns are: {options}.

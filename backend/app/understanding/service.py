@@ -18,6 +18,7 @@ from app.understanding.answer import WHICH_VESSEL, describe, understood, write
 from app.understanding.entities import norm
 from app.understanding.examples import ExampleIndex, load
 from app.understanding.execute import Outcome, month_year, run
+from app.understanding.ground import grouped
 from app.understanding.meaning import Meaning
 from app.understanding.parser import Complete, Parsed, Parser
 from app.understanding.register import NEEDS_VESSEL, REGISTER
@@ -238,11 +239,22 @@ class Understanding:
         parts = p.meaning.parts
         read = [self.parser.parse(parts[0], store.index, previous, skip=skip)]
         first = read[0].meaning
-        if first is None or not first.group_by or first.limit or not first.filters:
+        if first is None or first.domain != "vessel_data" or first.limit:
             return p
         read += [self.parser.parse(q, store.index, previous, skip=skip) for q in parts[1:]]
-        ms = [r.meaning for r in read]
+        ms = [r.meaning for r in read if r.meaning is not None]
         if any(r.unmet for r in read):
+            return p
+        by = {m.group_by for m in ms if m.group_by}
+        if len(by) == 1 and len(ms) == len(parts) and any(not m.group_by for m in ms):
+            # "count the ships bound for Egypt" + "by flag": one table with every condition
+            whole = next(m for m in ms if m.group_by).model_copy(deep=True)
+            every = {(c.field, c.op, c.value): c for m in ms for c in m.filters}
+            whole.filters = list(every.values())
+            if whole.agg == "count" and all(_within(m, whole) for m in ms):
+                read[0].meaning = whole.canonical()
+                return read[0]
+        if not first.filters or not (first.group_by or first.agg == "count"):
             return p
 
         def rest(m: Meaning, field: str) -> str:
@@ -251,12 +263,15 @@ class Understanding:
             return str((d, left))
 
         for name in {c.field for c in first.filters} - {first.group_by}:
-            values = [[c for c in m.filters if c.field == name] for m in ms if m is not None]
+            values = [[c for c in m.filters if c.field == name] for m in ms]
             one = all(len(v) == 1 and v[0].op == "=" for v in values)
             if one and len(values) == len(ms) and len({rest(m, name) for m in ms if m}) == 1:
                 joined = first.model_copy(deep=True)
                 joined.filters += [v[0] for v in values[1:]]
-                read[0].meaning = joined.canonical()
+                joined = joined.canonical()
+                if p.evidence:  # "for each navy" may be lost in the single questions
+                    joined = grouped(joined, p.evidence, previous)
+                read[0].meaning = joined
                 return read[0]
         return p
 
