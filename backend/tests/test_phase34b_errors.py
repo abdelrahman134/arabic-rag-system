@@ -216,3 +216,19 @@ def test_the_type_column_has_one_name_per_table(store: Store) -> None:
     p, _ = read(store, "Warships that people noticed around Souda Bay, how many?", raw)
     assert p.meaning and p.meaning.group_by == "vessel_type" and not p.unmet
     assert "17" in answer(store, p.meaning)
+
+
+@pytest.mark.parametrize(
+    ("question", "written", "name"),
+    [
+        ("ما هي فجوات السفينة أمل 7؟", "أمل 7", "AMAL 7"),
+        ("كم نقطة AIS للسفينة أمل 17؟", "أمل 17", "AMAL 17"),
+        ("كم نقطة AIS للسفينة أمل 7 شنو؟", "أمل 7 شنو", "AMAL 7"),
+    ],
+)
+def test_the_number_of_an_arabic_name_is_not_the_name(
+    store: Store, question: str, written: str, name: str
+) -> None:
+    raw = {"dataset": "positions", "metric": "records", "agg": "count", "vessels": [written]}
+    p, _ = read(store, question, raw)
+    assert p.meaning and name in answer(store, p.meaning) and not p.unmet

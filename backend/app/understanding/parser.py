@@ -616,7 +616,8 @@ def _name_only(v: str, linked: Linked) -> str:
     latin = [w for w in words if not _ARABIC.search(w)]
     if len(latin) == len(words):
         return v
-    if latin and latin == words[words.index(latin[0]) :][: len(latin)]:
+    letters = any(ch.isalpha() for w in latin for ch in w)  # "أمل 7": the 7 is not a name
+    if letters and latin == words[words.index(latin[0]) :][: len(latin)]:
         return " ".join(latin).strip(" ?!.,")
     for x in linked.mentions:
         # an Arabic spelling with one more word: the linker compared both and left the word out
