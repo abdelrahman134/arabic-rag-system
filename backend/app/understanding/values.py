@@ -93,12 +93,12 @@ def _heads(word: str) -> list[str]:
     out = [word]
     if _ARABIC.search(word):
         w = word
-        if w[0] in "وف" and len(w) > 4:
+        if w[0] in "وف" and len(w) > 3:
             w = w[1:]
             out.append(w)
         if w.startswith("لل") and len(w) > 4:
             out += ["ال" + w[2:], w[2:]]
-        elif w[0] in "بلك" and len(w) > 4:
+        elif w[0] in "بلك" and len(w) > 3:  # لمصر
             out.append(w[1:])
     return [core(x) for x in out]
 

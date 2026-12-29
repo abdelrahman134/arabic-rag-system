@@ -167,7 +167,7 @@ def numbers_in(text: str) -> list[float]:
     return [
         float(x.replace(",", ""))
         for x in re.findall(
-            r"(?<![A-Za-z0-9_.])\d+(?:,\d{3})*(?:\.\d+)?(?=(?:km|nm|h|hrs?|min)\b|(?![A-Za-z0-9_]))",
+            r"(?<![A-Za-z0-9_.])\d+(?:,\d{3})*(?:\.\d+)?(?=(?:km|nm|h|hrs?|min|m|t|kn|kts?|knots|tons?|tonnes)\b|(?![A-Za-z0-9_]))",
             text,
         )
     ]

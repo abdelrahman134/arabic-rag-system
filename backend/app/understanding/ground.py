@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from typing import Any
 
 from app.understanding.entities import Linked, norm
 from app.understanding.layer import DATASETS, Field
@@ -36,7 +37,7 @@ class Evidence:
     numbers: set[float]
     index: ValueIndex
     confirm: Confirm = lambda _: None
-    whose: Callable[[], str] = lambda: ""  # "ours", "others" or "unsaid" ships
+    whose: Callable[[str], str] = lambda _: ""  # "ours", "others" or "unsaid" ships
     per: Callable[[list[str], str], str] = lambda *_: (
         ""
     )  # what the result is split by; or "nothing"
@@ -97,7 +98,7 @@ def said_number(value: float, e: Evidence) -> bool:
 
 def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, list[str]]:
     """The meaning without conditions that the question does not state, and what is left over."""
-    m = grouped(_whose(_table(m, e), e, previous), e, previous)
+    m = grouped(_whose(_table(_titled_measure(m, e), e), e, previous), e, previous)
     columns = DATASETS[m.dataset or "positions"].fields
     before = {(c.field, norm(c.value)) for c in (previous.filters if previous else [])}
     for c in m.filters:  # "non-tracked ships bound for Egypt": the "non" belongs elsewhere
@@ -105,6 +106,7 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             c.op = "!=" if e.without(c.said or c.value) else "="
     kept: list[Condition] = []
     open_: list[Condition] = []
+    lost: list[tuple[Condition, set[int]]] = []
     free = list(e.links)
     e.used = set(e.used)
     for c in m.filters:
@@ -122,7 +124,9 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             or c.field == "gap_hours"
             or (f and f.type in ("number", "integer"))
         ):
-            ok = _numeric(c.value, e)
+            ok = _numeric(c.value, e) or (bool(at) and _some(c, f, e))
+            if not ok and at:
+                lost.append((c, at))
         elif f and f.type == "time":
             ok = True  # dates are checked against the dates of the question
         elif f and f.type == "flag":
@@ -141,6 +145,7 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
                 _take(c, hit, m)
                 at |= set(range(hit.start, hit.end))
                 ok = True
+                kept += _beside(c, at, free, m)
             else:
                 at |= find(c.value, e.words)
                 ok = bool(find(c.value, e.words))
@@ -154,7 +159,11 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
         if ok:
             kept.append(c)
             e.used |= at
-    misread: list[str] = []
+    misread = [
+        f'"{c.said}" in the question was read as {c.field} {c.op} {c.value}'
+        for c, at in lost
+        if not at <= e.used and len(at) < len(e.words) and not _names_table(at, m, e)
+    ]
     for c in open_:  # the wrong value of the right column, or a condition out of thin air
         hit = next((x for x in free if x.sure and any(f == c.field for _, f, _ in x.homes)), None)
         if hit is not None:
@@ -168,11 +177,28 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             e.used |= at
             continue
         kept.remove(c)
+        if norm(c.value) in ("ANY", "ALL", ""):
+            continue  # "any event": every value will do
         whole = at == set(range(len(e.words)))
         if at and not at <= e.used and not whole and not _names_table(at, m, e):
             misread.append(f'"{c.said}" in the question was read as {c.field} {c.op} {c.value}')
     m.filters = kept
     return _amounts(m, e, previous), misread + left_over(m, e, free)
+
+
+def _beside(c: Condition, at: set[int], free: list[Link], m: Meaning) -> list[Condition]:
+    """ "in Aqaba and Djibouti" quoted for one condition: the other values of the same column."""
+    out = []
+    for x in [x for x in free if x.sure and set(range(x.start, x.end)) <= at]:
+        stored = [s for d, f, s in sorted(x.homes) if (d, f) == (m.dataset, c.field)]
+        if stored and stored[0] != c.value and not any(_says(o, x) for o in m.filters):
+            free.remove(x)
+            out.append(Condition(field=c.field, op=c.op, value=stored[0], said=c.said))
+    return out
+
+
+def _says(c: Condition, x: Link) -> bool:
+    return any(f == c.field for _, f, _ in x.homes) and x.says(c.field, c.value)
 
 
 def _names_table(at: set[int], m: Meaning, e: Evidence) -> bool:
@@ -209,9 +235,18 @@ def _yes_no(c: Condition, f: Field, at: set[int], e: Evidence) -> bool:
     if no and at and not e.without(c.said):  # the "non" of "non-tracked ships in the EEZ"
         c.value, no = "1", False
     places = [x for x in e.links if set(range(x.start, x.end)) <= at]
-    if places and any(norm(x.label) in norm(f.en) for x in places):
+    if any(norm(x.label) in norm(f.en) or c.field in x.fields for x in places):
         return True
     return e.confirm(("not " if no else "") + f.question) is not False
+
+
+def _some(c: Condition, f: Field | None, e: Evidence) -> bool:
+    """ "ships with AIS gaps" as "gap > 0": there are some, which needs no number."""
+    try:
+        zero = float(c.value) == 0 and c.op in (">", ">=")
+    except ValueError:
+        return False
+    return zero and e.confirm(f.en if f else "a gap in the AIS signal") is True
 
 
 def _is(x: Link, c: Condition, e: Evidence) -> bool:
@@ -227,6 +262,24 @@ def _take(c: Condition, x: Link, m: Meaning) -> None:
     stored = sorted((d != m.dataset, s) for d, f, s in x.homes if f == c.field)
     c.value = stored[0][1] if stored else x.label
     c.said = c.said or x.words.lower()
+
+
+def _titled_measure(m: Meaning, e: Evidence) -> Meaning:
+    """ "gross tonnage" is written in the question: the result is not the deadweight."""
+    fields = DATASETS[m.dataset or "positions"].fields
+    own = fields.get(m.metric or "")
+    if own is None or own.type not in ("number", "integer"):
+        return m
+
+    def named(f: Field) -> bool:
+        return any(find(title, e.words) for title in (f.en, f.ar, *f.also))
+
+    used = {c.field for c in m.filters}
+    numbers = {n: f for n, f in fields.items() if f.type in ("number", "integer")}
+    others = [n for n, f in numbers.items() if n not in used and named(f)]
+    if not named(own) and len(others) == 1:
+        m.metric = others[0]
+    return m
 
 
 def _table(m: Meaning, e: Evidence) -> Meaning:
@@ -264,9 +317,15 @@ def _whose(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     same_column = {"ship_type", "vessel_type"}
     if needs - fields - same_column:
         return m
+    if other == "tracked" and m.metric in DATASETS["positions"].fields and m.filters:
+        return m  # the speed of a tracked ship is in its positions, which hold no flag or type
     here = set(DATASETS[ds].fields) | {"records", "vessels", "details", "vessel", *RELATION_FIELDS}
     only_there = ds == "positions" and bool(needs - here - {"position", "distance", "gap", "time"})
-    said = "others" if only_there and m.metric in DATASETS[other].fields else e.whose()
+    said = (
+        "others"
+        if only_there and m.metric in DATASETS[other].fields
+        else e.whose(" ".join(c.said for c in m.filters))
+    )
     if (said == "others" and ds != "contacts") or (said in ("ours", "unsaid") and ds == "contacts"):
         m.dataset = other
         return m.canonical()
@@ -289,16 +348,38 @@ def grouped(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
         return m  # "the busiest day": another check decides about one or all
     fields = DATASETS[m.dataset or "positions"].fields
     options = ["vessel", "day", "month", *(g for g in GROUPS if g in fields)]
-    said = e.per(options, " ".join(c.said for c in m.filters))
+    taken = " ".join(c.said for c in m.filters)
+    said = e.per(options, taken)
+    if sum(c.field == said and c.op == "=" for c in m.filters) > 1:
+        # "by navy, for Aqaba and Djibouti": the two places are conditions; is there a split too?
+        said = e.per([o for o in options if o != said], taken) or said
     if said in options:
         m.group_by = said
+        unique = m.metric == "vessels" and not m.vessels and said in fields
+        if unique and e.counted([g for g in GROUPS if g in fields]) == said:
+            m.metric, m.agg, m.group_by = said, "different", None  # "the unique places"
     elif said == "nothing":
         if rows and sum(c.field == by and c.op == "=" for c in m.filters) > 1:
             return m  # "A or B": both are shown, with their sum
+        limit = _of_rows(m, e)
+        m.filters += [limit] if limit else []  # "less than 5 knots" is about each report
         m.group_by = m.order = m.limit = m.having = None
         if rows and not m.vessels:
             m = _what(m, e)
     return m.canonical()
+
+
+def _of_rows(m: Meaning, e: Evidence) -> Condition | None:
+    """A limit written on the result that belongs to a number column of the table."""
+    h = m.having
+    if h is None or not said_number(h.value, e):
+        return None
+    turned: dict[str, Any] = {">": "<", "<": ">", ">=": "<=", "<=": ">="}
+    for op in (h.op, turned.get(h.op)):
+        home = _measure(f"{op} {h.value:g}", h.said, m, e) if op else ""
+        if home:
+            return Condition(field=home, op=op, value=f"{h.value:g}", said=h.said)
+    return None
 
 
 def _what(m: Meaning, e: Evidence) -> Meaning:
@@ -380,7 +461,7 @@ def left_over(m: Meaning, e: Evidence, free: list[Link]) -> list[str]:
         if label:
             labels.remove(label)
             continue
-        if _add(m, x, e):
+        if _bound(m, x, e) or _add(m, x, e):
             continue
         where = sorted({f"{f} in {d}" for d, f, _ in x.homes})
         out.append(
@@ -388,6 +469,17 @@ def left_over(m: Meaning, e: Evidence, free: list[Link]) -> list[str]:
             f"({x.label}: {', '.join(where) or 'no table holds it'})"
         )
     return out
+
+
+def _bound(m: Meaning, x: Link, e: Evidence) -> bool:
+    """ "ships going to Egypt" is no ship of Egypt: a yes/no column can hold the place."""
+    used = {c.field for c in m.filters}
+    for name, f in DATASETS[m.dataset or "positions"].fields.items():
+        names_it = f.type == "flag" and name not in used and norm(x.label) in norm(f.en)
+        if names_it and e.confirm(f.question) is True:
+            m.filters.append(Condition(field=name, op="=", value="1", said=x.words.lower()))
+            return True
+    return False
 
 
 def _add(m: Meaning, x: Link, e: Evidence) -> bool:

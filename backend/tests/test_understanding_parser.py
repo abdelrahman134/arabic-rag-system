@@ -40,7 +40,7 @@ class HashEmbedder:
 
 
 def parser(
-    *replies: str | None, stated: tuple[str, ...] = (), per: str = "", counted: str = ""
+    *replies: str | None, stated: tuple[str, ...] = (), per: str | list[str] = "", counted: str = ""
 ) -> tuple[Parser, list[dict[str, str]]]:
     """``replies``: the readings; ``stated``: the conditions that the short check says yes to."""
     calls: list[dict[str, str]] = []
@@ -52,7 +52,7 @@ def parser(
         if p.name == "role":
             return '{"role":"%s"}' % ("except" if "except" in values["question"] else "only")
         if p.name == "per":
-            return per
+            return per if isinstance(per, str) else per.pop(0)
         if p.name == "counted":
             return counted
         if p.name == "ships":
@@ -519,7 +519,7 @@ VALUES = {
                 "destination": ["LIMASSOL", "SUEZ"]},
     "events": {"kind": ["ais_gap", "risk_alert"], "severity": ["warning", "critical", "info"]},
     "contacts": {"flag": ["GR", "CM", "PA", "EG", "LR"], "destination": ["SUEZ"]},
-    "sightings": {"vessel_type": ["Frigate", "Corvette"], "place": ["Djibouti"]},
+    "sightings": {"vessel_type": ["Frigate", "Corvette"], "place": ["Aqaba", "Djibouti"]},
 }  # fmt: skip
 
 
@@ -527,7 +527,7 @@ def read(
     question: str,
     *replies: dict[str, Any],
     stated: tuple[str, ...] = (),
-    per: str = "",
+    per: str | list[str] = "",
     counted: str = "",
 ) -> Any:
     index = fixture_index()
@@ -777,7 +777,8 @@ def test_a_named_area_is_not_lost() -> None:
 
 
 @pytest.mark.parametrize(
-    "name", ["whose", "covers", "bound", "states", "role", "ships", "per", "counted", "single", "end"]
+    "name",
+    ["whose", "covers", "bound", "states", "role", "ships", "per", "counted", "single", "end"],
 )
 def test_the_schema_of_a_short_check_reaches_the_model(name: str) -> None:
     from app.understanding.parser import _prompt
@@ -915,3 +916,84 @@ def test_the_words_of_a_condition_are_no_split() -> None:
     per = '{"words":"destined for Egypt","per":"destination"}'
     r, _ = read("Other ships zxcv destined for Egypt by their flag state?", raw, per=per)
     assert r.meaning.group_by == "flag"
+
+
+def test_two_values_quoted_for_one_condition_are_both_used() -> None:
+    both = [flt("place", "Aqaba,Djibouti", "Aqaba and Djibouti")]
+    raw = {"dataset": "sightings", "metric": "records", "agg": "count", "filters": both}
+    r, _ = read("Reports zxcv in Aqaba and Djibouti?", raw)
+    assert {c.value for c in r.meaning.filters} == {"Aqaba", "Djibouti"} and not r.unmet
+
+
+def test_the_place_that_is_a_condition_is_not_the_split() -> None:
+    both = [flt("place", "Djibouti", "Djibouti"), flt("place", "Aqaba", "Aqaba")]
+    raw = {"dataset": "sightings", "metric": "records", "agg": "count", "filters": both}
+    per = [
+        '{"words":"for the locations of Aqaba","per":"place"}',
+        '{"words":"by navy","per":"navy"}',
+    ]
+    q = "Reports zxcv by navy for the locations of Aqaba and Djibouti?"
+    r, _ = read(q, raw | {"group_by": "navy"}, per=per)
+    assert r.meaning.group_by == "navy"
+
+
+def test_unique_places_are_one_number_and_ships_per_place_are_not() -> None:
+    raw = NAVIES | {"group_by": "place"}
+    per = '{"words":"unique places","per":"place"}'
+    q = "Count the unique places zxcv of the ships"
+    r, _ = read(q, raw, per=per, counted='{"words":"unique places","counted":"place"}')
+    assert (r.meaning.metric, r.meaning.agg, r.meaning.group_by) == ("place", "different", None)
+    r, _ = read(q, raw, per=per, counted='{"words":"the ships","counted":"number of ships"}')
+    assert (r.meaning.metric, r.meaning.group_by) == ("vessels", "place")
+
+
+def test_a_limit_written_the_wrong_way_round_is_about_the_rows() -> None:
+    h = {"from": "less than 5 knots", "op": ">", "value": 5}
+    raw = {"dataset": "positions", "metric": "records", "group_by": "day", "having": h}
+    q = "How many position reports zxcv had less than 5 knots?"
+    r, _ = read(q, raw, per='{"words":"","per":"nothing"}', stated=("speed < 5 knots",))
+    assert [(c.field, c.op, c.value) for c in r.meaning.filters] == [("speed", "<", "5")]
+    assert not r.unmet
+
+
+def test_a_quoted_condition_is_never_dropped_silently() -> None:
+    raw = CONTACTS | {"filters": [flt("length", "180", "rather long", ">")]}
+    r, _ = read("How many other ships zxcv are rather long?", raw, raw)
+    assert any("rather long" in u for u in r.unmet)
+
+
+def test_the_title_of_a_column_names_the_result() -> None:
+    raw = CONTACTS | {"metric": "dwt", "agg": "sum"}
+    r, _ = read("Sum zxcv the gross tonnage of the other ships", raw)
+    assert r.meaning.metric == "gt"
+
+
+@pytest.mark.parametrize("text", ["over 200m", "over 200 m", "200 metres"])
+def test_a_unit_does_not_hide_a_number(text: str) -> None:
+    assert extract(text).numbers == [200.0]
+
+
+def test_short_arabic_country_with_a_preposition() -> None:
+    from app.understanding.values import _heads, core
+
+    assert core("مصر") in _heads("لمصر") and core("مصر") in _heads("ومصر")
+
+
+def test_ships_going_to_egypt_are_not_egyptian() -> None:
+    q = "Other ships zxcv by destination, those going to Egypt"
+    raw = CONTACTS | {"group_by": "destination"}
+    per = '{"words":"by destination","per":"destination"}'
+    r, _ = read(q, raw, per=per, stated=("bound for Egypt",))
+    assert [(c.field, c.value) for c in r.meaning.filters] == [("dest_is_egypt", "1")]
+
+
+def test_names_with_a_condition_are_not_the_whole_register() -> None:
+    raw = {"metric": "list_names", "filters": [flt("navy", "Hellenic Navy", "Greek naval")]}
+    r, _ = read("Names zxcv of the Greek naval ships spotted?", raw)
+    assert (r.meaning.metric, r.meaning.group_by) == ("records", "vessel") and not r.unmet
+
+
+def test_any_event_is_no_condition() -> None:
+    raw = {"dataset": "events", "metric": "records", "filters": [flt("kind", "any", "about")]}
+    r, calls = read("How many events zxcv about the ships?", raw)
+    assert r.meaning.filters == [] and not r.unmet and len(calls) == 1

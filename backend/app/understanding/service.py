@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -225,6 +225,11 @@ class Understanding:
             out.unanchored = out.answer_state == MISSING_INPUT and not _anchored(p)
             if not part:
                 out.parts = self._all_parts(p, out, question, store, previous, skip)
+                if out.parts and p.meaning is not None:
+                    split = replace(p, meaning=Meaning(domain="vessel_data", parts=out.parts))
+                    one = self._joined(split, store, previous, skip)
+                    if one is not split and one.meaning is not None and not one.unmet:
+                        out = self._respond(one, store, lang, s, roles)  # one table says it all
             t["compute"] = (time.perf_counter() - t0) * 1000
             out.timings_ms = t
             if out.public is not None and (p.unsure or p.votes):

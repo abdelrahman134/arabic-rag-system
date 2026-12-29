@@ -241,15 +241,20 @@ class Parser:
         if index.value_index is None:
             index.value_index = ValueIndex(index.values)
         out = gather(slots, linked, spoken, index.value_index, lambda c: self.stated(question, c))
-        out.whose = lambda: self.whose_ships(question)
+        out.whose = lambda taken: self.whose_ships(question, taken)
         out.per = lambda options, taken: self.split_by(question, options, taken)
         out.counted = lambda options: self.what_is_counted(question, options)
         out.without = lambda words: self.unwanted(question, words)
         return out
 
-    def whose_ships(self, question: str) -> str:
-        """The tracked ships ("ours"), the "others" in the area, or "unsaid"."""
-        ships = self._quoted(self.ships, "ships", question, {})
+    def whose_ships(self, question: str, taken: str = "") -> str:
+        """The tracked ships ("ours"), the "others" in the area, or "unsaid".
+
+        ``taken``: the words of the conditions, which say nothing about this."""
+        quote: list[str] = []
+        ships = self._quoted(self.ships, "ships", question, {}, quote)
+        if quote and ships != "unsaid" and set(quote) <= set(words_of(taken)):
+            return ""
         return ships if ships in ("ours", "others", "unsaid") else ""
 
     def what_is_counted(self, question: str, columns: list[str]) -> str:

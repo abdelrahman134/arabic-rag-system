@@ -159,6 +159,8 @@ class Meaning(BaseModel):
             and all(c.field in tracked for c in m.filters)
         ):
             m.dataset, m.metric, m.agg = "tracked", "records", "count"  # "how many of this type"
+        if m.metric in ("list_names", "all_vessels") and (m.filters or m.date_from or m.date_to):
+            m.metric, m.agg, m.group_by = "records", "count", "vessel"  # which ships, not all
         if m.metric in REGISTER:
             return Meaning(
                 domain=m.domain,
@@ -203,8 +205,8 @@ class Meaning(BaseModel):
                 clock and clock.type == "time"
             ):
                 m.metric, m.agg = "active_days", "count"
-            elif m.group_by == m.metric:
-                m.group_by = None
+            elif m.group_by == m.metric:  # "ships by flag"; a check follows for "how many flags"
+                m.metric, m.agg = "records", "count"
             m.order = m.limit = None
         measured = DATASETS[ds].fields.get(m.metric or "")
         if not measured or measured.type not in ("number", "integer"):

@@ -45,7 +45,8 @@ def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
         monkeypatch.setattr(service, "ssb_role_ids", lambda _s, r: r)
         replies = {
             "states": ['{"stated": "yes"}'] * 9,
-            "per": ["{}"] * 9, "counted": ["{}"] * 9,
+            "per": ["{}"] * 9,
+            "counted": ["{}"] * 9,
             "ships": ['{"words": "", "ships": "unsaid"}'] * 9,
             "role": ['{"role": "only"}'] * 9,
             "single": ['{"wanted": "one"}'] * 9,
@@ -232,7 +233,8 @@ def test_a_half_read_question_is_split(make: Any) -> None:
     """The first reading saw one of two things asked: the other half is never dropped silently."""
     flag = VESSEL | {"dataset": "tracked", "metric": "flag", "vessels": ["PEARL KARIM"]}
     parts = ["Top speed of PEARL KARIM zxcv?", "Flag of PEARL KARIM zxcv?"]
-    read = [SPEED, flag, SPEED, SPEED, flag]  # compared with the whole, then answered
+    # compared with the whole, tried as one table, then answered
+    read = [SPEED, flag, SPEED, flag, SPEED, SPEED, flag]
     p, _llm, _ = make(SPEED, VESSEL | {"parts": parts}, *read, covers=['{"complete": "no"}'])
     a = p.answer("Top speed zxcv of PEARL KARIM and the flag it flies?", [1])
     assert a.route == "parts" and "knots" in a.text and "[2]" in a.text
@@ -388,3 +390,17 @@ def test_one_table_for_two_places(make: Any) -> None:
         "Aqaba, Djibouti" in a.meaning["understood"] or a.meaning["understood"].count("place") >= 1
     )
     assert "parts" not in a.meaning and len(a.meaning["filters"]) == 2
+
+
+def test_a_later_split_becomes_one_table_again(make: Any) -> None:
+    """ "By flag, bound for Egypt": the second look must not lose the condition."""
+    egypt = [{"from": "bound for Egypt", "field": "dest_is_egypt", "op": "=", "value": "yes"}]
+    ships = VESSEL | {"dataset": "tracked", "metric": "records", "agg": "count"}
+    number, table = ships | {"filters": egypt}, ships | {"group_by": "flag"}
+    parts = ["How many ships zxcv are bound for Egypt?", "Sort the ships zxcv by flag"]
+    p, _, _ = make(
+        number, VESSEL | {"parts": parts}, number, table, number, table,
+        covers=['{"complete": "no"}'], per=['{"words": "by flag", "per": "flag"}'] * 9,
+    )  # fmt: skip
+    a = p.answer("Ships zxcv bound for Egypt, by flag?", [1])
+    assert a.route == "vessel_data" and "bound for Egypt" in a.text and "|" in a.text
