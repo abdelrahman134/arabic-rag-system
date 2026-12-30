@@ -4,6 +4,9 @@
     python -m eval.phase35.run --split everyday --out FILE --rescore      (no application)
     python -m eval.phase35.run --compare everyday BEFORE AFTER
 
+``--fixture`` puts the invented ships in memory, with no documents: for an installation that
+holds other data, which is neither read nor changed. ``--result`` writes verdicts only, no text.
+
 Saved answers are kept, so a stopped run continues. ``--show`` prints the failures; it refuses
 to do that for the held-out parts.
 """
@@ -15,6 +18,7 @@ import json
 import sys
 import time
 from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
@@ -104,7 +108,31 @@ def judge(x: dict[str, Any], row: dict[str, Any]) -> tuple[str, list[str]]:
     return ("asked" if asked else "wrong"), s["missing"]
 
 
-def ask(split: str, todo: list[dict[str, Any]], out: Path, max_seconds: float) -> None:
+def use_fixture(pipe: Any, store: Any) -> None:
+    """Every table question is answered from ``store``; a document search finds nothing."""
+    from types import SimpleNamespace
+
+    from app.understanding import service
+
+    service.open_store = lambda *_: nullcontext(store)
+    service.ssb_role_ids = lambda _session, roles: roles
+    pipe.retriever.search = lambda *_, **__: SimpleNamespace(hits=[])
+
+
+def fixture_store() -> Any:
+    from app.understanding.store import store_from_rows
+
+    from eval.ssb.synthetic.generate import build
+
+    names = {"fixes": "positions", "vessels": "tracked", "events": "events", "area_contacts": "contacts",
+             "ais_contacts": "military", "sightings": "sightings", "screening": "screening"}  # fmt: skip
+    rows = build()
+    return store_from_rows({name: rows[k] for k, name in names.items()})
+
+
+def ask(
+    split: str, todo: list[dict[str, Any]], out: Path, max_seconds: float, fixture: bool = False
+) -> None:
     from app.core.settings import get_settings
     from app.db.session import get_engine
     from app.generation.pipeline import QueryPipeline
@@ -123,6 +151,10 @@ def ask(split: str, todo: list[dict[str, Any]], out: Path, max_seconds: float) -
     )  # fmt: skip
     pipe.retriever.reranker = None
     roles = role_ids_for(s, ["chat_user"])
+    held = fixture_store() if fixture else nullcontext()
+    store = held.__enter__()  # open until the program ends
+    if fixture:
+        use_fixture(pipe, store)
     u = pipe.understanding()
     if split.startswith("dev"):  # the example bank may hold them: hide the asked group
         group = {x["q"]: x["id"] for x in todo}
@@ -217,6 +249,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--rescore", action="store_true")
     ap.add_argument("--show", action="store_true", help="print the failures")
+    ap.add_argument("--fixture", action="store_true")
+    ap.add_argument("--result", type=Path)
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--max-seconds", type=float, default=0)
     ap.add_argument("--compare", nargs=3, metavar=("SPLIT", "BEFORE", "AFTER"))
@@ -227,8 +261,14 @@ def main(argv: list[str] | None = None) -> int:
     if not a.rescore:
         k, n = map(int, a.shard.split("/"))
         a.out.parent.mkdir(parents=True, exist_ok=True)
-        ask(a.split, items(a.split)[k::n], a.out, a.max_seconds)
+        ask(a.split, items(a.split)[k::n], a.out, a.max_seconds, a.fixture)
     rows = judged(a.split, a.out)
+    if a.result:
+        a.result.write_text(json.dumps({"complete": len(rows) == len(items(a.split)), "rows": [
+            {"lang": r["lang"], "part": r["part"], "verdict": r["verdict"],
+             "passed": r["verdict"] == "right", "seconds": r["ms"] / 1000}
+            for r in rows.values()
+        ]}), "utf-8")  # fmt: skip
     print("\n".join(table(rows, a.split)))
     parts = Counter(r["part"] for r in rows.values())
     if len(parts) > 1:

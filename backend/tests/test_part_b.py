@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -33,9 +34,8 @@ elif "run" in a and "-v" in a:
             if p.startswith(k):
                 q = Path(v + p[len(k):]); q.parent.mkdir(parents=True, exist_ok=True)
                 q.write_text(json.dumps(d))
-    good = {"p33": int(os.environ.get("FAKE_P33", "3"))}
     lab = a[a.index("--label") + 1] if "--label" in a else ""
-    rows = [{"lang": l, "question": "SECRET QUESTION", "passed": i < good.get(lab, 3), "seconds": 1,
+    rows = [{"lang": l, "question": "SECRET QUESTION", "passed": i < 3, "seconds": 1,
              "expect_not_found": i == 0, "abstained": True} for l in ("ar", "en") for i in range(4)]
     if "run_ssb_eval" in line: put(f"/eval/ssb/results/ssb_eval_{lab}.json", {"results": rows})
     if "run_inventory" in line: put(f"/eval/ssb/results/inventory_eval_{lab}.json", {"results": rows})
@@ -43,6 +43,9 @@ elif "run" in a and "-v" in a:
         put(f"/eval/ssb/question_bank_derived/results/question_bank_{lab}.json",
             {"rows": rows * int(os.environ.get("FAKE_BANK", "58"))})
     if "document_eval" in line: put(a[a.index("--results") + 1], {"rows": rows})
+    if "phase35.run" in line: put(a[a.index("--result") + 1], {"complete": True, "rows": [
+        {"lang": l, "part": "x", "verdict": v, "passed": v == "right", "seconds": 1}
+        for l in ("ar", "en") for v in ("right", "right", "asked", "wrong")]})
     if "security" in line: put("/eval/phase37/results/security_eval.json",
         {"authorization": {"a": {"unauthorized_count": 0}}, "prompt_injection_summary": {"n": 10}})
     if "phase34.load" in line:
@@ -57,7 +60,8 @@ elif "run" in a and "-v" in a:
 def box(tmp_path: Path) -> Any:
     """A small copy of the installation."""
     d = tmp_path / "rag"
-    for sub in ("scripts", "eval/phase34", "eval/phase37", "configs", "data/storage", "data/tls",
+    for sub in ("scripts", "eval/phase34", "eval/phase35", "eval/phase37", "configs",
+                "data/storage", "data/tls",
                 "eval/ssb/question_bank_derived/splits", "backend", "frontend"):  # fmt: skip
         (d / sub).mkdir(parents=True)
     for f in ("scripts/run_on_my_computer.sh", "scripts/gpu_mode.sh", "scripts/backup.sh",
@@ -87,6 +91,10 @@ def box(tmp_path: Path) -> Any:
     }.items():
         (bindir / name).write_text(text)
         (bindir / name).chmod(0o755)
+    held = d / "eval/phase35/heldout_hard.yaml"
+    held.write_text("[]")
+    digest = hashlib.sha256(held.read_bytes()).hexdigest()
+    (held.parent / "FROZEN.sha256").write_text(f"{digest}  {held.name}\n")
     git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
     subprocess.run([*git, "init", "-q"], cwd=d, check=True)
     subprocess.run([*git, "add", "-f", "backend", "eval", "configs", "scripts"], cwd=d, check=True)
@@ -94,10 +102,6 @@ def box(tmp_path: Path) -> Any:
     (d / "frontend/x").write_text("x")
     subprocess.run([*git, "add", "-A"], cwd=d, check=True)
     subprocess.run([*git, "commit", "-qm", "x"], cwd=d, check=True)
-    head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=d, check=True,
-                          capture_output=True, text=True).stdout.strip()  # fmt: skip
-    sh = d / "scripts/run_on_my_computer.sh"
-    sh.write_text(sh.read_text().replace("P32=a5725b0; P33=c2c4b80", f"P32={head}; P33={head}"))
 
     def run(*args: str, script: str = "run_on_my_computer.sh", **env: str) -> Any:
         e = os.environ | {
@@ -121,6 +125,7 @@ def test_all_steps_then_rollback(box: Any) -> None:
     assert r.returncode == 0, r.stdout + r.stderr
     text = (d / "data/part-b/RESULTS_TO_SEND.md").read_text()
     assert "| bank | ar | 174/232" in text and "Best setting: **llm" in text
+    assert text.count("| 2/4 (15%-85%) | 1 | 1 |") == 6  # three held-out parts, two languages
     assert "SECRET QUESTION" not in text and "hunter2" not in text
     assert "ALLOW_REMOTE_MODELS=false" in (d / ".env").read_text()
     c = calls(d)
@@ -128,6 +133,12 @@ def test_all_steps_then_rollback(box: Any) -> None:
     assert not [x for x in c if " up " in x and x.split("|")[0]]
     assert not [x for x in c if "down" in x.split() or "reocr" in x or "restore" in x]
     assert "restarting" not in r.stdout
+    held = [x for x in c if "phase35.run" in x]
+    assert len(held) == 3 and all(
+        "--fixture" in x and x.startswith("rag-backend:p35|") for x in held
+    )
+    asked = [x for x in c if "/eval/" in x or "-m eval" in x]  # no older version is asked anything
+    assert asked and all(x.startswith("rag-backend:p35|") or "rag-backend:p35" in x for x in asked)
     n = len(c)
     assert run().returncode == 0 and len(calls(d)) == n  # finished steps are not repeated
     r = run("rollback")
@@ -138,18 +149,20 @@ def test_all_steps_then_rollback(box: Any) -> None:
 def test_a_failed_step_stops_restarts_the_app_and_continues_there(box: Any) -> None:
     d, run = box
     r = run(FAKE_FAIL="run_inventory_eval")
-    assert r.returncode == 1 and "STOPPED at 'test-phase33'" in r.stdout
+    assert r.returncode == 1 and "STOPPED at 'test-phase35'" in r.stdout
     assert "api worker frontend" in calls(d)[-1] and " up " in calls(d)[-1]
     before = len([x for x in calls(d) if "run_ssb_eval" in x])
-    assert run("test-phase33").returncode == 0
-    assert len([x for x in calls(d) if "run_ssb_eval" in x]) == before + 1  # only p33's
+    assert run("test-phase35").returncode == 0
+    assert len([x for x in calls(d) if "run_ssb_eval" in x]) == before  # not repeated
 
 
-def test_worse_phase_33_blocks_tuning(box: Any) -> None:
+def test_a_changed_held_out_file_stops_and_tuning_waits(box: Any) -> None:
     d, run = box
-    r = run(FAKE_P33="1")
-    assert r.returncode == 1 and "worse than the old version" in r.stdout
-    assert "WORSE bank ar: 174/232 -> 58/232" in r.stdout
+    for step in ("check", "backup", "build", "test-phase35"):
+        assert run(step).returncode == 0
+    (d / "data/part-b/src-p35/eval/phase35/heldout_hard.yaml").write_text("[1]")
+    r = run("heldout")
+    assert r.returncode == 1 and "a held-out file was changed" in r.stdout
     r = run("tune")
     assert r.returncode == 1 and "must be done first" in r.stdout
 
@@ -201,3 +214,21 @@ def test_load_counts_waiting_in_line_as_time() -> None:
 
     out = drive(answer, ["q"], users=8, seconds=0.6, inflight=1, think=0.01)
     assert out["errors"] == 0 and out["p95_s"] >= 0.2
+
+
+def test_held_out_questions_use_the_invented_ships_only() -> None:
+    from types import SimpleNamespace
+
+    from app.understanding import service
+    from eval.phase35 import run as r35
+
+    before = service.open_store, service.ssb_role_ids
+    pipe = SimpleNamespace(retriever=SimpleNamespace(search=None))
+    try:
+        with r35.fixture_store() as store:
+            r35.use_fixture(pipe, store)
+            with service.open_store(None, [1], None) as got:
+                assert got.rows("SELECT count(*) n FROM tracked")[0]["n"] > 0
+            assert pipe.retriever.search("q", [1], top_k=3).hits == []
+    finally:
+        service.open_store, service.ssb_role_ids = before

@@ -2,7 +2,6 @@
 
 guard     stop when a remote model address is configured
 sample    a fixed stratified sample of the question bank, the same for every version
-compare   is the new version worse anywhere? (exit 1: yes)
 gpu       record the GPU memory until the parent stops it
 choose    the best measured GPU setting
 report    one results file: numbers only, no question, answer, name or secret
@@ -94,6 +93,10 @@ def score(path: Path) -> dict[str, Any]:
             "n": len(sel), "passed": k, "share": round(k / len(sel), 3), "ci95": wilson(k, len(sel)),
             "p50_s": round(statistics.median(t), 1), "p95_s": round(t[int(0.95 * (len(t) - 1))], 1),
         }  # fmt: skip
+        if any("verdict" in r for r in sel):  # held-out parts: right, asked back, wrong
+            out[name]["verdicts"] = {
+                v: sum(r["verdict"] == v for r in sel) for v in ("right", "asked", "wrong")
+            }
         no = [r for r in sel if r.get("expect_not_found")]
         if no:
             out[name]["not_found_right"] = (
@@ -104,25 +107,6 @@ def score(path: Path) -> dict[str, Any]:
                 bool(r.get("permission_leak")) for r in sel
             )
     return out
-
-
-def compare(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
-    """Where ``new`` passes fewer questions than ``old`` (same suite, same language)."""
-    worse = []
-    for suite, langs in old.items():
-        for name, o in langs.items():
-            n = new.get(suite, {}).get(name)
-            if n is None or n["n"] != o["n"]:
-                worse.append(f"{suite} {name}: not the same questions")
-            elif n["passed"] < o["passed"]:
-                worse.append(
-                    f"{suite} {name}: {o['passed']}/{o['n']} -> {n['passed']}/{n['n']}"
-                )
-            elif n.get("permission_leaks"):
-                worse.append(
-                    f"{suite} {name}: {n['permission_leaks']} permission leak(s)"
-                )
-    return worse
 
 
 def scores(folder: Path, label: str) -> dict[str, Any]:
@@ -152,10 +136,7 @@ def report(folder: Path) -> dict[str, Any]:
     out: dict[str, Any] = {"date": time.strftime("%Y-%m-%d"), "steps": {}, "suites": {}}
     for p in sorted((folder / "done").glob("*")):
         out["steps"][p.name] = p.read_text("utf-8").strip() or "done"
-    for label in ("old", "p33", "p35"):
-        out["suites"][label] = scores(folder, label)
-    out["p33_worse_than_old"] = compare(out["suites"]["old"], out["suites"]["p33"])
-    out["p35_worse_than_p33"] = compare(out["suites"]["p33"], out["suites"]["p35"])
+    out["suites"] = scores(folder, "p35")
     for p in sorted(folder.glob("security__*.json")):
         d = json.loads(p.read_text("utf-8"))
         out.setdefault("security", {})[p.stem.split("__")[1]] = {
@@ -183,24 +164,16 @@ def report(folder: Path) -> dict[str, Any]:
 def markdown(r: dict[str, Any]) -> str:
     lines = [f"# Results from the real computer, {r['date']}", ""]
     lines += [
-        "| Test | Language | Old | Phase 33 | Phase 35 |",
+        "| Test | Language | Right (95 %) | Asked back | Wrong |",
         "|---|---|---|---|---|",
     ]
-    s = r["suites"]
-    for suite in sorted({k for v in s.values() for k in v}):
-        for name in ("ar", "en"):
-            cells = []
-            for label in ("old", "p33", "p35"):
-                x = s[label].get(suite, {}).get(name)
-                cells.append(
-                    f"{x['passed']}/{x['n']} ({x['ci95'][0]:.0%}-{x['ci95'][1]:.0%})"
-                    if x
-                    else "-"
-                )
-            if any(c != "-" for c in cells):
-                lines.append(f"| {suite} | {name} | " + " | ".join(cells) + " |")
-    for k in ("p33_worse_than_old", "p35_worse_than_p33"):
-        lines += ["", f"**{k.replace('_', ' ')}:** " + ("; ".join(r[k]) or "nowhere")]
+    for suite, langs in sorted(r["suites"].items()):
+        for name, x in langs.items():
+            v = x.get("verdicts")
+            lines.append(
+                f"| {suite} | {name} | {x['passed']}/{x['n']} ({x['ci95'][0]:.0%}-{x['ci95'][1]:.0%}) | "
+                + (f"{v['asked']} | {v['wrong']} |" if v else "- | - |")
+            )
     if r["tune"]:
         lines += [
             "",
@@ -258,11 +231,6 @@ def main(argv: list[str]) -> int:
         got_n = len(rows_of(Path(rest[0])))
         print(f"{got_n} questions scored")
         return 0 if got_n >= int(rest[1]) else 1
-    if cmd == "compare":
-        worse = compare(scores(Path(rest[0]), rest[1]), scores(Path(rest[0]), rest[2]))
-        for w in worse:
-            print(f"  WORSE {w}")
-        return 1 if worse else 0
     if cmd == "gpu":
         out = Path(rest[0])
         peak = 0

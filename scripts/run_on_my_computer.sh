@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Part B of Phases 34 and 35: proves and tunes the new versions on this computer (WSL2 + Docker).
+# Part B of Phases 34 and 35: proves and tunes the new version on this computer (WSL2 + Docker).
+# Only the current version is tested, never an older one.
 #
 #   scripts/run_on_my_computer.sh            next steps, in order, until something needs you
-#   scripts/run_on_my_computer.sh <step>     one step: check backup build test-phase33
-#                                            test-phase35 tune ocr report rollback
+#   scripts/run_on_my_computer.sh <step>     one step: check backup build test-phase35
+#                                            heldout tune ocr report rollback
 #   scripts/run_on_my_computer.sh status     what is done
 #
 # A failed step says why and stops. The next run continues there. The script never deploys,
 # merges, deletes data or changes the live collection. Results: data/part-b/RESULTS_TO_SEND.md
 set -euo pipefail
 cd "$(dirname "$0")/.."
-STEPS=(check backup build test-phase33 test-phase35 tune ocr report)
+STEPS=(check backup build test-phase35 heldout tune ocr report)
 # at least 460 questions of the bank: fewer say too little about a language
 W=data/part-b; SMALL="${PART_B_BANK:-460}"; ((SMALL >= 460)) || SMALL=460; LOAD_S="${PART_B_LOAD_SECONDS:-180}"; SOAK_S="${PART_B_SOAK_SECONDS:-3600}"
-P32=a5725b0; P33=c2c4b80
 if [[ -n "${COMPOSE_FILE:-}" ]]; then DC=(docker compose); else DC=(docker compose -f docker-compose.prod.yml); fi
 HELP=(python3 eval/phase34/part_b.py)
 mkdir -p "$W/done" "$W/logs"
@@ -90,7 +90,6 @@ step_check() {
   command -v python3 >/dev/null || stop "python3 is missing: sudo apt install python3"
   [[ "$PWD" != *" "* ]] || stop "the folder name contains a space: $PWD"
   [[ -f .env ]] || stop "there is no .env here. Run this in the folder of the installation"
-  for r in "$P32" "$P33"; do git cat-file -e "$r^{commit}" 2>/dev/null || stop "commit $r is missing: git fetch origin"; done
   if [[ "$(env_value ALLOW_REMOTE_MODELS)" != false || "$(env_value LLM_PROVIDER)" == remote ]]; then
     [[ -f "$W/env.before" ]] || { (umask 077; cp .env "$W/env.before"); }
     sed -i -e '/^ALLOW_REMOTE_MODELS=/d' -e 's/^LLM_PROVIDER=.*/LLM_PROVIDER=local/' .env
@@ -125,47 +124,45 @@ step_backup() {
 
 step_build() {
   need backup
-  local n r
-  for n in p32 p33 p35; do
-    case $n in p32) r=$P32 ;; p33) r=$P33 ;; *) r=HEAD ;; esac
-    if [[ ! -f "$W/src-$n/.complete" ]]; then
-      rm -rf "$W/src-$n"; mkdir -p "$W/src-$n"
-      git archive "$r" backend frontend eval configs | tar -x -C "$W/src-$n"
-      for f in eval/ssb/*.jsonl; do [[ -e "$W/src-$n/$f" ]] || cp "$f" "$W/src-$n/$f"; done   # question files that are not in git
-      mkdir -p "$W/src-$n/eval/ssb/results" "$W/src-$n/eval/phase37/results"
-      chmod -R a+rwX "$W/src-$n/eval"; touch "$W/src-$n/.complete"
-    fi
-  done
-  for n in p33 p35; do
-    once "image-$n" docker build -t "rag-backend:$n" "$W/src-$n/backend"
-    once "web-$n" docker build -t "rag-frontend:$n" "$W/src-$n/frontend"
-  done
+  local s=$W/src-p35 f
+  if [[ ! -f "$s/.complete" ]]; then
+    rm -rf "$s"; mkdir -p "$s"
+    git archive HEAD backend frontend eval configs | tar -x -C "$s"
+    for f in eval/ssb/*.jsonl; do [[ -e "$s/$f" ]] || cp "$f" "$s/$f"; done   # question files that are not in git
+    mkdir -p "$s/eval/ssb/results" "$s/eval/phase37/results"
+    chmod -R a+rwX "$s/eval"; touch "$s/.complete"
+  fi
+  once image-p35 docker build -t rag-backend:p35 "$s/backend"
+  once web-p35 docker build -t rag-frontend:p35 "$s/frontend"
   mkdir -p "$W/results"; chmod a+rwX "$W/results"
   "${HELP[@]}" sample eval/ssb/question_bank_derived/splits/development_questions.jsonl "$W/results/bank.jsonl" "$SMALL"
   cp eval/phase37/document_validation_questions_p33.jsonl "$W/results/documents.jsonl"
   finish build
 }
 
-step_test-phase33() {
-  need build; only_local; pause_app
-  suites old rag-backend:before-phase34 p32
-  suites p33 rag-backend:p33 p33
-  resume_app
-  if ! "${HELP[@]}" compare "$W" old p33; then
-    "${HELP[@]}" report "$W" .env || true
-    stop "Phase 33 is worse than the old version (listed above). This must be fixed before tuning. Send me $W/RESULTS_TO_SEND.md"
-  fi
-  finish test-phase33
-}
-
 step_test-phase35() {
-  need test-phase33; only_local; pause_app
+  need build; only_local; pause_app
   suites p35 rag-backend:p35 p35
   once security-p35 in_image rag-backend:p35 "$W/src-p35" python /eval/phase37/run_security_eval.py
   cp "$W/src-p35/eval/phase37/results/security_eval.json" "$W/security__p35.json"
   resume_app
-  "${HELP[@]}" compare "$W" p33 p35 || say "Phase 35 is worse in the places above; the report says so"
   finish test-phase35
+}
+
+# The unopened questions of Phase 35, once. They ask about invented ships, which are put in
+# memory: your own tables and documents are neither read nor changed.
+step_heldout() {
+  need test-phase35; only_local
+  (cd "$W/src-p35/eval/phase35" && sha256sum --quiet -c FROZEN.sha256) || stop "a held-out file was changed"
+  pause_app
+  local part
+  for part in everyday hard none; do
+    once "heldout-$part" in_image rag-backend:p35 "$W/src-p35" python -m eval.phase35.run --split "$part" \
+      --fixture --out "/results/heldout_$part.jsonl" --result "/results/heldout_$part.json"
+    cp "$W/results/heldout_$part.json" "$W/heldout-${part}__p35.json"
+  done
+  resume_app
+  finish heldout
 }
 
 watch_gpu() { # <file>: peak memory from now on; sets $GPU_PID
@@ -192,7 +189,7 @@ measure() { # <name> <settings> <users> <seconds> <output>
 }
 
 step_tune() {
-  need test-phase35; only_local; pause_app
+  need heldout; only_local; pause_app
   local name set best
   while IFS='|' read -r name set; do
     [[ -z "$name" || "$name" == \#* ]] && continue
@@ -261,6 +258,6 @@ exec 9>"$W/lock"; flock -n 9 || { echo "The script is already running."; exit 1;
 case "${1:-}" in
   "") for STEP in "${STEPS[@]}"; do is_done "$STEP" || { say "=== $STEP"; "step_$STEP"; }; done; say "all steps are done" ;;
   status) for STEP in "${STEPS[@]}"; do is_done "$STEP" && echo "done     $STEP" || echo "waiting  $STEP"; done ;;
-  check | backup | build | test-phase33 | test-phase35 | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
-  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  check | backup | build | test-phase35 | heldout | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
+  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

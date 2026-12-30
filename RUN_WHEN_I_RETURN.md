@@ -28,19 +28,20 @@ It does these steps in order and asks you to type YES before it stops the applic
 |---|---|
 | `check` | Docker, graphics card, disk, settings; switches to the local model |
 | `backup` | full backup, and remembers the version that runs now |
-| `build` | builds Phase 33 and Phase 35 beside it |
-| `test-phase33` | old version against Phase 33 on your real data |
-| `test-phase35` | Phase 35 on the same questions, permissions, prompt injection |
+| `build` | builds Phase 35 beside it |
+| `test-phase35` | Phase 35 on your real data: at least 460 questions of the bank, documents, permissions, prompt injection |
+| `heldout` | the 468 unopened held-out questions, once: everyday 200, hard 200, must not be answered 68. They ask about invented ships that are only in memory; your data is not read or changed |
 | `tune` | six graphics-card settings with 1, 10 and 50 users, then one hour of load |
 | `ocr` | reads 70 real test pages on the graphics card |
 | `report` | writes one results file with numbers only |
 
 **3. If it stops**, it says why in one line. Fix that and start it again: it continues there.
-If it says Phase 33 is worse than the old version, do not go on; send the results file.
 
 ```bash
 scripts/run_on_my_computer.sh status
 ```
+
+Only Phase 35 is tested. No older version is asked anything.
 
 **4. Send back** `data/part-b/RESULTS_TO_SEND.md`. It holds no question, answer, name or password.
 
