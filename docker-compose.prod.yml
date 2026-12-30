@@ -4,7 +4,9 @@
 #   * every service sits on the "internal" network, which Docker creates with no route
 #     to the outside world (internal: true): no container can call out, whatever the
 #     application settings say;
-#   * only nginx (frontend) is also on "edge" and publishes 443 (and 80 -> 443).
+#   * only nginx (frontend) is also on "edge" and publishes 443 (and 80 -> 443);
+#   * ssb-gateway is on "edge" too: it passes connections to the host and port of
+#     SSB_SOURCE_URL and to nothing else. Without SSB_SOURCE_URL it does nothing.
 # Models are mounted read-only from ./models; nothing is downloaded at start-up.
 # Values come from .env (written by scripts/setup_server.sh from configs/production.env).
 name: rag-prod  # distinct from the dev stack (docker-compose.yml) so volumes never mix
@@ -35,9 +37,15 @@ x-backend: &backend
     DUCKDB_PATH: /data/tables.duckdb
     ALLOW_REMOTE_MODELS: "false"
     AUTH_COOKIE_SECURE: "true"
+    # Scheduled SSB import: the source is reached only through ssb-gateway
+    SSB_SOURCE_VIA: ssb-gateway:9036
+    SSB_SOURCE_FOLDER: /data/ssb-inbox
+    SSB_IMPORT_CONFIG: /configs/ssb_source.yaml
   volumes:
     - ./models:/models:ro
     - ./data/storage:/data/storage
+    - ./data/ssb-inbox:/data/ssb-inbox:ro
+    - ./configs:/configs:ro
   networks: [internal]
   depends_on:
     postgres: { condition: service_healthy }
@@ -170,6 +178,31 @@ services:
     command: ["python", "-m", "app.cli", "worker"]
     depends_on:
       migrate: { condition: service_completed_successfully }
+    healthcheck:
+      disable: true
+
+  # Starts the scheduled SSB imports (admin page "Vessel data import"); off until turned on there.
+  ssb-scheduler:
+    <<: *backend
+    command: ["python", "-m", "app.cli", "ssb-scheduler"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    cpus: ${SSB_IMPORT_CPUS:-2}
+    cpu_shares: 256  # chat (1024) comes first when both need the processor
+    init: true
+    healthcheck:
+      disable: true
+
+  ssb-gateway:
+    image: ${RAG_BACKEND_IMAGE:-rag-backend:${RAG_VERSION:-1.0.0}}
+    restart: unless-stopped
+    command: ["python", "-m", "app.ssb_import.gateway"]
+    environment:  # the address only: this service knows no password
+      SSB_SOURCE_URL: ${SSB_SOURCE_URL:-}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [internal, edge]
+    read_only: true
+    cap_drop: [ALL]
     healthcheck:
       disable: true
 
