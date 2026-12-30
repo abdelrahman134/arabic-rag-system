@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Part B of Phases 34 to 36: proves and tunes the new version on this computer (WSL2 + Docker).
-# Only the current version is tested, never an older one.
+# Part B of Phases 34 to 37: proves and tunes the new version on this computer (WSL2 + Docker).
+# Ships and documents are tested in the same run. Only the current version is tested.
 #
 #   scripts/run_on_my_computer.sh            next steps, in order, until something needs you
-#   scripts/run_on_my_computer.sh <step>     one step: check backup build test-phase35
-#                                            heldout import-tests tune ocr report rollback
+#   scripts/run_on_my_computer.sh <step>     one step: check backup build test-phase35 heldout
+#                                            documents import-tests tune ocr report rollback
 #   scripts/run_on_my_computer.sh status     what is done
 #
 # A failed step says why and stops. The next run continues there. The script never deploys,
 # merges, deletes data or changes the live collection. Results: data/part-b/RESULTS_TO_SEND.md
 set -euo pipefail
 cd "$(dirname "$0")/.."
-STEPS=(check backup build test-phase35 heldout import-tests tune ocr report)
+STEPS=(check backup build test-phase35 heldout documents import-tests tune ocr report)
 # at least 460 questions of the bank: fewer say too little about a language
 W=data/part-b; SMALL="${PART_B_BANK:-460}"; ((SMALL >= 460)) || SMALL=460; LOAD_S="${PART_B_LOAD_SECONDS:-180}"; SOAK_S="${PART_B_SOAK_SECONDS:-3600}"
 if [[ -n "${COMPOSE_FILE:-}" ]]; then DC=(docker compose); else DC=(docker compose -f docker-compose.prod.yml); fi
@@ -165,6 +165,47 @@ step_heldout() {
   finish heldout
 }
 
+# Phase 37: 60 questions about ordinary documents, in English and Arabic. The documents are public
+# files and invented ones. They get a database, a collection and a folder of their own, next to
+# yours: your documents are neither read nor changed.
+step_documents() {
+  need build; only_local
+  (cd "$W/src-p35/eval/documents37" && sha256sum --quiet -c FROZEN.sha256) || stop "the document questions were changed"
+  local d=$W/results/documents37 db=rag_documents37 begin
+  mkdir -p "$d"; chmod a+rwX "$W/results" "$d"
+  once documents-fetch docker run --rm -v "$PWD/$W/src-p35/eval:/eval" -v "$PWD/$d:/data/eval37" \
+    -e PYTHONPATH=/app:/ rag-backend:p35 python -m eval.documents37.fetch
+  local own="-e POSTGRES_DB=$db -e QDRANT_COLLECTION_ALIAS=chunks37 -e QDRANT_COLLECTION=chunks37_v1 -e STORAGE_ROOT=/results/documents37/storage"
+  read -r -a EXTRA <<<"$own"
+  once documents-database "${DC[@]}" exec -T postgres sh -c \
+    "psql -U \"\$POSTGRES_USER\" -d postgres -tAc \"select 1 from pg_database where datname='$db'\" | grep -q 1 || createdb -U \"\$POSTGRES_USER\" $db"
+  once documents-tables in_image rag-backend:p35 "$W/src-p35" python -m app.cli db-upgrade
+  # scans and embeddings on the GPU first, then the summaries with the language model
+  local set files
+  for set in corpus files; do
+    files="/results/documents37/files --metadata /results/documents37/ingest.json"
+    [[ $set == files ]] || files="/eval/corpus --metadata /eval/corpus/ingest.json"
+    JOB_IMAGE=rag-backend:p35 INGEST_CMD="python -m app.cli ingest $files --sync --create-roles" \
+      INGEST_VOLUMES="-v $PWD/$W/src-p35/eval:/eval -v $PWD/$W/results:/results -e PYTHONPATH=/app:/ -e ALLOW_REMOTE_MODELS=false -e ENRICH_ENABLED=false $own" \
+      once "documents-read-$set" scripts/gpu_mode.sh ingest
+  done
+  pause_app
+  begin=$SECONDS
+  if ! is_done part-documents-summaries; then
+    once documents-summaries in_image rag-backend:p35 "$W/src-p35" python -m app.cli reprocess
+    echo "$((SECONDS - begin)) seconds" >"$W/done/note-documents-summaries"
+  fi
+  once documents-ships in_image rag-backend:p35 "$W/src-p35" python -m eval.documents37.ships 2500
+  once documents-ask in_image rag-backend:p35 "$W/src-p35" python -m eval.documents37.run ask \
+    --out /results/documents37/answers.jsonl --minutes 100000
+  once documents-score in_image rag-backend:p35 "$W/src-p35" python -m eval.documents37.run score \
+    /results/documents37/answers.jsonl --out /results/documents37/scores
+  EXTRA=()
+  resume_app
+  cp "$d"/scores/documents37*__p35.json "$W/"
+  finish documents
+}
+
 watch_gpu() { # <file>: peak memory from now on; sets $GPU_PID
   rm -f "$1"
   "${HELP[@]}" gpu "$1" & GPU_PID=$!
@@ -283,9 +324,20 @@ step_rollback() {
 }
 
 exec 9>"$W/lock"; flock -n 9 || { echo "The script is already running."; exit 1; }
+# Results of another version are moved aside, never mixed with new ones.
+version=$(git rev-parse HEAD:backend HEAD:frontend HEAD:eval HEAD:configs | sha256sum | cut -c1-12)
+if is_done build && [[ "$(cat "$W/version" 2>/dev/null)" != "$version" && "${1:-}" != rollback ]]; then
+  old="$W/older-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$old/done"
+  for f in "$W"/*; do
+    case "${f##*/}" in done | logs | lock | env.* | old_image | backup_folder | older-*) ;; *) mv "$f" "$old/" ;; esac
+  done
+  for f in "$W"/done/*; do case "${f##*/}" in check | backup) ;; *) mv "$f" "$old/done/" ;; esac; done
+  say "the program changed since the last run: it is built and tested again (old results: $old)"
+fi
+echo "$version" >"$W/version"
 case "${1:-}" in
   "") for STEP in "${STEPS[@]}"; do is_done "$STEP" || { say "=== $STEP"; "step_$STEP"; }; done; say "all steps are done" ;;
   status) for STEP in "${STEPS[@]}"; do is_done "$STEP" && echo "done     $STEP" || echo "waiting  $STEP"; done ;;
-  check | backup | build | test-phase35 | heldout | import-tests | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
+  check | backup | build | test-phase35 | heldout | documents | import-tests | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
   *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

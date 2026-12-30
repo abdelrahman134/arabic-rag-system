@@ -28,9 +28,10 @@ It does these steps in order and asks you to type YES before it stops the applic
 |---|---|
 | `check` | Docker, graphics card, disk, settings; switches to the local model |
 | `backup` | full backup, and remembers the version that runs now |
-| `build` | builds the new version (Phases 35 and 36) beside it |
+| `build` | builds the new version (Phases 35 to 37) beside it |
 | `test-phase35` | Phase 35 on your real data: at least 460 questions of the bank, documents, permissions, prompt injection |
 | `heldout` | the 468 unopened held-out questions, once: everyday 200, hard 200, must not be answered 68. They ask about invented ships that are only in memory; your data is not read or changed |
+| `documents` | Phase 37: 60 questions about ordinary documents, each in English and Arabic. Downloads 16 public files (35 MB) and imports them with 55 invented ones into a database, a collection and a folder of their own; your documents are not read or changed. The chat pauses while the scans are read |
 | `import-tests` | Phase 36 with a made-up source: about 60 tests of the scheduled import, then its speed with 1, 5 and 20 million rows. Separate containers; your data is not touched. Needs about 10 GB free |
 | `tune` | six graphics-card settings with 1, 10 and 50 users, then one hour of load |
 | `ocr` | reads 70 real test pages on the graphics card |
@@ -42,7 +43,9 @@ It does these steps in order and asks you to type YES before it stops the applic
 scripts/run_on_my_computer.sh status
 ```
 
-Only the new version is tested. No older version is asked anything.
+Ships and documents are tested in the same run, and the results are in one file. Only the new
+version is tested. No older version is asked anything. If the program changed since your last run,
+the old results are moved to a folder `data/part-b/older-...` and it is built and tested again.
 
 **The real source of the vessel data** is connected afterwards, step by step:
 [CONNECT_SSB_SOURCE.md](CONNECT_SSB_SOURCE.md). Please answer its six questions first.
@@ -64,6 +67,15 @@ scripts/gpu_mode.sh ingest
 ```
 ```bash
 scripts/gpu_mode.sh chat
+```
+Your stored documents must be processed again once, so that tables over two pages keep their header
+and long documents get a summary of every part. Files are **not** read again (no OCR). First the
+list, then the work; it can be stopped and continued:
+```bash
+docker compose -f docker-compose.prod.yml exec api python -m app.cli reprocess --dry-run
+```
+```bash
+docker compose -f docker-compose.prod.yml exec api python -m app.cli reprocess
 ```
 Making replaced document versions searchable when someone asks for the old one (first line: only
 a list; second line: changes the live collection, so back up first):

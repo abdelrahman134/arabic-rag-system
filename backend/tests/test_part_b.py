@@ -52,6 +52,11 @@ elif "run" in a and "-v" in a:
         slow = 9.0 if "RERANKER_DEVICE=cpu" in line else 5.0
         put("/results/load.json", {"levels": [{"users": 10, "answers": 9, "errors": 0,
             "p50_s": 2.0, "p95_s": slow}], "inflight": 2, "llm": {}})
+    if "documents37.run score" in line:
+        for kind in ("", "-compare"):
+            put(f"/results/documents37/scores/documents37{kind}__p35.json", {"rows": [
+                {"lang": l, "verdict": v, "passed": v == "right", "seconds": 1}
+                for l in ("ar", "en") for v in ("right", "right", "right", "asked", "wrong")]})
     if "import_tests.xml" in line:
         put("/results/import_tests.xml", 0)
         q = Path(vol["/results"]) / "import_tests.xml"
@@ -66,6 +71,7 @@ def box(tmp_path: Path) -> Any:
     """A small copy of the installation."""
     d = tmp_path / "rag"
     for sub in ("scripts", "eval/phase34", "eval/phase35", "eval/phase37", "configs",
+                "eval/documents37",
                 "data/storage", "data/tls",
                 "eval/ssb/question_bank_derived/splits", "backend", "frontend"):  # fmt: skip
         (d / sub).mkdir(parents=True)
@@ -100,6 +106,10 @@ def box(tmp_path: Path) -> Any:
     held.write_text("[]")
     digest = hashlib.sha256(held.read_bytes()).hexdigest()
     (held.parent / "FROZEN.sha256").write_text(f"{digest}  {held.name}\n")
+    asked = d / "eval/documents37/questions.yaml"
+    asked.write_text("[]")
+    digest = hashlib.sha256(asked.read_bytes()).hexdigest()
+    (asked.parent / "FROZEN.sha256").write_text(f"{digest}  {asked.name}\n")
     git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
     subprocess.run([*git, "init", "-q"], cwd=d, check=True)
     subprocess.run([*git, "add", "-f", "backend", "eval", "configs", "scripts"], cwd=d, check=True)
@@ -131,6 +141,7 @@ def test_all_steps_then_rollback(box: Any) -> None:
     text = (d / "data/part-b/RESULTS_TO_SEND.md").read_text()
     assert "| bank | ar | 174/232" in text and "Best setting: **llm" in text
     assert text.count("| 2/4 (15%-85%) | 1 | 1 |") == 6  # three held-out parts, two languages
+    assert "| documents37 | ar | 3/5" in text and "| documents37-compare | en | 3/5" in text
     assert '"tests": 7' in text and '"speed"' in text
     assert "SECRET QUESTION" not in text and "hunter2" not in text
     assert "ALLOW_REMOTE_MODELS=false" in (d / ".env").read_text()
@@ -160,6 +171,30 @@ def test_a_failed_step_stops_restarts_the_app_and_continues_there(box: Any) -> N
     before = len([x for x in calls(d) if "run_ssb_eval" in x])
     assert run("test-phase35").returncode == 0
     assert len([x for x in calls(d) if "run_ssb_eval" in x]) == before  # not repeated
+
+
+def test_documents_are_tested_next_to_the_data_of_the_user(box: Any) -> None:
+    d, run = box
+    for step in ("check", "backup", "build", "documents"):
+        assert run(step).returncode == 0
+    mine = [x for x in calls(d) if "documents37" in x and " run " in x and "fetch" not in x]
+    assert len(mine) == 7  # tables, two folders, summaries, ship texts, questions, score
+    for x in mine:
+        assert "POSTGRES_DB=rag_documents37" in x and "QDRANT_COLLECTION_ALIAS=chunks37" in x
+        assert "STORAGE_ROOT=/results/documents37/storage" in x
+    assert "api worker frontend" in calls(d)[-1]
+
+
+def test_results_of_another_version_are_not_mixed_with_new_ones(box: Any) -> None:
+    d, run = box
+    for step in ("check", "backup", "build", "test-phase35"):
+        assert run(step).returncode == 0
+    (d / "backend/x").write_text("changed")
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+    subprocess.run([*git, "commit", "-qam", "y"], cwd=d, check=True)
+    r = run("status")
+    assert "done     backup" in r.stdout and "waiting  build" in r.stdout
+    assert "waiting  test-phase35" in r.stdout and list((d / "data/part-b").glob("older-*/ssb25__*"))
 
 
 def test_a_changed_held_out_file_stops_and_tuning_waits(box: Any) -> None:
