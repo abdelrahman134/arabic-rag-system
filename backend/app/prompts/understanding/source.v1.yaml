@@ -1,0 +1,29 @@
+# Asked before a question is answered from the vessel tables: does it name a document or a file as
+# the place where the answer is? The words are quoted first; a quote that is not in the question
+# counts as "none".
+name: source
+version: v1
+max_tokens: 40
+json: true
+json_schema:
+  type: object
+  properties:
+    words: {type: string, maxLength: 60}
+    source: {type: string, enum: [document, nothing]}
+  required: [words, source]
+system: |
+  A user asks about ships. The answer can be counted from our live tables (positions, tracked ships, events, sightings, area contacts, screening), or it can be written in a document or file. Does the question itself name a document or file to take the answer from?
+  First copy the exact words of the question, in its own language, that name the document or file, or "" when there are none.
+  "document": it names one: a report, guide, manual, policy, memo, manifest, a file with its name.
+  "nothing": it names none. Our records, reports sent by a ship (position reports), lists, logs, tables, alerts and data are the live tables, not a document.
+  Examples:
+  How many position reports did the tugs send in May? {{"words":"","source":"nothing"}}
+  According to the port safety manual, how many tugs must assist a tanker? {{"words":"the port safety manual","source":"document"}}
+  كم سفينة في قائمة المتابعة عندنا؟ {{"words":"","source":"nothing"}}
+  كم سفينة ذكرها التقرير الشهري لشهر مايو؟ {{"words":"التقرير الشهري","source":"document"}}
+  How many tankers were loading in the 3–5 May port report? {{"words":"the 3–5 May port report","source":"document"}}
+  How many rows does crews/roster.csv have? {{"words":"crews/roster.csv","source":"document"}}
+  Which ships are in the event log with a critical alert? {{"words":"","source":"nothing"}}
+  حسب دليل التفتيش، متى تعتبر السفينة متأخرة؟ {{"words":"دليل التفتيش","source":"document"}}
+  Which records do we have about the ship sightings? {{"words":"","source":"nothing"}}
+user: "{question}"

@@ -61,6 +61,9 @@ def parser(
             return json.dumps(
                 {"words": "other" if other else "", "ships": "others" if other else "unsaid"}
             )
+        if p.name == "source":
+            said = "the May report" if "report" in values["question"] else ""
+            return json.dumps({"words": said, "source": "document" if said else "nothing"})
         if p.name == "single":
             return '{"wanted":"one"}'
         if p.name == "end":
@@ -779,7 +782,19 @@ def test_a_named_area_is_not_lost() -> None:
 
 @pytest.mark.parametrize(
     "name",
-    ["whose", "covers", "bound", "states", "role", "ships", "per", "counted", "single", "end"],
+    [
+        "whose",
+        "covers",
+        "bound",
+        "states",
+        "role",
+        "ships",
+        "per",
+        "counted",
+        "single",
+        "end",
+        "source",
+    ],
 )
 def test_the_schema_of_a_short_check_reaches_the_model(name: str) -> None:
     from app.understanding.parser import _prompt
@@ -1158,3 +1173,16 @@ def test_an_ordinary_word_that_sounds_like_a_place(meant: bool) -> None:
     )
     _, left = ground(m, e, None)
     assert bool(left) is meant
+
+
+@pytest.mark.parametrize(
+    ("question", "domain"),
+    [
+        ("How many ships zxcv does the May report mention?", "documents"),
+        ("How many ships zxcv does the June report mention?", "vessel_data"),  # a wrong quote
+        ("How many ships zxcv do we follow?", "vessel_data"),
+    ],
+)
+def test_a_question_about_a_named_report_is_not_counted(question: str, domain: str) -> None:
+    r, _ = read(question, TRACKED)
+    assert r.meaning.domain == domain

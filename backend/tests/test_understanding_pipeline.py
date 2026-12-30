@@ -157,7 +157,7 @@ def test_follow_up_uses_the_earlier_question(make: Any) -> None:
     )
     hist = [("user", "zxcv distance PEARL KARIM covered?"), ("assistant", "…")]
     a = p.answer("وماذا عن السرعة؟", [1], history=hist)
-    assert "PEARL KARIM" in a.text and llm.calls == ["parse", "parse", "covers"]
+    assert "PEARL KARIM" in a.text and llm.calls == ["parse", "source"] * 2 + ["covers"]
 
 
 def test_ambiguous_name_offers_full_questions_to_click(make: Any) -> None:

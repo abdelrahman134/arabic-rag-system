@@ -135,6 +135,7 @@ class Parser:
         self.role = _prompt("role")
         self.single = _prompt("single")
         self.end = _prompt("end")
+        self.source = _prompt("source")
         self.vote = False  # read an unsure question three times
 
     def parse(
@@ -146,7 +147,11 @@ class Parser:
         skip: str | None = None,
     ) -> Parsed:
         """The checked reading; an unsure one is confirmed by a majority or withdrawn."""
-        out = self._limits(question, self._parse(question, index, previous, skip=skip))
+        out = self._parse(question, index, previous, skip=skip)
+        if self.names_a_document(question, out):  # the tables would answer something else
+            out.meaning, out.unmet = Meaning(domain="documents"), []
+            return out
+        out = self._limits(question, out)
         if out.meaning is None or out.source == "example" or not (out.unsure and self.vote):
             return out
         readings = [out]
@@ -352,6 +357,13 @@ class Parser:
         p = Parsed(None, "none", out.slots, out.linked, unsure=["repaired"], spoken=out.spoken)
         p.evidence = out.evidence
         return self._limits(question, self._checked(p, m, "llm_repaired", index, previous))
+
+    def names_a_document(self, question: str, out: Parsed) -> bool:
+        """ "How many ships does the May report mention?" is not counted in the tables."""
+        m = out.meaning
+        if m is None or m.domain != "vessel_data" or m.parts or out.source == "example":
+            return False
+        return self._quoted(self.source, "source", question, {}) == "document"
 
     def _limits(self, question: str, out: Parsed) -> Parsed:
         """ "after 2010" leaves 2010 out, "since 2010" does not: asked for every single limit."""
