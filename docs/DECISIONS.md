@@ -1545,10 +1545,11 @@ Development questions only (`dev35c`, `dev35d`), not a measure of quality:
 
 | Set | English right / asked / wrong | Arabic right / asked / wrong |
 |---|---|---|
-| dev35c, first run | 8 / 0 / 0 | 6 / 0 / 2 |
+| dev35c, first run | 8 / 0 / 0 | 5 / 0 / 3 (scorer: 6 / 0 / 2) |
 | dev35d, first run | 4 / 0 / 0 | 3 / 0 / 1 |
 | both, after the repairs (same questions) | 12 / 0 / 0 | 12 / 0 / 0 |
 
+In that first run f4 Arabic counted ships, not destinations; the scorer passed it because both are 3.
 The 9 earlier questions behind the six points are right when read by hand (8 by the scorer, see N03).
 The runs after the repairs used cached model replies, so their times mean nothing.
 Seen and left: "كام حدث معلومات" answers with a table by event type and the right total (6), not one number.
