@@ -63,6 +63,17 @@ class Store:
     #: some full detail was removed by the retention period; the daily rows remain
     detail_from: str = ""
 
+    def newest(self, dataset: str | None) -> datetime | None:
+        """The newest time in one table; ``until`` when it has none. It never decides "now"."""
+        d = DATASETS.get(dataset or "")
+        if d is None or d.name not in self.datasets:
+            return self.until
+        times = [n for n, f in d.fields.items() if f.type == "time" and n != "eta"]
+        if not times:
+            return self.until
+        found = self.rows(f"SELECT {', '.join(f'max({q(n)}) AS {q(n)}' for n in times)} FROM {q(d.name)}")  # fmt: skip  # noqa: E501
+        return max((t for t in found[0].values() if isinstance(t, datetime)), default=self.until)
+
     def rows(self, sql: str, params: list[Any] | None = None) -> list[dict[str, Any]]:
         cur = self.con.execute(sql, params or [])
         cols = [d[0] for d in cur.description or []]

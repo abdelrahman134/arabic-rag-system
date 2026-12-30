@@ -1177,13 +1177,22 @@ def write(out: Outcome, store: Store, lang: str) -> str:
 
 
 def freshness(m: Meaning | None, store: Store, lang: str, late: bool = False) -> str:
-    """How new the data is. "Now" is never the clock of the computer but the newest time here."""
-    if store.until is None:
+    """How new the table that was used is. "Now" is never the clock of the computer but the
+    newest position report, and is named when it is another time."""
+    at, now = store.newest(m.dataset if m else None), store.until
+    if at is None or now is None:
         return ""
-    at, ar = store.until.strftime("%Y-%m-%d %H:%M"), lang == "ar"
-    out = f"البيانات حتى {at} (UTC)" if ar else f"Data up to {at} (UTC)"
+    ar, shown = lang == "ar", [f"{t:%Y-%m-%d %H:%M} (UTC)" for t in (at, now)]
+    out = f"البيانات حتى {shown[0]}" if ar else f"Data up to {shown[0]}"
     if m is not None and (m.clock or m.hours or m.last_days):
-        out += "، وهو ما يُحسب «الآن» و«اليوم»" if ar else ', which counts as "now" and "today"'
+        if shown[0] == shown[1]:
+            out += "، وهو ما يُحسب «الآن» و«اليوم»" if ar else ', which counts as "now" and "today"'
+        else:
+            out += (
+                f". «الآن» و«اليوم» محسوبان من {shown[1]}"
+                if ar
+                else f'. "Now" and "today" count as {shown[1]}'
+            )
     out += "."
     if store.detail_from and m is not None and m.dataset in (None, "positions"):
         since = f"{store.detail_from[:7]}-01"  # older reports were deleted by the retention period
@@ -1197,7 +1206,7 @@ def freshness(m: Meaning | None, store: Store, lang: str, late: bool = False) ->
         out += (
             " تنبيه: البيانات أقدم مما يسمح به جدول الاستيراد، فقد تأخر وصول دفعة جديدة."
             if ar
-            else " Warning: this is older than the import schedule allows, a delivery is late."
+            else " Warning: the data is older than the import schedule allows, a delivery is late."
         )
     return out
 

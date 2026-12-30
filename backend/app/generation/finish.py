@@ -282,14 +282,15 @@ def merge_answers(
     if len(done) == 1:
         return replace(done[0], question=question, timings_ms=timings)
     texts: list[str] = []
+    fresh = {a.freshness for a in done if a.freshness}
     sources: list[SourceRef] = []
     cited: list[int] = []
     for part, a in zip(parts, done, strict=True):
         shift = len(sources)
         number = {s.n: shift + i + 1 for i, s in enumerate(a.sources)}
-        text = _CITE.sub(
-            lambda m, n=number: f"[{n.get(int(m.group(1)), int(m.group(1)))}]", a.text
-        )
+        text = _CITE.sub(lambda m, n=number: f"[{n.get(int(m.group(1)), int(m.group(1)))}]", a.text)
+        if len(fresh) > 1 and a.freshness:  # two tables: each part says how new its own is
+            text = f"{text}\n\n{a.freshness}"
         texts.append(f"**{part}**\n{text}")
         sources += [replace(s, n=number[s.n]) for s in a.sources]
         cited += [number[c] for c in a.cited if c in number]
@@ -303,5 +304,5 @@ def merge_answers(
         choices=[c for a in done for c in a.choices][:4],
         timings_ms=timings,
         llm_error=next((a.llm_error for a in done if a.llm_error), None),
-        freshness=max((a.freshness for a in done), key=len),
+        freshness=fresh.pop() if len(fresh) == 1 else "",
     )  # fmt: skip

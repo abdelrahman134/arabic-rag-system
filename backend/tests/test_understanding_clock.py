@@ -106,6 +106,36 @@ def test_the_line_on_how_new_the_data_is(store: Store) -> None:
     assert "تأخر" in freshness(m, store, "ar", late=True)
 
 
+def test_the_line_names_the_newest_time_of_the_table_that_was_used(store: Store) -> None:
+    m, text = ask(store, "How many events?", None, dataset="events")
+    assert " 3 " in text
+    assert freshness(m, store, "en") == "Data up to 2026-12-13 01:00 (UTC)."
+    assert freshness(m, store, "ar") == "البيانات حتى 2026-12-13 01:00 (UTC)."
+    m, text = ask(store, "How many events today?", {"words": "today", "when": "today"},
+                  dataset="events")  # fmt: skip
+    assert " 1 " in text  # "today" is still the day of the newest position report
+    said = freshness(m, store, "en")
+    assert "Data up to 2026-12-13 01:00" in said and "count as 2026-11-23 10:30" in said
+    assert "2026-11-23 10:30" in freshness(m, store, "ar")
+    # a table without any time falls back to the position reports
+    m, _ = ask(store, "How many tracked ships?", None, dataset="tracked", metric="vessels")
+    assert freshness(m, store, "en") == "Data up to 2026-11-23 10:30 (UTC)."
+
+
+def test_two_parts_from_two_tables_each_say_how_new_they_are() -> None:
+    from app.generation.answer_types import Answer
+    from app.generation.finish import merge_answers
+
+    def part(text: str, fresh: str) -> Answer:
+        return Answer("q", "q", "en", "sql", text, False, [], [], sql=text, freshness=fresh)
+
+    two = merge_answers("q", "en", ["a", "b"], [part("1", "Data up to A."), part("2", "Data up to B.")], {})  # fmt: skip  # noqa: E501
+    assert two.freshness == "" and two.text.index("up to A") < two.text.index("**b**")
+    assert two.text.endswith("Data up to B.")
+    one = merge_answers("q", "en", ["a", "b"], [part("1", "Data up to A."), part("2", "Data up to A.")], {})  # fmt: skip  # noqa: E501
+    assert one.freshness == "Data up to A." and "up to" not in one.text
+
+
 def test_words_that_name_the_time_are_no_place(store: Store) -> None:
     from app.understanding.names import Spoken
 
