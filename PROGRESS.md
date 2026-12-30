@@ -32,11 +32,10 @@ Final run of Phase 36 (`663b831`, 2 hours): documents 20 of 20; ship questions 9
 read by hand: English 46 right, 2 wrong; Arabic 40 right, 8 wrong; 24 not measured, among them all
 "no answer" ones. One fault (gap length read as "last hours") was from Phase 36 and is fixed.
 
-**Open, first thing to repair:** the combined check (`asks`, Phase 35b) overrules a correct first
-reading. (1) `parser.lines`: "nothing" removes a split that the first reading found; (2)
-`parser.not_stored`: a stored fact is refused. When the two readings differ, ask once more alone
-(`split_by`), and never refuse what the first reading found in a column. Write new development
-questions for it; do not tune on `claude_questions.jsonl`.
+**Repaired** (`docs/PHASE36B_REPORT.md`, D-37): the combined check no longer overrules a correct first
+reading. On the final code 117 of the 120 questions and 23 of 26 new ones are measured, none wrong.
+Not measured on it: H20 en + ar, H23 en, g5 ar, g13 en + ar. All of these questions are development
+data now; only the 468 closed ones can say how good the system is.
 
 Next: Part B by the user (answers to the six questions, the real source, the 468 unopened questions).
 

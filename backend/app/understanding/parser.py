@@ -321,7 +321,7 @@ class Parser:
         out.per = lambda options, taken, read="": self.lines(
             about(), question, options, taken, read
         )
-        out.split = lambda options, taken: self.split_by(question, options, taken)
+        out.split = lambda options: self.third(question, options)
         out.counted = lambda options: self.wanted(about(), question, options)
         out.without = lambda words: self.unwanted(question, words)
         out.clock = lambda: moment()[:3]
@@ -425,13 +425,30 @@ class Parser:
             return ""
         return self.split_by(question, options, taken)  # not sure: looked at once more, alone
 
+    def third(self, question: str, options: list[str]) -> str:
+        """The third reading of the split, compared with the first one: its quote does not matter.
+        "" when there is no usable reply."""
+        raw = (
+            self.complete(
+                self._per(options), {"question": question.strip(), "options": ", ".join(options)}
+            )
+            or ""
+        )
+        try:
+            return str(json.loads(raw)["per"]).strip()
+        except (ValueError, KeyError, TypeError):
+            return ""
+
+    def _per(self, options: list[str]) -> PromptTemplate:
+        schema = json.loads(json.dumps(self.per.json_schema or {}))
+        schema["properties"]["per"]["enum"] = [*options, "nothing"]
+        return self.per.model_copy(update={"json_schema": schema})
+
     def split_by(self, question: str, options: list[str], taken: str = "") -> str:
         """What the result is split by, "nothing", or "" when the model gives no usable answer.
 
         ``taken``: the words of the conditions. They say which rows count, not how to split them."""
-        schema = json.loads(json.dumps(self.per.json_schema or {}))
-        schema["properties"]["per"]["enum"] = [*options, "nothing"]
-        prompt = self.per.model_copy(update={"json_schema": schema})
+        prompt = self._per(options)
         quote: list[str] = []
         loose: list[str] = []
         said = self._quoted(prompt, "per", question, {"options": ", ".join(options)}, quote, loose)
@@ -552,6 +569,8 @@ class Parser:
             return ""
         if _is_stored(noun, m, strict):
             return ""
+        if noun and any(find(t, words_of(noun)) for n in _NAMES for t in _titled(n)):
+            return words  # "name" alone would say that the ship has no name
         return noun if noun and (find(noun, e.words) or noun in REASON) else words
 
     def _limits(self, question: str, out: Parsed) -> Parsed:
@@ -1031,6 +1050,10 @@ def check(
             and not any(c.field in d.fields for d in DATASETS.values())
         ):
             unmet.append(f"{c.field} is not a field of {m.dataset}")
+    # ---- "how often were destroyers seen", split by the type: there is only one line
+    only = [c for c in m.filters if c.field == m.group_by]
+    if m.agg == "count" and m.group_by != "vessel" and len(only) == 1 and only[0].op == "=":
+        m.group_by = m.order = m.limit = m.having = None
     return m.canonical(), known, unmet
 
 

@@ -1,6 +1,8 @@
 # Phase 36, Part A: scheduled import of the vessel data (2026-12-30)
 
-**Recommendation: do not merge yet.** The import works and is fast. The final run showed 9 wrong answers that are still open; 8 come from the Phase 35b change, none from the import; see Tests.
+**Update: the open errors below are repaired, see `PHASE36B_REPORT.md`.**
+
+**Recommendation at that time: do not merge yet.** The import works and is fast. The final run showed 9 wrong answers that are still open; 8 come from the Phase 35b change, none from the import; see Tests.
 
 **Built and tested with a made-up source application only.** No real source, no real computer yet. The schedule is off until you turn it on, and nothing is ever deleted until you choose a period.
 

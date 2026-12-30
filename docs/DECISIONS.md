@@ -1598,3 +1598,10 @@ Postgres, two small Docker services.
 The words that give the length of an AIS gap ("longer than 12 hours") are never also the time limit
 "the last 12 hours": code drops the second reading when it quotes only words of the first. The other
 9 wrong answers of the run are left as they are, because no model time was left to test a repair.
+
+### D-37: two readings decide, one check never does
+A split found by the first reading stays when the question names its column, or when the tie-break
+names the same split. A different split from the tie-break does not count (H06, H09). A fact is "not
+recorded" only when the lookup agrees and the fact names no stored column, table or used value; a
+value alone is not enough when the check says "not stored" ("cargo" is also a ship type).
+The import silences the HTTP library below WARNING, because it logs the address of the source.

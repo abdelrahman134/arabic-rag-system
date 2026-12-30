@@ -90,7 +90,7 @@ def test_a_stored_fact_is_read_again() -> None:
 @pytest.mark.parametrize(("lang", "said"), [("en", "not recorded"), ("ar", "غير مسجلة")])
 def test_the_answer_offers_no_similar_field(lang: str, said: str) -> None:
     r, _ = read("Who is the owner zxcv of LINA MARINE?",
-                {"vessels": ["LINA MARINE"], "not_stored": "owner"}, asks=OWNER, stored="no")  # fmt: skip
+                {"vessels": ["LINA MARINE"], "not_stored": "owner"}, asks=OWNER, stored="no")  # fmt: skip  # noqa: E501
     u = Understanding._not_stored(r, r.meaning, lang)
     assert u.text and said in u.text and "owner" in u.text and "LINA MARINE" in u.text
     assert "Panama" not in u.text and "بنما" not in u.text and u.answer_state
@@ -392,6 +392,8 @@ def test_the_level_said_as_a_level_is_used(words: str) -> None:
         ("", '{"words":"each type","per":"ship_type"}', "ship_type"),
         ("", '{"words":"","per":"nothing"}', None),
         ("", "", "ship_type"),  # no usable third answer: the first reading stays
+        ("", '{"words":"for each class","per":"ship_type"}', "ship_type"),  # a wrong quote
+        ("", '{"words":"among the other ships","per":"flag"}', None),  # three different answers
     ],
 )
 def test_nothing_alone_does_not_remove_a_split(said: str, tie: str, want: str | None) -> None:
@@ -448,9 +450,9 @@ def test_goods_on_board_are_not_the_ship_type_cargo() -> None:
 
 
 def test_the_name_of_the_captain_is_not_the_name_of_the_ship() -> None:
-    r, _ = read("What is the captain's name zxcv on AMAL 7?", {"metric": "name", "vessels": ["AMAL 7"]},
-                asks={"get": "name", "kind": "not stored"}, stored="no", fact="name")  # fmt: skip
-    assert r.meaning.not_stored == "name"
+    r, _ = read("What is the captain's name zxcv on AMAL 7?", {"metric": "name", "vessels": ["AMAL 7"]},  # noqa: E501
+                asks={"get": "captain's name", "kind": "not stored"}, stored="no", fact="name")  # fmt: skip  # noqa: E501
+    assert r.meaning.not_stored == "captain's name"
 
 
 def test_read_twice_as_not_stored_is_not_stored() -> None:
@@ -475,3 +477,10 @@ def test_a_count_with_its_own_condition_is_not_overruled_by_one_check() -> None:
     r, _ = read("ظهرت فرقاطات zxcv كام مرة؟", raw, asks={"get": "ظهرت كام مرة", "kind": "value"},
                 stored="no", fact="ظهرت")  # fmt: skip
     assert not r.meaning.not_stored and len(r.meaning.filters) == 1
+
+
+def test_a_split_by_the_only_type_asked_for_is_one_number() -> None:
+    raw = COUNT | {"dataset": "sightings", "group_by": "vessel_type",
+                   "filters": [flt("vessel_type", "Frigate", "frigates")]}  # fmt: skip
+    r, _ = read("How often zxcv were frigates seen?", raw, asks={"kind": "rows", "per": "nothing"})
+    assert r.meaning.group_by is None and len(r.meaning.filters) == 1
