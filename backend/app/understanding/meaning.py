@@ -49,6 +49,8 @@ METRIC_NAMES = (
 
 #: Tables in which a row is a vessel, so counting rows counts vessels.
 ONE_ROW_PER_VESSEL = ("tracked",)
+#: Tables in which one row is one ship: a list of them is a list of names.
+SHIP_LISTS = ("tracked", "contacts", "military")
 
 
 class Condition(BaseModel):
@@ -108,6 +110,8 @@ class Meaning(BaseModel):
     confidence: Literal["high", "low"] = "high"
     #: "vessel" when the question points to a vessel ("its speed") that nothing names
     missing_info: str | None = None
+    #: the words that name an asked fact which no table holds ("captain"): nothing else is answered
+    not_stored: str = Field(default="", max_length=120)
     #: a question that asks two or three different things: each as a question of its own
     parts: list[str] = Field(default_factory=list, max_length=3)
 
@@ -145,6 +149,8 @@ class Meaning(BaseModel):
         if len(m.parts) > 1:  # each part is understood on its own
             return Meaning(domain=m.domain, parts=m.parts, confidence=m.confidence)
         m.parts = []
+        if m.not_stored and m.domain == "vessel_data":
+            return Meaning(domain=m.domain, vessels=m.vessels, not_stored=m.not_stored.strip())
         if m.domain != "vessel_data":
             return Meaning(
                 domain=m.domain,
@@ -189,6 +195,13 @@ class Meaning(BaseModel):
             m.agg = "sum"
         if m.metric == "vessels" and m.group_by in ("vessel", "ship", "name", "mmsi"):
             m.group_by = None  # different ships per ship are always 1
+        if (
+            m.metric in ("records", "name")
+            and m.agg == "list"
+            and ds in SHIP_LISTS
+            and not m.vessels
+        ):
+            m.metric, m.agg, m.group_by = "records", "count", m.group_by or "vessel"  # the ships
         same = [c for c in m.filters if c.field == m.group_by]
         if m.agg in ("sum", "avg", "median") and (
             (m.group_by == "vessel" and ds in ("tracked", "contacts"))
@@ -238,7 +251,7 @@ class Meaning(BaseModel):
             if c.op == "=":
                 said.setdefault(c.field, set()).add(c.value.strip().lower())
         several = [f for f, v in said.items() if len(v) > 1 and f in GROUPS]
-        if len(several) == 1 and m.agg == "count" and not m.group_by:
+        if len(several) == 1 and m.agg == "count" and not (m.group_by or len(m.vessels) > 1):
             m.group_by = several[0]  # no row has two severities: each of them is meant
         if ds in ONE_ROW_PER_VESSEL and m.metric == "vessels":
             m.metric = "records"
@@ -289,6 +302,7 @@ def json_schema() -> dict[str, Any]:
                 "enum": ["vessel_data", "documents", "library", "chitchat"],
             },
             "parts": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+            "not_stored": {"type": "string", "maxLength": 60},
             "task": {"type": "string", "enum": ["fact", "list", "summary", "compare", "table"]},
             "version": {"type": "string", "enum": ["earlier", "all"]},
             "dataset": {"type": "string", "enum": list(DATASETS)},

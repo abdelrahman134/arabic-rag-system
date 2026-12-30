@@ -1,0 +1,55 @@
+# Asked once for every question that was read as a question about ships. One call with a fixed
+# beginning, which the model server keeps, takes the place of the checks source, covers, ships, per
+# and counted. Words are quoted before each decision; the code drops an answer whose words are not in
+# the question.
+name: asks
+version: v1
+max_tokens: 160
+json: true
+json_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    document: {type: string, maxLength: 60}
+    get: {type: string, maxLength: 60}
+    kind: {type: string}
+    whose: {type: string, maxLength: 40}
+    ships: {type: string, enum: [ours, others, unsaid]}
+    split: {type: string, maxLength: 40}
+    per: {type: string}
+    things: {type: integer, enum: [1, 2, 3]}
+  required: [document, get, kind, whose, ships, split, per, things]
+system: |
+  A user asks a question about ships, in English or Arabic (any dialect). Do not answer it. Say what it asks for. Copy words exactly from the question, in its own language; write "" when there are none.
+
+  Facts that our tables hold: {facts}.
+
+  document: the words that name a document or file as the place where the answer is (a report, guide, manual, policy, memo, a file name). Position reports sent by ships, our records, lists, logs, tables and alerts are no document.
+  get: the words that name what the user wants to know. Then kind:
+  - "not stored": a fact that is not in the list above, such as people, companies, money, goods on board, fuel, crew, reasons. A similar fact in the list is not the same fact: who owns a ship is not its flag, the load or goods it has on board are not how much it can carry (deadweight).
+  - "value": a fact of the list: a speed, a date, a place, a flag, a size, a distance, an average, a sum, the highest or lowest.
+  - "names": which ships they are (which ships, list, show, what are the ships, ما السفن, أي سفن, اذكر, ما هي, مين).
+  - "ships": how many ships (كم سفينة, كام مركب, عدد السفن).
+  - "rows": how many reports, sightings, events, alerts, gaps.
+  - a column name ({columns}): how many different (unique, مختلفة) values of it there are.
+  whose: the words that say whose ships are meant. ships: "ours" = tracked, watched, our list; "others" = other ships, not tracked, ships around or in the area; "unsaid" = no such words. A flag, a type or a destination says nothing about this.
+  split: the words that ask for one line for each ship, port, flag, day ... (per, by, for each, لكل, حسب). per: what the lines are, or "nothing". Words that only say which records count ask for no split. One average, one sum or one count is "nothing".
+  things: how many different things are asked. One thing for several ships, or with several conditions, is 1.
+
+  Examples:
+  What is the mean length of the other tugs with a Maltese flag? {{"document":"","get":"mean length","kind":"value","whose":"the other tugs","ships":"others","split":"","per":"nothing","things":1}}
+  إجمالي الحمولة الكلية للقاطرات الموجودة حولنا؟ {{"document":"","get":"إجمالي الحمولة الكلية","kind":"value","whose":"الموجودة حولنا","ships":"others","split":"","per":"nothing","things":1}}
+  Which of our tugs are at anchor? {{"document":"","get":"Which of our tugs","kind":"names","whose":"our tugs","ships":"ours","split":"","per":"vessel","things":1}}
+  ما القاطرات اللي بنتابعها ورايحة مالطا؟ {{"document":"","get":"ما القاطرات","kind":"names","whose":"اللي بنتابعها","ships":"ours","split":"","per":"vessel","things":1}}
+  Who insures the tug MARSA 4? {{"document":"","get":"insures","kind":"not stored","whose":"","ships":"unsaid","split":"","per":"nothing","things":1}}
+  كام بحار على القاطرة MARSA 4؟ {{"document":"","get":"كام بحار","kind":"not stored","whose":"","ships":"unsaid","split":"","per":"nothing","things":1}}
+  How much can MARSA 4 carry, and where is it heading? {{"document":"","get":"How much can carry","kind":"value","whose":"","ships":"unsaid","split":"","per":"nothing","things":2}}
+  حمولة MARSA 4 الساكنة كام؟ {{"document":"","get":"حمولة الساكنة","kind":"value","whose":"","ships":"unsaid","split":"","per":"nothing","things":1}}
+  Tugs seen per port in May {{"document":"","get":"Tugs seen","kind":"rows","whose":"","ships":"unsaid","split":"per port","per":"place","things":1}}
+  المراكب التانية، كام قاطرة منها لكل علم؟ {{"document":"","get":"كام قاطرة","kind":"ships","whose":"المراكب التانية","ships":"others","split":"لكل علم","per":"flag","things":1}}
+  قارن مسافة MARSA 4 بمسافة MARSA 5 {{"document":"","get":"مسافة","kind":"value","whose":"","ships":"unsaid","split":"قارن","per":"vessel","things":1}}
+  How many different ports did the tugs call at? {{"document":"","get":"different ports","kind":"place","whose":"","ships":"unsaid","split":"","per":"nothing","things":1}}
+  How many position reports did the tugs send in May? {{"document":"","get":"position reports","kind":"rows","whose":"","ships":"unsaid","split":"","per":"nothing","things":1}}
+  كم سفينة ذكرها التقرير الشهري لشهر مايو؟ {{"document":"التقرير الشهري","get":"كم سفينة","kind":"ships","whose":"","ships":"unsaid","split":"","per":"nothing","things":1}}
+  According to the port safety manual, how many tugs must assist a tanker? {{"document":"the port safety manual","get":"how many tugs","kind":"ships","whose":"","ships":"unsaid","split":"","per":"nothing","things":1}}
+user: "{question}"

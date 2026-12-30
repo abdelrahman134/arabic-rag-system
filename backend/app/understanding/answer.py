@@ -10,12 +10,13 @@ from typing import Any
 
 from app.ssb.identity import imo_check_digit
 from app.understanding.entities import Identity
-from app.understanding.execute import DEFAULT_GAP_HOURS, LIST_LIMIT, Outcome
+from app.understanding.execute import DEFAULT_GAP_HOURS, LIST_LIMIT, Outcome, names_only
 from app.understanding.layer import DATASETS, METRICS, UNITS, value_label
 from app.understanding.meaning import Meaning
 from app.understanding.relations import RELATION_FIELDS, RELATIONS
 from app.understanding.store import Store, q
 
+SHIPS_SHOWN = 20  # names of a list of ships in the text; the export has all of them
 #: sentence, column heads, rows, caution
 _Table = tuple[str, list[str], list[list[str]], str]
 
@@ -285,6 +286,11 @@ class Writer:
         if self.d.name in ("tracked", "contacts", "military"):  # registers, not observations
             return ""
         a, b = c["first"].strftime("%Y-%m-%d"), c["last"].strftime("%Y-%m-%d")
+        if self.o.rows and self.o.rows[0].get("value") == 0 and self.period():
+            own = c.get("own") or {}
+            if own.get("first"):
+                a, b = own["first"].strftime("%Y-%m-%d"), own["last"].strftime("%Y-%m-%d")
+            return self.t(f"The data covers {a} to {b}.", f"تغطي البيانات الفترة من {a} إلى {b}.")
         n = c["n"]
         what = self.rows_word(n)
         return self.t(
@@ -418,6 +424,13 @@ class Writer:
         if c.get("first"):
             a, b = c["first"].strftime("%Y-%m-%d"), c["last"].strftime("%Y-%m-%d")
             span = self.t(f", which covers {a} to {b}", f"، وهو يغطي الفترة من {a} إلى {b}")
+        own = c.get("own") or {}
+        if own.get("first") and self.o.vessels:
+            a, b = own["first"].strftime("%Y-%m-%d"), own["last"].strftime("%Y-%m-%d")
+            span += self.t(
+                f"; the data for {self.vessels()} covers {a} to {b}",
+                f"؛ وبيانات {self.vessels()} تغطي من {a} إلى {b}",
+            )
         n = self.store.rows(f"SELECT count(*) AS n FROM {q(d.name)}")[0]["n"]
         return self.t(
             f"{s}. I checked the {d.row_en[1]} table ({number(n)} rows{span}).",
@@ -588,8 +601,31 @@ class Writer:
         u = self.unit()
         return (name[:1].upper() + name[1:]) + (f" ({u})" if u else "")
 
+    def _more_ships(self) -> str:
+        """Under a long list of ships: how many it has and where all of them are."""
+        n, all_ = len(self.o.rows), len(self.o.rows) + self.o.truncated
+        if n <= SHIPS_SHOWN:
+            return ""
+        return "\n\n" + self.t(
+            f"These are the first {SHIPS_SHOWN} of {number(all_)}. “Export table (CSV)” saves "
+            f"{'all of them' if n == all_ else f'the first {number(n)}'}.",
+            f"هذه أول {SHIPS_SHOWN} من {number(all_)}. زر «تصدير الجدول (CSV)» يحفظ "
+            f"{'القائمة كاملة' if n == all_ else f'أول {number(n)}'}.",
+        )
+
+    def _ship_names(self) -> tuple[str, str]:
+        rows = self.o.rows
+        n = len(rows) + self.o.truncated
+        lines = "\n".join(f"- {self.who(r['vessel'])}" for r in rows[:SHIPS_SHOWN])
+        return (
+            f"{number(n)} {self.rows_word(n)}{self.scope()}:",
+            lines + self._more_ships(),
+        )
+
     def _grouped(self) -> tuple[str, str]:
         m, rows = self.m, self.o.rows
+        if names_only(m):
+            return self._ship_names()
         if not m.group_by:
             m.group_by = "vessel"
         head = [self.group_label(), self._value_head()]
@@ -606,8 +642,11 @@ class Writer:
                 [number(r["longest"])] if longest else []
             )
 
-        table = self.table(head, [cell(r) for r in rows])
-        if self.o.truncated:
+        long_ = m.group_by == "vessel"
+        table = self.table(head, [cell(r) for r in (rows[:SHIPS_SHOWN] if long_ else rows)])
+        if long_:
+            table += self._more_ships()
+        elif self.o.truncated:
             table += "\n\n" + self.t(
                 f"{self.o.truncated} more rows are not shown.",
                 f"لم تُعرض {self.o.truncated} صفوف أخرى.",

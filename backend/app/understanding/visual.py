@@ -8,7 +8,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from app.understanding.execute import DEFAULT_GAP_HOURS, POSITION_METRICS, Outcome, _Query
+from app.understanding.execute import (
+    DEFAULT_GAP_HOURS,
+    POSITION_METRICS,
+    Outcome,
+    _Query,
+    names_only,
+)
 from app.understanding.layer import DATASETS
 from app.understanding.store import Store
 
@@ -58,6 +64,7 @@ def table(out: Outcome, store: Store, lang: str) -> dict[str, Any] | None:
     if not out.rows or len(out.rows) * len(out.rows[0]) < 2:
         return None
     ar, m = int(lang == "ar"), out.meaning
+    plain, shown = names_only(m), len(out.rows) if m.group_by == "vessel" else MAX_ROWS
     fields = DATASETS[m.dataset or "positions"].fields
 
     def heading(key: str) -> str:
@@ -72,6 +79,7 @@ def table(out: Outcome, store: Store, lang: str) -> dict[str, Any] | None:
         return (f.ar if ar else f.en) if f else _LABELS.get(key, (key, key))[ar]
 
     keys = [k for k in out.rows[0] if any(r.get(k) is not None for r in out.rows)]
+    keys = [k for k in keys if not (plain and k == "value")]
     names = {
         r[k]: next((i.name for i in store.index.by_id.get(str(r[k]), []) if i.name), None)
         for k in ("mmsi", "vessel")
@@ -86,12 +94,12 @@ def table(out: Outcome, store: Store, lang: str) -> dict[str, Any] | None:
         columns.append(_LABELS["mmsi"][ar] if named and k == id_key else heading(k))
     rows = [
         ([names.get(r[id_key]) or ""] if named and id_key else []) + [_cell(r[k]) for k in keys]
-        for r in out.rows[:MAX_ROWS]
+        for r in out.rows[:shown]
     ]
     return {
         "columns": columns,
         "rows": rows,
-        "more": max(0, len(out.rows) - MAX_ROWS) + out.truncated,
+        "more": max(0, len(out.rows) - shown) + out.truncated,
     }
 
 

@@ -17,6 +17,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from functools import cache
 from typing import Any
 
 from pydantic import ValidationError
@@ -64,10 +65,6 @@ class Parsed:
     evidence: Evidence | None = None  # words, linked values and numbers of the question
 
 
-#: what a count can be about, as the short check says it
-COUNTED = {"number of records": "rows", "number of ships": "ships", "list of ships": "names"}
-
-
 def _prompt(name: str, version: str = "v1", **update: Any) -> PromptTemplate:
     """A prompt whose version carries a hash of its text and schema: replies are cached by version,
     so an edited prompt never gets the replies of the text before."""
@@ -75,6 +72,35 @@ def _prompt(name: str, version: str = "v1", **update: Any) -> PromptTemplate:
     text = json.dumps([p.system, p.user, p.json_schema], sort_keys=True, ensure_ascii=False)
     tag = hashlib.sha256(text.encode()).hexdigest()[:8]
     return p.model_copy(update={"version": f"{version}-{tag}"})
+
+
+def _facts() -> str:
+    """Every column in words, once: what "not stored" is measured against."""
+    names = dict.fromkeys(
+        " / ".join(dict.fromkeys((f.en, *f.also)))
+        for d in DATASETS.values()
+        for f in d.fields.values()
+        if f.column not in ("nav_status", "cog", "source")
+    )
+    more = (
+        "distance travelled, silent periods (gaps), movement, events with their type and severity"
+    )
+    return f"{', '.join(names)}, {more}"
+
+
+FACTS = _facts()
+#: columns a result can be split by, in any table
+COLUMNS = [g for g in GROUPS if g not in ("vessel", "day", "month")]
+#: what the question wants to get, as the combined check says it
+KINDS = ["not stored", "value", "names", "ships", "rows", *COLUMNS]
+
+
+def _asks() -> PromptTemplate:
+    p = load_prompt("understanding", "asks")
+    schema = json.loads(json.dumps(p.json_schema))
+    schema["properties"]["kind"]["enum"] = KINDS
+    schema["properties"]["per"]["enum"] = [*GROUPS, "nothing"]
+    return _prompt("asks", json_schema=schema)
 
 
 def prompt() -> PromptTemplate:
@@ -125,13 +151,12 @@ class Parser:
         self.covers = _prompt("covers")
         self.bound = _prompt("bound")
         self.states = _prompt("states")
-        self.ships = _prompt("ships")
         self.per = _prompt("per")
-        self.counted = _prompt("counted")
         self.role = _prompt("role")
         self.single = _prompt("single")
         self.end = _prompt("end")
-        self.source = _prompt("source")
+        self.asks = _asks()
+        self.stored = _prompt("stored")
         self.vote = False  # read an unsure question three times
 
     def parse(
@@ -144,9 +169,6 @@ class Parser:
     ) -> Parsed:
         """The checked reading; an unsure one is confirmed by a majority or withdrawn."""
         out = self._parse(question, index, previous, skip=skip)
-        if self.names_a_document(question, out):  # the tables would answer something else
-            out.meaning, out.unmet = Meaning(domain="documents"), []
-            return out
         out = self._limits(question, out)
         if out.meaning is None or out.source == "example" or not (out.unsure and self.vote):
             return out
@@ -208,6 +230,21 @@ class Parser:
             out.error = "llm_unavailable"
             return out
         m, error = _load(raw)
+        if m is not None and out.evidence:
+            out.meaning, out.source = m, "llm"
+            if self.names_a_document(question, out):  # the tables would answer something else
+                out.meaning = Meaning(domain="documents")
+                return out
+            words = self.not_stored(question, m, out.evidence)
+            if words:
+                ships = [x.text for x in linked.mentions]
+                out.meaning = Meaning(domain="vessel_data", not_stored=words, vessels=ships)
+                out.known = {x.text: x.matches for x in linked.mentions if x.matches}
+                return out
+            out.meaning = None
+            if m.not_stored:
+                error = f'"{m.not_stored}" is a stored fact: give its metric'
+                m = None
         if m is not None:
             out = self._checked(out, m, "llm", index, previous)
             out.unsure = _doubts(out, near)
@@ -240,30 +277,72 @@ class Parser:
         if index.value_index is None:
             index.value_index = ValueIndex(index.values)
         out = gather(slots, linked, spoken, index.value_index, lambda c: self.stated(question, c))
-        out.whose = lambda taken: self.whose_ships(question, taken)
-        out.per = lambda options, taken: self.split_by(question, options, taken)
-        out.counted = lambda options: self.what_is_counted(question, options)
+        about = out.about = cache(lambda: self.asked(question))
+        out.whose = lambda taken: self.whose_ships(about(), question, taken)
+        out.per = lambda options, taken: self.lines(about(), question, options, taken)
+        out.counted = lambda options: self.wanted(about(), question, options)
         out.without = lambda words: self.unwanted(question, words)
         return out
 
-    def whose_ships(self, question: str, taken: str = "") -> str:
-        """The tracked ships ("ours"), the "others" in the area, or "unsaid".
+    def asked(self, question: str) -> dict[str, Any]:
+        """What the question asks for, in one call; {} when the model gives no usable answer."""
+        values = {"question": question.strip(), "facts": FACTS, "columns": ", ".join(COLUMNS)}
+        try:
+            d = json.loads(self.complete(self.asks, values) or "")
+        except ValueError:
+            return {}
+        return d if isinstance(d, dict) else {}
+
+    @staticmethod
+    def _words(about: dict[str, Any], key: str, question: str) -> str:
+        """The quoted words, when they are in the question. For what is asked ("get") at least
+        half of them must be: a small word is easily written in another form (كم for كام)."""
+        words = str(about.get(key) or "").strip()
+        if not words or find(words, words_of(question)):
+            return words
+        said = words.split()
+        kept = [w for w in said if find(w, words_of(question))]
+        return " ".join(kept) if key == "get" and 2 * len(kept) >= len(said) else ""
+
+    def whose_ships(self, about: dict[str, Any], question: str, taken: str = "") -> str:
+        """The tracked ships ("ours"), the "others" in the area, "unsaid", or "" (no answer).
 
         ``taken``: the words of the conditions, which say nothing about this."""
-        quote: list[str] = []
-        ships = self._quoted(self.ships, "ships", question, {}, quote)
-        if quote and ships != "unsaid" and set(quote) <= set(words_of(taken)):
+        ships = str(about.get("ships") or "")
+        if ships == "unsaid":
+            return ships
+        words = words_of(self._words(about, "whose", question))
+        if ships not in ("ours", "others") or not words or set(words) <= set(words_of(taken)):
             return ""
-        return ships if ships in ("ours", "others", "unsaid") else ""
+        return ships
 
-    def what_is_counted(self, question: str, columns: list[str]) -> str:
-        """ "rows", "ships", "names" or a column; "" when the model gives no usable answer."""
-        schema = json.loads(json.dumps(self.counted.json_schema or {}))
-        schema["properties"]["counted"]["enum"] = [*columns, *COUNTED]
-        prompt = self.counted.model_copy(update={"json_schema": schema})
-        titles = "; ".join(f"{c}: {', '.join(sorted(_titled(c)))}" for c in columns)
-        what = self._quoted(prompt, "counted", question, {"options": titles})
-        return COUNTED.get(what, what)
+    def wanted(self, about: dict[str, Any], question: str, columns: list[str]) -> str:
+        """ "rows", "ships", "names" or a column; "" when nothing of this is said."""
+        kind = str(about.get("kind") or "")
+        kind = _here(kind, columns) if kind in COLUMNS else kind
+        if kind not in ("rows", "ships", "names", *columns):
+            return ""
+        return kind if self._words(about, "get", question) else ""
+
+    def lines(
+        self, about: dict[str, Any], question: str, options: list[str], taken: str = ""
+    ) -> str:
+        """What the result is split by, "nothing", or "" (no usable answer)."""
+        per = _here(str(about.get("per") or ""), options)
+        if per == "nothing":
+            return per
+        words = self._words(about, "split", question)
+        if per == "vessel" and not words and self.wanted(about, question, []) == "names":
+            return per  # "which ships ..." asks for one line for each ship
+        rest = [w for w in words_of(words) if w not in words_of(taken)]
+        named = {o for o in options for f in _titled(o) if find(f, rest)}
+        if len(named) == 1:
+            return named.pop()  # the column is written in the question
+        if per in ("vessel", "day", "month") and rest:
+            return per
+        if not per and not about:
+            return ""
+        return self.split_by(question, options, taken)  # not sure: looked at once more, alone
 
     def split_by(self, question: str, options: list[str], taken: str = "") -> str:
         """What the result is split by, "nothing", or "" when the model gives no usable answer.
@@ -355,11 +434,31 @@ class Parser:
     def names_a_document(self, question: str, out: Parsed) -> bool:
         """ "How many ships does the May report mention?" is not counted in the tables."""
         m = out.meaning
-        if m is None or m.domain != "vessel_data" or m.parts or out.source == "example":
+        if m is None or m.domain != "vessel_data" or m.parts or out.evidence is None:
             return False
         if m.record_id:  # an exact record ID already says where the answer is
             return False
-        return self._quoted(self.source, "source", question, {}) == "document"
+        return bool(self._words(out.evidence.about(), "document", question))
+
+    def not_stored(self, question: str, m: Meaning, e: Evidence) -> str:
+        """The words that name an asked fact which no table holds; "" when it is stored.
+
+        Two readings say it independently; when they differ, the fact is looked up in the list. They
+        also differ when one counts records and the other says that a value is asked."""
+        if m.domain != "vessel_data" or m.parts or m.record_id or m.metric == "gap_cause":
+            return ""
+        first = m.not_stored if find(m.not_stored, e.words) else ""
+        about = e.about()
+        rows = m.metric == "records" and m.agg == "count" and not m.group_by
+        unsure = about.get("kind") == "value" and rows
+        asked = about.get("kind") == "not stored" or unsure
+        second = self._words(about, "get", question) if asked else ""
+        words = first or second
+        if not words or (first and second):
+            return words
+        values = {"question": question.strip(), "fact": words, "facts": FACTS}
+        raw = self.complete(self.stored, values)
+        return words if '"no"' in (raw or "") else ""
 
     def _limits(self, question: str, out: Parsed) -> Parsed:
         """ "after 2010" leaves 2010 out, "since 2010" does not: asked for every single limit."""
@@ -395,6 +494,13 @@ class Parser:
             if ('"highest"' in raw) != ('"lowest"' in raw):
                 low = '"lowest"' in raw
                 m.agg, m.order = ("min", "asc") if low else ("max", "desc")
+        year = next((d for d in (m.date_from, m.date_to) if d), "")[:4]
+        if (m.date_from is None) != (m.date_to is None) and not out.slots.dates and year:
+            alone = year in {f"{n:g}" for n in out.slots.numbers}
+            if alone and included(year) is False and m.date_from:  # after 2025
+                m.date_from = f"{int(year) + 1}-01-01"
+            elif alone and included(year) is False:
+                m.date_to = f"{int(year) - 1}-12-31"
         day = out.slots.dates[0] if len(out.slots.dates) == 1 else None
         one_sided = (m.date_from is None) != (m.date_to is None)
         if day and one_sided and (m.date_from or m.date_to) == day[0] == day[1]:
@@ -431,6 +537,12 @@ def _values(
         "context": _context(previous) + hints,
         "question": question.strip(),
     }
+
+
+def _here(column: str, options: list[str]) -> str:
+    """The name that the asked table has for the column ("type" is called differently)."""
+    twin = {"ship_type": "vessel_type", "vessel_type": "ship_type"}.get(column, "")
+    return twin if column not in options and twin in options else column
 
 
 def _titled(name: str) -> set[str]:
@@ -655,6 +767,8 @@ def check(
         m, left = ground(m, evidence, previous)
         unmet += left
 
+    years = _years(m, slots, linked)
+
     # ---- the table that holds what is filtered on
     fields = {c.field for c in m.filters} - {"gap_hours", "id", *RELATION_FIELDS}
     here = {f for d in {m.dataset or "positions", "tracked"} for f in DATASETS[d].fields}
@@ -669,7 +783,7 @@ def check(
             m = m.canonical()
 
     # ---- a date that is not in the question
-    if not (slots.dates or slots.bare_months):
+    if not (slots.dates or slots.bare_months or years):
         here_now = DATASETS[m.dataset or "positions"].fields.items()
         clock = {"time"} | {f for f, x in here_now if x.type == "time"}
         made_up = [c for c in m.filters if c.field in clock]
@@ -695,6 +809,8 @@ def check(
             m.date_from, m.date_to = (a, None) if m.date_from else (None, b)
         else:
             m.date_from, m.date_to = a, b
+        m.last_days = None
+    elif years:
         m.last_days = None
     elif (m.date_from or m.date_to) and not inherited and not slots.bare_months:
         if evidence is None or evidence.confirm("limited to a certain date or period") is not False:
@@ -762,7 +878,7 @@ def check(
     words = " ".join(m.vessels + [c.value for c in m.filters]).translate(DIGITS)
     for n in linked.numbers:
         same = any(abs(p - k * n) < 1e-9 for p in pool for k in (1, 24, 7, 30))
-        if not same and f"{n:g}" not in words.split() and n != len(m.vessels):
+        if n not in years and not same and f"{n:g}" not in words.split() and n != len(m.vessels):
             unmet.append(f"the number {n:g} in the question is not used")
     for c in m.filters:
         f = DATASETS[m.dataset or "positions"].fields.get(c.field)
@@ -774,6 +890,32 @@ def check(
         ):
             unmet.append(f"{c.field} is not a field of {m.dataset}")
     return m.canonical(), known, unmet
+
+
+def _years(m: Meaning, slots: Slots, linked: Linked) -> list[float]:
+    """Years written alone ("in 2026") that are the period, which is then written into ``m``.
+
+    A year that a condition uses (built in 2010) is none of them, and "more than 2000 reports"
+    stays a count; exactly 2026 of something for each group is never meant."""
+    if slots.dates or slots.bare_months or not DATASETS[m.dataset or "positions"].time:
+        return []
+    written = [n for n in linked.numbers if n.is_integer() and 1950 <= n <= 2100]
+    used = {c.value.strip() for c in m.filters}
+    h = m.having
+    if h and h.value in written:
+        if h.op != "=":
+            return []
+        m.having = h = None
+    ys = sorted(n for n in written if f"{n:g}" not in used and n not in (m.limit, m.last_days))
+    dated = {d[:4] for d in (m.date_from, m.date_to) if d}
+    if not ys or (m.dataset == "tracked" and not dated):  # there a year is the year built
+        return []
+    one_sided = bool(m.date_from) != bool(m.date_to) and len(ys) == 1
+    if not (one_sided and m.date_to):
+        m.date_from = f"{ys[0]:.0f}-01-01"
+    if not (one_sided and not m.date_to):
+        m.date_to = f"{ys[-1]:.0f}-12-31"
+    return ys
 
 
 def _bare(m: Meaning) -> Meaning:

@@ -38,6 +38,7 @@ class Evidence:
     numbers: set[float]
     index: ValueIndex
     confirm: Confirm = lambda _: None
+    about: Callable[[], dict[str, Any]] = dict  # what the question asks for (one combined check)
     whose: Callable[[str], str] = lambda _: ""  # "ours", "others" or "unsaid" ships
     per: Callable[[list[str], str], str] = lambda *_: (
         ""
@@ -388,9 +389,14 @@ def grouped(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     if m.record_id or (by and previous and previous.group_by == by):
         return m
     if not by:
-        return _what(m, e) if rows and m.metric == "vessels" and not m.vessels else m
+        return _split(_what(m, e), e) if rows and not m.vessels and not previous else m
     if m.agg not in ("count", "different", "sum", "avg", "median", "min", "max"):
         return m
+    if len(m.vessels) > 1 and sum(c.field == by and c.op == "=" for c in m.filters) > 1:
+        # "warnings or alarms of A and of B": one number for each ship, not for each condition
+        if e.per(["vessel", by], " ".join(c.said for c in m.filters)) != by:
+            m.group_by = m.order = m.limit = None
+        return m.canonical()
     if m.vessels and by not in ("day", "month"):
         return m
     if m.limit and (by != "vessel" or m.agg in ("min", "max")):
@@ -399,6 +405,9 @@ def grouped(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     options = ["vessel", "day", "month", *(g for g in GROUPS if g in fields)]
     taken = " ".join(c.said for c in m.filters)
     said = e.per(options, taken)
+    if rows and said != "vessel" and not m.limit and e.counted([]) == "names":
+        one = [c for c in m.filters if c.field == said and c.op == "="]
+        said = said if said in options and not one else "vessel"  # "the ships with a Greek flag"
     if sum(c.field == said and c.op == "=" for c in m.filters) > 1:
         # "by navy, for Aqaba and Djibouti": the two places are conditions; is there a split too?
         again = e.per([o for o in options if o != said], taken)
@@ -423,6 +432,19 @@ def grouped(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     return m.canonical()
 
 
+def _split(m: Meaning, e: Evidence) -> Meaning:
+    """A split that the question asks for and the reading left out ("... for every port")."""
+    if m.group_by or m.agg != "count" or m.metric not in ("records", "vessels"):
+        return m
+    if str(e.about().get("per") or "nothing") in ("nothing", "vessel"):
+        return m
+    fields = DATASETS[m.dataset or "positions"].fields
+    said = e.per([g for g in GROUPS if g in fields], " ".join(c.said for c in m.filters))
+    if said in fields and not any(c.field == said and c.op == "=" for c in m.filters):
+        m.group_by = said
+    return m.canonical()
+
+
 def _of_rows(m: Meaning, e: Evidence) -> Condition | None:
     """A limit written on the result that belongs to a number column of the table."""
     h = m.having
@@ -440,6 +462,8 @@ def _what(m: Meaning, e: Evidence) -> Meaning:
     """ "How many ships", "which ships" and "how many different navies" are three questions."""
     fields = DATASETS[m.dataset or "positions"].fields
     what = e.counted([g for g in GROUPS if g in fields])
+    if m.metric == "records" and not m.group_by and what != "names":
+        return m  # rows of a table stay rows
     if what in fields:
         m.metric, m.agg = what, "different"
     elif what == "names":

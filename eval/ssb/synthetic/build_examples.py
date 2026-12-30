@@ -20,7 +20,7 @@ from eval.ssb.synthetic.generate import build
 
 HERE = Path(__file__).parent
 _COPIED = ("domain", "task", "version", "dataset", "metric", "agg", "order", "limit", "compare",
-           "record_id", "missing_info", "page", "parts")  # fmt: skip
+           "record_id", "missing_info", "page", "parts", "not_stored")  # fmt: skip
 _FILTER = re.compile(r"^(\w+)(>=|<=|!=|=|>|<)(.*)$")
 
 
@@ -86,6 +86,9 @@ def main() -> int:
         for lang in ("en", "ar"):
             for q in r[lang]:
                 m = want.model_copy(deep=True)
+                if m.not_stored:  # the marked words name the fact, as this wording says it
+                    m.not_stored = " ".join(re.findall(r"\{([^}]*)\}", q))
+                    q = re.sub(r"[{}]", "", q)
                 linked = index.link(extract(q))
                 if m.vessels and len(linked.mentions) == len(m.vessels):
                     # as written in this wording, so the prompt teaches copying, not translating

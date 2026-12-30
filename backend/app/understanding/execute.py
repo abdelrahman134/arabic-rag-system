@@ -16,7 +16,7 @@ from rapidfuzz import fuzz, process
 
 from app.understanding.entities import Identity, norm
 from app.understanding.layer import COUNTRIES, DATASETS, Dataset
-from app.understanding.meaning import Condition, Meaning
+from app.understanding.meaning import SHIP_LISTS, Condition, Meaning
 from app.understanding.relations import RELATION_FIELDS, RELATIONS, run_relation
 from app.understanding.slots import MONTH
 from app.understanding.store import Store, q
@@ -27,6 +27,7 @@ EARTH_KM = 6371.0088
 #: A silence longer than this is listed as a gap when the question gives no threshold.
 DEFAULT_GAP_HOURS = 6.0
 LIST_LIMIT = 50
+SHIPS_KEPT = 5000  # ships of a list that are kept for the export; the text names the first ones
 FEW_GROUPS = 10  # so many categories are shown even when only the first was asked for
 ROW_LIMIT = 100_000  # rows read to describe a selection (never all shown)
 POSITION_METRICS = {"speed", "distance", "gap", "position", "active_days", "movement"}
@@ -411,6 +412,12 @@ def normalise(m: Meaning, vessels: list[Identity], store: Store) -> Meaning:
     return m
 
 
+def names_only(m: Meaning) -> bool:
+    """A list of ships from a table with one row for each: their count is always 1."""
+    plain = m.metric == "records" and m.agg == "count" and not (m.having or m.order)
+    return plain and m.group_by == "vessel" and m.dataset in SHIP_LISTS
+
+
 def run(m: Meaning, store: Store, known: dict[str, list[Identity]] | None = None) -> Outcome:
     """Execute ``m`` (``known``: identities already linked to its vessel strings)."""
     if m.dataset and m.dataset not in store.datasets:
@@ -443,10 +450,15 @@ def run(m: Meaning, store: Store, known: dict[str, list[Identity]] | None = None
             f"SELECT min({col}) AS first, max({col}) AS last, count(*) AS n FROM {x.base()}",
             x.params,
         )[0]
-        if out.status == "empty":
+        if out.status == "empty" or not out.coverage["n"]:
             out.coverage = store.rows(
                 f"SELECT min({col}) AS first, max({col}) AS last, count(*) AS n FROM {q(d.name)}"
             )[0]
+            if vessels and (m.date_from or m.date_to):  # the time that these ships have data for
+                own = m.model_copy(update={"date_from": None, "date_to": None, "filters": []})
+                y = _Query(store, own, d, vessels)
+                sql = f"SELECT min({col}) AS first, max({col}) AS last FROM {y.base()}"
+                out.coverage["own"] = store.rows(sql, y.params)[0]
     return out
 
 
@@ -477,7 +489,7 @@ def _run(x: _Query) -> Outcome:
     counting = (
         m.metric in ("records", "vessels", "active_days") and not m.group_by and m.agg != "list"
     )
-    if n == 0 and not (counting and not (x.vessels and _absent(x))):
+    if (n == 0 and not (counting and not (x.vessels and _absent(x)))) or (n == 0 and _outside(x)):
         return Outcome("empty", m, vessels=x.vessels, sql=x.base(), params=x.params)
 
     if m.metric == "details":
@@ -559,6 +571,11 @@ def _run(x: _Query) -> Outcome:
         )
         # "which severity is most frequent" and "split by severity" are easily confused by a
         # small model: a few categories are all shown, the first one is named
+        if m.group_by == "vessel" and names_only(m):
+            named = {
+                k: next((i.name for i in v if i.name), k) for k, v in store.index.by_id.items()
+            }
+            out.rows.sort(key=lambda r: str(named.get(str(r["vessel"]), r["vessel"])))
         few = m.group_by not in ("vessel", "day", "month") and len(out.rows) <= FEW_GROUPS
         return _cut(out, None if few and m.limit == 1 else m.limit)
     out = done(f"SELECT {expr} AS value FROM {rel}")
@@ -576,8 +593,21 @@ def _absent(x: _Query) -> bool:
     return bool(x.store.rows(sql, ids)[0]["n"] == 0)
 
 
+def _outside(x: _Query) -> bool:
+    """The asked period lies outside the time that the table covers: no data, which is not zero."""
+    m, col = x.m, x.d.time
+    if not col or not (m.date_from or m.date_to):
+        return False
+    c = x.store.rows(f"SELECT min({q(col)}) a, max({q(col)}) b FROM {q(x.d.name)}")[0]
+    if c["a"] is None:
+        return True
+    first, last = c["a"].strftime("%Y-%m-%d"), c["b"].strftime("%Y-%m-%d")
+    return bool((m.date_to and m.date_to < first) or (m.date_from and m.date_from > last))
+
+
 def _cut(out: Outcome, limit: int | None) -> Outcome:
-    keep = min(limit or LIST_LIMIT, LIST_LIMIT)
+    ships = out.meaning.group_by == "vessel"
+    keep = min(limit or LIST_LIMIT, LIST_LIMIT) if not ships else (limit or SHIPS_KEPT)
     if len(out.rows) > keep:
         # an explicit "top N" is not a truncation
         out.truncated = 0 if limit else len(out.rows) - keep

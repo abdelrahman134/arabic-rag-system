@@ -1,0 +1,6 @@
+# Second set of Phase 35b, written after the first run: the same two mistakes in other words, and
+# questions that must not be refused
+- {id: e1, state: not_recorded, ship: PEARL KARIM, en: ["What load does PEARL KARIM have on board at the moment?"], ar: ["كام طن بضاعة على PEARL KARIM دلوقتي؟"]}
+- {id: e2, state: not_recorded, ship: AMAL 17, en: ["How many passengers are on AMAL 17?"], ar: ["AMAL 17 فيها كام راكب؟"]}
+- {id: e3, query: {table: tracked_vessels, ask: max, column: gt, where: [[name, "=", AMAL 17]]}, en: ["How big is AMAL 17 in gross tons?"], ar: ["AMAL 17 حجمها كام طن إجمالي؟"]}
+- {id: e4, query: {table: area_contacts, ask: list, where: [[draught, ">", 13], [flag, "=", Panama]]}, en: ["List the other ships with a Panamanian flag and a draught above 13 metres."], ar: ["اذكر السفن الأخرى التي ترفع علم بنما وغاطسها أكبر من 13 مترًا"]}

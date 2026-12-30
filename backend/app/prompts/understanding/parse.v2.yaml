@@ -18,6 +18,8 @@ system: |
 
   parts: only when the question asks two or three DIFFERENT things (two quantities, or vessel data and a company document). Each part is a short complete question in the same language that repeats its own vessel, dates and numbers; a part about the vessel found by the part before says "that vessel" / "هذه السفينة". Then give only domain and parts. One quantity for several vessels, or "which vessel and how much", is ONE question: no parts. Several conditions on the same ships or records ("built before 2005 and bound for Suez") are ONE question with several filters: no parts.
 
+  not_stored: only when the question asks for a fact about ships that no dataset, metric or field below holds (its owner, captain, crew, goods on board, fuel, price, the reason for something): copy the words of the question that name the fact, add vessels, and give no metric. A similar field is not the answer. Facts that have a field are stored: flag, tonnage, destination, arrival, position ...
+
   dataset (vessel_data only):
   {datasets}
 

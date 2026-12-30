@@ -161,8 +161,12 @@ def ask(
         u.skip = group.get
     model = u.parser.complete
 
+    calls: list[list[Any]] = []
+
     def must_answer(*a: Any) -> str:
+        t0 = time.perf_counter()
         text = model(*a)
+        calls.append([a[0].name, round((time.perf_counter() - t0) * 1000)])
         if text is None:
             raise SystemExit("LLM unavailable; run again to continue from here")
         return str(text)
@@ -179,6 +183,7 @@ def ask(
                     ("user", x["first"]),
                     ("assistant", pipe.answer(x["first"], roles).text),
                 ]
+            calls.clear()
             t0 = time.perf_counter()
             a = pipe.answer(x["q"], roles, history=hist)
             row = {k: x[k] for k in ("id", "lang", "i", "q")} | {
@@ -188,6 +193,7 @@ def ask(
                 "files": [r.file_name for r in a.sources if r.n in a.cited],
                 "ms": round((time.perf_counter() - t0) * 1000),
                 "meaning": getattr(a, "meaning", None),
+                "calls": list(calls),  # [prompt, milliseconds] of every model call
             }
             f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
             f.flush()
@@ -251,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--show", action="store_true", help="print the failures")
     ap.add_argument("--fixture", action="store_true")
     ap.add_argument("--result", type=Path)
+    ap.add_argument("--only", help="ids and languages, such as E03-en,H05-ar")
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--max-seconds", type=float, default=0)
     ap.add_argument("--compare", nargs=3, metavar=("SPLIT", "BEFORE", "AFTER"))
@@ -258,10 +265,12 @@ def main(argv: list[str] | None = None) -> int:
     if a.compare:
         print("\n".join(compare(a.compare[0], Path(a.compare[1]), Path(a.compare[2]))))
         return 0
+    only = set(a.only.split(",")) if a.only else None
     if not a.rescore:
         k, n = map(int, a.shard.split("/"))
         a.out.parent.mkdir(parents=True, exist_ok=True)
-        ask(a.split, items(a.split)[k::n], a.out, a.max_seconds, a.fixture)
+        todo = [x for x in items(a.split) if not only or f"{x['id']}-{x['lang']}" in only]
+        ask(a.split, todo[k::n], a.out, a.max_seconds, a.fixture)
     rows = judged(a.split, a.out)
     if a.result:
         a.result.write_text(json.dumps({"complete": len(rows) == len(items(a.split)), "rows": [

@@ -293,6 +293,8 @@ class Understanding:
         """The single questions, when one lookup answered only a part of what was asked."""
         if out.answer_state is not None or p.source == "example" or p.meaning is None:
             return []
+        if p.evidence and p.evidence.about().get("things") == 1:
+            return []  # one thing was asked, and it was answered
         if not self.parser.leaves_out(question, out.text or ""):
             return []
         again = self.parser.repair(p, question, store.index, previous, SEVERAL, skip)
@@ -359,6 +361,8 @@ class Understanding:
         m = p.meaning
         assert m is not None
         ar = lang == "ar"
+        if m.not_stored:
+            return self._not_stored(p, m, lang)
         ask = self._months(p, m, store, ar)
         if ask is None and m.missing_info == "vessel" and not (m.vessels or m.record_id):
             ask = WHICH_VESSEL["ar" if ar else "en"]
@@ -427,6 +431,26 @@ class Understanding:
                 q.replace(out.problem[1], f"MMSI {v.mmsi}") for v in out.vessels if v.mmsi
             ]
         return res
+
+    @staticmethod
+    def _not_stored(p: Parsed, m: Meaning, lang: str) -> Understood:
+        """No table holds the asked fact: say so in the user's words, offer nothing instead."""
+        ids = [p.known[v][0] for v in m.vessels if len(p.known.get(v, [])) == 1]
+        named = [f"{i.name} (MMSI {i.mmsi})" if i.name and i.mmsi else i.label for i in ids]
+        named = named if len(named) == len(m.vessels) else list(m.vessels)
+        if lang == "ar":
+            who = " للسفينة " + " و".join(named) if named else ""
+            text = (
+                f"هذه المعلومة غير مسجلة: لا تتضمن بيانات السفن شيئًا عن «{m.not_stored}»{who}، "
+                "ولذلك لا أستطيع الإجابة."
+            )
+        else:
+            who = " for " + " and ".join(named) if named else ""
+            text = (
+                f"This is not recorded: the vessel data holds nothing about “{m.not_stored}”{who}, "
+                "so I cannot answer it."
+            )
+        return Understood(m, p.source, text, NO_MATCH, describe(m))
 
     def _nearest_value(self, text: str, store: Store, m: Meaning) -> str | None:
         """The stored value closest in meaning (Greek Navy -> Hellenic Navy), if one is clearly

@@ -47,7 +47,7 @@ def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
             "states": ['{"stated": "yes"}'] * 9,
             "per": ["{}"] * 9,
             "counted": ["{}"] * 9,
-            "ships": ['{"words": "", "ships": "unsaid"}'] * 9,
+            "asks": ['{"ships": "unsaid"}'] * 9,
             "role": ['{"role": "only"}'] * 9,
             "single": ['{"wanted": "one"}'] * 9,
         } | replies
@@ -157,7 +157,7 @@ def test_follow_up_uses_the_earlier_question(make: Any) -> None:
     )
     hist = [("user", "zxcv distance PEARL KARIM covered?"), ("assistant", "…")]
     a = p.answer("وماذا عن السرعة؟", [1], history=hist)
-    assert "PEARL KARIM" in a.text and llm.calls == ["parse", "source"] * 2 + ["covers"]
+    assert "PEARL KARIM" in a.text and llm.calls == ["parse", "asks"] * 2 + ["covers"]
 
 
 def test_ambiguous_name_offers_full_questions_to_click(make: Any) -> None:
@@ -255,7 +255,7 @@ def test_conditions_on_the_same_ships_are_not_split(make: Any) -> None:
     parts = ["Other ships zxcv longer than 200 metres?", "Other ships zxcv slower than 5 knots?"]
     p, _, _ = make(
         whole, VESSEL | {"parts": parts}, a, b, a, b, covers=['{"complete": "no"}'],
-        ships=['{"words": "Other ships", "ships": "others"}'] * 9,
+        asks=['{"whose": "Other ships", "ships": "others"}'] * 9,
     )  # fmt: skip
     q = "Other ships zxcv longer than 200 metres and slower than 5 knots?"
     assert p.answer(q, [1]).route == "vessel_data"
@@ -271,7 +271,7 @@ def test_a_part_that_lost_the_table_too_is_not_a_second_question(make: Any) -> N
     parts = ["Other ships zxcv longer than 200 metres?", "Ships zxcv slower than 5 knots?"]
     p, _, _ = make(
         whole, VESSEL | {"parts": parts}, a, b, a, b, covers=['{"complete": "no"}'],
-        ships=['{"words": "", "ships": ""}'] * 9,
+        asks=['{"whose": "", "ships": ""}'] * 9,
     )  # fmt: skip
     q = "Other ships zxcv longer than 200 metres and slower than 5 knots?"
     assert p.answer(q, [1]).route == "vessel_data"
@@ -426,7 +426,7 @@ def test_a_later_split_becomes_one_table_again(make: Any) -> None:
     parts = ["How many ships zxcv are bound for Egypt?", "Sort the ships zxcv by flag"]
     p, _, _ = make(
         number, VESSEL | {"parts": parts}, number, table, number, table,
-        covers=['{"complete": "no"}'], per=['{"words": "by flag", "per": "flag"}'] * 9,
+        covers=['{"complete": "no"}'], asks=['{"split": "by flag", "per": "flag"}'] * 9,
     )  # fmt: skip
     a = p.answer("Ships zxcv bound for Egypt, by flag?", [1])
     assert a.route == "vessel_data" and "bound for Egypt" in a.text and "|" in a.text

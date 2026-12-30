@@ -1,0 +1,21 @@
+# Development questions of Phase 35b, a few for each fix. Written before the first run of the new
+# code; errors may be fixed on them, so their score says little about new questions.
+# 1 facts that are not stored, and facts that sound like them and are stored
+- {id: a1, state: not_recorded, ship: AMAL 7, en: ["Who is the owner of AMAL 7?"], ar: ["مين صاحب المركب AMAL 7؟"]}
+- {id: a2, state: not_recorded, ship: DELTA QUEEN, en: ["What load is on DELTA QUEEN right now?"], ar: ["ما البضاعة التي تنقلها DELTA QUEEN؟"]}
+- {id: a3, state: not_recorded, ship: GULF FALCON, en: ["Why did GULF FALCON sail to Rotterdam?"], ar: ["ليه GULF FALCON رايحة روتردام؟"]}
+- {id: a4, state: not_recorded, ship: CEDAR TRADER, en: ["How many litres of diesel does CEDAR TRADER burn a day?"], ar: ["CEDAR TRADER بتحرق كام لتر سولار في اليوم؟"]}
+- {id: a5, query: {table: tracked_vessels, ask: max, column: dwt, where: [[name, "=", ZAYTUNA]]}, en: ["What is the maximum load of ZAYTUNA in tonnes?"], ar: ["ما أقصى حمولة للسفينة ZAYTUNA بالطن؟"]}
+- {id: a6, query: {table: tracked_vessels, ask: max, column: built, where: [[name, "=", LINA MARINE]]}, en: ["In what year was LINA MARINE constructed?"], ar: ["LINA MARINE تصنيع سنة كام؟"]}
+# 2 which ships
+- {id: b1, query: {table: tracked_vessels, ask: list, where: [[ship_type, "=", Container Ship], [built, ">", 2005]]}, en: ["What container ships on our list were built after 2005?"], ar: ["أي سفن حاويات متتبعة بنيت بعد 2005؟"]}
+- {id: b2, query: {table: area_contacts, ask: list, where: [[flag, "=", Egypt], [bound_for_egypt, "=", true]]}, en: ["Show the other ships in the area with an Egyptian flag that are bound for Egypt."], ar: ["ما هي السفن الأخرى في المنطقة التي ترفع علم مصر ومتجهة إلى مصر؟"]}
+- {id: b3, query: {table: tracked_vessels, ask: count, where: [[ship_type, "=", Bulk Carrier]]}, en: ["How many bulk carriers do we track?"], ar: ["كم ناقلة بضائع سائبة نتتبع؟"]}
+# 3 one average or total
+- {id: c1, query: {table: area_contacts, ask: avg, column: length, where: [[flag, "=", Greece]]}, en: ["What is the average length of the other Greek ships in the area?"], ar: ["ما متوسط طول السفن اليونانية من بين السفن الأخرى؟"]}
+- {id: c2, query: {table: area_contacts, ask: avg, column: speed, where: [[destination, "=", SUEZ]]}, en: ["Average speed of the other ships heading for Suez?"], ar: ["المراكب التانية اللي رايحة السويس، متوسط سرعتها كام؟"]}
+- {id: c3, query: {table: vessel_events, ask: per, by: vessel, where: [[vessel, in, [CEDAR TRADER, PEARL KARIM]], [severity, in, [warning, info]]]}, en: ["Count the info and warning events of CEDAR TRADER and of PEARL KARIM."], ar: ["عدد أحداث المعلومات والتحذير لكل من CEDAR TRADER وPEARL KARIM؟"]}
+# 4 periods without data, and years
+- {id: d1, state: no_data, ship: null, en: ["How many ship sightings were there in March 2024?"], ar: ["كم مشاهدة سُجلت في مارس 2024؟"]}
+- {id: d2, state: no_data, ship: null, en: ["What was the average speed of ZAYTUNA in January 2026?"], ar: ["كام كان متوسط سرعة ZAYTUNA في يناير 2026؟"]}
+- {id: d3, query: {table: ship_sightings, ask: count, where: [[date, between, ["2026-01-01", "2026-12-31"]], [navy, "=", Hellenic Navy]]}, en: ["How many Hellenic Navy sightings were there in 2026?"], ar: ["كام مشاهدة للبحرية اليونانية في سنة 2026؟"]}

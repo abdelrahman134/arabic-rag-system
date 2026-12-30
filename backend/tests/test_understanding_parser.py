@@ -41,7 +41,8 @@ class HashEmbedder:
 
 
 def parser(
-    *replies: str | None, stated: tuple[str, ...] = (), per: str | list[str] = "", counted: str = ""
+    *replies: str | None, stated: tuple[str, ...] = (), per: str | list[str] = "", counted: str = "",
+    asks: dict[str, Any] | None = None, stored: str = "yes",
 ) -> tuple[Parser, list[dict[str, str]]]:
     """``replies``: the readings; ``stated``: the conditions that the short check says yes to."""
     calls: list[dict[str, str]] = []
@@ -56,14 +57,26 @@ def parser(
             return per if isinstance(per, str) else per.pop(0)
         if p.name == "counted":
             return counted
-        if p.name == "ships":
+        if p.name == "asks":
             other = "other" in values["question"]
+            one = json.loads((per if isinstance(per, str) else per[0]) or "{}")
+            what = json.loads(counted or "{}")
+            titles = {"number of ships": "ships", "list of ships": "names"}
             return json.dumps(
-                {"words": "other" if other else "", "ships": "others" if other else "unsaid"}
+                {
+                    "document": "the May report" if "report" in values["question"] else "",
+                    "get": what.get("words", ""),
+                    "kind": titles.get(what.get("counted"), what.get("counted", "value")),
+                    "whose": "other" if other else "",
+                    "ships": "others" if other else "unsaid",
+                    "split": one.get("words", ""),
+                    "per": one.get("per", ""),
+                    "things": 1,
+                }
+                | (asks or {})
             )
-        if p.name == "source":
-            said = "the May report" if "report" in values["question"] else ""
-            return json.dumps({"words": said, "source": "document" if said else "nothing"})
+        if p.name == "stored":
+            return '{"stored":"%s"}' % stored
         if p.name == "single":
             return '{"wanted":"one"}'
         if p.name == "end":
@@ -704,17 +717,18 @@ def test_a_weak_match_needs_the_agreement_of_the_model() -> None:
 @pytest.mark.parametrize(
     ("reply", "want"),
     [
-        ('{"words":"other","ships":"others"}', "others"),
-        ('{"words":"in the area","ships":"others"}', ""),
-        ('{"words":"","ships":"others"}', ""),
-        ('{"words":"","ships":"unsaid"}', "unsaid"),
+        ('{"whose":"other","ships":"others"}', "others"),
+        ('{"whose":"in the area","ships":"others"}', ""),
+        ('{"whose":"","ships":"others"}', ""),
+        ('{"whose":"","ships":"unsaid"}', "unsaid"),
         ("not json", ""),
     ],
 )
 def test_whose_ships_needs_words_of_the_question(reply: str, want: str) -> None:
     p, _ = parser("{}")
     p.complete = lambda prompt, values: reply
-    assert p.whose_ships("How many other ships are there?") == want
+    q = "How many other ships are there?"
+    assert p.whose_ships(p.asked(q), q) == want
 
 
 @pytest.mark.parametrize("to", ["لـ ", "ل ", "ل", "لـ"])
@@ -788,12 +802,11 @@ def test_a_named_area_is_not_lost() -> None:
         "bound",
         "states",
         "role",
-        "ships",
+        "asks",
+        "stored",
         "per",
-        "counted",
         "single",
         "end",
-        "source",
     ],
 )
 def test_the_schema_of_a_short_check_reaches_the_model(name: str) -> None:
