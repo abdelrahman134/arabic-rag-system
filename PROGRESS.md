@@ -28,7 +28,7 @@ Models unchanged (Qwen3-8B). No keyword lists for meaning.
 | 5 Different values, "at least", "or", "not" | built |
 | 6 Balanced examples, chosen by structure | built (1154 examples) |
 | 7 Two-pass reading | not started; only if 1-6 are not enough |
-| Steps measured one at a time | queued: 33 questions per language each (`P35_STEPS`) |
+| Steps measured one at a time | 1-3 and 6 kept (below); 4 and the masking of names in shown examples still running |
 | Question bank, understanding only | natural wordings measured (below); 120 original wordings queued |
 | Held-out comparison 34b / 35 | 34b baselines queued, Phase 35 after the code freeze |
 | Report, decisions, pull request text | **open** |
@@ -62,7 +62,16 @@ record, dates, conditions). Also used for fixing errors:
 
 The document check (`78ec39e`) also sent 5 questions about a named sighting record to the
 documents. 1,676 of the 4,911 bank questions name a record by its ID, so this mattered: the check
-is now skipped when the question has a record ID. To be measured again (`bank_natural4`).
+is now skipped when the question has a record ID (`fb78382`): English 54 / 1 / 5, Arabic 50 / 3 / 7.
+
+Steps switched off one at a time, 33 development questions per language (too few for a decision:
+**to confirm on the user's computer**). Change that the step brings, in points:
+
+| Step | English right / asked / wrong | Arabic right / asked / wrong | Decision |
+|---|---|---|---|
+| 1-3 evidence, left-over parts, value index (one switch) | +18.2 / -3.0 / -15.2 (-27.3 to -3.0) | +39.4 / -9.1 / -30.3 (-45.5 to -15.2) | keep |
+| 4 table definitions | 0 / +3.0 / -3.0 (-9.1 to 0) | 0 / +3.0 / -3.0 (-9.1 to 0) | unclear, second third queued |
+| 6 balanced examples by structure | +9.1 / +3.0 / -12.1 (-24.2 to -3.0) | 0 / +3.0 / -3.0 (-9.1 to 0) | keep |
 
 Cost: a question takes about 85 s on this CPU instead of about 50 s, because of the short checks.
 
