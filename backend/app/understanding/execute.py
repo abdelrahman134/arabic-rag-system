@@ -37,7 +37,8 @@ POSITION_METRICS = {"speed", "distance", "gap", "position", "active_days", "move
 class Outcome:
     """What the data says, before wording."""
 
-    status: str  # ok | empty | ambiguous | unknown_vessel | not_recorded | cannot | unavailable
+    # ok | last_seen | empty | ambiguous | unknown_vessel | not_recorded | cannot | unavailable
+    status: str
     meaning: Meaning
     rows: list[dict[str, Any]] = field(default_factory=list)
     #: identities used, or the options to choose from
@@ -490,7 +491,9 @@ def _run(x: _Query) -> Outcome:
         m.metric in ("records", "vessels", "active_days") and not m.group_by and m.agg != "list"
     )
     if (n == 0 and not (counting and not (x.vessels and _absent(x)))) or (n == 0 and _outside(x)):
-        return Outcome("empty", m, vessels=x.vessels, sql=x.base(), params=x.params)
+        return _last_seen(x) or Outcome(
+            "empty", m, vessels=x.vessels, sql=x.base(), params=x.params
+        )
 
     if m.metric == "details":
         return done(f"SELECT * FROM {x.base()} LIMIT {ROW_LIMIT}")
@@ -582,6 +585,25 @@ def _run(x: _Query) -> Outcome:
     if out.rows and out.rows[0]["value"] is None:
         out.status = "not_recorded"
     return out
+
+
+def _last_seen(x: _Query) -> Outcome | None:
+    """A ship without any AIS report: its last speed in the area contacts, if they have one."""
+    m, d = x.m, DATASETS["contacts"]
+    whole = not (m.date_from or m.date_to or m.last_days or m.filters or m.group_by)
+    if m.dataset != "positions" or m.metric != "speed" or not whole or len(x.vessels) != 1:
+        return None
+    if not (_absent(x) and d.name in x.store.datasets and x.vessels[0].mmsi):
+        return None
+    sql = (
+        f'SELECT speed AS value, last_seen AS "at" FROM {q(d.name)} '
+        "WHERE mmsi = ? AND speed IS NOT NULL ORDER BY last_seen DESC LIMIT 1"
+    )
+    rows = x.store.rows(sql, [x.vessels[0].mmsi])
+    if not rows:
+        return None
+    seen = m.model_copy(update={"dataset": d.name, "agg": None})
+    return Outcome("last_seen", seen, rows, x.vessels, sql=sql, params=[x.vessels[0].mmsi])
 
 
 def _absent(x: _Query) -> bool:

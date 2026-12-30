@@ -41,6 +41,7 @@ _STATE = {
     "unavailable": NOT_PERMITTED,
     "not_recorded": NO_MATCH,
     "ok": None,
+    "last_seen": None,
     "clarify": MISSING_INPUT,
 }
 
@@ -405,7 +406,7 @@ class Understanding:
                         c.value = near
                 out = run(m, store, p.known)
         public = describe(out.meaning)
-        if out.status in ("ok", "empty", "not_recorded"):
+        if out.status in ("ok", "empty", "not_recorded", "last_seen"):
             public["understood"] = understood(out, store, lang)
         file = store.sources.get(out.meaning.dataset or "", {})
         res = Understood(

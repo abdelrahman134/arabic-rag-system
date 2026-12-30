@@ -14,9 +14,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.understanding.entities import Linked, norm, ordinary
-from app.understanding.layer import DATASETS, Field
+from app.understanding.layer import DATASETS, UNITS, Field
 from app.understanding.meaning import GROUPS, ONE_ROW_PER_VESSEL, Condition, Meaning
 from app.understanding.names import Spoken
+from app.understanding.register import REGISTER
 from app.understanding.relations import RELATION_FIELDS
 from app.understanding.slots import DIGITS, Slots, numbers_said
 from app.understanding.values import Link, ValueIndex, find, words_of
@@ -40,9 +41,7 @@ class Evidence:
     confirm: Confirm = lambda _: None
     about: Callable[[], dict[str, Any]] = dict  # what the question asks for (one combined check)
     whose: Callable[[str], str] = lambda _: ""  # "ours", "others" or "unsaid" ships
-    per: Callable[[list[str], str], str] = lambda *_: (
-        ""
-    )  # what the result is split by; or "nothing"
+    per: Callable[..., str] = lambda *_: ""  # what the result is split by; or "nothing"
     counted: Callable[[list[str]], str] = lambda _: ""  # rows, ships, names or one of the columns
     without: Callable[[str], bool] = lambda _: False  # is this value excluded?
     used: set[int] = field(default_factory=set)  # words that a condition accounts for
@@ -151,6 +150,11 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             if hit is None:  # "a critical event" written as an event type
                 hit = next((x for x in free if x.sure and x.start in at and _moves(x, c, m)), None)
                 c.field = _column(hit, m.dataset) if hit else c.field
+            held = hit is not None and any(d == m.dataset for d, _, _ in hit.homes)
+            if hit is not None and not held and _names_table(at, m, e):
+                free.remove(hit)  # "warships" among the sightings of warships
+                e.used |= at | set(range(hit.start, hit.end))
+                continue
             if hit is not None:
                 free.remove(hit)
                 _take(c, hit, m)
@@ -188,6 +192,10 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             continue
         at = find(c.said.translate(DIGITS), e.words)
         label = columns[c.field].en if c.field in columns else c.field
+        if at and _names_table(at, m, e):  # "warships" among the sightings of warships
+            kept.remove(c)
+            e.used |= at
+            continue
         if at and e.confirm(f"{label} {c.op} {c.value}"):
             e.used |= at
             continue
@@ -230,7 +238,9 @@ def _names_table(at: set[int], m: Meaning, e: Evidence) -> bool:
     d = DATASETS[m.dataset or "positions"]
     about = norm(" ".join((d.en, d.ar, *d.row_en, *d.row_ar, d.description, d.definition)))
     long_ = [e.words[i].removeprefix("ال") for i in at if len(e.words[i]) > 3]
-    return bool(long_) and all(f" {w}" in f" {about}" for w in long_)
+    # "لسفن": with a preposition written on the word
+    forms = [{w, w[1:]} if w[0] in "لبوفك" else {w} for w in long_]
+    return bool(long_) and all(any(f" {w}" in f" {about}" for w in ws) for ws in forms)
 
 
 def _column(x: Link, dataset: str | None) -> str:
@@ -397,6 +407,11 @@ def grouped(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
         if e.per(["vessel", by], " ".join(c.said for c in m.filters)) != by:
             m.group_by = m.order = m.limit = None
         return m.canonical()
+    if len(m.vessels) > 1 and by not in ("vessel", "day", "month"):
+        # "warnings and alarms, for each of A and B", split by severity: the ships are the split
+        if e.per(["vessel", by], "", by) in ("vessel", "nothing"):
+            m.group_by = m.order = m.limit = None
+        return m.canonical()
     if m.vessels and by not in ("day", "month"):
         return m
     if m.limit and (by != "vessel" or m.agg in ("min", "max")):
@@ -404,7 +419,7 @@ def grouped(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     fields = DATASETS[m.dataset or "positions"].fields
     options = ["vessel", "day", "month", *(g for g in GROUPS if g in fields)]
     taken = " ".join(c.said for c in m.filters)
-    said = e.per(options, taken)
+    said = e.per(options, taken, by)
     if rows and said != "vessel" and not m.limit and e.counted([]) == "names":
         one = [c for c in m.filters if c.field == said and c.op == "="]
         said = said if said in options and not one else "vessel"  # "the ships with a Greek flag"
@@ -427,7 +442,7 @@ def grouped(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
         limit = _of_rows(m, e)
         m.filters += [limit] if limit else []  # "less than 5 knots" is about each report
         m.group_by = m.order = m.limit = m.having = None
-        if rows and not m.vessels:
+        if (rows or m.agg == "different") and not m.vessels:
             m = _what(m, e)
     return m.canonical()
 
@@ -462,7 +477,8 @@ def _what(m: Meaning, e: Evidence) -> Meaning:
     """ "How many ships", "which ships" and "how many different navies" are three questions."""
     fields = DATASETS[m.dataset or "positions"].fields
     what = e.counted([g for g in GROUPS if g in fields])
-    if m.metric == "records" and not m.group_by and what != "names":
+    different = what in fields and m.dataset in ONE_ROW_PER_VESSEL
+    if m.metric == "records" and not m.group_by and what != "names" and not different:
         return m  # rows of a table stay rows
     if what in fields:
         m.metric, m.agg = what, "different"
@@ -495,6 +511,33 @@ def _amounts(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     old = previous.limit if previous else None
     if m.limit and m.limit > 1 and m.limit != old and not said_number(m.limit, e):
         m.limit = None
+    return _bounds(m, e)
+
+
+def _bounds(m: Meaning, e: Evidence) -> Meaning:
+    """ "سرعته فوق 15 عقدة": a number that no condition uses, and whose column or unit the
+    question names, is a limit on that column when the model confirms one direction only."""
+    if m.having or m.metric in REGISTER:
+        return m
+    done = {float(m.limit or 0), float(m.last_days or 0)}
+    for c in m.filters:
+        done |= numbers_said(c.value)
+    fields = DATASETS[m.dataset or "positions"].fields
+    for n in sorted(e.numbers - done):
+        if n.is_integer() and 1950 <= n <= 2100:
+            continue  # a year
+        for name, f in fields.items():
+            number = f.type in ("number", "integer") and name not in ("lat", "lon", *_IDENTITY)
+            if not number or any(c.field == name for c in m.filters):
+                continue
+            if not any(find(t, e.words) for t in (*_titles(f), *UNITS.get(f.unit, ())) if t):
+                continue
+            unit = f"{n:g} {f.unit}".strip()
+            more, less = (e.confirm(f"{f.en} {w} than {unit}") for w in ("more", "less"))
+            if bool(more) != bool(less):
+                op: Any = ">" if more else "<"
+                m.filters.append(Condition(field=name, op=op, value=f"{n:g}", said=f"{n:g}"))
+                break
     return m
 
 

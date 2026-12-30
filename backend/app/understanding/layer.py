@@ -276,8 +276,10 @@ DATASETS: dict[str, Dataset] = {
             time="time",
             vessel_name="ship",
             vessel_id=None,
-            definition="reports that somebody SAW a naval ship at a place (sighted, spotted, "
-            "شوهدت, مشاهدات): ship, navy, place, vessel type, confidence, date. Not AIS",
+            definition="reports that somebody SAW a naval ship (any warship, "
+            "سفينة حربية, سفن حربية) at a "
+            "place (sighted, spotted, شوهدت, مشاهدات): ship, navy, place, vessel type, "
+            "confidence, date. Not AIS",
         ),
         Dataset(
             "screening",

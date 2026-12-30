@@ -89,6 +89,8 @@ def _facts() -> str:
 
 
 FACTS = _facts()
+#: how the answer names the fact that "why ...?" asks for
+REASON = ("reason", "السبب")
 #: columns a result can be split by, in any table
 COLUMNS = [g for g in GROUPS if g not in ("vessel", "day", "month")]
 #: what the question wants to get, as the combined check says it
@@ -279,7 +281,9 @@ class Parser:
         out = gather(slots, linked, spoken, index.value_index, lambda c: self.stated(question, c))
         about = out.about = cache(lambda: self.asked(question))
         out.whose = lambda taken: self.whose_ships(about(), question, taken)
-        out.per = lambda options, taken: self.lines(about(), question, options, taken)
+        out.per = lambda options, taken, read="": self.lines(
+            about(), question, options, taken, read
+        )
         out.counted = lambda options: self.wanted(about(), question, options)
         out.without = lambda words: self.unwanted(question, words)
         return out
@@ -319,15 +323,27 @@ class Parser:
     def wanted(self, about: dict[str, Any], question: str, columns: list[str]) -> str:
         """ "rows", "ships", "names" or a column; "" when nothing of this is said."""
         kind = str(about.get("kind") or "")
-        kind = _here(kind, columns) if kind in COLUMNS else kind
+        if kind in COLUMNS:
+            kind = _here(kind, columns)
+            if kind not in columns:  # "different destinations", called places
+                get = words_of(self._words(about, "get", question))
+                named = [c for c in columns if any(find(t, get) for t in _titled(c))]
+                kind = named[0] if len(named) == 1 else kind
         if kind not in ("rows", "ships", "names", *columns):
             return ""
         return kind if self._words(about, "get", question) else ""
 
     def lines(
-        self, about: dict[str, Any], question: str, options: list[str], taken: str = ""
+        self,
+        about: dict[str, Any],
+        question: str,
+        options: list[str],
+        taken: str = "",
+        read: str = "",
     ) -> str:
-        """What the result is split by, "nothing", or "" (no usable answer)."""
+        """What the result is split by, "nothing", or "" (no usable answer).
+
+        ``read``: the split of the first reading. When both name the same one, it stands."""
         per = _here(str(about.get("per") or ""), options)
         if per == "nothing":
             return per
@@ -340,6 +356,10 @@ class Parser:
             return named.pop()  # the column is written in the question
         if per in ("vessel", "day", "month") and rest:
             return per
+        if per in options and str(about.get("split") or "").strip():
+            left = [w for w in words_of(question) if w not in words_of(taken)]
+            if (rest and per == read) or any(find(t, left) for t in _titled(per)):
+                return per  # "لكل ميناء" for the destination; "per navy" quoted for "لكل بحرية"
         if not per and not about:
             return ""
         return self.split_by(question, options, taken)  # not sure: looked at once more, alone
@@ -454,11 +474,17 @@ class Parser:
         asked = about.get("kind") == "not stored" or unsure
         second = self._words(about, "get", question) if asked else ""
         words = first or second
-        if not words or (first and second):
-            return words
+        if not words:
+            return ""
         values = {"question": question.strip(), "fact": words, "facts": FACTS}
-        raw = self.complete(self.stored, values)
-        return words if '"no"' in (raw or "") else ""
+        try:
+            d = json.loads(self.complete(self.stored, values) or "")
+            stored, noun = str(d.get("stored")), str(d.get("fact") or "").strip(' ؟?.،,"«»')
+        except (ValueError, AttributeError):
+            stored, noun = "", ""
+        if stored != "no" and not (first and second):
+            return ""
+        return noun if noun and (find(noun, e.words) or noun in REASON) else words
 
     def _limits(self, question: str, out: Parsed) -> Parsed:
         """ "after 2010" leaves 2010 out, "since 2010" does not: asked for every single limit."""

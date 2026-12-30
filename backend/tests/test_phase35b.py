@@ -140,7 +140,7 @@ def test_an_average_is_split_only_when_asked() -> None:
 
 def test_a_split_without_its_words_is_looked_at_once_more() -> None:
     raw = {"dataset": "contacts", "metric": "speed", "agg": "avg", "group_by": "ship_type"}
-    asks = {"split": "of the other ships", "per": "ship_type"}
+    asks = {"split": "of the other ships", "per": "flag"}
     r, _ = read("Average speed zxcv of the other ships?", raw, asks=asks,
                 per='{"words":"","per":"nothing"}')  # fmt: skip
     assert r.meaning.group_by is None
@@ -227,3 +227,93 @@ def test_a_usual_question_needs_two_calls() -> None:
     p.complete = lambda prompt, values: (seen.append(prompt.name), model(prompt, values))[1]
     r = p.parse("Tracked ships zxcv by flag?", fixture_index())
     assert r.meaning and r.meaning.group_by == "flag" and seen == ["parse", "asks"]
+
+
+# ---- after the final run of Phase 35b
+def test_a_split_that_both_readings_found_stays() -> None:
+    raw = {"dataset": "contacts", "metric": "records", "agg": "count", "group_by": "destination"}
+    asks = {"get": "كام واحدة", "kind": "ships", "split": "لكل مرسى", "per": "destination"}
+    r, _ = read("السفن الأخرى zxcv كام واحدة لكل مرسى؟", raw, asks=asks,
+                per='{"words":"","per":"nothing"}')  # fmt: skip
+    assert r.meaning.group_by == "destination"
+
+
+def test_a_split_quoted_in_the_other_language_counts_when_its_column_is_named() -> None:
+    raw = {"dataset": "sightings", "metric": "records", "agg": "count"}
+    asks = {"get": "كم مشاهدة", "kind": "rows", "split": "per navy", "per": "navy"}
+    r, _ = read("كم مشاهدة zxcv لكل بحرية؟", raw, asks=asks,
+                per='{"words":"","per":"nothing"}')  # fmt: skip
+    assert r.meaning.group_by == "navy"
+
+
+def test_severities_added_later_do_not_split_two_ships() -> None:
+    raw = {"dataset": "events", "metric": "records", "agg": "count", "group_by": "severity",
+           "vessels": ["AMAL 7", "PEARL KARIM"]}  # fmt: skip
+    q = "كام حدث تحذير أو حرج zxcv لكل من AMAL 7 و PEARL KARIM؟"
+    r, _ = read(q, raw, asks={"get": "كام حدث", "kind": "rows", "per": "nothing"})
+    assert r.meaning.group_by is None and r.meaning.compare and len(r.meaning.filters) == 2
+
+
+def test_different_destinations_are_not_ships() -> None:
+    raw = {"dataset": "tracked", "metric": "all_vessels", "agg": "different",
+           "filters": [flt("ship_type", "Bulk Carrier", "bulk carriers")],
+           "group_by": "destination"}  # fmt: skip
+    asks = {"get": "different destinations", "kind": "place", "per": "nothing"}
+    q = "How many different destinations zxcv do the tracked bulk carriers have?"
+    r, _ = read(q, raw, asks=asks)
+    assert (r.meaning.metric, r.meaning.agg, r.meaning.group_by) == (
+        "destination", "different", None)  # fmt: skip
+
+
+def test_an_unused_number_with_its_unit_is_a_limit() -> None:
+    raw = {"dataset": "positions", "metric": "records", "agg": "count", "vessels": ["AMAL 7"]}
+    asks = {"get": "كام تقرير", "kind": "rows", "per": "nothing"}
+    q = "كام تقرير zxcv لـ AMAL 7 كانت سرعته فوق 9 عقدة؟"
+    r, calls = read(q, raw, asks=asks, stated=("speed more than 9 knots",))
+    assert [(c.field, c.op, c.value) for c in r.meaning.filters] == [("speed", ">", "9")]
+    assert len(calls) == 1 and not r.unmet
+    r, _ = read(q, raw, raw, asks=asks)  # no direction confirmed: nothing is guessed
+    assert not r.meaning.filters and r.unmet
+
+
+@pytest.mark.parametrize(
+    ("q", "said"),
+    [("كم مشاهدة zxcv لسفن حربية؟", "سفن حربية"), ("How many warship sightings zxcv?", "warship")],
+)
+def test_warships_in_the_sightings_are_all_of_them(q: str, said: str) -> None:
+    raw = {"dataset": "sightings", "metric": "records", "agg": "count",
+           "filters": [flt("ship_type", "Warship", said)]}  # fmt: skip
+    r, _ = read(q, raw, asks={"kind": "rows"}, stated=("vessel type = Warship",))
+    assert not r.meaning.filters and not r.unmet
+
+
+@pytest.mark.parametrize(
+    ("fact", "want"), [("قبطان", "قبطان"), ("السبب", "السبب"), ("مهندس", "مين قبطان")]
+)
+def test_only_the_missing_fact_is_quoted(fact: str, want: str) -> None:
+    raw = {"vessels": ["AMAL 7"], "not_stored": "مين قبطان"}
+    asks = {"get": "مين قبطان", "kind": "not stored"}
+    r, _ = read("مين قبطان AMAL 7 zxcv؟", raw, asks=asks, stored="no", fact=fact)
+    assert r.meaning.not_stored == want
+
+
+def test_two_ships_in_arabic(store: Store) -> None:
+    flag = [{"field": "flag", "value": "Egypt"}]
+    m: dict[str, Any] = {"dataset": "tracked", "metric": "records", "filters": flag}
+    assert answer(store, "ar", agg="list", **m).startswith("سفينتان متتبعتان (")
+    assert answer(store, "ar", agg="count", **m).startswith("العدد 2 (سفينتان متتبعتان)")
+
+
+@pytest.mark.parametrize(("lang", "said"), [("en", "last observed speed is 14.70 knots"),
+                                            ("ar", "آخر سرعة مرصودة لها: 14.70 عقدة")])  # fmt: skip
+def test_a_ship_without_reports_has_its_last_observed_speed(
+    store: Store, lang: str, said: str
+) -> None:
+    m = Meaning(domain="vessel_data", dataset="positions", metric="speed", agg="max",
+                vessels=["OCEAN SPIRIT"]).canonical()  # fmt: skip
+    out = run(m, store)
+    text = write(out, store, lang)
+    assert out.status == "last_seen" and out.meaning.dataset == "contacts" and said in text
+    assert "2026-12-14" in text
+    m.date_from = m.date_to = "2026-11-10"  # a period was asked: another speed is no answer
+    assert run(m, store).status == "empty"

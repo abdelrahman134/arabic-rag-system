@@ -37,6 +37,17 @@ _GAP_AGG = {
 }
 #: singular after 11-99 takes the accusative (36 حدثًا)
 _TAMYIZ = {"حدث": "حدثًا"}
+#: two of them, as subject and after a preposition
+_DUAL = {
+    "نقطة AIS": ("نقطتا AIS", "نقطتي AIS"),
+    "سفينة متتبعة": ("سفينتان متتبعتان", "سفينتين متتبعتين"),
+    "حدث": ("حدثان", "حدثين"),
+    "سفينة أخرى في المنطقة": ("سفينتان أخريان في المنطقة", "سفينتين أخريين في المنطقة"),
+    "جهة اتصال عسكرية": ("جهتا اتصال عسكريتان", "جهتي اتصال عسكريتين"),
+    "مشاهدة": ("مشاهدتان", "مشاهدتين"),
+    "سجل فحص": ("سجلا فحص", "سجلي فحص"),
+    "سفينة مختلفة": ("سفينتان مختلفتان", "سفينتين مختلفتين"),
+}
 #: "10 different flags" (the other columns are called by their name)
 _MANY = {
     "flag": ("flags", "أعلام"),
@@ -121,6 +132,17 @@ class Writer:
         if self.ar:
             return many if 3 <= n % 100 <= 10 else _TAMYIZ.get(one, one) if n > 10 else one
         return one if n == 1 else many
+
+    def many(self, n: int, after: bool = False) -> str:
+        """ "5 tracked vessels"; two of them have a form of their own in Arabic."""
+        word = self.rows_word(n)
+        if self.ar and n == 2 and word in _DUAL:
+            return _DUAL[word][int(after)]
+        return f"{number(n)} {word}"
+
+    def count(self, n: int) -> str:
+        """An Arabic count: the figure stays visible, the noun has its own form for two."""
+        return f"العدد 2 ({self.many(2)})" if n == 2 else f"العدد {self.many(n)}"
 
     def metric(self) -> str:
         name = self.m.metric or "records"
@@ -294,7 +316,8 @@ class Writer:
         n = c["n"]
         what = self.rows_word(n)
         return self.t(
-            f"Based on {n:,} {what}, {a} to {b}.", f"استنادًا إلى {n:,} {what}، من {a} إلى {b}."
+            f"Based on {n:,} {what}, {a} to {b}.",
+            f"استنادًا إلى {self.many(n, after=True)}، من {a} إلى {b}.",
         )
 
     def table(self, head: list[str], rows: list[list[str]]) -> str:
@@ -304,7 +327,9 @@ class Writer:
     # ---------------------------------------------------------------- answers
     def text(self) -> str:
         head, body = getattr(self, "_" + self.o.status)()
-        first = f"{head} [1]" if self.o.status in ("ok", "not_recorded", "empty") else head
+        first = (
+            f"{head} [1]" if self.o.status in ("ok", "not_recorded", "empty", "last_seen") else head
+        )
         return "\n\n".join(
             x for x in (first, body, self.note() if self.o.status == "ok" else "") if x
         )
@@ -437,6 +462,18 @@ class Writer:
             f"{s}. بحثت في جدول {d.row_ar[1]} ({number(n)} صفًا{span}).",
         ), ""
 
+    def _last_seen(self) -> tuple[str, str]:
+        """No AIS reports for the ship, but the area contacts have its last speed."""
+        r, who = self.o.rows[0], self.vessels()
+        v, at = self.amount(r["value"]), when(r["at"]) if r["at"] else ""
+        fixes = DATASETS["positions"]
+        return self.t(
+            f"There are no {fixes.row_en[1]} for {who}, so I cannot give this from its track. "
+            f"Its last observed speed is {v}{f' ({at})' if at else ''}, from {self.d.en}.",
+            f"لا توجد {fixes.row_ar[1]} للسفينة {who}، ولذلك لا يمكن حساب ذلك من مسارها. "
+            f"آخر سرعة مرصودة لها: {v}{f' ({at})' if at else ''}، والمصدر بيانات {self.d.ar}.",
+        ), ""
+
     def _not_recorded(self) -> tuple[str, str]:
         who = self.vessels()
         return self.t(
@@ -528,7 +565,7 @@ class Writer:
         if m.metric == "records":
             return self.t(
                 f"There {'is' if v == 1 else 'are'} {n} {self.rows_word(v)}{scope}.",
-                f"العدد {n} {self.rows_word(v)}{scope}.",
+                f"{self.count(int(v))}{scope}.",
             ), ""
         if m.agg == "different":
             many = _MANY.get(m.metric or "") or (f"values of {m.metric}", f"قيم {m.metric}")
@@ -539,8 +576,12 @@ class Writer:
         if m.metric == "vessels":
             return self.t(
                 f"There are {n} different vessels{scope} in the data on {self.d.en}.",
-                f"العدد {n} {'سفن' if 3 <= int(v) % 100 <= 10 else 'سفينة'} مختلفة{scope} "
-                f"في بيانات {self.d.ar}.",
+                (
+                    f"العدد 2 ({_DUAL['سفينة مختلفة'][0]}){scope} "
+                    if v == 2
+                    else f"العدد {n} {'سفن' if 3 <= int(v) % 100 <= 10 else 'سفينة'} مختلفة{scope} "
+                )
+                + f"في بيانات {self.d.ar}.",
             ), ""
         if m.metric == "active_days":
             return self._days(int(v), scope), ""
@@ -618,7 +659,7 @@ class Writer:
         n = len(rows) + self.o.truncated
         lines = "\n".join(f"- {self.who(r['vessel'])}" for r in rows[:SHIPS_SHOWN])
         return (
-            f"{number(n)} {self.rows_word(n)}{self.scope()}:",
+            f"{self.many(n)}{self.scope()}:",
             lines + self._more_ships(),
         )
 
@@ -898,11 +939,11 @@ class Writer:
         ]
         one = self.t(
             f"There {'is' if total == 1 else 'are'} {total} {self.rows_word(total)}{self.scope()}",
-            f"العدد {total} {self.rows_word(total)}{self.scope()}",
+            f"{self.count(total)}{self.scope()}",
         )
         if self.m.limit:  # "the last 5 events": how many there are in all was not asked
             last = self.t("Most recent", "أحدث") if self.d.time else self.t("First", "أول")
-            one = f"{last} {total} {self.rows_word(total)}{self.scope()}"
+            one = f"{last} {self.many(total)}{self.scope()}"
         if self.o.truncated:
             one += self.t(f"; the first {len(rows)}:", f"؛ أول {len(rows)}:")
         return one + ("" if self.o.truncated else ":"), self.table(head, [line(r) for r in rows])

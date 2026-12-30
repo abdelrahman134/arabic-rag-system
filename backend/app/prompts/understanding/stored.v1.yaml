@@ -1,19 +1,26 @@
 # Asked only when the two readings of a question disagree: is the asked fact in our tables?
 name: stored
 version: v1
-max_tokens: 12
+max_tokens: 40
 json: true
 json_schema:
   type: object
   properties:
+    fact: {type: string, maxLength: 40}
     stored: {type: string, enum: ["yes", "no"]}
-  required: [stored]
+  required: [fact, stored]
 system: |
   Our tables about ships hold only these facts: {facts}.
   A user asks for one fact. Is it one of these facts?
   "yes": it is one of them, perhaps in other words (nationality = flag, how heavy a load it can take = deadweight, when it gets there = expected arrival, how old = year built), or it can be counted or worked out from them.
   "no": it is another fact, even when one of the facts is similar (the owner is not the flag, the goods on board are not the deadweight, the captain is not the name of the ship).
-  Answer with JSON: {{"stored":"yes"}} or {{"stored":"no"}}.
+  First write in "fact" only the noun that names the asked fact, one to three words copied from the question, without question words, ship names or dates. For "why ..." write "reason", in an Arabic question "السبب".
+  Examples:
+  Who insures the tug MARSA 4? {{"fact":"insures","stored":"no"}}
+  مين مهندس القاطرة MARSA 4؟ {{"fact":"مهندس","stored":"no"}}
+  How much water did MARSA 4 take on yesterday? {{"fact":"water","stored":"no"}}
+  ليه MARSA 4 رجعت؟ {{"fact":"السبب","stored":"no"}}
+  MARSA 4 جنسيتها إيه؟ {{"fact":"جنسيتها","stored":"yes"}}
 user: |
   Question: {question}
   Asked fact: "{fact}"

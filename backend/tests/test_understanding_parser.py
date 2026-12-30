@@ -43,6 +43,7 @@ class HashEmbedder:
 def parser(
     *replies: str | None, stated: tuple[str, ...] = (), per: str | list[str] = "", counted: str = "",
     asks: dict[str, Any] | None = None, stored: str = "yes",
+    fact: str = "",
 ) -> tuple[Parser, list[dict[str, str]]]:
     """``replies``: the readings; ``stated``: the conditions that the short check says yes to."""
     calls: list[dict[str, str]] = []
@@ -76,7 +77,7 @@ def parser(
                 | (asks or {})
             )
         if p.name == "stored":
-            return '{"stored":"%s"}' % stored
+            return json.dumps({"fact": fact, "stored": stored})
         if p.name == "single":
             return '{"wanted":"one"}'
         if p.name == "end":
