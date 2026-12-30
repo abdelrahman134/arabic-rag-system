@@ -45,6 +45,7 @@ class Evidence:
     counted: Callable[[list[str]], str] = lambda _: ""  # rows, ships, names or one of the columns
     without: Callable[[str], bool] = lambda _: False  # is this value excluded?
     clock: Callable[[], tuple[str, int, str]] = lambda: ("", 0, "")  # today, last 24 hour ...
+    clock_words: Callable[[], str] = lambda: ""  # the words that say it
     today_or_each: bool = False  # one reading said "for each day", another "today"
     used: set[int] = field(default_factory=set)  # words that a condition accounts for
 

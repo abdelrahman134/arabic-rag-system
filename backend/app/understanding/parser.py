@@ -308,6 +308,7 @@ class Parser:
         out.counted = lambda options: self.wanted(about(), question, options)
         out.without = lambda words: self.unwanted(question, words)
         out.clock = lambda: moment()[:3]
+        out.clock_words = lambda: moment()[3]
         return out
 
     def moment(self, question: str) -> tuple[str, int, str, str]:
@@ -856,6 +857,10 @@ def check(
     ticked = False
     if evidence is not None and not written_date and m.metric not in REGISTER and index.until:
         clock = evidence.clock()
+        lengths = [set(words_of(c.said)) for c in m.filters if c.field == "gap_hours"]
+        quoted = set(words_of(evidence.clock_words()))
+        if clock[0] == "last" and any(quoted <= x for x in lengths):
+            clock = ("", 0, "")  # "silent for longer than 12 hours" is the length of the gap
         # Arabic "في اليوم" can be "on this day" and "per day": when two readings differ, ask
         arabic = bool(_ARABIC.search(linked.masked))
         evidence.today_or_each |= by_day and clock[0] == "today" and arabic

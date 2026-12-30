@@ -28,6 +28,16 @@ import of the vessel data from another application, tested with a made-up source
 | Speed test | `eval/phase36/bench.py`, results `eval/phase36/results_cloud.jsonl` |
 | Part B, on the user's computer | `CONNECT_SSB_SOURCE.md`, step `import-tests` of `scripts/run_on_my_computer.sh` |
 
+Final run of Phase 36 (`663b831`, 2 hours): documents 20 of 20; ship questions 96 of 120 answered,
+read by hand: English 46 right, 2 wrong; Arabic 40 right, 8 wrong; 24 not measured, among them all
+"no answer" ones. One fault (gap length read as "last hours") was from Phase 36 and is fixed.
+
+**Open, first thing to repair:** the combined check (`asks`, Phase 35b) overrules a correct first
+reading. (1) `parser.lines`: "nothing" removes a split that the first reading found; (2)
+`parser.not_stored`: a stored fact is refused. When the two readings differ, ask once more alone
+(`split_by`), and never refuse what the first reading found in a column. Write new development
+questions for it; do not tune on `claude_questions.jsonl`.
+
 Next: Part B by the user (answers to the six questions, the real source, the 468 unopened questions).
 
 Rule for this and all later phases (from the user): test only the current version, with one final

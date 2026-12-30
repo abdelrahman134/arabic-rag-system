@@ -1593,3 +1593,8 @@ Postgres, two small Docker services.
 - Arabic «في اليوم» can mean "today" and "per day". When two readings differ, the user is asked.
 - An import process that died before it wrote anything was forgotten silently. It now counts as failed and is tried again.
 - Low process priority alone does not protect the chat: Linux compares it only inside one group. The Docker service has a processor share of 56 against 1024. The model was 57 % slower during imports with equal shares and 7 % slower with this one (3 calls each).
+
+### D-36, after the final run
+The words that give the length of an AIS gap ("longer than 12 hours") are never also the time limit
+"the last 12 hours": code drops the second reading when it quotes only words of the first. The other
+9 wrong answers of the run are left as they are, because no model time was left to test a repair.

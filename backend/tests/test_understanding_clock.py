@@ -170,3 +170,28 @@ def test_a_date_with_a_clock_time_is_readable() -> None:
 
     m = Meaning(domain="vessel_data", date_from="2023-10-15T14:00:00", date_to="2023-10-15 18:00")
     assert (m.date_from, m.date_to) == ("2023-10-15", "2023-10-15")
+
+
+@pytest.mark.parametrize(
+    ("q", "words", "n"),
+    [
+        ("How often was ALIA silent for longer than 6 hours?", "longer than 6 hours", 6),
+        ("ALIA سكتت كام مرة لمدة تزيد على 6 ساعات؟", "تزيد على 6 ساعات", 6),
+    ],
+)
+def test_the_length_of_a_gap_is_not_the_last_hours(
+    store: Store, q: str, words: str, n: int
+) -> None:
+    gap = {"from": words, "field": "gap_hours", "op": ">", "value": str(n)}
+    m, _ = ask(store, q, {"words": words, "when": "last", "n": n, "unit": "hour"},
+               metric="gap", vessels=["ALIA"], filters=[gap])  # fmt: skip
+    assert m.hours is None and not m.clock
+    assert [(c.field, c.value) for c in m.filters] == [("gap_hours", "6")]
+
+
+def test_a_gap_length_and_the_last_hours_can_both_be_said(store: Store) -> None:
+    gap = {"from": "longer than 6 hours", "field": "gap_hours", "op": ">", "value": "6"}
+    m, _ = ask(store, "ALIA gaps longer than 6 hours in the last 48 hours",
+               {"words": "in the last 48 hours", "when": "last", "n": 48, "unit": "hour"},
+               metric="gap", vessels=["ALIA"], filters=[gap])  # fmt: skip
+    assert m.hours == 48 and [c.value for c in m.filters] == ["6"]

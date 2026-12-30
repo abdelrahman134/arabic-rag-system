@@ -1,5 +1,7 @@
 # Phase 36, Part A: scheduled import of the vessel data (2026-12-30)
 
+**Recommendation: do not merge yet.** The import works and is fast. The final run showed 9 wrong answers that come from the Phase 35b change, not from the import; see Tests.
+
 **Built and tested with a made-up source application only.** No real source, no real computer yet. The schedule is off until you turn it on, and nothing is ever deleted until you choose a period.
 
 ## What was built
@@ -30,7 +32,30 @@ Slowest question of each kind.
 
 ## Tests
 
-The final run with the model (20 document questions, then `claude_questions.jsonl`) is still going. Its results will be added here.
+One final run with the model (code `663b831`, Qwen3-8B on a CPU, 2 hours), all answers read.
+
+**Documents: no loss.** 20 of 20 right. 19 answers are the same as the saved ones; one that was made up before is now "not found".
+
+**Ship questions (`claude_questions.jsonl`): worse than the saved answers.** 96 of 120 were answered in the time. **The other 24 are not measured, among them all 20 "no answer" questions.**
+
+| Part | English right / asked / wrong | Arabic right / asked / wrong |
+|---|---|---|
+| Everyday (25 each) | 24 / 0 / 1 | 20 / 0 / 5 |
+| Hard (23 of 25 each) | 22 / 0 / 1 | 20 / 0 / 3 |
+| Together | 46 of 48 = 96 % | 40 of 48 = 83 % |
+
+All 10 wrong ones were right in a saved run of an earlier version. This set has been read and repaired on before, so this is no score for new questions. The automatic score is one better in Arabic (41): it passed E05, which is wrong when read.
+
+| Cause | Wrong | State |
+|---|---|---|
+| "Longer than 12 hours" also taken for "the last 12 hours" (E05 ar) | 1 | from Phase 36; **fixed after the run**, with tests, and this answer is right again |
+| A stored fact called "not recorded" (E01 ar, E09 en, E16 ar, E21 ar) | 4 | **open** |
+| "Per type / for each ship" lost, only the total given (E23 ar, H01 en + ar, H16 ar) | 4 | **open** |
+| List per destination, without the asked number 11 (H23 ar) | 1 | open |
+
+The open ones come from the combined check of Phase 35b: it overrules a correct first reading. Phase 35b re-ran only 50 of the 120 questions, so **its report was too positive**. I did not repair them: there was no model time left to test a repair.
+
+Backend tests: 1,252 passed. Frontend: 22 passed.
 
 ## Not tested
 
@@ -42,7 +67,7 @@ The final run with the model (20 document questions, then `claude_questions.json
 
 - Rows that arrive more than 24 hours late are missed when the source has no "received" or "updated" time. `import-ssb --compare` finds them.
 - «كام بلاغ موقع وصل امبارح؟» is still read as sightings instead of position reports. The answer names the table it used.
-- Each question costs one more short model call (about 7 s here).
+- A question without a written date costs one more short model call (middle value 7 s here, 14 s on average).
 - Every delivered row is also kept as it came, which about doubles the storage.
 
 ## Left for you (Part B)
@@ -51,3 +76,5 @@ The final run with the model (20 document questions, then `claude_questions.json
 2. Run `scripts/run_on_my_computer.sh`. It now includes the import tests and the 468 unopened questions.
 3. Follow `CONNECT_SSB_SOURCE.md` step by step, then turn on the schedule.
 4. Still open from before: change the passwords that are in the public git history.
+
+Raw answers: `eval/phase35/results/phase36_final_96.jsonl`, `eval/reports/phase36_docs.jsonl`.
