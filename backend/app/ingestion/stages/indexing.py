@@ -137,6 +137,10 @@ class ChunkStage:
 
 #: A document says from when it applies on its first page or so.
 VERSION_INFO_CHARS = 3000
+#: Up to this many parts (of ``max_parent_chars``) a document is read whole when asked about.
+SHORT_DOCUMENT_PARTS = 2
+#: Section summaries kept for one document: all of them are read together for its summary.
+MAX_SECTIONS = 36
 
 
 class EnrichStage:
@@ -200,33 +204,7 @@ class EnrichStage:
         )
         enrichment["effective_date"] = checked_effective_date(res.text, start)
 
-        units = ctx.session.scalars(select(Unit).where(Unit.version_id == v.id)).all()
-        if len(units) >= cfg.section_summary_min_units:
-            section_prompt = load_prompt("enrichment", "section_summary", "v1")
-            sections = []
-            for u in units:
-                if u.needs_review or not u.markdown.strip():
-                    continue
-                r = self.client.complete(
-                    ctx.session,
-                    section_prompt,
-                    {
-                        "title": title,
-                        "heading_path": u.heading_path or "",
-                        "language": language_name,
-                        "text": u.markdown[: cfg.max_parent_chars],
-                    },
-                    ctx.stats,
-                )
-                sections.append(
-                    {
-                        "unit": u.ordinal,
-                        "heading_path": u.heading_path,
-                        "page": u.page,
-                        "summary": r.text,
-                        "status": r.status,
-                    }
-                )
+        if sections := self._sections(ctx, list(parents.values()), title, language_name):
             enrichment["sections"] = sections
 
         chunk_prompt = load_prompt("enrichment", "chunk_context", "v1")
@@ -254,6 +232,69 @@ class EnrichStage:
         enrichment["chunk_descriptions"] = dict(statuses)
         v.enrichment = enrichment
         ctx.session.flush()
+
+    def _sections(
+        self, ctx: StageContext, parents: list[Chunk], title: str, language: str
+    ) -> list[dict[str, Any]]:
+        """A summary of every part of a long document, in order; together they cover it all.
+
+        A short document needs none: a question about it reads its text. A part that could not
+        be summarised is kept without a summary, so an answer can say that it is missing.
+        """
+        size = ctx.settings.enrich.max_parent_chars
+        groups: list[list[Chunk]] = []
+        for c in parents:
+            if groups and sum(len(x.text) for x in groups[-1]) + len(c.text) <= size:
+                groups[-1].append(c)
+            else:
+                groups.append([c])
+        if len(groups) <= SHORT_DOCUMENT_PARTS:
+            return []
+        prompt = load_prompt("enrichment", "section_summary", "v1")
+        rows = ctx.session.execute(
+            select(Unit.id, Unit.ordinal).where(Unit.version_id == ctx.version.id)
+        )
+        order = {r.id: r.ordinal for r in rows}
+
+        def summary(heading: str | None, text: str) -> tuple[str | None, str]:
+            r = self.client.complete(
+                ctx.session,
+                prompt,
+                {"title": title, "heading_path": heading or "", "language": language, "text": text},
+                ctx.stats,
+            )
+            return r.text, r.status
+
+        out: list[dict[str, Any]] = []
+        for g in groups:
+            # a passage longer than one part is read in pieces
+            text = "\n".join(c.text for c in g)
+            starts = range(0, len(text), size)
+            pieces = [summary(g[0].heading_path, text[k : k + size]) for k in starts]
+            good = all(p for p, _ in pieces)
+            out.append(
+                {
+                    "unit": order.get(g[0].unit_id), "unit_to": order.get(g[-1].unit_id),
+                    "heading_path": g[0].heading_path, "page": g[0].page, "page_to": g[-1].page,
+                    "summary": " ".join(p or "" for p, _ in pieces) if good else None,
+                    "status": pieces[-1][1],
+                }
+            )  # fmt: skip
+        if len(out) <= MAX_SECTIONS:
+            return out
+        merged: list[dict[str, Any]] = []
+        step = -(-len(out) // MAX_SECTIONS)
+        for k in range(0, len(out), step):
+            part = out[k : k + step]
+            if len(part) == 1 or not all(x["summary"] for x in part):
+                merged += part
+                continue
+            text_, status = summary(part[0]["heading_path"], "\n".join(x["summary"] for x in part))
+            merged.append(
+                part[0] | {"unit_to": part[-1]["unit_to"], "page_to": part[-1]["page_to"],
+                           "summary": text_, "status": status}
+            )  # fmt: skip
+        return merged
 
 
 class EmbedStage:

@@ -2,18 +2,35 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from sqlalchemy import delete, select
 
 from app.db.models import TableRecord, Unit
 from app.ingestion.pipeline import StageContext
 from app.services.storage import derived_prefix
 from app.tables.extract import TypedTable, detect_tables, schema_description, total_mismatches
+from app.tables.join import join_pages
 from app.tables.store import write_tables
 
 
 def duckdb_key(version_id: object) -> str:
     """Storage key of a version's DuckDB file."""
     return f"{derived_prefix(version_id)}/tables.duckdb"
+
+
+def _names(name: str, t: TypedTable, first_data_row: int) -> dict[str, Any]:
+    """What chunking and the viewer need to know about a table block."""
+    return {
+        "table": name,
+        "columns": t.columns,
+        "cells": t.cells,
+        "first_data_row": first_data_row,
+        "header_rows": len(t.header_rows),
+        "caption": t.caption,
+        "structure_score": t.structure_score,
+        "structure_flags": t.structure_flags,
+    }
 
 
 class TablesStage:
@@ -34,10 +51,17 @@ class TablesStage:
         ).all()
         out: list[tuple[str, TypedTable]] = []
         source_name = v.file_name
-        for u in units:
+        all_blocks = [[dict(b) for b in u.blocks] for u in units]
+        chains = join_pages(
+            [(u.page, not u.needs_review, b) for u, b in zip(units, all_blocks, strict=True)]
+        )
+        first = {id(c.parts[0][1]): c for c in chains}
+        later = {id(b): c for c in chains for _, b in c.parts[1:]}
+        joined_names: dict[int, tuple[str, TypedTable]] = {}
+        ctx.stats["tables_over_pages"] += len(chains)
+        for u, blocks in zip(units, all_blocks, strict=True):
             if u.needs_review:
                 continue  # never build tables from unreadable units
-            blocks = [dict(b) for b in u.blocks]
             new_blocks = []
             k = 0
             bad_flags: list[str] = []
@@ -47,7 +71,18 @@ class TablesStage:
                 if b.get("kind") not in ("table", "chart") or not b.get("rows"):
                     continue
                 hint = int(b.get("header_rows") or 0)
-                tables, free_text = detect_tables(b["rows"], header_rows_hint=hint)
+                if (part_of := later.get(id(b))) is not None:
+                    # the rows are in the table of the first page; here only the names
+                    if id(part_of) in joined_names:
+                        name, t = joined_names[id(part_of)]
+                        b["tables"] = [_names(name, t, len(part_of.header))]
+                    continue
+                chain = first.get(id(b))
+                if chain is not None:
+                    hint = chain.header_rows
+                tables, free_text = detect_tables(
+                    chain.grid() if chain else b["rows"], header_rows_hint=hint
+                )
                 names = []
                 for t in tables:
                     k += 1
@@ -55,6 +90,8 @@ class TablesStage:
                     where = (
                         f"sheet '{u.sheet}'"
                         if u.sheet
+                        else f"pages {u.page}-{units[chain.parts[-1][0]].page}"
+                        if chain is not None
                         else f"page {u.page}"
                         if u.page
                         else f"slide {u.slide}"
@@ -84,17 +121,9 @@ class TablesStage:
                     out.append((name, t))
                     if b.get("ocr"):  # a misread digit shows when the column does not add up
                         wrong_totals |= total_mismatches(t)
-                    names.append(
-                        {
-                            "table": name,
-                            "columns": t.columns,
-                            "first_data_row": t.first_data_row,
-                            "header_rows": len(t.header_rows),
-                            "caption": t.caption,
-                            "structure_score": t.structure_score,
-                            "structure_flags": t.structure_flags,
-                        }
-                    )
+                    names.append(_names(name, t, t.first_data_row))
+                    if chain is not None:
+                        joined_names[id(chain)] = (name, t)
                 b["tables"] = names
                 for text in free_text:
                     new_blocks.append({"kind": "paragraph", "text": text})

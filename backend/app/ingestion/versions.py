@@ -43,6 +43,11 @@ def version_note(
     return out
 
 
+def effect_note(lang: str, effective: str) -> str:
+    """The date of a document that has only one version."""
+    return f"يسري من {effective}" if lang == "ar" else f"in effect from {effective}"
+
+
 def mark_superseded(old: Any, new: Any) -> None:
     """Remember on the old version which version replaced it (JSON column, no schema change)."""
     old.enrichment = {

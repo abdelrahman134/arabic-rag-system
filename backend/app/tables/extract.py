@@ -53,6 +53,8 @@ class TypedTable:
     total_rows: int = 0
     structure_score: float = 1.0
     structure_flags: list[str] = field(default_factory=list)
+    #: position in the source row of each column (empty source columns are left out)
+    cells: list[int] = field(default_factory=list)
 
 
 def _norm(cell: str) -> str:
@@ -355,6 +357,7 @@ def detect_tables(
                 totals,
                 structure_score(flags),
                 flags,
+                cols_used,
             )
         )
     free_text += pending
