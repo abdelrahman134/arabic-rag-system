@@ -363,6 +363,8 @@ class Parser:
         m = out.meaning
         if m is None or m.domain != "vessel_data" or m.parts or out.source == "example":
             return False
+        if m.record_id:  # an exact record ID already says where the answer is
+            return False
         return self._quoted(self.source, "source", question, {}) == "document"
 
     def _limits(self, question: str, out: Parsed) -> Parsed:

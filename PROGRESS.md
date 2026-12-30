@@ -1,6 +1,6 @@
 # PROGRESS - Phase 35: fewer wrong answers
 
-Updated: 2026-12-29. Branch `phase35-fewer-wrong-answers` (from `phase34-quality-12gb`);
+Updated: 2026-12-30. Branch `phase35-fewer-wrong-answers` (from `phase34-quality-12gb`);
 `new-version` is always the same commit. Draft pull request `new-version` -> `main`, not merged.
 The earlier log is `docs/archive/PROGRESS_phase34.md`.
 
@@ -29,7 +29,7 @@ Models unchanged (Qwen3-8B). No keyword lists for meaning.
 | 6 Balanced examples, chosen by structure | built (1154 examples) |
 | 7 Two-pass reading | not started; only if 1-6 are not enough |
 | Steps measured one at a time | queued: 33 questions per language each (`P35_STEPS`) |
-| Question bank, understanding only | running (`eval/phase35/bank.py`) |
+| Question bank, understanding only | natural wordings measured (below); 120 original wordings queued |
 | Held-out comparison 34b / 35 | 34b baselines queued, Phase 35 after the code freeze |
 | Report, decisions, pull request text | **open** |
 
@@ -46,8 +46,23 @@ Models unchanged (Qwen3-8B). No keyword lists for meaning.
 | Phase 35 (`93cd8c9`) | Arabic | 76.5 % (68.4-84.7) | 7.1 % | 16.3 % |
 | Phase 35 (`1939ec4`) | English | 96.9 % (93.9-100) | 2.0 % | 1.0 % |
 | Phase 35 (`1939ec4`) | Arabic | 81.6 % (73.5-89.8) | 9.2 % | 9.2 % |
+| Phase 35 (`2fc2bc7`) | English | 96.9 % | 2.0 % | 1.0 % |
+| Phase 35 (`2fc2bc7`) | Arabic | 82.7 % | 8.2 % | 9.2 % |
 
 Errors were fixed on these same questions between the runs. No more tuning on them.
+
+Question bank, 60 questions in natural wordings per language, understanding only (table, ship,
+record, dates, conditions). Also used for fixing errors:
+
+| Version | English understood / asked / misread | Arabic |
+|---|---|---|
+| `1939ec4` | 44 / 4 / 12 | 38 / 6 / 16 |
+| `bffd1c2` ordinary words are no ship names | 49 / 4 / 7 | 44 / 6 / 10 |
+| `2fc2bc7` a named report or file is not counted in the tables | 52 / 1 / 7 | 47 / 3 / 10 |
+
+The document check (`78ec39e`) also sent 5 questions about a named sighting record to the
+documents. 1,676 of the 4,911 bank questions name a record by its ID, so this mattered: the check
+is now skipped when the question has a record ID. To be measured again (`bank_natural4`).
 
 Cost: a question takes about 85 s on this CPU instead of about 50 s, because of the short checks.
 

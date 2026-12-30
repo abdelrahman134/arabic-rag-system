@@ -1194,3 +1194,11 @@ def test_the_quoted_number_of_a_limit_is_taken() -> None:
     r, _ = read("Highest DWT zxcv among other vessels constructed prior to 2000", raw)
     assert [(c.op, c.value) for c in r.meaning.filters] == [("<", "2000")]
     assert r.source == "llm" and not r.unmet
+
+
+def test_a_named_record_is_looked_up_in_its_table() -> None:
+    q = "What does the May report record ship_sighting:bbcdf3169f325c8a zxcv say?"
+    raw = {"dataset": "sightings", "metric": "details", "record_id": "ship_sighting:x"}
+    r, _ = read(q, raw)
+    assert r.meaning.domain == "vessel_data"
+    assert r.meaning.record_id == "ship_sighting:bbcdf3169f325c8a"
