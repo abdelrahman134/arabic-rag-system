@@ -1186,3 +1186,11 @@ def test_an_ordinary_word_that_sounds_like_a_place(meant: bool) -> None:
 def test_a_question_about_a_named_report_is_not_counted(question: str, domain: str) -> None:
     r, _ = read(question, TRACKED)
     assert r.meaning.domain == domain
+
+
+def test_the_quoted_number_of_a_limit_is_taken() -> None:
+    f = flt("built", "", "constructed prior to 2000", "<")
+    raw = CONTACTS | {"metric": "dwt", "agg": "max", "filters": [f]}
+    r, _ = read("Highest DWT zxcv among other vessels constructed prior to 2000", raw)
+    assert [(c.op, c.value) for c in r.meaning.filters] == [("<", "2000")]
+    assert r.source == "llm" and not r.unmet

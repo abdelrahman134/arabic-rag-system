@@ -102,6 +102,10 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
     m = grouped(_whose(_table(_titled_measure(m, e), e), e, previous), e, previous)
     columns = DATASETS[m.dataset or "positions"].fields
     before = {(c.field, norm(c.value)) for c in (previous.filters if previous else [])}
+    for c in m.filters:  # "built before 2000" quoted, and the number left out
+        amounts = numbers_said(c.said.translate(DIGITS)) if find(c.said, e.words) else set()
+        if c.op not in ("=", "!=") and not c.value.strip() and c.field != "gap_hours":
+            c.value = f"{amounts.pop():g}" if len(amounts) == 1 else ""
     for c in m.filters:  # "non-tracked ships bound for Egypt": the "non" belongs elsewhere
         if c.op == "!=" and (c.field, norm(c.value)) not in before:
             c.op = "!=" if e.without(c.said or c.value) else "="
