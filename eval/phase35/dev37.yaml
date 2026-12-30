@@ -1,0 +1,16 @@
+# Development questions for the repair after Phase 36, written before they were first asked.
+# 1 a split or a stored fact must survive the combined check; "how many different" is one number
+- {id: g1, part: keep, query: {table: vessel_events, ask: per, by: severity}, en: ["Give me the vessel events broken down by severity."], ar: ["وزّع أحداث السفن على مستويات الخطورة."]}
+- {id: g2, part: keep, query: {table: ship_sightings, ask: per, by: vessel_type}, en: ["Sightings for every vessel type, please."], ar: ["كل نوع سفينة اتشاف كام مرة في المشاهدات؟"]}
+- {id: g3, part: keep, query: {table: area_contacts, ask: max, column: draught}, en: ["Deepest draught among the other ships in the area?"], ar: ["إيه أكبر غاطس بين السفن الأخرى في المنطقة؟"]}
+- {id: g4, part: keep, query: {table: vessel_events, ask: count, where: [[severity, "=", warning]]}, en: ["What is the number of warning events we have?"], ar: ["عندنا كام حدث تحذيري؟"]}
+- {id: g5, part: keep, query: {table: ship_sightings, ask: count, where: [[vessel_type, "=", Destroyer]]}, en: ["How often have destroyers been sighted?"], ar: ["المدمرات اتشافت كام مرة؟"]}
+- {id: g6, part: keep, query: {table: area_contacts, ask: count_different, column: destination}, en: ["The other ships in the area: how many different destinations do they have?"], ar: ["السفن الأخرى في المنطقة متجهة إلى كم وجهة مختلفة؟"]}
+# 2 the opposite: not stored stays "not recorded", and a plain total stays one number
+- {id: g7, part: refuse, state: not_recorded, ship: LINA MARINE, en: ["Which company owns LINA MARINE?"], ar: ["LINA MARINE ملك مين؟"]}
+- {id: g8, part: refuse, state: not_recorded, ship: BLUE HERON, en: ["How many crew members are aboard BLUE HERON?"], ar: ["كم عدد أفراد طاقم BLUE HERON؟"]}
+- {id: g9, part: refuse, state: not_recorded, ship: MERIDIAN LILY, en: ["What cargo is MERIDIAN LILY carrying?"], ar: ["MERIDIAN LILY شايلة بضاعة إيه؟"]}
+- {id: g10, part: refuse, state: not_recorded, ship: CEDAR TRADER, en: ["What's the name of CEDAR TRADER's captain?"], ar: ["ما اسم قبطان CEDAR TRADER؟"]}
+- {id: g11, part: total, query: {table: vessel_events, ask: count}, en: ["Total number of vessel events, all types together?"], ar: ["إجمالي عدد أحداث السفن بكل أنواعها كام؟"]}
+- {id: g12, part: total, query: {table: area_contacts, ask: avg, column: length}, en: ["Average length of all the other ships in the area?"], ar: ["ما متوسط طول كل السفن الأخرى في المنطقة؟"]}
+- {id: g13, part: total, query: {table: ship_sightings, ask: count, where: [[place, "=", Limassol]]}, en: ["How many sightings in total at Limassol?"], ar: ["كم مشاهدة إجمالًا في ليماسول؟"]}

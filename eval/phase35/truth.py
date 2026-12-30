@@ -223,6 +223,7 @@ _ISO += " ELSE flag END)"
 @lru_cache(maxsize=1)
 def _db() -> duckdb.DuckDBPyConnection:
     con = duckdb.connect()
+    con.execute("SET TimeZone='UTC'")  # days are UTC days, on every computer
     with tempfile.TemporaryDirectory() as d:
         for n, rows in T.tables().items():
             if n.startswith("_"):

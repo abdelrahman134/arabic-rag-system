@@ -43,6 +43,8 @@ NEAR_GROUPS = 8
 #: Other example sets shown when an unsure question is read again (positions in the ranking).
 _ARABIC = re.compile(r"[\u0621-\u064a]")
 _YES_NO = {"yes", "no", "1", "0", "true", "false", "y", "n", "نعم", "لا"}
+#: "the name of the captain" is not the name of a ship
+_NAMES = ("name", "ship", "source", "class", "status")
 OTHER_VIEWS = ((0, 4, 5, 6), (2, 1, 7, 8))
 
 
@@ -89,6 +91,8 @@ def _facts() -> str:
 
 
 FACTS = _facts()
+#: what can be counted: one entry for each table
+COUNTED = "how many " + ", ".join(d.row_en[1] for d in DATASETS.values()) + " there are"
 #: how the answer names the fact that "why ...?" asks for
 REASON = ("reason", "السبب")
 #: columns a result can be split by, in any table
@@ -247,10 +251,7 @@ class Parser:
                     if again.meaning is not None and not again.meaning.not_stored:
                         again.meaning.clock = "now"
                         return again
-                ships = [x.text for x in linked.mentions]
-                out.meaning = Meaning(domain="vessel_data", not_stored=words, vessels=ships)
-                out.known = {x.text: x.matches for x in linked.mentions if x.matches}
-                return out
+                return self._refused(out, words)
             out.meaning = None
             if m.not_stored:
                 error = f'"{m.not_stored}" is a stored fact: give its metric'
@@ -267,6 +268,12 @@ class Parser:
         }
         raw2 = self.complete(self.prompt, fix)
         m2, error2 = _load(raw2) if raw2 is not None else (None, "unavailable")
+        if m2 is not None and m2.not_stored and out.evidence:
+            # read twice as not stored, and the combined check says the same: that is decided
+            fact = m2.not_stored if find(m2.not_stored, out.evidence.words) else ""
+            kind = out.evidence.about().get("kind")
+            if fact and kind == "not stored" and not _is_stored(fact, m2, True):
+                return self._refused(out, fact)
         if m2 is not None:
             again = self._checked(
                 Parsed(None, "none", slots, linked, spoken=out.spoken, evidence=out.evidence),
@@ -279,6 +286,15 @@ class Parser:
             if out.meaning is None or len(again.unmet) <= len(out.unmet):
                 return again
         out.error = error2 if out.meaning is None else None
+        return out
+
+    @staticmethod
+    def _refused(out: Parsed, fact: str) -> Parsed:
+        """ "Not recorded", about the ships that the question names."""
+        ships = [x.text for x in out.linked.mentions]
+        out.meaning = Meaning(domain="vessel_data", not_stored=fact, vessels=ships)
+        out.source, out.error = "llm", None
+        out.known = {x.text: x.matches for x in out.linked.mentions if x.matches}
         return out
 
     def _evidence(
@@ -305,6 +321,7 @@ class Parser:
         out.per = lambda options, taken, read="": self.lines(
             about(), question, options, taken, read
         )
+        out.split = lambda options, taken: self.split_by(question, options, taken)
         out.counted = lambda options: self.wanted(about(), question, options)
         out.without = lambda words: self.unwanted(question, words)
         out.clock = lambda: moment()[:3]
@@ -387,9 +404,11 @@ class Parser:
 
         ``read``: the split of the first reading. When both name the same one, it stands."""
         per = _here(str(about.get("per") or ""), options)
-        if per == "nothing":
-            return per
         words = self._words(about, "split", question)
+        if per == "nothing":
+            asked = [w for w in words_of(words) if w not in words_of(taken)]
+            # "by type" is quoted as a split, and the first reading split by the type
+            return read if read and any(_heads_in(t, asked) for t in _titled(read)) else per
         if per == "vessel" and not words and self.wanted(about, question, []) == "names":
             return per  # "which ships ..." asks for one line for each ship
         rest = [w for w in words_of(words) if w not in words_of(taken)]
@@ -505,27 +524,33 @@ class Parser:
     def not_stored(self, question: str, m: Meaning, e: Evidence) -> str:
         """The words that name an asked fact which no table holds; "" when it is stored.
 
-        Two readings say it independently; when they differ, the fact is looked up in the list. They
-        also differ when one counts records and the other says that a value is asked."""
+        One reading alone never decides it: the fact is looked up in the list. That is also done
+        when one reading counts records and the other says that a value is asked. A fact that names
+        a stored column, or only words that the reading already uses, is stored."""
         if m.domain != "vessel_data" or m.parts or m.record_id or m.metric == "gap_cause":
             return ""
         first = m.not_stored if find(m.not_stored, e.words) else ""
         about = e.about()
         rows = m.metric == "records" and m.agg == "count" and not m.group_by
-        unsure = about.get("kind") == "value" and rows
+        # "how many litres" read as a count of rows; a count with conditions of its own stands
+        unsure = about.get("kind") == "value" and rows and not m.filters
         asked = about.get("kind") == "not stored" or unsure
         second = self._words(about, "get", question) if asked else ""
         words = first or second
-        if not words:
+        strict = about.get("kind") == "not stored"
+        if not words or (not first and _is_stored(words, m, strict)):
             return ""
-        facts = f"position (where a ship is or was), {FACTS}"
+        facts = f"position (where a ship is or was), {COUNTED}, {FACTS}"
         values = {"question": question.strip(), "fact": words, "facts": facts}
         try:
             d = json.loads(self.complete(self.stored, values) or "")
             stored, noun = str(d.get("stored")), str(d.get("fact") or "").strip(' ؟?.،,"«»')
         except (ValueError, AttributeError):
             stored, noun = "", ""
-        if stored != "no" and not (first and second):
+        # an unusable reply decides nothing: then two readings that agree stand
+        if stored == "yes" or (stored != "no" and not (first and second)):
+            return ""
+        if _is_stored(noun, m, strict):
             return ""
         return noun if noun and (find(noun, e.words) or noun in REASON) else words
 
@@ -618,6 +643,33 @@ def _titled(name: str) -> set[str]:
     """What the tables call this column, in both languages."""
     fields = (d.fields.get(name) for d in DATASETS.values())
     return {title for f in fields if f for title in (f.en, f.ar, *f.also)}
+
+
+def _is_stored(fact: str, m: Meaning, strict: bool) -> bool:
+    """Every word of the asked fact names a column, the table that was read, or a stored value
+    that the reading already uses as a condition: then the tables do hold it. ``strict``: a value
+    alone is not enough ("cargo" is a ship type, but the goods on board are not stored)."""
+    words = words_of(fact)
+    if not words:
+        return False
+    names = {t for d in DATASETS.values() for n, f in d.fields.items() if n not in _NAMES
+             for t in (f.en, f.ar, *f.also)}  # fmt: skip
+    if any(len(find(t, words)) == len(words) for t in names):
+        return True
+    if m.dataset is None or m.not_stored:
+        return False
+    d = DATASETS[m.dataset]
+    table = [w for t in (d.en, d.ar, *d.row_en, *d.row_ar) for w in words_of(t)]
+    rows = {i for w in table for i in find(w, words)}
+    values = {i for c in m.filters for w in words_of(c.said) for i in find(w, words)}
+    return len(rows | values) == len(words) and bool(rows or not strict)
+
+
+def _heads_in(title: str, words: list[str]) -> bool:
+    """A column's title, or its main noun, in the words: "by type" names the event type."""
+    parts = words_of(title)
+    noun = parts[0] if _ARABIC.search(title) else parts[-1]
+    return bool(find(title, words) or find(noun, words))
 
 
 def _hint(s: Spoken) -> str:

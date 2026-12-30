@@ -801,6 +801,12 @@ class Writer:
         if m.metric == "records" and n > 1 and not self.o.truncated and not m.limit:
             whole = number(sum(r["value"] for r in rows))
             in_all = (f" ({whole} in total)", f" (المجموع {whole})")
+            many = _MANY.get(m.group_by or "")
+            if many:  # "how many different destinations" is answered as well
+                in_all = (
+                    f" ({whole} in total, {n} different {many[0]})",
+                    f" (المجموع {whole}، عدد {many[1]} مختلفة: {n})",
+                )
         return self.t(
             f"{what[:1].upper() + what[1:]} by {g.lower()}{scope}{in_all[0]}:",
             f"{what} حسب {g}{scope}{in_all[1]}:",

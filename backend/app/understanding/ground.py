@@ -42,6 +42,7 @@ class Evidence:
     about: Callable[[], dict[str, Any]] = dict  # what the question asks for (one combined check)
     whose: Callable[[str], str] = lambda _: ""  # "ours", "others" or "unsaid" ships
     per: Callable[..., str] = lambda *_: ""  # what the result is split by; or "nothing"
+    split: Callable[[list[str], str], str] = lambda *_: ""  # the same, asked alone (tie-break)
     counted: Callable[[list[str]], str] = lambda _: ""  # rows, ships, names or one of the columns
     without: Callable[[str], bool] = lambda _: False  # is this value excluded?
     clock: Callable[[], tuple[str, int, str]] = lambda: ("", 0, "")  # today, last 24 hour ...
@@ -440,6 +441,8 @@ def grouped(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     options = ["vessel", "day", "month", *(g for g in GROUPS if g in fields)]
     taken = " ".join(c.said for c in m.filters)
     said = e.per(options, taken, by)
+    if said == "nothing":  # the first reading found a split: one check alone does not remove it
+        said = e.split(options, taken) or by
     if rows and said != "vessel" and not m.limit and e.counted([]) == "names":
         one = [c for c in m.filters if c.field == said and c.op == "="]
         said = said if said in options and not one else "vessel"  # "the ships with a Greek flag"

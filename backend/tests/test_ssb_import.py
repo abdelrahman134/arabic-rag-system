@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections import Counter
 from collections.abc import Callable, Iterator
 from copy import deepcopy
@@ -189,6 +190,7 @@ def test_too_many_bad_rows_reject_the_delivery(rig: Rig) -> None:
 def test_a_failed_import_keeps_the_data_and_tells_no_secret(
     rig: Rig, broken: str, code: str, caplog: pytest.LogCaptureFixture
 ) -> None:
+    caplog.set_level(logging.DEBUG)  # the libraries say the address when they say everything
     rig.world.now = START + timedelta(days=5)
     rig.go()
     before = rig.rows()

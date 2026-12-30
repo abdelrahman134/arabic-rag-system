@@ -47,7 +47,8 @@ OWNER = {"get": "owner", "kind": "not stored"}
 @pytest.mark.parametrize(
     ("raw", "asks", "stored", "want"),
     [
-        ({"vessels": ["AMAL 7"], "not_stored": "owner"}, OWNER, "yes", "owner"),  # both say it
+        ({"vessels": ["AMAL 7"], "not_stored": "owner"}, OWNER, "no", "owner"),  # all say it
+        ({"vessels": ["AMAL 7"], "not_stored": "owner"}, OWNER, "?", "owner"),  # no third answer
         ({"metric": "flag", "vessels": ["AMAL 7"]}, OWNER, "no", "owner"),  # one: looked up
         ({"metric": "flag", "vessels": ["AMAL 7"]}, OWNER, "yes", ""),
         ({"metric": "flag", "vessels": ["AMAL 7"]}, OWNER | {"get": "captain"}, "no", ""),
@@ -89,7 +90,7 @@ def test_a_stored_fact_is_read_again() -> None:
 @pytest.mark.parametrize(("lang", "said"), [("en", "not recorded"), ("ar", "غير مسجلة")])
 def test_the_answer_offers_no_similar_field(lang: str, said: str) -> None:
     r, _ = read("Who is the owner zxcv of LINA MARINE?",
-                {"vessels": ["LINA MARINE"], "not_stored": "owner"}, asks=OWNER)  # fmt: skip
+                {"vessels": ["LINA MARINE"], "not_stored": "owner"}, asks=OWNER, stored="no")  # fmt: skip
     u = Understanding._not_stored(r, r.meaning, lang)
     assert u.text and said in u.text and "owner" in u.text and "LINA MARINE" in u.text
     assert "Panama" not in u.text and "بنما" not in u.text and u.answer_state
@@ -134,7 +135,8 @@ def test_an_average_is_split_only_when_asked() -> None:
     raw = {"dataset": "contacts", "metric": "speed", "agg": "avg", "group_by": "ship_type"}
     for per, want in ((("", "nothing"), None), (("for each type", "ship_type"), "ship_type")):
         asks = {"split": per[0], "per": per[1]}
-        r, _ = read("Average speed zxcv of the other ships for each type?", raw, asks=asks)
+        r, _ = read("Average speed zxcv of the other ships for each type?", raw, asks=asks,
+                    per='{"words":"","per":"nothing"}')  # fmt: skip
         assert r.meaning.group_by == want
 
 
@@ -260,7 +262,7 @@ def test_different_destinations_are_not_ships() -> None:
            "group_by": "destination"}  # fmt: skip
     asks = {"get": "different destinations", "kind": "place", "per": "nothing"}
     q = "How many different destinations zxcv do the tracked bulk carriers have?"
-    r, _ = read(q, raw, asks=asks)
+    r, _ = read(q, raw, asks=asks, per='{"words":"","per":"nothing"}')
     assert (r.meaning.metric, r.meaning.agg, r.meaning.group_by) == (
         "destination", "different", None)  # fmt: skip
 
@@ -345,7 +347,8 @@ def test_different_destinations_stay_when_a_group_was_read_too() -> None:
     raw = {"dataset": "tracked", "metric": "records", "agg": "different",
            "group_by": "destination", "having": {"from": "سفن الحاويات",
                       "op": "=", "value": 1}}  # fmt: skip
-    r, _ = read(q, raw, raw, asks={"get": q, "kind": "ships", "per": "nothing"})
+    r, _ = read(q, raw, raw, asks={"get": q, "kind": "ships", "per": "nothing"},
+                per='{"words":"","per":"nothing"}')  # fmt: skip
     assert (r.meaning.metric, r.meaning.agg, r.meaning.group_by) == (
         "destination", "different", None)  # fmt: skip
 
@@ -377,3 +380,98 @@ def test_the_level_said_as_a_level_is_used(words: str) -> None:
     raw = {"dataset": "events", "metric": "records", "agg": "count", "vessels": ["AMAL 7"]}
     r, _ = read(f"كم حدثًا {words} zxcv للسفينة AMAL 7؟", raw, asks={"kind": "rows"})
     assert [(c.field, c.value) for c in r.meaning.filters] == [("severity", "info")]
+
+
+# ---- after the final run of Phase 36: a check does not overrule a correct first reading alone
+@pytest.mark.parametrize(
+    ("said", "tie", "want"),
+    [
+        # the split is quoted and names the column of the first reading: no further question
+        ("by class of ship type", '{"words":"","per":"nothing"}', "ship_type"),
+        # not quoted: one more check decides
+        ("", '{"words":"each type","per":"ship_type"}', "ship_type"),
+        ("", '{"words":"","per":"nothing"}', None),
+        ("", "", "ship_type"),  # no usable third answer: the first reading stays
+    ],
+)
+def test_nothing_alone_does_not_remove_a_split(said: str, tie: str, want: str | None) -> None:
+    raw = {"dataset": "contacts", "metric": "speed", "agg": "avg", "group_by": "ship_type"}
+    q = "Average speed zxcv of the other ships by class of ship type, each type?"
+    r, _ = read(q, raw, asks={"split": said, "per": "nothing"}, per=tie)
+    assert r.meaning.group_by == want
+
+
+def test_the_ship_with_the_most_keeps_its_split() -> None:
+    raw = {"dataset": "events", "metric": "records", "agg": "count", "group_by": "vessel",
+           "order": "desc", "limit": 1}  # fmt: skip
+    r, _ = read("أنهي مركب zxcv سجلت أحداث أكتر؟", raw, asks={"kind": "value", "per": "nothing"},
+                per='{"words":"أنهي مركب","per":"vessel"}')  # fmt: skip
+    assert (r.meaning.group_by, r.meaning.limit) == ("vessel", 1)
+
+
+COUNT = {"metric": "records", "agg": "count"}
+
+
+@pytest.mark.parametrize(
+    ("q", "raw", "asks", "fact"),
+    [
+        # a column, also when the lookup says no
+        ("ما الغاطس zxcv للسفينة AMAL 7؟", {"dataset": "tracked", "metric": "draught"},
+         {"get": "ما الغاطس", "kind": "not stored"}, "الغاطس"),
+        # the rows of the table with one of its values
+        ("How many warning events zxcv has AMAL 7?",
+         COUNT | {"dataset": "events", "filters": [flt("severity", "warning", "warning")]},
+         {"get": "warning events", "kind": "value"}, "warning events"),
+        # the name of the table
+        ("How many military AIS contacts zxcv?", COUNT | {"dataset": "military"},
+         {"get": "military AIS contacts", "kind": "value"}, "military AIS contacts"),
+        # a value that the reading uses
+        ("How many destroyers zxcv?",
+         COUNT | {"dataset": "sightings",
+                  "filters": [flt("vessel_type", "Destroyer", "destroyers")]},
+         {"get": "destroyers", "kind": "value"}, "destroyers"),
+    ],
+)  # fmt: skip
+def test_what_the_tables_hold_is_never_called_not_recorded(
+    q: str, raw: dict[str, Any], asks: Any, fact: str
+) -> None:
+    r, _ = read(q, raw, raw, asks=asks, stored="no", fact=fact)
+    assert not r.meaning.not_stored and r.meaning.dataset == raw["dataset"]
+
+
+def test_goods_on_board_are_not_the_ship_type_cargo() -> None:
+    raw = COUNT | {"dataset": "tracked", "vessels": ["AMAL 7"],
+                   "filters": [flt("ship_type", "General Cargo", "cargo")]}  # fmt: skip
+    r, _ = read("What cargo zxcv does AMAL 7 carry?", raw,
+                asks={"get": "cargo", "kind": "not stored"}, stored="no", fact="cargo")  # fmt: skip
+    assert r.meaning.not_stored == "cargo"
+
+
+def test_the_name_of_the_captain_is_not_the_name_of_the_ship() -> None:
+    r, _ = read("What is the captain's name zxcv on AMAL 7?", {"metric": "name", "vessels": ["AMAL 7"]},
+                asks={"get": "name", "kind": "not stored"}, stored="no", fact="name")  # fmt: skip
+    assert r.meaning.not_stored == "name"
+
+
+def test_read_twice_as_not_stored_is_not_stored() -> None:
+    raw = {"vessels": ["AMAL 7"], "not_stored": "owner"}
+    r, calls = read("Who is the owner zxcv of AMAL 7?", raw, raw, asks=OWNER, stored="yes")
+    assert r.meaning.not_stored == "owner" and len(calls) == 2
+
+
+@pytest.mark.parametrize(
+    ("lang", "said"), [("en", "different destinations"), ("ar", "وجهات مختلفة")]
+)
+def test_a_list_by_destination_says_how_many_there_are(store: Store, lang: str, said: str) -> None:
+    m = Meaning(domain="vessel_data", dataset="tracked", group_by="destination").canonical()
+    out = run(m, store)
+    first = write(out, store, lang).splitlines()[0]
+    assert said in first and str(len(out.rows)) in first
+
+
+def test_a_count_with_its_own_condition_is_not_overruled_by_one_check() -> None:
+    raw = COUNT | {"dataset": "sightings",
+                   "filters": [flt("vessel_type", "Frigate", "فرقاطات")]}  # fmt: skip
+    r, _ = read("ظهرت فرقاطات zxcv كام مرة؟", raw, asks={"get": "ظهرت كام مرة", "kind": "value"},
+                stored="no", fact="ظهرت")  # fmt: skip
+    assert not r.meaning.not_stored and len(r.meaning.filters) == 1

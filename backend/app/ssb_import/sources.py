@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import gzip
 import json
+import logging
 import shutil
 import socket
 import ssl
@@ -115,6 +116,8 @@ class HttpSource:
             self.to = urlsplit(self.base)._replace(netloc=env.source_via).geturl()
 
     def _client(self) -> httpx2.Client:
+        for name in ("httpx2", "httpcore2"):  # they write the address of every request to the log
+            logging.getLogger(name).setLevel(logging.WARNING)
         h = self.cfg.http
         secret = self.env.source_password.get_secret_value()
         auth = (self.env.source_user, secret) if h.auth == "basic" else None
