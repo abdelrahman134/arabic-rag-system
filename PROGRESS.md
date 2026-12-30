@@ -7,6 +7,23 @@ The earlier log is `docs/archive/PROGRESS_phase34.md`.
 Goal: fewer wrong answers. Every result has three numbers: right, asked back, wrong.
 Models unchanged (Qwen3-8B). No keyword lists for meaning.
 
+**Finished. Code frozen at `40b5cf2`. Report: `docs/PHASE35_REPORT.md` (do not merge yet).**
+
+Rule for this and all later phases (from the user): test only the current version, with one final
+run of at most 2 hours of model time. Never run older versions again. Bigger tests run on the
+user's GPU.
+
+## Final run (`claude_questions.jsonl`, 87 of 120 answered in 2 hours, 33 not measured)
+
+| Part | English right / asked / wrong | Arabic right / asked / wrong |
+|---|---|---|
+| everyday | 19 / 0 / 1 | 19 / 0 / 1 |
+| hard | 14 / 0 / 3 | 11 / 1 / 6 |
+| no_answer | 2 / 0 / 4 | 3 / 1 / 2 |
+
+Failures have been read: this set is no longer held-out. The three `heldout_*.yaml` files are
+still unopened and are run once by `scripts/run_on_my_computer.sh heldout`.
+
 ## Rules for the tests
 
 - `eval/phase35/FROZEN.sha256` lists the four held-out files, frozen before the first code change
@@ -28,10 +45,10 @@ Models unchanged (Qwen3-8B). No keyword lists for meaning.
 | 5 Different values, "at least", "or", "not" | built |
 | 6 Balanced examples, chosen by structure | built (1154 examples) |
 | 7 Two-pass reading | not started; only if 1-6 are not enough |
-| Steps measured one at a time | 1-3 and 6 kept (below); 4 and the masking of names in shown examples still running |
-| Question bank, understanding only | natural wordings measured (below); 120 original wordings queued |
-| Held-out comparison 34b / 35 | 34b baselines queued, Phase 35 after the code freeze |
-| Report, decisions, pull request text | **open** |
+| Steps measured one at a time | 1-3 and 6 kept (below); 4 not measured further, code kept; masking names in shown examples: no gain, not kept |
+| Question bank, understanding only | natural wordings measured (below); 120 original wordings: not measured |
+| Held-out comparison 34b / 35 | cancelled by the user, not measured |
+| Report, decisions, pull request text | done |
 
 ## Measured so far (dev35, 98 questions per language, Qwen3-8B on CPU)
 
@@ -70,20 +87,17 @@ Steps switched off one at a time, 33 development questions per language (too few
 | Step | English right / asked / wrong | Arabic right / asked / wrong | Decision |
 |---|---|---|---|
 | 1-3 evidence, left-over parts, value index (one switch) | +18.2 / -3.0 / -15.2 (-27.3 to -3.0) | +39.4 / -9.1 / -30.3 (-45.5 to -15.2) | keep |
-| 4 table definitions | 0 / +3.0 / -3.0 (-9.1 to 0) | 0 / +3.0 / -3.0 (-9.1 to 0) | unclear, second third queued |
+| 4 table definitions | 0 / +3.0 / -3.0 (-9.1 to 0) | 0 / +3.0 / -3.0 (-9.1 to 0) | unclear, longer test stopped: not measured; code kept |
 | 6 balanced examples by structure | +9.1 / +3.0 / -12.1 (-24.2 to -3.0) | 0 / +3.0 / -3.0 (-9.1 to 0) | keep |
 
 Cost: a question takes about 85 s on this CPU instead of about 50 s, because of the short checks.
 
 ## Resume here
 
-1. `python -m eval.phase35.run --split dev35 --out FILE` with the local model; `--rescore --show`
-   prints the failures, `--compare dev35 BEFORE AFTER` the change with 95 % intervals.
-2. Switch the steps off one at a time (`P35_STEPS`), revert what does not help, remove the switch.
-3. Freeze the code, run `claude`, `everyday`, `hard` and `none` with commit `e05a8ff` (Phase 34b)
-   and with this branch. Report the parts separately.
-4. Document questions and permission tests must not lose anything.
-5. `docs/PHASE35_REPORT.md` (one page), `docs/DECISIONS.md` (D-35-...), pull request text.
+1. Proposed, waits for the user: facts that are not stored (owner, captain, cargo) must be answered
+   with "not recorded"; "which ships ..." with a condition must list the names. 10 of the 17 wrong
+   answers. Best before the unopened held-out files are used.
+2. Part B on the user's computer.
 
 ## Open
 

@@ -1500,3 +1500,19 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 
 - **What:** n07, n23, n26 and n45 of `ssb_heldout2.yaml` expect a wrong answer. The file is not edited: the score as frozen is the main one, a second score leaves them out for all versions (`eval/phase34b/score_heldout2.py`).
 - **How found:** by one rule over all 60 meanings (part of the query ignored, no matching rows, text compared with yes/no), not by looking at which version failed.
+
+## D-35-1 - Conditions must be backed by the question (2026-12-30)
+
+- **What:** every condition carries the words that state it, values are matched against an index of stored values, and the app asks back when an important part of the question is left over (`ground.py`, `values.py`). Table definitions are in `layer.py`; examples are chosen by structure.
+- **Measured (33 development questions per language, to confirm):** steps 1-3 right +18 / +39 points, wrong -15 / -30 (English / Arabic); examples right +9 / 0, wrong -12 / -3; table definitions unclear, longer test stopped.
+- **Dropped:** a free model check for left-over parts (alarm on 15 of 31 right answers); hiding names in shown examples (no gain).
+
+## D-35-2 - One final run per phase, current version only (2026-12-30)
+
+- **What:** decided by the user. One final run of at most 2 hours of model time, never older versions. Larger tests run on the user's GPU (`scripts/run_on_my_computer.sh`, step `heldout`).
+- **Result for Phase 35:** 87 of 120 questions; everyday 95 / 95 % right, hard 82 / 61 %, no answer 2 of 6 / 3 of 6 (English / Arabic).
+
+## D-35-3 - Known gaps left open at the freeze (2026-12-30)
+
+- **Facts that are not stored** (owner, captain, cargo) are answered with a similar column: no instruction and no example covers them.
+- **"Which ships ..." with a condition** on tracked or other ships gives the number without the names: no example shows it.
