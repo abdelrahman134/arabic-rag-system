@@ -1,6 +1,6 @@
 # Phase 36, Part A: scheduled import of the vessel data (2026-12-30)
 
-**Recommendation: do not merge yet.** The import works and is fast. The final run showed 9 wrong answers that come from the Phase 35b change, not from the import; see Tests.
+**Recommendation: do not merge yet.** The import works and is fast. The final run showed 9 wrong answers that are still open; 8 come from the Phase 35b change, none from the import; see Tests.
 
 **Built and tested with a made-up source application only.** No real source, no real computer yet. The schedule is off until you turn it on, and nothing is ever deleted until you choose a period.
 
@@ -53,7 +53,7 @@ All 10 wrong ones were right in a saved run of an earlier version. This set has 
 | "Per type / for each ship" lost, only the total given (E23 ar, H01 en + ar, H16 ar) | 4 | **open** |
 | List per destination, without the asked number 11 (H23 ar) | 1 | open |
 
-The open ones come from the combined check of Phase 35b: it overrules a correct first reading. Phase 35b re-ran only 50 of the 120 questions, so **its report was too positive**. I did not repair them: there was no model time left to test a repair.
+The first 8 open ones come from the combined check of Phase 35b: it overrules a correct first reading. In H23 the first reading itself was wrong. Phase 35b re-ran only 50 of the 120 questions, so **its report was too positive**. I did not repair them: there was no model time left to test a repair.
 
 Backend tests: 1,252 passed. Frontend: 22 passed.
 

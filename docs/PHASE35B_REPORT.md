@@ -1,6 +1,6 @@
 # Phase 35b: short fix round (2026-12-30)
 
-**Correction after Phase 36: this report is too positive.** Only 50 of the 120 questions were re-run here. The later run found 9 more wrong answers among the others and the repeated ones, caused by the combined check of this phase (`PHASE36_REPORT.md`, Tests).
+**Correction after Phase 36: this report is too positive.** Only 50 of the 120 questions were re-run here. The later run found 9 more wrong answers among the others and the repeated ones, 8 of them caused by the combined check of this phase (`PHASE36_REPORT.md`, Tests).
 
 **Recommendation: do not merge yet.** The five fixes work on most questions, and answers are faster. One fault is left that is worth fixing first: Arabic "per ..." questions (لكل) can lose their split. Nothing has run on the real computer.
 
