@@ -1,4 +1,4 @@
-# PROGRESS - Phase 35: fewer wrong answers
+# PROGRESS - Phases 35 and 36
 
 Updated: 2026-12-30. Branch `phase35-fewer-wrong-answers` (from `phase34-quality-12gb`);
 `new-version` is always the same commit. Draft pull request `new-version` -> `main`, not merged.
@@ -13,8 +13,22 @@ new questions right, 15 of 17 earlier wrong ones fixed, 84 to 55 s per question.
 **Small fix after 35b finished** (six points, D-35-6): 24 of 24 development questions right after
 repairs, 1,153 backend tests pass.
 **«معلومات عن» fixed** (D-35-7): 12 of 12 full answers right.
-**Phase 36 Part A in work** (`docs/PHASE36_TASK.md`): scheduled import of the SSB data from another
-application, built with a made-up source (`eval/phase36/fake_source.py`). Part B runs on the user's computer.
+**Phase 36 Part A built** (`docs/PHASE36_TASK.md`, D-36, report `docs/PHASE36_REPORT.md`): scheduled
+import of the vessel data from another application, tested with a made-up source only
+(`eval/phase36/fake_source.py`).
+
+| Part | Where |
+|---|---|
+| Store, import, undo, compare | `backend/app/ssb_import/`, `understanding/store.py` |
+| Schedule and service | `ssb_import/schedule.py`, `ssb-scheduler` in `docker-compose.prod.yml` |
+| Only way out of the closed network | `ssb_import/gateway.py`, `ssb-gateway` |
+| Admin page and API | `frontend/src/pages/admin/SsbImport.tsx`, `backend/app/api/ssb_import.py` |
+| "Data up to ...", today, yesterday, last hours | `prompts/understanding/clock.v1.yaml`, `understanding/answer.py` |
+| Backup of new files only | `scripts/ssb_store_backup.py` |
+| Speed test | `eval/phase36/bench.py`, results `eval/phase36/results_cloud.jsonl` |
+| Part B, on the user's computer | `CONNECT_SSB_SOURCE.md`, step `import-tests` of `scripts/run_on_my_computer.sh` |
+
+Next: Part B by the user (answers to the six questions, the real source, the 468 unopened questions).
 
 Rule for this and all later phases (from the user): test only the current version, with one final
 run of at most 2 hours of model time. Never run older versions again. Bigger tests run on the

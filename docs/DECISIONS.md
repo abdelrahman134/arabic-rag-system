@@ -1589,3 +1589,7 @@ Postgres, two small Docker services.
 - "today", "yesterday", "last 24 hours" were ignored without a word: "How many events today?" counted all events. One short check per question now asks the model for such a limit; code works out the dates.
 - "Where is X?" was refused as "not recorded".
 - «وصل» (arrived) was read as the port Salalah. A name of two consonants now needs the model's yes.
+- "How many critical events this month?" was once answered with "Which vessel?". The check for a missing vessel must now quote the words that point at it.
+- Arabic «في اليوم» can mean "today" and "per day". When two readings differ, the user is asked.
+- An import process that died before it wrote anything was forgotten silently. It now counts as failed and is tried again.
+- Low process priority alone does not protect the chat: Linux compares it only inside one group. The Docker service has a processor share of 56 against 1024. The model was 57 % slower during imports with equal shares and 7 % slower with this one (3 calls each).

@@ -81,6 +81,17 @@ any format. Choose the roles that may see them, or leave it empty for the defaul
 - Other formats show the extracted text with the passage highlighted.
 - **Download original** is always available.
 
+### Vessel data import (page "Vessel data import")
+
+Only for the vessel (SSB) data; documents are uploaded as before.
+
+- **Import now** fetches new rows once. **Trial run** checks everything and saves nothing. **Stop the
+  import** leaves the old data untouched. **Undo the last import** goes back and pauses the schedule.
+- **Schedule:** every so many minutes or hours, or fixed times of day. A change works at once. It is
+  off until you turn it on. After a failure it tries again after 15 minutes, up to 3 times.
+- **Months of full detail:** empty means that nothing is ever deleted.
+- Setting up the source for the first time: `CONNECT_SSB_SOURCE.md`.
+
 ## 4. Conversations and privacy
 
 - Users see and delete their own conversations. Deleting hides the conversation from the
