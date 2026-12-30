@@ -391,7 +391,7 @@ def _wait(seconds: float, watch: _Watch) -> None:
 def low_priority() -> None:
     """Chat comes first."""
     try:
-        os.nice(10)
+        os.nice(19)
     except OSError:
         logger.warning("could not lower the priority")
 

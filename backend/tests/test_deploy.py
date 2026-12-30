@@ -45,6 +45,10 @@ def test_only_nginx_is_published_and_the_network_has_no_egress() -> None:
             assert "ports" not in svc, f"{name} must not publish ports"
 
 
+def test_an_import_leaves_the_processor_to_the_chat() -> None:
+    assert COMPOSE["services"]["ssb-scheduler"]["cpu_shares"] <= 64  # the others have 1024
+
+
 def test_production_template_is_safe() -> None:
     env = dict(
         line.split("=", 1)[0:2]

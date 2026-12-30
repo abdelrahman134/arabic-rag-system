@@ -188,7 +188,7 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
     cpus: ${SSB_IMPORT_CPUS:-2}
-    cpu_shares: 256  # chat (1024) comes first when both need the processor
+    cpu_shares: 56  # chat (1024) comes first: measured +7 % per answer during an import
     init: true
     healthcheck:
       disable: true

@@ -32,7 +32,7 @@ from app.core.settings import Settings, SsbSettings
 from app.db.models import Base, Role
 from app.services.storage import LocalStorage
 from app.ssb_import.config import load
-from app.ssb_import.run import import_ssb
+from app.ssb_import.run import import_ssb, low_priority
 from app.understanding.answer import write
 from app.understanding.execute import run
 from app.understanding.meaning import Meaning
@@ -216,6 +216,7 @@ def during(tmp: Path, seconds: float = 25.0) -> dict[str, Any]:
 
 def feed(tmp: Path) -> None:
     """Import deliveries without a pause, as the scheduler starts them: in a process of its own."""
+    low_priority()  # as the import-ssb command does
     settings, engine = rig(tmp)
     now = END
     for n in range(2, 10000):
