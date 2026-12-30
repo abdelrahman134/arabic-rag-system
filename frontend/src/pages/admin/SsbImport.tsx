@@ -47,9 +47,9 @@ function RunLine({ run }: { run: SsbRun }) {
         {reasons.length ? <p className="mt-1 text-xs text-slate-500" dir="ltr">{reasons.join("; ")}</p> : null}
       </td>
       {(["added", "corrected", "repeated", "rejected"] as const).map((k) => (
-        <td key={k} className="pe-3" dir="ltr">{total(run, k).toLocaleString("en")}</td>
+        <td key={k} className="pe-3"><bdi>{total(run, k).toLocaleString("en")}</bdi></td>
       ))}
-      <td dir="ltr">{run.finished_at ? minutes(run.seconds) : "…"}</td>
+      <td><bdi dir="ltr">{run.finished_at ? minutes(run.seconds) : "…"}</bdi></td>
     </tr>
   );
 }
@@ -214,7 +214,7 @@ export function SsbImport() {
         <Card>
           <h2 className="mb-2 font-semibold">{t("ssb.now")}</h2>
           <dl className="text-sm">
-            <Row label={t("ssb.until")}>{formatDate(s.data_until, i18n.language)}</Row>
+            <Row label={t("ssb.until")}><bdi dir="ltr">{s.data_until ? `${s.data_until.slice(0, 16).replace("T", " ")} (UTC)` : "—"}</bdi></Row>
             <Row label={t("ssb.last")}>
               {last ? <>{formatDate(last.finished_at, i18n.language)} <Badge tone={TONES[last.state]}>{t(`ssb.state.${last.state}`)}</Badge></> : "—"}
             </Row>
