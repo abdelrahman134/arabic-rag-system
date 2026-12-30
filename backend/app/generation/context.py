@@ -56,6 +56,7 @@ def _sources_from_sections(sections: list[Section]) -> list[SourceRef]:
                 heading_path=h.heading_path,
                 chunk_ids=[x.chunk_id for x in s.hits],
                 text=s.text,
+                core=[x.text for x in s.hits],
             )
         )
     return out
@@ -129,20 +130,58 @@ def _header(s: SourceRef) -> str:
     return s.label() + (f" ({s.version})" if s.version else "")
 
 
+#: A segment of the best passage found by the search, or next to it: kept before all others.
+BEST = 2.0
+
+
+def _worth(
+    sources: list[SourceRef],
+    segs: list[list[str]],
+    query: str,
+    score: Callable[[list[str]], list[float]] | None,
+) -> list[list[float]]:
+    """How much each segment matters: the best passage, then nearness to the question."""
+    flat = [x for group in segs for x in group]
+    if score is not None:
+        near = score(flat)
+    else:
+        stems = {stem(w) for w in _TOKEN.findall(query or "") if len(w) >= 3}
+        words = [{stem(w) for w in _TOKEN.findall(x.lower()) if len(w) >= 3} for x in flat]
+        near = [len(w & stems) / (len(stems) + 1) for w in words]
+    out, at = [], 0
+    for i, group in enumerate(segs):
+        values = near[at : at + len(group)]
+        at += len(group)
+        core = " ".join(sources[i].core[0].split()) if sources[i].core else ""
+        inside = [bool(core) and " ".join(x.split()) in core for x in group]
+        for k in range(len(group)):
+            if "|" in group[k] and (k == 0 or "|" not in group[k - 1]):
+                values[k] += BEST + 1  # the header of a table
+            elif inside[k]:
+                values[k] += BEST + 0.5 if i == 0 else 0.5
+            elif i == 0 and any(inside[max(0, k - 1) : k + 2]):
+                values[k] += BEST
+        out.append(values)
+    return out
+
+
 def _format_sources(
     sources: list[SourceRef],
     budget_tokens: int,
     count: Callable[[str], int],
     query: str = "",
+    score: Callable[[list[str]], list[float]] | None = None,
 ) -> tuple[str, list[SourceRef]]:
     """Fit sources into ``budget_tokens`` without cutting mid-sentence.
 
     * duplicate passages are dropped first (the same parent cited twice);
     * every source gets a fair share in rank order, leftovers are redistributed
       in a second pass, so one huge parent cannot starve the rest;
-    * within a source, when not everything fits, the segments that share terms
-      with the question are kept (in document order) instead of only the head -
-      the answering sentence is often deep inside a long parent;
+    * the best passage of the search is kept complete, with the sentence before and
+      after it;
+    * within a source, when not everything fits, the sentences nearest in meaning to
+      the question are kept (``score``: 0 to 1 for each), in document order. Without
+      ``score`` (no embedding model) those that share words with it;
     * a source that does not fit at all is skipped, never truncated to a stub;
     * the returned sources are renumbered 1..n, so citation numbers the model
       sees always match the sources the post-checks validate against.
@@ -158,57 +197,44 @@ def _format_sources(
     if not unique or budget_tokens <= 0:
         return "", []
 
-    q_stems = {stem(w) for w in _TOKEN.findall(query or "") if len(w) >= 3}
     segs = [_source_segments(s.text) for s in unique]
     headers = [f"[{i}] {_header(s)}\n" for i, s in enumerate(unique, 1)]
     header_cost = [count(h) for h in headers]
-    share = max(300, budget_tokens // len(unique))
-    pos = [0] * len(unique)
+    cost = [[count(x) for x in group] for group in segs]
     chosen: list[set[int]] = [set() for _ in unique]
-    remaining = budget_tokens
+    if sum(header_cost) + sum(map(sum, cost)) <= budget_tokens:
+        chosen = [set(range(len(group))) for group in segs]
+    else:
+        worth = _worth(unique, segs, query, score)
+        share = max(300, budget_tokens // len(unique))
+        remaining = budget_tokens
 
-    def take(i: int, cap: int) -> int:
-        """Choose whole segments of source i within ``cap``; returns tokens spent.
+        def take(i: int, cap: int) -> int:
+            """Whole segments of source i within ``cap``, best first; returns tokens spent."""
+            spent = 0
+            left = [k for k in range(len(segs[i])) if k not in chosen[i]]
+            for k in sorted(left, key=lambda k: (-worth[i][k], k)):
+                if spent + cost[i][k] <= cap:
+                    chosen[i].add(k)
+                    spent += cost[i][k]
+            return spent
 
-        Segments sharing terms with the question are preferred; ties and the rest
-        keep document order. A table's first line (its header) is always kept.
-        """
-        cand = list(range(pos[i], len(segs[i])))
-        if not cand:
-            return 0
-
-        def score(k: int) -> tuple[int, int]:
-            toks = {stem(w) for w in _TOKEN.findall(segs[i][k].lower()) if len(w) >= 3}
-            rel = len(toks & q_stems)
-            if k == 0 and "|" in segs[i][k]:
-                rel += 3  # table header
-            return rel, -k
-
-        spent = 0
-        for k in sorted(cand, key=score, reverse=True):
-            c = count(segs[i][k])
-            if spent + c > cap:
+        # pass 1: fair share (header included), in rank order; the first source gets at least
+        # what its best passage needs
+        for i in range(len(unique)):
+            if remaining <= header_cost[i]:
                 continue
-            chosen[i].add(k)
-            spent += c
-        if chosen[i]:
-            pos[i] = max(chosen[i]) + 1
-        return spent
-
-    # pass 1: fair share (header included), in rank order
-    for i in range(len(unique)):
-        if remaining <= header_cost[i]:
-            continue
-        cap = min(share, remaining - header_cost[i])
-        spent = take(i, cap)
-        if chosen[i]:
-            remaining -= header_cost[i] + spent
-    # pass 2: leftovers, again in rank order
-    for i in range(len(unique)):
-        if remaining <= 0:
-            break
-        spent = take(i, remaining)
-        remaining -= spent
+            need = sum(c for c, w in zip(cost[i], worth[i], strict=True) if w >= BEST)
+            cap = min(max(share, need if i == 0 else 0), remaining - header_cost[i])
+            spent = take(i, cap)
+            if chosen[i]:
+                remaining -= header_cost[i] + spent
+        # pass 2: leftovers, again in rank order
+        for i in range(len(unique)):
+            if remaining <= 0:
+                break
+            if chosen[i]:
+                remaining -= take(i, remaining)
 
     kept = [(s, [segs[i][k] for k in sorted(chosen[i])]) for i, s in enumerate(unique) if chosen[i]]
     if not kept:

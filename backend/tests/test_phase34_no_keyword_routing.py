@@ -25,6 +25,7 @@ REVIEWED = {
     ("generation/context.py", "_UNTRUSTED_DIRECTIVE"): "prompt injection inside documents",
     ("generation/context.py", "_FORGED_META"): "prompt injection inside documents",
     ("generation/table_sql.py", "_FORBIDDEN"): "SQL keywords",
+    ("generation/table_sql.py", "_AGGREGATE"): "functions in the generated SQL",
     ("generation/table_sql.py", "validate"): "SQL keywords",
     ("generation/remote.py", "_DAILY_QUOTA"): "error text of the model server",
     ("generation/remote.py", "_THOUGHT"): "reasoning tags of the model",

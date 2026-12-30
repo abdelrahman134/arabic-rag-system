@@ -28,7 +28,7 @@ from app.generation.safety import (
     strip_foreign_tokens,
     table_coverage_gaps,
 )
-from app.ingestion.versions import version_note
+from app.ingestion.versions import effect_note, version_note
 
 #: A source chunk is suspect below this extraction quality score, or when its unit's
 #: quality reasons mention corruption - the answer then carries a one-line warning.
@@ -340,7 +340,11 @@ class AnswerChecks:
         for src in sources:
             mine = [r for r in rows if str(r[0]) == src.document_id]
             at = next((i for i, r in enumerate(mine) if str(r[1]) == src.version_id), None)
-            if at is None or len(mine) < 2:
+            if at is not None and len(mine) == 1:
+                if only := (mine[at][3] or {}).get("effective_date"):
+                    src.version = effect_note(lang, only)
+                continue
+            if at is None:
                 continue
             newer = mine[at + 1] if at + 1 < len(mine) else None
             src.superseded = newer is not None

@@ -79,6 +79,7 @@ def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
             monkeypatch.setattr(p, name, lane)
         monkeypatch.setattr(p, "_verify", lambda a, _q: a)
         monkeypatch.setattr(p, "_identity_post_check", lambda a, _r: a)
+        monkeypatch.setattr(p, "_plan", lambda *_: (None, []))  # an empty library
         return p, llm, lanes
 
     return _make

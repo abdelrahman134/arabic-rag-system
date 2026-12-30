@@ -22,6 +22,7 @@ import time
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from itertools import zip_longest
 from typing import Any
 
 from qdrant_client import QdrantClient, models
@@ -124,6 +125,8 @@ def permission_filter(
     include_needs_review: bool = False,
     corpus: str | None = None,
     versions: str = "latest",
+    documents: Sequence[str] | None = None,
+    only_in_review: bool = False,
 ) -> models.Filter:
     """Latest versions the user may read (any of their roles is allowed).
 
@@ -136,6 +139,9 @@ def permission_filter(
     ``corpus`` restricts the source family (``main`` / ``ssb``). It is a routing
     tag applied inside the same query filter - never a replacement for the role
     filter. Points indexed before the field existed count as ``main``.
+
+    ``documents`` narrows the search to these documents, among those the roles allow.
+    ``only_in_review`` finds nothing but documents that wait for review.
     """
     must = [
         models.FieldCondition(key="allowed_role_ids", match=models.MatchAny(any=list(role_ids))),
@@ -143,7 +149,13 @@ def permission_filter(
     if versions != "all":
         current = models.MatchValue(value=versions != "earlier")
         must.insert(0, models.FieldCondition(key="is_latest", match=current))
-    if not include_needs_review:
+    if documents is not None:
+        must.append(
+            models.FieldCondition(key="document_id", match=models.MatchAny(any=list(documents)))
+        )
+    if only_in_review:
+        must.append(models.FieldCondition(key="review_ok", match=models.MatchValue(value=False)))
+    elif not include_needs_review:
         # review_ok is absent on points indexed before this field existed: treat
         # absent as allowed so a rollout never hides the whole corpus, while
         # explicitly flagged needs_review documents are excluded.
@@ -212,14 +224,19 @@ class Retriever:
         previous_language: str | None = None,
         corpus: str | None = None,
         versions: str = "latest",
+        documents: Sequence[str] | None = None,
+        candidate_limit: int | None = None,
+        only_in_review: bool = False,
     ) -> SearchResult:
         """Retrieve for ``query`` as a user holding ``role_ids``.
 
-        ``corpus`` routes to one source family. Without it both families are
-        queried and their candidates interleaved, so a large corpus (SSB) can
-        never crowd another (main) out of the candidate set, or the reverse.
+        ``corpus`` routes to one source family. Without it every place goes to the
+        documents, and the ship texts are searched as well, in places of their own,
+        only when no document is a clear match. ``documents`` searches inside these
+        documents only; ``candidate_limit`` is the number of passages read per family.
         """
         cfg = self.settings.retrieval
+        limit = candidate_limit or cfg.candidates
         top_k = top_k or cfg.rerank_top_k
         min_score = cfg.rerank_min_score if min_score is None else min_score
         query = apply_query_aliases(query, cfg.query_aliases)
@@ -266,8 +283,10 @@ class Retriever:
                 include_needs_review=cfg.include_needs_review,
                 corpus=source_corpus,
                 versions=versions,
+                documents=documents,
+                only_in_review=only_in_review,
             )
-            prefetch = [models.Prefetch(query=dense, using=DENSE, limit=cfg.candidates, filter=flt)]
+            prefetch = [models.Prefetch(query=dense, using=DENSE, limit=limit, filter=flt)]
             for q in [query] + ([translation] if translation else []):
                 idx, vals = query_vector(q)
                 if idx:
@@ -275,7 +294,7 @@ class Retriever:
                         models.Prefetch(
                             query=models.SparseVector(indices=idx, values=vals),
                             using=SPARSE,
-                            limit=cfg.candidates,
+                            limit=limit,
                             filter=flt,
                         )
                     )
@@ -284,33 +303,39 @@ class Retriever:
                 prefetch=prefetch,
                 query=models.FusionQuery(fusion=models.Fusion.RRF),
                 query_filter=flt,
-                limit=cfg.candidates,
+                limit=limit,
                 with_payload=True,
             )
             return [_hit(p) for p in res.points]
 
+        use_reranker = rerank and self.reranker is not None
+        examined = [corpus or MAIN]
         t0 = time.perf_counter()
-        if corpus is not None:
-            candidates = fetch(corpus)
-        else:
-            # Fair allocation between source families: alternate their ranked
-            # candidates, then rerank the merged list once.
-            per_corpus = [fetch(MAIN), fetch(SSB)]
-            candidates = []
-            seen: set[str] = set()
-            for i in range(max((len(c) for c in per_corpus), default=0)):
-                for group in per_corpus:
-                    if i < len(group) and group[i].chunk_id not in seen:
-                        seen.add(group[i].chunk_id)
-                        candidates.append(group[i])
-            candidates = candidates[: cfg.candidates]
+        candidates = fetch(corpus or MAIN)
         t["qdrant"] = (time.perf_counter() - t0) * 1000
 
+        def scored(hits: list[Hit]) -> float:
+            """Scores the passages in place; the best score."""
+            if self.reranker is None or not hits:
+                return 0.0
+            for h, x in zip(
+                hits, self.reranker.score(query, [h.passage() for h in hits]), strict=True
+            ):
+                h.rerank_score = x
+            return max(h.rerank_score or 0.0 for h in hits)
+
         t0 = time.perf_counter()
-        if rerank and self.reranker is not None and candidates:
-            scores = self.reranker.score(query, [h.passage() for h in candidates])
-            for h, s in zip(candidates, scores, strict=True):
-                h.rerank_score = s
+        top = scored(candidates) if use_reranker else 0.0
+        if corpus is None and documents is None and top < cfg.documents_only_score:
+            examined.append(SSB)
+            ships = fetch(SSB)
+            if use_reranker:
+                scored(ships)
+                candidates += ships
+            else:  # nothing says which family is right: take turns
+                both = zip_longest(candidates, ships)
+                candidates = [h for pair in both for h in pair if h is not None][:limit]
+        if use_reranker and self.reranker is not None and candidates:
             ranked = sorted(candidates, key=lambda h: h.rerank_score or 0.0, reverse=True)
             translated_top: set[str] = set()
             if translation and (ranked[0].rerank_score or 0.0) < max(
@@ -332,7 +357,7 @@ class Retriever:
                     )[:3]
                 }
                 notes.append("rescored against the translated query")
-            # min_score decides "not found" (is anything relevant at all?); once the best
+            # min_score decides "not candidates" (is anything relevant at all?); once the best
             # hit passes it, further hits only need keep_score: the second document of a
             # comparison or a conflicting source often scores far below the first.
             best = ranked[0].rerank_score or 0.0 if ranked else 0.0
@@ -380,7 +405,7 @@ class Retriever:
         coverage = Coverage(
             subject_requested=query,
             subject_matched=", ".join(sorted({h.file_name for h in hits}))[:500],
-            datasets_examined=([corpus] if corpus else [MAIN, SSB]),
+            datasets_examined=examined,
             records_considered=len(candidates),
             result_limit=top_k,
             truncated=bool(candidates) and len(hits) >= top_k and len(candidates) > len(hits),

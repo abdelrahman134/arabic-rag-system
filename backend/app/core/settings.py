@@ -192,7 +192,6 @@ class EnrichmentSettings(_EndpointSettings):
     model: str = "UNSET-choose-in-phase-4"
     max_parent_chars: int = Field(default=6000, gt=0)
     max_document_chars: int = Field(default=24000, gt=0)
-    section_summary_min_units: int = Field(default=10, ge=1)
     disable_thinking: bool = True  # Qwen3-style chat_template_kwargs
 
 
@@ -316,6 +315,12 @@ class RetrievalSettings(BaseSettings):
     # Further hits (after the best one passed rerank_min_score) are kept down to this score
     # (Phase 4: compare / conflicting-source questions lost their second source at 0.22).
     rerank_keep_score: float = Field(default=0.01, ge=0.0, le=1.0)
+    #: A document that matches this well answers the question alone; below it the ship texts
+    #: are searched as well.
+    documents_only_score: float = Field(default=0.5, ge=0.0, le=1.0)
+    #: "List all": passages read, and calls to the model at most (each reads one full prompt).
+    list_candidates: int = Field(default=60, gt=0)
+    list_max_calls: int = Field(default=3, ge=1)
     rrf_k: int = Field(default=60, gt=0)
     cross_lingual_expansion: bool = True
     #: Lower acceptance floor for cross-lingual hits only (query language != passage

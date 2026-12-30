@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Document, DocumentRole, DocumentVersion, TableRecord
 from app.services.storage import Storage
-from app.tables.extract import STRUCTURE_MIN
+from app.tables.extract import STRUCTURE_MIN, TOTAL_COLUMN
 from app.tables.store import _q
 
 ROW_LIMIT = 200
@@ -31,6 +31,13 @@ _FORBIDDEN = re.compile(
     r"export|import|call|set|reset|checkpoint|vacuum|use|grant|truncate|read_\w+|glob)\b",
     re.IGNORECASE,
 )
+
+
+#: End of the first line of a description: 'from file.pdf, pages 4-5.'
+_PAGES = re.compile(r", pages \d+-(\d+)\.$")
+_AGGREGATE = re.compile(r"\b(sum|avg|count|min|max|median)\s*\(", re.IGNORECASE)
+#: Rows of the table shown below a calculated result.
+SHOWN_ROWS = 12
 
 
 class SQLRejected(ValueError):
@@ -49,6 +56,8 @@ class PermittedTable:
     page: int | None
     schema: str
     structure_score: float | None = None
+    total_rows: bool = False
+    page_to: int | None = None  # last page of a table over several pages
 
 
 def permitted_tables(
@@ -97,6 +106,8 @@ def permitted_tables(
             t.page,
             t.schema_description.replace(f'Table "{local}"', f'Table "{t.duckdb_table}"', 1),
             t.structure_score,
+            f'"{TOTAL_COLUMN}" BOOLEAN: true for totals rows (0)' not in t.schema_description,
+            int(m[1]) if (m := _PAGES.search(t.schema_description.split("\n", 1)[0])) else None,
         )
     return list(out.values())
 
@@ -172,6 +183,10 @@ def run_sql(
             f"the numbers {', '.join(made_up)} are neither in the table nor in the question; "
             "calculate only with table columns"
         )
+    if _AGGREGATE.search(clean) and TOTAL_COLUMN not in clean:
+        summed = [t.name for t in tables if t.total_rows and t.name in clean]
+        if summed:  # a total row would be counted together with the rows it adds up
+            raise SQLRejected(f"{summed[0]} has total rows: add WHERE NOT {TOTAL_COLUMN}")
     con = duckdb.connect(":memory:")
     try:
         attached: dict[str, str] = {}
@@ -188,9 +203,47 @@ def run_sql(
         cur = con.execute(f"SELECT * FROM ({clean}) AS q LIMIT {ROW_LIMIT}")
         cols = [d[0] for d in cur.description or []]
         rows = cur.fetchall()
-        return {"sql": clean, "columns": cols, "rows": rows}
+        out: dict[str, Any] = {"sql": clean, "columns": cols, "rows": rows}
+        if used := _rows_behind(con, clean):
+            out["used"] = used
+        return out
     finally:
         con.close()
+
+
+def _rows_behind(con: duckdb.DuckDBPyConnection, sql: str) -> dict[str, Any] | None:
+    """The table rows a calculation was made from: the same query without its calculation.
+
+    Only for one SELECT over one table with GROUP BY or an aggregate; None otherwise.
+    """
+    if not _AGGREGATE.search(sql):
+        return None
+    try:
+        row = con.execute("SELECT json_serialize_sql(?::VARCHAR)", [sql]).fetchone()
+        tree = json.loads(row[0]) if row else {}
+        node = tree["statements"][0]["node"]
+        if node["type"] != "SELECT_NODE" or node["from_table"]["type"] != "BASE_TABLE":
+            return None
+        star = con.execute("SELECT json_serialize_sql('SELECT * FROM t')").fetchone()
+        assert star is not None
+        plain = json.loads(star[0])["statements"][0]["node"]
+        node["select_list"] = plain["select_list"]
+        for key in ("group_expressions", "group_sets", "aggregate_handling", "having", "qualify",
+                    "modifiers"):  # fmt: skip
+            node[key] = plain[key]
+        cur = con.execute(
+            "SELECT * FROM json_execute_serialized_sql(?::VARCHAR)", [json.dumps(tree)]
+        )
+        cols = [d[0] for d in cur.description or []]
+        rows = cur.fetchall()
+    except (duckdb.Error, KeyError, IndexError, TypeError):
+        return None
+    keep = [i for i, c in enumerate(cols) if c != TOTAL_COLUMN]
+    return {
+        "columns": [cols[i] for i in keep],
+        "count": len(rows),
+        "rows": [[r[i] for i in keep] for r in rows[:SHOWN_ROWS]],
+    }
 
 
 def _duckdb_key(version_id: str) -> str:
@@ -202,12 +255,23 @@ def _duckdb_key(version_id: str) -> str:
 
 
 def format_result(res: dict[str, Any], max_rows: int = 50) -> str:
+    """The result, and below it the rows it was calculated from."""
+    text = _result_text(res, max_rows)
+    if used := res.get("used"):
+        shown = _result_text(used | {"always": True}, max_rows)
+        text += f"\nRows used ({used['count']}):\n{shown}"
+        if used["count"] > len(used["rows"]):
+            text += "\n..."
+    return text
+
+
+def _result_text(res: dict[str, Any], max_rows: int = 50) -> str:
     """Result table as text for the answer prompt.
 
     Up to 3 rows are written as ``column = value`` pairs, one row per line, so a column
     named like a value (a year such as "2025") cannot be read as the result itself.
     """
-    if len(res["rows"]) <= 3:
+    if len(res["rows"]) <= 3 and not res.get("always"):
         return (
             "\n".join(
                 "; ".join(

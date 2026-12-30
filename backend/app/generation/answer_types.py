@@ -36,6 +36,10 @@ class SourceRef:
     heading_path: str | None = None
     chunk_ids: list[str] = field(default_factory=list)
     text: str = ""
+    #: The passages of ``text`` that the search found, best first.
+    core: list[str] = field(default_factory=list)
+    #: Last page, when the source covers several.
+    page_to: int | None = None
     #: True when the page this source comes from is a structurally unreliable
     #: table or corrupt extraction: its numbers may not be quoted as authoritative.
     unreliable: bool = False
@@ -52,7 +56,9 @@ class SourceRef:
     def label(self) -> str:
         """Human-readable location."""
         loc = (
-            f"page {self.page}"
+            f"pages {self.page}-{self.page_to}"
+            if self.page and self.page_to and self.page_to > self.page
+            else f"page {self.page}"
             if self.page
             else f"slide {self.slide}"
             if self.slide

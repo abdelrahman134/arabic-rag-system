@@ -38,6 +38,10 @@ _PAGE = re.compile(r"\b(?:page|p\.|صفحة|ص)\s*(\d{1,4})")
 ID_COLUMN = re.compile(r"mmsi|imo|identifier|vessel_key|vessel_id", re.IGNORECASE)
 
 
+def _on_page(tb: PermittedTable, page: int | None) -> bool:
+    return bool(tb.page and page) and tb.page <= page <= (tb.page_to or tb.page)  # type: ignore[operator]
+
+
 def rank_tables(
     tables: list[PermittedTable],
     question: str,
@@ -55,7 +59,8 @@ def rank_tables(
     low = question.lower()
 
     def named(tb: PermittedTable) -> bool:
-        return tb.page in pages or bool(tb.sheet and f" {tb.sheet.lower()} " in f" {low} ")
+        on_page = any(_on_page(tb, p) for p in pages)
+        return on_page or bool(tb.sheet and f" {tb.sheet.lower()} " in f" {low} ")
 
     pool = sorted(tables, key=lambda tb: not named(tb))[:MAX_COMPARED]
     texts = [f"{tb.file_name} {tb.sheet or ''}\n{tb.schema}"[:1500] for tb in pool]
@@ -121,19 +126,29 @@ class TableLane:
     _generate: Callable[..., Answer]
 
     def _table_calc(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
+        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float],
+        documents: list[str] | None = None, agreed: bool = True,
     ) -> Answer:
+        """``documents``: only tables of these. ``agreed``: both readings of the question see a
+        calculation; otherwise a table must also be a sure match, or the text answers."""
         t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=8)
+        only: dict[str, Any] = {} if documents is None else {"documents": documents}
+        res = self.retriever.search(standalone, roles, top_k=8, **only)
         versions = list(dict.fromkeys(h.version_id for h in res.hits))[:3]
         with self.session_factory() as s:
             found = permitted_tables(s, roles, versions or None, include_unreliable=True)
-            found = found or permitted_tables(s, roles, include_unreliable=True)
+            if not found and documents is None:
+                found = permitted_tables(s, roles, include_unreliable=True)
         where = {v: i for i, v in enumerate(versions)}
         units = {(h.version_id, h.page, h.sheet) for h in res.hits}
         found.sort(
             key=lambda tb: (
-                (tb.version_id, tb.page, tb.sheet) not in units,
+                not any(
+                    v == tb.version_id
+                    and sheet == tb.sheet
+                    and (page == tb.page or _on_page(tb, page))
+                    for v, page, sheet in units
+                ),
                 where.get(tb.version_id, 99),
             )
         )
@@ -144,14 +159,17 @@ class TableLane:
         if best is not None and (best.structure_score or 1.0) < STRUCTURE_MIN:
             # The question's table is damaged: answer from text (with its warning).
             self.stats["table_calc_unreliable_table"] += 1
-            return self._fact(question, standalone, lang, roles, t)
+            return self._fact(question, standalone, lang, roles, t, documents=documents)
+        sure = self.settings.retrieval.rerank_sure_score
+        if not agreed and reranker is not None and (not ranked or ranked[0][0] < sure):
+            return self._fact(question, standalone, lang, roles, t, documents=documents)
         # Only the best-ranked tables are offered AND executable: the SQL validator
         # then rejects a query against any other table instead of accepting a
         # confident answer from the wrong one.
         tables = [tb for _, tb in ranked if (tb.structure_score or 1.0) >= STRUCTURE_MIN]
         tables = tables[:MAX_OFFERED]
         if not tables:
-            return self._fact(question, standalone, lang, roles, t)
+            return self._fact(question, standalone, lang, roles, t, documents=documents)
         schemas = "\n\n".join(tb.schema for tb in tables)
         error = ""
         t0 = time.perf_counter()
@@ -195,6 +213,7 @@ class TableLane:
                 tb.version_id,
                 _doc_of(res, tb.version_id),
                 page=tb.page,
+                page_to=tb.page_to,
                 sheet=tb.sheet,
                 text=f"Query: {result['sql']}\nResult:\n{format_result(result)}",
             )
@@ -203,6 +222,6 @@ class TableLane:
             return a
         t["sql"] = (time.perf_counter() - t0) * 1000
         self.stats["sql_fallback_to_fact"] += 1
-        a = self._fact(question, standalone, lang, roles, t)
+        a = self._fact(question, standalone, lang, roles, t, documents=documents)
         a.route = "table_calc->fact"
         return a

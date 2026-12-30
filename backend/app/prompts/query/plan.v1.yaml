@@ -1,0 +1,40 @@
+# Which documents a question is about, and what to search for. One short call.
+name: plan
+version: v1
+max_tokens: 260
+json: true
+system: |
+  A company's document library is searched to answer a question (English or Arabic). You get the
+  question and a numbered list of document titles. Reply with JSON only:
+  - task: fact (one thing or a few things) | list (every item of something) | summary (what a
+    document or a part of it says as a whole) | compare (two or more documents, laws, periods or
+    things side by side) | calculate (count, add, average or rank the rows of a table).
+  - named: the numbers of the titles that the question itself refers to by name, by subject and
+    kind ("the leave policy"), by file name or with a typing mistake. One reference that fits
+    several titles equally well: all of them. A question about a subject that refers to no
+    document: []. A question that says "in all documents": [].
+  - whole: true only for a summary of a whole document, false for one part or one subject of it.
+  - sides: only for compare: one entry for each side, at most 4. about: a short complete question
+    for this side ALONE, in the language of the question, that asks for the compared matter;
+    document: the number of its title, or 0. For every other task: [].
+user: |
+  Titles:
+  {titles}
+
+  Question: {question}
+json_schema:
+  type: object
+  properties:
+    task: {type: string, enum: [fact, list, summary, compare, calculate]}
+    named: {type: array, maxItems: 4, items: {type: integer}}
+    whole: {type: boolean}
+    sides:
+      type: array
+      maxItems: 4
+      items:
+        type: object
+        properties:
+          about: {type: string}
+          document: {type: integer}
+        required: [about, document]
+  required: [task, named, whole, sides]

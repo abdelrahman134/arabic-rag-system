@@ -1,0 +1,585 @@
+"""Phase 37: answers from ordinary documents. One group of tests for each finding."""
+
+from __future__ import annotations
+
+import json
+import uuid
+from collections.abc import Callable
+from datetime import UTC, date, datetime, timedelta
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.core.settings import Settings
+from app.db.models import (
+    Base,
+    Chunk,
+    ChunkKind,
+    Document,
+    DocumentVersion,
+    Role,
+    Unit,
+    UnitType,
+    VersionStatus,
+)
+from app.generation.context import _format_sources
+from app.generation.document_lane import spans
+from app.generation.document_plan import Title, nearest_titles, period
+from app.generation.pipeline import QueryPipeline, SourceRef
+from app.generation.table_sql import PermittedTable, SQLRejected, format_result, run_sql
+from app.ingestion.chunking import chunk_unit
+from app.ingestion.enrich import EnrichResult
+from app.ingestion.stages.indexing import EnrichStage
+from app.ingestion.stages.tables import _names
+from app.retrieval.search import Hit, Retriever, SearchResult, Section
+from app.tables.extract import detect_tables
+from app.tables.join import join_pages
+from app.tables.store import write_tables
+from tests.test_retrieval import _Embedder, _no_users, _point, _Reranker, qdrant_index
+
+__all__ = ["qdrant_index"]
+
+
+def _count(text: str) -> int:
+    return len(text.split())
+
+
+def _put(index: Any, name: str, n: int, corpus: str, **payload: Any) -> None:
+    points = [_point(f"{name}{i} annual leave rule", [1], True) for i in range(n)]
+    for p in points:
+        p["payload"] |= {"corpus": corpus, **payload}
+    index.upsert(points)
+
+
+# ---------------------------------------------------------------- 1. places in the search
+def test_ship_texts_take_no_place_of_documents(qdrant_index: Any) -> None:
+    client, index = qdrant_index
+    _put(index, "doc", 30, "main")
+    _put(index, "ship", 30, "ssb")
+    s = Settings()
+    scores = {f"doc{i}": 0.9 for i in range(30)} | {f"ship{i}": 0.1 for i in range(30)}
+    r = Retriever(s, client, _Embedder(), _Reranker(scores), _no_users, collection=index.alias)  # type: ignore[arg-type]
+    names = [h.file_name for h in r.search("annual leave", [1], expand=False).candidates]
+    assert sum(n.startswith("doc") for n in names) == s.retrieval.candidates
+
+
+def test_ship_texts_are_searched_when_no_document_is_a_match(qdrant_index: Any) -> None:
+    client, index = qdrant_index
+    _put(index, "doc", 30, "main")
+    _put(index, "ship", 30, "ssb")
+    scores = {f"doc{i}": 0.05 for i in range(30)} | {f"ship{i}": 0.9 for i in range(30)}
+    r = Retriever(
+        Settings(), client, _Embedder(), _Reranker(scores), _no_users, collection=index.alias
+    )  # type: ignore[arg-type]
+    assert r.search("annual leave", [1], expand=False).hits[0].file_name.startswith("ship")
+
+
+# ---------------------------------------------------------------- 2. sentences by meaning
+WEDDING = "How many days of leave does company staff get for a wedding?"
+FILLER = [
+    f"Company staff leave days are recorded in ledger number {i} of the company." for i in range(12)
+]
+ANSWER = "A worker who gets married receives five days off."
+
+
+def _meaning(texts: list[str]) -> list[float]:
+    return [1.0 if "married" in t else 0.2 for t in texts]
+
+
+def test_the_sentence_that_means_the_same_is_kept() -> None:
+    src = SourceRef(
+        1, "section", "hr.docx", "v", "d", text=" ".join([*FILLER[:6], ANSWER, *FILLER[6:]])
+    )
+    text, _ = _format_sources([src], 70, _count, query=WEDDING, score=_meaning)
+    assert "five days off" in text
+
+
+# ---------------------------------------------------------------- a small library
+class _Llm:
+    """Replies by prompt name; keeps what was sent."""
+
+    model_label = "fake:model"
+
+    def __init__(self, replies: dict[str, Any]) -> None:
+        self.replies, self.sent = replies, []
+
+    def complete(self, _s: Any, prompt: Any, values: dict[str, str], *_: Any, **__: Any) -> Any:
+        self.sent.append((prompt.name, values))
+        r = self.replies.get(prompt.name, "{}")
+        text = r(values) if callable(r) else r
+        return EnrichResult(text, "ok" if text else "failed", None if text else "down")
+
+    def of(self, name: str) -> list[dict[str, str]]:
+        return [v for n, v in self.sent if n == name]
+
+
+class _Search:
+    """Search over the passages of the library; honours roles, documents and corpus."""
+
+    def __init__(self, passages: list[dict[str, Any]], score: Any) -> None:
+        self.passages, self._score, self.asked = passages, score, []
+        self.embedder = _Embedder()
+        self.reranker = SimpleNamespace(score=lambda q, xs: [score(q, x) for x in xs])
+
+    def search(self, query: str, roles: list[int], **kw: Any) -> SearchResult:
+        self.asked.append((query, kw))
+        wait = bool(kw.get("only_in_review"))
+        hits = [
+            Hit(
+                str(uuid.uuid5(uuid.NAMESPACE_OID, p["text"])), p["doc"], p["version"], p["file"],
+                p.get("page"), None, None, None, p["text"], "", None, p["roles"], 0.0,
+                self._score(query, p["text"]),
+            )
+            for p in self.passages
+            if set(p["roles"]) & set(roles) and p.get("review", False) == wait
+            and (kw.get("documents") is None or p["doc"] in kw["documents"])
+        ]  # fmt: skip
+        found = sorted((h for h in hits if h.rerank_score >= 0.02), key=lambda h: -h.rerank_score)
+        found = found[: kw.get("top_k") or 6]
+        sections = [Section(None, h.text, [h]) for h in found]
+        return SearchResult(query, "en", None, hits, found, sections, not found)
+
+
+STAFF, BOARD = 1, 2
+
+
+class _Library:
+    """An in-memory database with documents, and a pipeline over them."""
+
+    def __init__(self) -> None:
+        engine = create_engine(
+            "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+        )
+        Base.metadata.create_all(engine)
+        self.session: Callable[[], Session] = sessionmaker(engine, expire_on_commit=False)
+        self.passages: list[dict[str, Any]] = []
+        with self.session() as s:
+            s.add_all([Role(id=STAFF, name="staff"), Role(id=BOARD, name="board")])
+            s.commit()
+
+    def add(
+        self,
+        title: str,
+        file: str,
+        pages: list[str],
+        roles: tuple[int, ...] = (STAFF,),
+        added: datetime | None = None,
+        review: bool = False,
+        key: str | None = None,
+        enrichment: dict[str, Any] | None = None,
+    ) -> str:
+        with self.session() as s:
+            d = Document(
+                document_key=key or file, title=title, created_at=added or datetime.now(UTC)
+            )
+            d.roles = [s.get(Role, r) for r in roles]  # type: ignore[misc]
+            v = DocumentVersion(
+                document=d,
+                version_no=1,
+                file_name=file,
+                file_type=file.rsplit(".", 1)[-1],
+                sha256=uuid.uuid4().hex,
+                size_bytes=1,
+                storage_key=file,
+                is_latest=True,
+                unit_count=len(pages),
+                enrichment=enrichment or {},
+                status=VersionStatus.NEEDS_REVIEW if review else VersionStatus.READY,
+            )
+            s.add(v)
+            s.flush()
+            for i, text in enumerate(pages):
+                u = Unit(version_id=v.id, ordinal=i, unit_type=UnitType.PAGE, page=i + 1)
+                s.add(u)
+                s.flush()
+                s.add(
+                    Chunk(
+                        version_id=v.id,
+                        unit_id=u.id,
+                        kind=ChunkKind.PARENT,
+                        ordinal=i,
+                        text=text,
+                        page=i + 1,
+                        token_count=len(text.split()),
+                    )
+                )
+            s.commit()
+            doc, version = str(d.id), str(v.id)
+        self.passages += [
+            {
+                "doc": doc,
+                "version": version,
+                "file": file,
+                "page": i + 1,
+                "text": x,
+                "roles": roles,
+                "review": review,
+            }
+            for i, x in enumerate(pages)
+        ]
+        return doc
+
+    def pipe(self, score: Any = None, **replies: Any) -> tuple[QueryPipeline, _Llm, _Search]:
+        def words(q: str, x: str) -> float:
+            a, b = set(q.lower().strip("?").split()), set(x.lower().replace(".", "").split())
+            return len(a & b) / len(a)
+
+        llm, search = _Llm(replies), _Search(self.passages, score or words)
+        p = QueryPipeline(Settings(), search, self.session, None, llm=llm)  # type: ignore[arg-type]
+        return p, llm, search
+
+    def ask(self, p: QueryPipeline, q: str, task: str, roles: tuple[int, ...] = (STAFF,)) -> Any:
+        return p._documents(q, q, "en", list(roles), {}, task)
+
+
+@pytest.fixture
+def lib() -> _Library:
+    return _Library()
+
+
+def _plan(**kw: Any) -> str:
+    return json.dumps({"task": "fact", "named": [], "whole": False, "sides": []} | kw)
+
+
+# ---------------------------------------------------------------- 7. the named document
+def _two_policies(lib: _Library, roles: tuple[int, ...] = (STAFF,)) -> tuple[str, str]:
+    a = lib.add("Leave Policy", "leave.pdf", ["Annual leave is 30 days."])
+    b = lib.add(
+        "Travel Policy", "travel.pdf", ["Annual leave does not count for travel days."], roles
+    )
+    return a, b
+
+
+def test_a_named_document_is_the_only_one_searched(lib: _Library) -> None:
+    a, _ = _two_policies(lib)
+    p, llm, search = lib.pipe(plan=_plan(named=[1]), answer_en="Annual leave is 30 days [1].")
+    ans = lib.ask(p, "annual leave days in the leave policy?", "fact")
+    assert not ans.not_found and [s.document_id for s in ans.sources] == [a]
+    assert search.asked[-1][1]["documents"] == [a]
+    assert "Leave Policy" in llm.of("plan")[0]["titles"]
+
+
+def test_two_documents_fit_so_the_user_is_asked(lib: _Library) -> None:
+    _two_policies(lib)
+    p, llm, _ = lib.pipe(plan=_plan(named=[1, 2]))
+    ans = lib.ask(p, "annual leave days in the policy?", "fact")
+    assert ans.answer_state == "missing_input" and len(ans.choices) == 2
+    assert "Leave Policy" in ans.text and "Travel Policy" in ans.text and not llm.of("answer_en")
+
+
+def test_nothing_in_the_named_document_is_said_and_all_offered(lib: _Library) -> None:
+    lib.add("Leave Policy", "leave.pdf", ["Annual leave is 30 days."])
+    lib.add("Travel Policy", "travel.pdf", ["Hotel rate is 700 riyals."])
+    p, _, _ = lib.pipe(plan=_plan(named=[1]))
+    ans = lib.ask(p, "hotel rate of the policy", "fact")
+    assert ans.not_found and "Leave Policy" in ans.text and "travel.pdf" in ans.text
+    assert ans.choices == ["In all documents: hotel rate of the policy"]
+
+
+def test_a_title_the_user_may_not_see_is_never_shown_to_the_model(lib: _Library) -> None:
+    lib.add("Leave Policy", "leave.pdf", ["Annual leave is 30 days."])
+    lib.add("Secret merger policy", "merger.pdf", ["Annual merger leave."], (BOARD,))
+    p, llm, _ = lib.pipe(plan=_plan(named=[2]), answer_en="Annual leave is 30 days [1].")
+    ans = lib.ask(p, "annual leave policy", "fact")
+    assert "merger" not in str(llm.sent).lower() and "merger" not in ans.text.lower()
+
+
+# ---------------------------------------------------------------- 3. comparisons
+def test_each_side_is_searched_and_a_missing_one_is_named(lib: _Library) -> None:
+    lib.add("Law 2003", "law2003.pdf", ["Maternity leave is 90 days."])
+    lib.add("Law 2025", "law2025.pdf", ["Maternity leave is 120 days."])
+    lib.add("Law 1981", "law1981.pdf", ["Working hours are eight."])
+    sides = [{"about": "maternity leave days?", "document": n} for n in (1, 2, 3)]
+    p, llm, search = lib.pipe(
+        plan=_plan(task="compare", sides=sides),
+        answer_en="| | 2003 | 2025 |\n|---|---|---|\n| Maternity | 90 days [2] | 120 days [1] |",
+        completeness='{"complete": true}',
+    )
+    ans = lib.ask(p, "compare maternity leave in the laws of 1981, 2003 and 2025", "compare")
+    given = llm.of("answer_en")[0]
+    assert "90 days" in given["sources"] and "120 days" in given["sources"]
+    assert sum(kw.get("top_k") == 5 for _, kw in search.asked) == 3
+    assert "Nothing was found for this side: Law 1981" in ans.text and ans.route == "compare"
+
+
+# ---------------------------------------------------------------- 4. summaries
+LONG = [f"Chapter {i}. " + f"subject{i} " * 700 for i in range(1, 13)]
+
+
+def test_a_summary_reads_the_stored_summary_of_every_part(lib: _Library) -> None:
+    parts = [
+        {"unit": i, "page": i + 1, "summary": f"Chapter {i + 1} is about subject{i + 1}."}
+        for i in range(12)
+    ]
+    lib.add("Handbook", "handbook.pdf", LONG, enrichment={"sections": parts})
+    p, llm, _ = lib.pipe(plan=_plan(task="summary", named=[1], whole=True), answer_en="About [1].")
+    ans = lib.ask(p, "summarise the handbook", "summary")
+    given = llm.of("answer_en")[0]["sources"]
+    assert all(f"subject{i}." in given for i in range(1, 13))
+    assert "covers the whole document (pages 1-12)" in ans.text
+
+
+def test_a_summary_without_stored_parts_says_what_it_did_not_read(lib: _Library) -> None:
+    lib.add("Handbook", "handbook.pdf", LONG)
+    p, _, _ = lib.pipe(plan=_plan(task="summary", named=[1], whole=True), answer_en="About [1].")
+    ans = lib.ask(p, "summarise the handbook", "summary")
+    assert "covers only pages" in ans.text and "of 12" in ans.text
+
+
+# ---------------------------------------------------------------- 5. list all
+def test_a_list_reads_every_matching_passage(lib: _Library) -> None:
+    for i in range(20):
+        lib.add(f"Rule {i}", f"rule{i}.pdf", [f"A worker may be dismissed for reason{i}."])
+    p, llm, _ = lib.pipe(plan=_plan(task="list"), answer_en="1. reason0 [1]", completeness="{}")
+    lib.ask(p, "dismissed for which reason", "list")
+    given = " ".join(v["sources"] for v in llm.of("answer_en"))
+    assert all(f"reason{i}." in given for i in range(20))
+
+
+def test_a_list_too_long_to_read_says_so_and_joins_its_parts(lib: _Library) -> None:
+    for i in range(40):
+        lib.add(f"Rule {i}", f"r{i}.pdf", [f"Dismissed for reason{i}. " + f"detail{i} " * 900])
+    p, llm, _ = lib.pipe(
+        plan=_plan(task="list"),
+        answer_en=lambda v: (
+            "The reasons:\n1. always the same reason of dismissal [1]\n"
+            f"2. own item {v['sources'][30:60]} [1]"
+        ),
+    )
+    p.settings.answer_budget_seconds = 0
+    ans = lib.ask(p, "dismissed for which reason", "list")
+    assert len({v["sources"] for v in llm.of("answer_en")}) == p.settings.retrieval.list_max_calls
+    assert ans.text.count("always the same reason") == 1 and "may be incomplete" in ans.text
+    assert "\n4. " in ans.text and len({s.n for s in ans.sources}) == len(ans.sources)
+
+
+# ---------------------------------------------------------------- 6. the library itself
+def _library_reply(**kw: Any) -> str:
+    base = {"want": "count", "type": "any", "about": "", "added": "any", "from": "", "to": "",
+            "newest": False}  # fmt: skip
+    return json.dumps(base | kw)
+
+
+def test_files_are_counted_in_the_database_with_the_roles(lib: _Library) -> None:
+    for i in range(14):
+        lib.add(f"Contract {i}", f"c{i}.pdf", ["x"])
+    lib.add("Board minutes", "minutes.pdf", ["x"], (BOARD,))
+    lib.add("Budget", "budget.xlsx", ["x"])
+    lib.add("Ship record", "ship.json", ["x"], key="ssb:record:1")
+    p, llm, _ = lib.pipe(library=_library_reply())
+    q = "how many documents are there?"
+    assert "15 documents" in p._metadata(q, q, "en", [STAFF], {}).text
+    assert "Board minutes" not in p._metadata(q, q, "en", [STAFF], {}).text
+    assert "16 documents" in p._metadata(q, q, "en", [STAFF, BOARD], {}).text
+    p, _, _ = lib.pipe(library=_library_reply(type="excel", want="list"))
+    assert [s.file_name for s in p._metadata(q, q, "en", [STAFF], {}).sources] == ["budget.xlsx"]
+    assert not llm.of("answer_en")
+
+
+def test_files_are_filtered_by_the_day_they_were_added(lib: _Library) -> None:
+    now = datetime.now(UTC)
+    lib.add("Old", "old.pdf", ["x"], added=now - timedelta(days=400))
+    lib.add("New", "new.pdf", ["x"], added=now)
+    p, _, _ = lib.pipe(library=_library_reply(want="list", added="today"))
+    ans = p._metadata("q", "q", "en", [STAFF], {})
+    assert [s.file_name for s in ans.sources] == ["new.pdf"]
+
+
+def test_periods() -> None:
+    today = date(2026, 1, 15)
+    assert period("last_month", "", "", today) == (date(2025, 12, 1), date(2025, 12, 31))
+    assert period("dates", "2025-03-01", "", today) == (date(2025, 3, 1), None)
+    assert period("any", "", "", today) == (None, None)
+    assert spans([1, 2, 3, 7]) == "1-3, 7"
+
+
+# ---------------------------------------------------------------- 9. files that wait for review
+def test_a_file_in_review_is_mentioned_only_to_those_who_may_read_it(lib: _Library) -> None:
+    lib.add("Leave Policy", "leave.pdf", ["Annual leave is 30 days."])
+    lib.add("Scan", "scan.pdf", ["parking fee gate"], (BOARD,), review=True)
+    p, _, _ = lib.pipe(plan=_plan())
+    assert "scan.pdf" in lib.ask(p, "parking fee", "fact", (STAFF, BOARD)).text
+    ans = lib.ask(p, "parking fee", "fact", (STAFF,))
+    assert ans.not_found and "scan" not in ans.text.lower()
+
+
+# ---------------------------------------------------------------- 8. tables over pages
+def _tb(rows: list[list[str]], header_rows: int = 1, **kw: Any) -> dict[str, Any]:
+    return {"kind": "table", "rows": rows, "header_rows": header_rows} | kw
+
+
+PARTS = [["Part", "Stock", "Price (EGP)"], ["Pump", "4", "900"], ["Filter", "9", "35"]]
+
+
+def test_a_table_keeps_its_header_on_the_next_page() -> None:
+    foot = {"kind": "paragraph", "text": "Page 4"}
+    a = [_tb([list(r) for r in PARTS]), foot]
+    b = [_tb([["Hose", "35", "12"], ["Valve", "7", "40"]]), foot]  # the parser took a header here
+    c = [_tb([list(PARTS[0]), ["Total", "55", "987"]])]  # the header is printed again
+    [chain] = join_pages([(4, True, a), (5, True, b), (6, True, c)])
+    assert [r[0] for r in chain.grid()] == ["Part", "Pump", "Filter", "Hose", "Valve", "Total"]
+    unit = {"heading_path": None, "blocks": [b[0]]}
+    assert (
+        chunk_unit(unit, _count, target=50, overlap=0, parent_tokens=90)[0].text.count("Part") == 1
+    )
+
+
+@pytest.mark.parametrize(
+    "second",
+    [
+        [_tb([["Month", "Cost", "Share"], ["May", "4", "9"]])],  # another header
+        [_tb([["Hose", "35"], ["Valve", "7"]])],  # other columns
+        [{"kind": "heading", "text": "Tools"}, _tb([["Hose", "35", "12"], ["Valve", "7", "40"]])],
+        [_tb([["Hose", "35", "12"], ["Valve", "7", "40"]], bbox=[300, 50, 550, 90])],
+    ],
+)
+def test_two_tables_stay_two(second: list[dict[str, Any]]) -> None:
+    first = [_tb([list(r) for r in PARTS], bbox=[50, 600, 280, 780])]
+    assert join_pages([(4, True, first), (5, True, second)]) == []
+    assert join_pages([(4, True, first), (7, True, [_tb([["Hose", "35", "12"]])])]) == []
+
+
+def test_an_empty_column_does_not_move_the_values() -> None:
+    [t], _ = detect_tables([["Part", "", "Stock"], ["Pump", "", "4"], ["Hose", "", "35"]], 1)
+    block = _tb([["Part", "", "Stock"], ["Pump", "", "4"], ["Hose", "", "35"]])
+    block["tables"] = [_names("t", t, t.first_data_row)]
+    text = chunk_unit({"blocks": [block]}, _count, target=50, overlap=0, parent_tokens=90)[0].text
+    assert "Stock: 4" in text and "Stock: 35" in text
+
+
+@pytest.fixture
+def stock(tmp_path: Any) -> tuple[Any, list[PermittedTable]]:
+    grid = [*PARTS, ["Hose", "35", "12"], ["Total", "48", "947"]]
+    [t], _ = detect_tables(grid, 1)
+    path = tmp_path / "t.duckdb"
+    write_tables(path, [("u0_t1", t)])
+    storage = SimpleNamespace(local_path=lambda _: path)
+    return storage, [
+        PermittedTable("t1", "u0_t1", str(uuid.uuid4()), "p.pdf", None, 4, "", total_rows=True)
+    ]
+
+
+def test_a_total_row_is_never_added_to_the_rows_it_sums(stock: Any) -> None:
+    storage, tables = stock
+    with pytest.raises(SQLRejected, match="total rows"):
+        run_sql(storage, tables, 'SELECT sum("Stock") FROM "t1"', "How much stock?")
+
+
+def test_the_rows_of_a_calculation_are_shown(stock: Any) -> None:
+    storage, tables = stock
+    sql = 'SELECT sum("Stock") AS n FROM "t1" WHERE NOT is_total_row AND "Price (EGP)" < 100'
+    res = run_sql(storage, tables, sql, "stock of parts under 100?")
+    text = format_result(res)
+    assert res["rows"] == [(44,)] and "Rows used (2)" in text
+    assert "Filter" in text and "Hose" in text and "Pump" not in text
+
+
+def test_two_header_rows_units_and_merged_cells() -> None:
+    grid = [
+        ["Region", "2026", "2026"], ["Region", "Plan (EGP m)", "Actual (EGP m)"],
+        ["North", "10", "9.5"], ["North", "12", "11"], ["Total", "22", "20.5"],
+    ]  # fmt: skip
+    [t], _ = detect_tables(grid)
+    assert t.columns[:3] == ["Region", "2026 / Plan (EGP m)", "2026 / Actual (EGP m)"]
+    assert [r[-1] for r in t.rows] == [False, False, True] and t.rows[1][0] == "North"
+
+
+def test_a_part_without_a_summary_is_said(lib: _Library) -> None:
+    parts = [
+        {
+            "unit": i,
+            "page": i + 1,
+            "page_to": i + 1,
+            "summary": f"About subject{i}." if i != 4 else None,
+        }
+        for i in range(12)
+    ]
+    lib.add("Handbook", "handbook.pdf", LONG, enrichment={"sections": parts})
+    p, _, _ = lib.pipe(plan=_plan(task="summary", named=[1], whole=True), answer_en="About [1].")
+    assert (
+        "covers only pages 1-4, 6-12 of 12" in lib.ask(p, "summarise the handbook", "summary").text
+    )
+
+
+@pytest.mark.parametrize(("pages", "sections"), [(2, 0), (12, 12), (100, 34)])
+def test_the_import_summarises_every_part_of_a_long_document(
+    lib: _Library, pages: int, sections: int
+) -> None:
+    doc = lib.add("Handbook", "h.pdf", [f"page{i} " + "x" * 5900 for i in range(pages)])
+    seen: list[str] = []
+
+    def complete(_s: Any, prompt: Any, values: dict[str, str], *_: Any) -> EnrichResult:
+        seen.append(values["text"])
+        return EnrichResult(f"summary of {values['text'][:8]}", "ok", None)
+
+    with lib.session() as s:
+        v = s.get(DocumentVersion, s.scalars(select(DocumentVersion.id)).one())
+        chunks = list(s.scalars(select(Chunk).order_by(Chunk.ordinal)))
+        ctx = SimpleNamespace(session=s, settings=Settings(), version=v, stats={})
+        out = EnrichStage(SimpleNamespace(complete=complete))._sections(ctx, chunks, "H", "English")  # type: ignore[arg-type]
+    assert doc and len(out) == sections
+    covered = [p for x in out for p in range(x["page"], x["page_to"] + 1)]
+    assert covered == list(range(1, pages + 1)) if sections else not seen
+
+
+# ---------------------------------------------------------------- documents that disagree
+def test_the_date_of_each_document_reaches_the_model(lib: _Library) -> None:
+    for y, n in (("2003", 21), ("2025", 30)):
+        lib.add(f"Law {y}", f"law{y}.pdf", [f"Annual leave is {n} days."],
+                enrichment={"effective_date": f"{y}-09-01"})  # fmt: skip
+    p, llm, _ = lib.pipe(answer_en="Annual leave is 30 days [1].")
+    lib.ask(p, "annual leave days", "fact")
+    given = llm.of("answer_en")[0]["sources"]
+    assert "law2003.pdf — page 1 (in effect from 2003-09-01)" in given
+    assert "law2025.pdf — page 1 (in effect from 2025-09-01)" in given
+
+
+def test_the_right_title_is_offered_among_thousands() -> None:
+    def title(i: int, name: str) -> Title:
+        return Title(str(i), str(i), name, f"{i}.pdf", "pdf", date(2026, 1, 1))
+
+    many = [title(i, f"Report number {i}") for i in range(3000)]
+    many += [title(9001, "Chartering policy"), title(9002, "سياسة الإجازات")]
+    calls: list[int] = []
+
+    def embed(texts: list[str]) -> list[list[float]]:
+        calls.append(len(texts))
+        return [[1.0] for _ in texts]
+
+    near = nearest_titles("what does the chatering polcy say about age?", many, embed, ["9002"])
+    assert {"9001", "9002"} <= {t.document_id for t in near} and len(near) == 12
+    assert calls[0] < 400
+
+
+@pytest.mark.parametrize(
+    ("first", "plan", "way"),
+    [
+        ("fact", {}, "_fact"),
+        ("fact", {"task": "list"}, "_list"),
+        ("list", {}, "_list"),
+        ("fact", {"task": "summary", "whole": True}, "_summary"),
+        ("summary", {"task": "fact"}, "_fact"),  # a summary of one subject, not of a document
+        ("fact", {"task": "compare", "sides": [{"about": "a", "document": 0}] * 2}, "_compare"),
+        ("table", {}, "_table_calc"),
+        ("fact", {"task": "calculate"}, "_table_calc"),
+        ("fact", None, "_fact"),
+    ],
+)
+def test_two_readings_of_the_question_choose_the_way(
+    lib: _Library, monkeypatch: pytest.MonkeyPatch, first: str, plan: Any, way: str
+) -> None:
+    lib.add("Leave Policy", "leave.pdf", ["Annual leave is 30 days."])
+    p, _, _ = lib.pipe(plan=None if plan is None else _plan(**plan))
+    taken: list[str] = []
+    for name in ("_fact", "_list", "_summary", "_compare", "_table_calc"):
+        def lane(*_: Any, name: str = name, **__: Any) -> Any:
+            taken.append(name)
+            return SimpleNamespace(not_found=False)
+
+        monkeypatch.setattr(p, name, lane)
+    lib.ask(p, "annual leave", first)
+    assert taken == [way]

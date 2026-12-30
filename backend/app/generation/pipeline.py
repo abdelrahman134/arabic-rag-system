@@ -1,7 +1,8 @@
 """Query pipeline after authentication (CLAUDE.md §7 steps 2-8, §6, §8).
 
 detect language (code) -> understand (app.understanding: one checked meaning; vessel data is
-answered there) -> condense (document follow-ups) -> handler (retrieval / summary / compare / text-to-SQL / metadata / chitchat) ->
+answered there) -> condense (document follow-ups) -> handler (retrieval / summary /
+compare / list / text-to-SQL / library / chitchat) ->
 answer with numbered sources -> citation check -> language post-check.
 
 Rules enforced in code, not left to the LLM:
@@ -25,14 +26,12 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import progress
 from app.core.corpus import MAIN
 from app.core.language import question_language
 from app.core.settings import Settings
-from app.db.models import Document, DocumentRole, DocumentVersion
 from app.generation.answer_state import (
     CONFLICTING_IDENTITY,
     NOT_RETRIEVED,
@@ -49,7 +48,7 @@ from app.generation.answer_types import (
     Answer,
     SourceRef,
 )
-from app.generation.checks import AnswerChecks, _uuid
+from app.generation.checks import AnswerChecks
 from app.generation.context import (
     _diverse,
     _format_sources,
@@ -57,6 +56,7 @@ from app.generation.context import (
     _sources_from_sections,
     estimate_tokens,
 )
+from app.generation.document_lane import DocumentLane
 from app.generation.finish import (
     _attach_coverage,
     _dedupe_and_cap,
@@ -77,8 +77,8 @@ logger = logging.getLogger(__name__)
 # Prompt versions in use (others: v1). Changing a version changes the LLM cache key.
 PROMPT_VERSIONS = {
     "sql": "v2",
-    "answer_ar": "v6",
-    "answer_en": "v6",
+    "answer_ar": "v7",
+    "answer_en": "v7",
     "completeness": "v1",
     "premise": "v1",
 }
@@ -113,15 +113,38 @@ CONTEXT_SAFETY_MARGIN = 128
 TASKS: dict[str, str | dict[str, str]] = {
     "fact": "",
     "summary": {
-        "ar": "المهمة: لخّص المستند المحدد من المصادر في فقرة قصيرة أو نقاط، مع أرقام المصادر.",
-        "en": "Task: summarise the identified document from the sources, briefly, with "
-        "source numbers.",
+        "ar": "المهمة: لخّص المستند من المصادر، وهي مرتبة من أوله إلى آخره. غطِّ كل الأجزاء لا "
+        "بدايته فقط: جملة عن موضوع المستند، ثم نقاط بأهم ما فيه، مع رقم المصدر لكل نقطة.",
+        "en": "Task: summarise the document from the sources, which are in order from its "
+        "beginning to its end. Cover all parts, not only the beginning: one sentence on what "
+        "the document is, then bullets with its main points, each with its source number.",
+    },
+    "summary_part": {
+        "ar": "المهمة: لخّص ما تقوله المصادر عن موضوع السؤال في نقاط قصيرة، مع رقم المصدر لكل نقطة.",
+        "en": "Task: summarise what the sources say about the subject of the question in short "
+        "bullets, each with its source number.",
+    },
+    "list": {
+        "ar": "المهمة: اذكر كل عنصر ورد في المصادر يجيب عن السؤال، كل عنصر مرة واحدة في سطر "
+        "مرقم مع رقم مصدره. لا تتوقف عند الأمثلة الأولى، ولا تضف عنصرًا لا يجيب عن السؤال.",
+        "en": "Task: list every item in the sources that answers the question, each once, on a "
+        "numbered line with its source number. Do not stop at the first examples, and add no "
+        "item that does not answer the question.",
     },
     "compare": {
         "ar": "المهمة: قارن بين المستندات أو القيم المطلوبة مقارنة منظمة (نقاط أو جدول قصير)، "
         "مع ذكر مصدر كل قيمة.",
         "en": "Task: compare the requested documents or values in a structured way (bullets "
         "or a short table), citing the source of each value.",
+    },
+    "compare_sides": {
+        "ar": "المهمة: قارن بين الأطراف التالية في جدول واحد: صف لكل نقطة مقارنة وعمود لكل طرف، "
+        "مع رقم المصدر في كل خانة. خذ قيمة كل طرف من مصادره فقط، وإن لم تذكرها مصادره فاكتب "
+        "«غير مذكور». ثم اكتب جملة واحدة بالفرق. الأطراف ومصادرها:",
+        "en": "Task: compare the sides below in one table: a row for each compared point, a "
+        "column for each side, and the source number in every cell. Take the value of a side "
+        "only from its own sources; if they do not give it, write \"not stated\". Then state "
+        "the difference in one sentence. The sides and their sources:",
     },
     "table_calc": {
         "ar": "المهمة: المصدر [1] نتيجة استعلام محسوبة من جدول المستند. أجب منها مباشرة "
@@ -138,7 +161,12 @@ TASKS: dict[str, str | dict[str, str]] = {
 }
 
 
-class QueryPipeline(TableLane, AnswerChecks):
+TASKS["list_part"] = TASKS["list"]
+#: Numbered items kept in an answer that lists everything.
+MAX_ALL_ITEMS = 60
+
+
+class QueryPipeline(DocumentLane, TableLane, AnswerChecks):
     """Answers one question for a user (role ids)."""
 
     def __init__(
@@ -169,7 +197,7 @@ class QueryPipeline(TableLane, AnswerChecks):
                 "completeness",
                 "premise",
             )
-        }
+        } | {n: load_prompt("query", n) for n in ("plan", "library")}
 
     # ------------------------------------------------------------------ helpers
     # Answer A/B (Qwen3-8B-AWQ, Dec 2026): no-think answers were equal or better, never
@@ -185,6 +213,13 @@ class QueryPipeline(TableLane, AnswerChecks):
             r = self.llm.complete(s, self.prompts[name], values, self.stats, no_think=use_no_think)
             s.commit()
         return r.text, (r.error if r.text is None else None)
+
+    def _ask_json(self, prompt: PromptTemplate, values: dict[str, str]) -> str | None:
+        """One short call with a fixed reply form (cached like every other call)."""
+        with self.session_factory() as s:
+            r = self.llm.complete(s, prompt, values, self.stats, no_think=True)
+            s.commit()
+        return r.text
 
     def _late(self) -> bool:
         """The question has used its time budget: skip optional second LLM calls."""
@@ -269,14 +304,8 @@ class QueryPipeline(TableLane, AnswerChecks):
             from app.understanding.review import FILE as REVIEWED
             from app.understanding.service import Understanding
 
-            def complete(prompt: PromptTemplate, values: dict[str, str]) -> str | None:
-                with self.session_factory() as s:
-                    r = self.llm.complete(s, prompt, values, self.stats, no_think=True)
-                    s.commit()
-                return r.text
-
             self._understanding = Understanding(
-                self.retriever.embedder, complete, self.session_factory, self.storage,
+                self.retriever.embedder, self._ask_json, self.session_factory, self.storage,
                 cache_dir=self.settings.storage_root / "cache",
                 extra_examples=self.settings.storage_root / REVIEWED,
             )
@@ -308,19 +337,15 @@ class QueryPipeline(TableLane, AnswerChecks):
             t0 = time.perf_counter()
             standalone = self._condense(question, history, lang)
             t["condense"] = (time.perf_counter() - t0) * 1000
-        name = {"library": "metadata", "chitchat": "chitchat"}.get(m.domain) or {
-            "summary": "summary", "compare": "compare", "table": "table_calc", "list": "list",
-        }.get(m.task, "fact")
-        handler = {
-            "metadata": self._metadata, "chitchat": self._chitchat, "summary": self._summary,
-            "compare": self._compare, "table_calc": self._table_calc, "list": self._list,
-        }.get(name, self._fact)
-        if m.domain == "documents" and m.version != "latest":
-            name = "versions"
+        if m.domain == "library":
+            ans = self._metadata(question, standalone, lang, roles, t)
+        elif m.domain == "chitchat":
+            ans = self._chitchat(question, standalone, lang, roles, t)
+        elif m.domain == "documents" and m.version != "latest":
             ans = self._versions(question, standalone, lang, roles, t, m.version)
+            ans.route = "versions"
         else:
-            ans = handler(question, standalone, lang, roles, t)
-        ans.route = ans.route or name
+            ans = self._documents(question, standalone, lang, roles, t, m.task)
         ans.meaning = u.public
         ans.timings_ms = {**t, "total": sum(t.values())}
         ans = self._identity_post_check(ans, roles)
@@ -387,10 +412,13 @@ class QueryPipeline(TableLane, AnswerChecks):
         top_k: int | None = None,
         task: str = "fact",
         versions: str = "latest",
+        documents: list[str] | None = None,
     ) -> Answer:
         t0 = time.perf_counter()
         progress.report("searching")
         which: dict[str, Any] = {} if versions == "latest" else {"versions": versions}
+        if documents is not None:
+            which["documents"] = documents
         res = self.retriever.search(standalone, roles, top_k=top_k, **which)
         t["retrieve"] = (time.perf_counter() - t0) * 1000
         cands = [
@@ -407,7 +435,7 @@ class QueryPipeline(TableLane, AnswerChecks):
             a.retrieval_candidates = cands
             return _attach_coverage(a, res, lang)
         sections = res.sections
-        if len(sections) > 6:
+        if len(sections) > 6 and documents is None:
             # Light per-document diversity: one document cannot fill the context
             # when several are relevant (rank order is preserved).
             sections = _diverse(sections, per_doc=4, docs=8)
@@ -450,99 +478,6 @@ class QueryPipeline(TableLane, AnswerChecks):
             a.text = a.text.rstrip() + "\n\n" + NO_EARLIER_VERSION[lang]
         return a
 
-    def _list(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
-    ) -> Answer:
-        """Every item of something: more passages than a single fact needs."""
-        k = self.settings.retrieval.list_question_top_k
-        return self._fact(question, standalone, lang, roles, t, top_k=k, task="list")
-
-    def _compare(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
-    ) -> Answer:
-        return self._fact(question, standalone, lang, roles, t, top_k=10, task="compare")
-
-    def _summary(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
-    ) -> Answer:
-        t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=12)
-        t["retrieve"] = (time.perf_counter() - t0) * 1000
-        if res.not_found:
-            return self._not_found(question, standalone, lang, "summary")
-        doc_id = res.hits[0].document_id
-        sections = [s for s in res.sections if s.hits[0].document_id == doc_id][:5]
-        sources = _sources_from_sections(sections)
-        with self.session_factory() as s:
-            v = s.scalar(
-                select(DocumentVersion).where(
-                    DocumentVersion.document_id == _uuid(doc_id),
-                    DocumentVersion.is_latest.is_(True),
-                )
-            )
-            summary = (v.enrichment or {}).get("summary") if v else None
-        if summary and v is not None:
-            sources.insert(
-                0,
-                SourceRef(
-                    0,
-                    "summary",
-                    v.file_name,
-                    str(v.id),
-                    doc_id,
-                    text=f"Document summary: {summary}",
-                ),
-            )
-            for i, src in enumerate(sources, 1):
-                src.n = i
-        a = self._generate(
-            question, standalone, lang, "summary", sources, t, match_text=res.translation or ""
-        )
-        return _attach_coverage(a, res, lang)
-
-
-    def _metadata(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
-    ) -> Answer:
-        t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=10)
-        relevant = list(dict.fromkeys(h.document_id for h in res.hits))
-        # the passage that matched: a summary need not mention the asked term (q191)
-        passage: dict[str, str] = {}
-        for h in res.hits:
-            passage.setdefault(h.document_id, h.text[:600])
-        with self.session_factory() as s:
-            q = (
-                select(Document, DocumentVersion)
-                .join(DocumentVersion, DocumentVersion.document_id == Document.id)
-                .join(DocumentRole, DocumentRole.document_id == Document.id)
-                .where(DocumentVersion.is_latest.is_(True), DocumentRole.role_id.in_(roles))
-            )
-            docs = {str(d.id): (d, v) for d, v in s.execute(q).all()}
-        t["retrieve"] = (time.perf_counter() - t0) * 1000
-        chosen = [docs[d] for d in relevant if d in docs][:8]
-        if not chosen:
-            return self._not_found(question, standalone, lang, "metadata")
-        sources = []
-        for i, (d, v) in enumerate(chosen, 1):
-            e = v.enrichment or {}
-            sources.append(
-                SourceRef(
-                    i,
-                    "document",
-                    v.file_name,
-                    str(v.id),
-                    str(d.id),
-                    text=(
-                        f"Title: {d.title}\nFile: {v.file_name} ({v.file_type})\n"
-                        f"Added: {v.created_at:%Y-%m-%d}\n"
-                        f"Summary: {e.get('summary') or '-'}\nKeywords: {e.get('keywords') or '-'}"
-                        f"\nMatching passage: {passage.get(str(d.id), '-')}"
-                    ),
-                )
-            )
-        return self._generate(question, standalone, lang, "metadata", sources, t)
-
     def _chitchat(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
     ) -> Answer:
@@ -580,7 +515,33 @@ class QueryPipeline(TableLane, AnswerChecks):
         """Tokens of ``text`` by the deployed model's tokenizer (conservative fallback)."""
         counter = getattr(self.llm, "count_tokens", None)
         n = counter(text) if callable(counter) else None
-        return n if n is not None else estimate_tokens(text)
+        return int(n) if n is not None else estimate_tokens(text)
+
+    def _budget(self, lang: str, question: str, task: str, more_task: str = "") -> int:
+        """Tokens left for passages: the WHOLE prompt is measured with the real tokenizer
+        (instructions, question, and the output allowance the client will request)."""
+        tmpl = self.prompts["answer_ar" if lang == "ar" else "answer_en"]
+        text = TASKS.get(task, "")
+        line = text[lang] if isinstance(text, dict) else text
+        values = {"sources": "", "question": question, "task": f"{line}\n{more_task}".strip()}
+        overhead = (
+            self._count(tmpl.system.format(**values))
+            + self._count(tmpl.user.format(**values))
+            + 16  # the /no_think suffix
+        )
+        limit: int = self.settings.llm.max_context_tokens
+        return max(limit - tmpl.max_tokens - overhead - CONTEXT_SAFETY_MARGIN, 256)
+
+    def _nearness(self, query: str) -> Callable[[list[str]], list[float]] | None:
+        """Nearness in meaning of sentences to the question (embedding model, any language)."""
+        if getattr(self.retriever, "embedder", None) is None:
+            return None
+
+        def score(texts: list[str]) -> list[float]:
+            q, *rest = self._embed([query, *texts])
+            return [sum(a * b for a, b in zip(q, v, strict=True)) for v in rest]
+
+        return score
 
     def _generate(
         self,
@@ -592,37 +553,28 @@ class QueryPipeline(TableLane, AnswerChecks):
         t: dict[str, float],
         match_text: str = "",
         weak: bool = False,
+        more_task: str = "",
     ) -> Answer:
-        """``weak``: no passage is a sure match, so the topic itself is checked as well."""
+        """``weak``: no passage is a sure match, so the topic itself is checked as well.
+
+        ``more_task`` is added to the task line (the sides of a comparison).
+        """
         progress.report("writing")
         prompt = "answer_ar" if lang == "ar" else "answer_en"
         task_text = TASKS.get(task, "")
         task_line = task_text[lang] if isinstance(task_text, dict) else task_text
-        tmpl = self.prompts[prompt]
+        task_line = f"{task_line}\n{more_task}".strip()
         dropped = _sanitize_untrusted_sources(sources)
         if dropped:
             self.stats["injected_instruction_sentences_dropped"] += dropped
         self._annotate_quality(sources)
-        # Budget the WHOLE prompt with the real tokenizer: instructions, question,
-        # source headers, passages, and the output allowance the client will request.
-        overhead_values = {"sources": "", "question": standalone, "task": task_line}
-        overhead = (
-            self._count(tmpl.system.format(**overhead_values))
-            + self._count(tmpl.user.format(**overhead_values))
-            + 16  # the /no_think suffix
-        )
-        budget = max(
-            self.settings.llm.max_context_tokens
-            - tmpl.max_tokens
-            - overhead
-            - CONTEXT_SAFETY_MARGIN,
-            256,
-        )
+        budget = self._budget(lang, standalone, task, more_task)
+        query = f"{standalone} {match_text}".strip()
         t0 = time.perf_counter()
         pool = sources
         for attempt in range(3):
             formatted, included = _format_sources(
-                pool, budget, self._count, query=f"{standalone} {match_text}".strip()
+                pool, budget, self._count, query=query, score=self._nearness(query)
             )
             values: dict[str, str] = {
                 "sources": formatted,
@@ -662,7 +614,8 @@ class QueryPipeline(TableLane, AnswerChecks):
         t["generate"] = (time.perf_counter() - t0) * 1000
         if text is None:
             return Answer(question, standalone, lang, task, "", False, included, [], llm_error=err)
-        text = _dedupe_and_cap(text)
+        listing = task in ("list", "list_part")
+        text = _dedupe_and_cap(text, MAX_ALL_ITEMS) if listing else _dedupe_and_cap(text)
         fix: str | None = None
         notes: list[str] = []
         text, notes = split_answer(text)
@@ -699,7 +652,7 @@ class QueryPipeline(TableLane, AnswerChecks):
                 text=NOT_FOUND[lang],
                 not_found=True,
             )
-        if task in ("list", "compare"):  # several things were asked for: is one missing?
+        if task in ("list", "compare", "compare_sides"):  # is one of the asked things missing?
             text = self._completeness_check(body, standalone, lang, included, prompt, values, t)
             text, more_notes = split_answer(text)
             notes.extend(more_notes)
