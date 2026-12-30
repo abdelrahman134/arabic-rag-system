@@ -1,0 +1,247 @@
+- id: com01
+  type: compare
+  en: What notice period must an employee give the employer before taking leave for an exam according to each law?
+  ar: ما هي مدة الإخطار التي يجب على العامل أن يقدمها لصاحب العمل قبل أخذ إجازة للامتحان وفقًا لكل قانون؟
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  points:
+  - en: The 2025 law requires the employee to notify the employer ten days before the exam leave.
+    ar: قانون 2025 يفرض على العامل إبلاغ صاحب العمل قبل الإجازة عشرة أيام.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: إخطار صاحب العمل قبلها بعشرة أيام
+  - en: The 2003 law requires the employee to notify the employer at least fifteen days before the exam leave.
+    ar: قانون 2003 يفرض على العامل إبلاغ صاحب العمل قبل الإجازة خمسة عشر يوماً على الأقل.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: يخطر صاحب العمل قبل قيامه بالأجازة بخمسة عشر يوما
+- id: com02
+  type: compare
+  en: According to the Egyptian Constitution 2014 (rev. 2019) and the Jordanian Constitution 1952 (rev. 2016), what right do individuals have to address public authorities?
+  ar: وفقًا لدستور مصر 2014 (مُعدَّل 2019) ودستور الأردن 1952 (مُعدَّل 2016)، ما هو الحق الذي يتمتع به الأفراد في مخاطبة السلطات العامة؟
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  - Jordan Constitution 1952 rev 2016.pdf
+  points:
+  - en: 'Egypt: Every individual may address public authorities in writing and with a signature.'
+    ar: 'مصر: يحق لكل فرد أن يوجه مخاطبة إلى السلطات العامة كتابةً وتوقيعًا.'
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Each individual has the right to address public authorities in writing and in signature.
+  - en: 'Jordan: Jordanians have the right to address public authorities on personal matters or public affairs as prescribed by law.'
+    ar: 'الأردن: يحق للأردنيين مخاطبة السلطات العامة في الشؤون الشخصية أو العامة وفقًا للقانون.'
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Jordanians shall have the right to address the public authorities on personal matters affecting them
+- id: com03
+  type: compare
+  en: How do the two reports describe the role of training in preventing the accidents?
+  ar: كيف يصف التقريران دور التدريب في منع الحوادث؟
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  - MIR2401 Anchor Strike of Underwater Pipeline.pdf
+  points:
+  - en: MAR2001 Sinking of Stretch Duck 7 – recommends improved training for small passenger vessel operators on recognizing weather conditions
+    ar: تقرير غرق ستريتش داك 7 – يوصي بتحسين التدريب لمشغلي السفن الصغيرة على التعرف على ظروف الطقس
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: Improved training is needed for small passenger vessel operators on rivers routes to recognize and better understand weather conditions.
+  - en: MIR2401 Anchor Strike – concludes insufficient training of pipeline controllers caused delayed response and increased oil release
+    ar: تقرير ضرب المرسى – يستنتج أن نقص تدريب مراقبي الأنابيب أدى إلى تأخر الاستجابة وزيادة تسرب النفط
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: The NTSB concludes that although the dayshift pipeline controller was likely affected by fatigue, the incorrect response ... was due to insufficient training of the dayshift pipeline controller
+- id: com04
+  type: compare
+  en: According to the Egyptian Constitution and the Jordanian Constitution, under what circumstances may a person's freedom be restricted?
+  ar: وفقًا للدستور المصري والدستور الأردني، في أي ظروف يمكن تقييد حرية الشخص؟
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  - Jordan Constitution 1952 rev 2016.pdf
+  points:
+  - en: 'Egypt: Freedom may be restricted only in cases of in flagrante delicto and must be based on a causal judicial warrant.'
+    ar: 'مصر: لا يجوز تقييد الحرية إلا في حالات ارتكاب الجريمة في لحظتها ويجب أن يكون ذلك بناءً على أمر قضائي مسبب.'
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Except in cases of in flagrante delicto, citizens may only be apprehended... by a causal judicial warrant
+  - en: 'Jordan: Freedom may be restricted only as provided for by law.'
+    ar: 'الأردن: لا يجوز تقييد الحرية إلا وفقًا لما ينص عليه القانون.'
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: No person may be seized, detained, imprisoned or the freedom thereof restricted except in accordance with the provisions of the law.
+- id: com05
+  type: compare
+  en: What is the maximum permitted duration of a collective bargaining agreement according to both the 2025 Labor Law and the 2003 Labor Law?
+  ar: ما هي أقصى مدة مسموح بها لاتفاقية العمل الجماعية وفقًا لكل من قانون العمل 2025 وقانون العمل 2003؟
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  points:
+  - en: The 2025 law limits the agreement to no more than three years.
+    ar: قانون 2025 يحد الاتفاقية على ألا تزيد عن ثلاث سنوات.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: إبرام االتفاقية الجماعية لمدة ال تزيد على ثالث سنوات
+  - en: The 2003 law also caps the agreement at three years.
+    ar: قانون 2003 يحدد الحد الأقصى للاتفاقية بثلاث سنوات.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: إبرام الاتفاقية الجماعية لمدة محددة لا تزيد على ثلاث سنوات
+- id: com06
+  type: compare
+  en: According to the Jordan Constitution 1952 (rev 2016) and the Egypt Constitution 2014 (rev 2019), which office holder is designated as the Supreme Commander of the armed forces?
+  ar: وفقًا لدستور الأردن 1952 (مُعدَّل 2016) ودستور مصر 2014 (مُعدَّل 2019)، أي منصب يُعَيَّن كقائد أعلى للقوات المسلحة؟
+  files:
+  - Jordan Constitution 1952 rev 2016.pdf
+  - Egypt Constitution 2014 rev 2019.pdf
+  points:
+  - en: 'Jordan: The King is the Supreme Commander of the Land, Naval and Air Forces (Article 32).'
+    ar: 'الأردن: الملك هو القائد الأعلى للقوات البرية والبحرية والجوية (المادة 32).'
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: The King is the Supreme Commander of the Land, Naval and Air Forces.
+  - en: 'Egypt: The President of the Republic is the Supreme Commander of the Armed Forces (Article 152).'
+    ar: 'مصر: رئيس الجمهورية هو القائد الأعلى للقوات المسلحة (المادة 152).'
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: The President of the Republic is the Supreme Commander of the Armed Forces.
+- id: com07
+  type: compare
+  en: According to the Egyptian Labour Law No. 12 of 2003 and the Labour Law No. 14 of 2025, what scientific and professional qualifications must members of the safety and health inspection device possess?
+  ar: وفقًا لقانون العمل المصري رقم 12 لسنة 2003 وقانون العمل رقم 14 لسنة 2025، ما هي المؤهلات العلمية والعملية التي يجب أن تتوفر في أعضاء جهاز تفتيش السلامة والصحة المهنية؟
+  files:
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  points:
+  - en: Members must have scientific qualifications and the necessary experience in fields such as medicine, engineering, and sciences.
+    ar: يجب أن يتوفر في الأعضاء مؤهلات علمية وخبرة لازمة في مجالات الطب والهندسة والعلوم وغيرها.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أعضاء تتوافر فيهم المؤهلات العلمية والخبرة اللازمة
+  - en: Members must have scientific and practical qualifications in medical, veterinary, pharmacy, engineering, science, and environmental fields.
+    ar: يجب أن يتوفر في الأعضاء مؤهلات علمية وعملية في الطب البشري والبيطري والصيدلة والهندسة والعلوم والبيئة.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: من أعضاء تتوافر فيهم المؤهالت العلمية والعملية
+- id: com08
+  type: compare
+  en: Which agency is identified as the primary investigator of the incident in the MAR2001 Sinking of Stretch Duck 7 report and the Fire aboard Whiskey Business report?
+  ar: ما هي الجهة التي تم تحديدها كالمحقق الرئيسي للحادث في تقرير غرق سترة البط 7 لعام 2001 وتقرير حريق سفينة ويسكي بيزنس؟
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  - MIR2434 Fire aboard Whiskey Business.pdf
+  points:
+  - en: The NTSB (National Transportation Safety Board) is listed as the investigating agency.
+    ar: تم ذكر مجلس السلامة الوطنية للنقل (NTSB) كجهة التحقيق.
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: NTSB (National Transportation Safety Board).
+  - en: The NTSB (National Transportation Safety Board) is described as the independent federal agency conducting the investigation.
+    ar: وُصف مجلس السلامة الوطنية للنقل (NTSB) بأنه الوكالة الفدرالية المستقلة التي تجري التحقيق.
+    file: MIR2434 Fire aboard Whiskey Business.pdf
+    quote: The National Transportation Safety Board (NTSB) is an independent federal agency
+- id: com09
+  type: compare
+  en: According to Egyptian Labor Law No. 14 of 2025 and Syrian Labor Law, what is the minimum number of workers that triggers the employer’s duty to provide ambulance or medical rescue services, and what
+    specific provision must the employer fulfill?
+  ar: حسب قانون العمل المصري رقم 14 لسنة 2025 وقانون العمل السوري، ما هو الحد الأدنى لعدد العمال الذي يفرض على صاحب العمل توفير خدمات الإسعاف أو الإنقاذ الطبي، وما هو الإجراء المحدد الذي يجب على صاحب العمل
+    اتخاذه؟
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  - قانون العمل السوري.pdf
+  points:
+  - en: 'Egyptian law: when the number of workers in one place exceeds 50 workers, the employer must use at least one qualified nurse or ambulance crew per shift and assign a doctor to a clinic on site,
+      providing necessary medicines free of charge.'
+    ar: 'قانون مصر: عندما يتجاوز عدد العمال في مكان واحد خمسين عاملاً، يجب على صاحب العمل استعمال ممرّض أو طاقم إسعاف مؤهل على الأقل لكل نوبة وتعيين طبيب لعيادة في الموقع، وتوفير الأدوية اللازمة مجاناً.'
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: إذا زاد عدد عمال المنشأة ... على خمسين لماعًا، تلتزم المنشأة بأن تستخدم ضرممًا لهؤمًا أو أكثر ألعمال التمريض أو اإلسعاف بكل وردية عمل بها، وأن تعهد إلى طبيب لعيادتهم ... وأن تقدم لهم األدوية
+      الالزمة للعالج، وذلك كله بالمجان.
+  - en: 'Syrian law: when the number of workers in one place exceeds 100 workers, the employer must employ a qualified nurse with ambulance equipment and assign a doctor to a clinic on site, providing necessary
+      medicines free of charge.'
+    ar: 'قانون سوريا: عندما يتجاوز عدد العمال في مكان واحد مائة عامل، يجب على صاحب العمل توظيف ممرّض مؤهل بوسائل إسعاف طبية وتعيين طبيب لعيادتهم في الموقع، وتوفير الأدوية اللازمة مجاناً.'
+    file: قانون العمل السوري.pdf
+    quote: إذا زاد عدد عماله ... على مائة عامل أن يستخدم ممرضا ملما بوسائل اإلسعاف الطبية يخصص للقيام بها وأن يعهد إلى طبيب بعيادتهم ... وأن يقدم لهم األدوية الالزمة للعالج وذلك كله دون مقابل.
+- id: com10
+  type: compare
+  en: How do the Egypt Constitution 2014 (rev 2019) and the Jordan Constitution 1952 (rev 2016) each address the openness of court proceedings?
+  ar: كيف يتناول كل من دستور مصر 2014 (مراجعة 2019) ودستور الأردن 1952 (مراجعة 2016) مسألة شفافية جلسات المحكمة؟
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  - Jordan Constitution 1952 rev 2016.pdf
+  points:
+  - en: 'Egypt Constitution: Court sessions are public unless the court deems them confidential for public order or morals; verdict is given in an open session.'
+    ar: 'دستور مصر: جلسات المحكمة عامة إلا إذا اعتبرت المحكمة سرية لأسباب تتعلق بالنظام العام أو الأخلاق؛ يُصدر الحكم في جلسة مفتوحة.'
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Court sessions are public, unless, for reasons of public order or morals, the court deems them confidential.
+  - en: 'Jordan Constitution: Court sittings shall be public unless the court decides they be in camera for public order or morals; verdict is pronounced in a public sitting.'
+    ar: 'دستور الأردن: جلسات المحكمة عامة إلا إذا قررت المحكمة عقدها سرًا للحفاظ على النظام العام أو الأخلاق؛ يُعلن الحكم في جلسة عامة.'
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Court sittings shall be public unless the court decides that they be in camera in consideration of public order or in preservation of morals.
+- id: com11
+  type: compare
+  en: According to the Stretch Duck 7 report and the Genesis River and Voyager report, in which year was the most recent certification or major maintenance performed?
+  ar: وفقًا لتقرير ستيتش داك 7 وتقرير جينيسيس ريفر وفويجر، في أي سنة تم إجراء أحدث شهادة أو صيانة رئيسية؟
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  - MAR2101 Collision Genesis River and Voyager Tow.pdf
+  points:
+  - en: The Stretch Duck 7’s certificate of inspection was renewed in February 2017.
+    ar: تم تجديد شهادة تفتيش ستيتش داك 7 في فبراير 2017.
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: The Stretch Duck 7’s certificate of inspection (COI) was renewed in February 2017
+  - en: The Voyager’s last listed major shipyard maintenance was in 2018.
+    ar: كانت آخر صيانة رئيسية لسفينة فويجر مسجلة في عام 2018.
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: major shipyard maintenance and repair periods were conducted on the vessel in 2010, 2013, 2016, and 2018
+- id: com12
+  type: compare
+  en: What numeric limits do the Egyptian Labor Law and the Syrian Labor Law each set regarding employer obligations?
+  ar: ما هي الحدود العددية التي يحددها قانون العمل المصري وقانون العمل السوري بشأن التزامات صاحب العمل؟
+  files:
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  - قانون العمل السوري.pdf
+  points:
+  - en: Egyptian Law limits the employer to pay the worker an amount equal to at most three months’ wages when a suspension of dismissal is ordered.
+    ar: قانون العمل المصري يحدّ صاحب العمل من دفع مبلغ لا يتجاوز أجر ثلاثة أشهر عند أمر إيقاف تنفيذ الفصل.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: '...ألزمت صاحب العمل أن يؤدى إلى العامل مبلغا يعادل أجره عن ثلاثة أشهر على الأكثر...'
+  - en: Syrian Law limits the proportion of workers that must be hired from the pool of qualified disabled persons to 2 % of the total workforce.
+    ar: قانون العمل السوري يحدّ نسبة العمال الذين يجب توظيفهم من بين العاجزين المؤهلين إلى 2 ٪ من إجمالي عدد العمال.
+    file: قانون العمل السوري.pdf
+    quote: '...في حدود %2 من مجموع عدد عمالهم...'
+- id: com13
+  type: compare
+  en: How do the Jordan Constitution 1952 (rev 2016) and the Egypt Constitution 2014 (rev 2019) require a member to submit a resignation?
+  ar: كيف تشترط الدستور الأردني 1952 (مُعدَّل 2016) والدستور المصري 2014 (مُعدَّل 2019) تقديم استقالة العضو؟
+  files:
+  - Jordan Constitution 1952 rev 2016.pdf
+  - Egypt Constitution 2014 rev 2019.pdf
+  points:
+  - en: Jordan Constitution 1952 rev 2016 – resignation must be in writing addressed to the Speaker of the House.
+    ar: الدستور الأردني 1952 مُعدَّل 2016 – يجب أن تكون الاستقالة مكتوبة موجهة إلى رئيس مجلس النواب.
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Any member of the House of Representatives may resign his seat by addressing the Speaker of the House in writing
+  - en: Egypt Constitution 2014 rev 2019 – resignation must be submitted in writing and accepted only if not after revocation proceedings have started.
+    ar: الدستور المصري 2014 مُعدَّل 2019 – يجب تقديم الاستقالة كتابةً ولا تُقبل إذا كانت بعد بدء إجراءات إلغاء العضوية.
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: The House of Representatives accepts the resignation of its members, which must be submitted in writing
+- id: com14
+  type: compare
+  en: According to the 2025 Labor Law and the 2003 Labor Law, how is the average daily wage for production workers (or workers paid a basic wage plus commission/percentage) calculated?
+  ar: وفقًا لقانون العمل المصري رقم 14 لسنة 2025 وقانون العمل المصري رقم 12 لسنة 2003، كيف يُحسب متوسط الأجر اليومي لعمال الإنتاج (أو العمال الذين يتقاضون أجرًا أساسيًا مضافًا إليه عمولة/نسبة مئوية)؟
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  points:
+  - en: Average daily wage is based on the worker’s actual work days in the previous year (or the period actually worked if shorter), divided by the number of actual work days in that period.
+    ar: يُحسب متوسط الأجر اليومي على أساس أيام العمل الفعلية في السنة السابقة (أو المدة التي اشتغلها إذا كانت أقصر)، مقسومًا على عدد أيام العمل الفعلية في تلك الفترة.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: يكون حساب متوسط أجر اليومى لعمال الإنتاج، أو العمال الذين يتقاضون أروجاً أساسية مضافاً إليها عمولة أو نسبة مئوية على أساس متوسط ما تقاضاه العامل عن أيام العمل الفعلية فى السنة الميالدية السابقة،
+      أو عن المدة التى اشتغلها إن فى ذلك، أموسقمً على عدد أيام العمل الفعلية عن ذات الفترة.
+  - en: Average daily wage is calculated on the basis of the worker’s actual work days in the last year (or the period actually worked if shorter), divided by the actual work days in that period.
+    ar: يُحسب متوسط الأجر اليومي على أساس أيام العمل الفعلية في السنة الأخيرة (أو المدة التي اشتغلها إذا كانت أقصر)، مقسومًا على عدد أيام العمل الفعلية في تلك الفترة.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: يكون حسا متوسط الأجر اليومي لعمال الإنتاج أو العمال الذين يتقاضون أجوراً ثابتة مضافا إليها عمولة أو نسبة مئوية على أساس متوسط ما تقاضاه العامل عن أيام العمل الفعلية في السنة الأخيرة أو عن المدة
+      التى اشتغلها إن قلت عن ذلك مقسوماً على عدد أيام العمل الفعلية عن ذات الفترة.
+- id: com15
+  type: compare
+  en: What does the Egyptian Constitution (2014 rev 2019) and the Jordanian Constitution (1952 rev 2016) each provide regarding a person's right to address public authorities?
+  ar: ما الذي تنص عليه الدستور المصري (2014 تعديل 2019) والدستور الأردني (1952 تعديل 2016) بشأن حق الفرد في مخاطبة الجهات العامة؟
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  - Jordan Constitution 1952 rev 2016.pdf
+  points:
+  - en: 'Egypt: Every individual has the right to address public authorities in writing and with a signature; groups may not address them except legal persons.'
+    ar: 'مصر: لكل فرد حق مخاطبة الجهات العامة كتابةً وتوقيعاً؛ ولا يجوز للمجموعات مخاطبتها إلا إذا كانت شخصاً قانونياً.'
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Each individual has the right to address public authorities in writing and in signature.
+  - en: 'Jordan: Jordanians have the right to address public authorities on personal matters affecting them or on public affairs, in the manner and conditions prescribed by law.'
+    ar: 'الأردن: يحق للأردنيين مخاطبة الجهات العامة في المسائل الشخصية التي تؤثر عليهم أو في الشؤون العامة، وفقاً للطريقة والشروط التي يحددها القانون.'
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Jordanians shall have the right to address the public authorities on personal matters affecting them, or on what is relative to public affairs
