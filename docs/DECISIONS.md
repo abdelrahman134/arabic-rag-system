@@ -1527,3 +1527,29 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 
 - **Arabic "لكل ..." loses its split** (2 of 50) although both readings found it: `Parser.lines` asks a third time and removes it. Not changed after the final run.
 - One ship-by-ship count split by severity, one "how many different" that counts ships, one Arabic "warship" taken for a stored type.
+
+## D-35-6 - Small fix after Phase 35b: six points (2026-12-30)
+
+Closes the gaps of D-35-5. Models unchanged. Arabic wording not reviewed by a native speaker.
+
+1. A split that both readings agree on stays. "لكل من A و B" is one number per ship.
+2. "How many different X" counts X. Rows never differ, so "different rows by destination" is read as different destinations.
+3. A number that no condition uses, with its unit or column in the question, becomes a limit only when the model confirms exactly one direction.
+4. A word for what the table is about ("warship" in the sightings) is no condition, unless the table holds it as a value.
+5. "Not recorded" quotes the missing fact only. Two ships are "سفينتان"; a count keeps its figure.
+6. The speed of a ship with no AIS fixes: last observed speed and its time from the area contacts, with the source named.
+
+**The expected answer of N03 is wrong.** It says no ship OCEAN SPIRIT exists; MMSI 610011060 is in the area contacts (14.7 kn, 2026-12-14 06:01 UTC). `claude_questions.jsonl` is frozen and was not edited, so the scorer still marks the English answer wrong.
+
+Development questions only (`dev35c`, `dev35d`), not a measure of quality:
+
+| Set | English right / asked / wrong | Arabic right / asked / wrong |
+|---|---|---|
+| dev35c, first run | 8 / 0 / 0 | 6 / 0 / 2 |
+| dev35d, first run | 4 / 0 / 0 | 3 / 0 / 1 |
+| both, after the repairs (same questions) | 12 / 0 / 0 | 12 / 0 / 0 |
+
+The 9 earlier questions behind the six points are right when read by hand (8 by the scorer, see N03).
+The runs after the repairs used cached model replies, so their times mean nothing.
+Seen and left: "كام حدث معلومات" answers with a table by event type and the right total (6), not one number.
+The model also confirms "info" for "أعطني معلومات عن أحداث AMAL 7", which could add a wrong severity limit (seen in a direct check of the prompt, not run end to end).

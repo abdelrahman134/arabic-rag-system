@@ -117,7 +117,7 @@ flag:
 severity:
   critical: [[critical], [حرج, حرجة, خطير]]
   warning: [[warning, warn], [تحذير, تحذيري, تحذيرات]]
-  info: [[info, informational, information level, information severity], [معلوماتي, معلوماتية, مستوى معلومات]]
+  info: [[info, informational, information level, information severity], [معلوماتي, معلوماتية, مستوى معلومات, "?معلومات"]]
 kind:
   ais_gap: [[ais gap, signal loss, signal losses, "?gap", "?blackout"], [فجوة AIS, فجوات AIS, انقطاع AIS, انقطاع الإشارة, انقطاع إشارة, فقدان الإشارة, فراغ AIS, فراغات AIS, "?فجوة", "?فجوات", "?فراغات", "?انقطاع"]]
   dest_changed: [[destination change, change of destination, destination changed, changed destination], [تغيير الوجهة, تغير الوجهة, تغييرات الوجهة, تغيير وجهة, تغيير في الوجهة]]

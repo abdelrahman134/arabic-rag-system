@@ -117,6 +117,11 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
     for c in m.filters:
         f = columns.get(c.field)
         at = find(c.said.translate(DIGITS), e.words)
+        table = next((x for x in free if _of_table(x, c, m, e)), None)
+        if table is not None:  # "warships" among the sightings of warships
+            free.remove(table)
+            e.used |= set(range(table.start, table.end))
+            continue
         if (c.field, norm(c.value)) in before:
             c.inherited = not at
             ok = True
@@ -149,12 +154,8 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             hit = next((x for x in free if _is(x, c, e)), None)
             if hit is None:  # "a critical event" written as an event type
                 hit = next((x for x in free if x.sure and x.start in at and _moves(x, c, m)), None)
+                hit = hit or next((x for x in free if _agrees(x, c, m)), None)
                 c.field = _column(hit, m.dataset) if hit else c.field
-            held = hit is not None and any(d == m.dataset for d, _, _ in hit.homes)
-            if hit is not None and not held and _names_table(at, m, e):
-                free.remove(hit)  # "warships" among the sightings of warships
-                e.used |= at | set(range(hit.start, hit.end))
-                continue
             if hit is not None:
                 free.remove(hit)
                 _take(c, hit, m)
@@ -288,6 +289,20 @@ def _is(x: Link, c: Condition, e: Evidence) -> bool:
         return False
     return x.says(c.field, c.value) or any(
         y.label == x.label and y.group == x.group for y in e.index.link(c.value)
+    )
+
+
+def _agrees(x: Link, c: Condition, m: Meaning) -> bool:
+    """A weak word ("معلومات") that the reading took for the same value, in another column."""
+    here = any(d == m.dataset for d, _, _ in x.homes)
+    return here and not x.sure and norm(c.value) == norm(x.label)
+
+
+def _of_table(x: Link, c: Condition, m: Meaning, e: Evidence) -> bool:
+    """The value is a word for what the table is about, and no value that the table holds."""
+    held = any(d == m.dataset for d, _, _ in x.homes)
+    return (
+        not held and norm(c.value) == norm(x.label) and _names_table({*range(x.start, x.end)}, m, e)
     )
 
 
@@ -442,7 +457,7 @@ def grouped(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
         limit = _of_rows(m, e)
         m.filters += [limit] if limit else []  # "less than 5 knots" is about each report
         m.group_by = m.order = m.limit = m.having = None
-        if (rows or m.agg == "different") and not m.vessels:
+        if rows and not m.vessels:
             m = _what(m, e)
     return m.canonical()
 

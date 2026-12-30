@@ -189,6 +189,8 @@ class Meaning(BaseModel):
             m.metric, m.agg = "details", None
         if m.metric == "active_days" and m.group_by == "day":
             m.metric = "records"  # days counted per day are always 1: activity per day is meant
+        if m.metric == "records" and m.agg == "different" and m.group_by in DATASETS[ds].fields:
+            m.metric, m.group_by = m.group_by, None  # rows never differ: "different destinations"
         if m.metric in ("records", "vessels", "active_days") and m.agg not in ("list",):
             m.agg = "count"
         if m.metric == "distance":

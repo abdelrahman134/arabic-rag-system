@@ -1,0 +1,5 @@
+# After the first run of dev35c: the same three mistakes in other words, and look-alikes.
+- {id: g1, query: {table: vessel_events, ask: count, where: [[vessel, "=", PEARL KARIM], [severity, "=", info]]}, en: ["How many info events does PEARL KARIM have?"], ar: ["كام حدث معلومات عند PEARL KARIM؟"]}
+- {id: g2, query: {table: vessel_events, ask: count, where: [[vessel, "=", MERIDIAN LILY]]}, en: ["Give me information on how many events MERIDIAN LILY has."], ar: ["عايز معلومات عن عدد أحداث MERIDIAN LILY"]}
+- {id: g3, query: {table: tracked_vessels, ask: count_different, column: flag, where: [[bound_for_egypt, "=", true]]}, en: ["The tracked ships bound for Egypt have how many different flags?"], ar: ["السفن المتتبعة المتجهة إلى مصر ترفع كم علمًا مختلفًا؟"]}
+- {id: g4, query: {table: ship_sightings, ask: count, where: [[place, "=", Piraeus], [vessel_type, "=", Frigate]]}, en: ["How many times was a frigate seen in Piraeus?"], ar: ["كم مرة شوهدت فرقاطة في بيرايوس؟"]}

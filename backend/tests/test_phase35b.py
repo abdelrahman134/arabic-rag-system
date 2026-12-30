@@ -317,3 +317,41 @@ def test_a_ship_without_reports_has_its_last_observed_speed(
     assert "2026-12-14" in text
     m.date_from = m.date_to = "2026-11-10"  # a period was asked: another speed is no answer
     assert run(m, store).status == "empty"
+
+
+def test_a_warship_quoted_with_its_place_is_no_ship_name() -> None:
+    raw = {"dataset": "sightings", "metric": "records", "agg": "count",
+           "filters": [flt("ship", "Warship", "سفينة حربية في جيبوتي"),
+                       flt("place", "Djibouti", "في جيبوتي")]}  # fmt: skip
+    r, _ = read("كام مرة شوهدت سفينة حربية في جيبوتي zxcv؟", raw, asks={"kind": "rows"})
+    assert r.meaning.dataset == "sightings" and "ship" not in {c.field for c in r.meaning.filters}
+
+
+def test_different_rows_by_destination_are_different_destinations() -> None:
+    m = Meaning(domain="vessel_data", dataset="tracked", metric="records", agg="different",
+                group_by="destination").canonical()  # fmt: skip
+    assert (m.metric, m.agg, m.group_by) == ("destination", "different", None)
+
+
+def test_info_in_arabic_is_a_severity_when_the_model_agrees() -> None:
+    raw = {"dataset": "events", "metric": "records", "agg": "count", "vessels": ["AMAL 7"]}
+    q = "كم حدث معلومات أو حرج zxcv في AMAL 7؟"
+    r, _ = read(q, raw, asks={"kind": "rows"}, stated=("severity = info",))
+    assert sorted(c.value for c in r.meaning.filters) == ["critical", "info"]
+
+
+def test_different_destinations_stay_when_a_group_was_read_too() -> None:
+    q = "سفن الحاويات المتتبعة zxcv رايحة كام وجهة مختلفة؟"
+    raw = {"dataset": "tracked", "metric": "records", "agg": "different",
+           "group_by": "destination", "having": {"from": "سفن الحاويات",
+                      "op": "=", "value": 1}}  # fmt: skip
+    r, _ = read(q, raw, raw, asks={"get": q, "kind": "ships", "per": "nothing"})
+    assert (r.meaning.metric, r.meaning.agg, r.meaning.group_by) == (
+        "destination", "different", None)  # fmt: skip
+
+
+def test_info_read_as_an_event_type_moves_to_the_severity() -> None:
+    raw = {"dataset": "events", "metric": "records", "agg": "count", "vessels": ["AMAL 7"],
+           "filters": [flt("kind", "info", "kind")]}  # fmt: skip
+    r, _ = read("كام حدث معلومات zxcv عند AMAL 7؟", raw, asks={"kind": "rows"})
+    assert [(c.field, c.value) for c in r.meaning.filters] == [("severity", "info")]

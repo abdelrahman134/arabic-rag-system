@@ -9,8 +9,11 @@ Models unchanged (Qwen3-8B). No keyword lists for meaning.
 
 **Phase 35 finished** (frozen at `40b5cf2`, `docs/PHASE35_REPORT.md`).
 **Phase 35b finished** (frozen at `b6fb266`, `docs/PHASE35B_REPORT.md`, do not merge yet): 30 of 33
-new questions right, 15 of 17 earlier wrong ones fixed, 84 to 55 s per question. Open: Arabic
-"لكل ..." can lose its split (D-35-5). Raw answers: `eval/phase35/results/`.
+new questions right, 15 of 17 earlier wrong ones fixed, 84 to 55 s per question. Raw answers: `eval/phase35/results/`.
+**Small fix after 35b finished** (six points, D-35-6): 24 of 24 development questions right after
+repairs, 1,153 backend tests pass.
+**Phase 36 not started**: `PHASE36_DATA_UPDATES_PROMPT.md` was not received (not in the repository,
+any branch or the uploads). Next step: get the file, then Part A with a fake source application.
 
 Rule for this and all later phases (from the user): test only the current version, with one final
 run of at most 2 hours of model time. Never run older versions again. Bigger tests run on the
