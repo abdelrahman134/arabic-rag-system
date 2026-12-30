@@ -210,6 +210,19 @@ class QueryPipeline(TableLane, AnswerChecks):
         split: bool = True,
     ) -> Answer:
         """Full pipeline for one question (``split``: answer several asked things one by one)."""
+        a = self._answer(question, role_ids, history, previous_language, split)
+        if split and a.freshness and a.text:  # once, below all parts
+            a.text = f"{a.text}\n\n{a.freshness}"
+        return a
+
+    def _answer(
+        self,
+        question: str,
+        role_ids: list[int],
+        history: list[tuple[str, str]] | None,
+        previous_language: str | None,
+        split: bool,
+    ) -> Answer:
         self._clock.start = time.perf_counter()
         progress.report("understanding")
         lang = question_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
@@ -288,6 +301,7 @@ class QueryPipeline(TableLane, AnswerChecks):
                 question, question, lang, "vessel_data", u.text, refused and not cited,
                 [src] if cited else [], cited, sql=u.sql or None, answer_state=u.answer_state,
                 meaning=u.public, choices=u.choices, timings_ms={**t, "total": sum(t.values())},
+                freshness=u.freshness,
             )
         standalone = question
         if history and m.domain != "chitchat":

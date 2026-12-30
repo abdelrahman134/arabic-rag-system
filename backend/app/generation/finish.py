@@ -303,4 +303,5 @@ def merge_answers(
         choices=[c for a in done for c in a.choices][:4],
         timings_ms=timings,
         llm_error=next((a.llm_error for a in done if a.llm_error), None),
+        freshness=max((a.freshness for a in done), key=len),
     )  # fmt: skip

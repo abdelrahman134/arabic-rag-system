@@ -705,6 +705,14 @@ def test_retention_keeps_the_daily_summaries_for_ever(rig: Rig) -> None:
     assert set(days) <= set(rig.days())
     after = _ask(rig, [1], vessels=[ship], **q)[0]
     assert after.rows[0]["value"] >= before[0]["value"]
+    # and the answer says that older reports are gone
+    from app.understanding.answer import freshness
+    from app.understanding.meaning import Meaning
+
+    with Session(rig.engine) as s, open_store(s, [1], LocalStorage(rig.tmp / "storage")) as st:
+        m = Meaning(domain="vessel_data", **q)
+        assert "kept in full since 2027-02-01" in freshness(m, st, "en")
+        assert "2027-02-01" in freshness(m, st, "ar")
 
 
 def test_questions_during_imports_never_see_half_of_one(rig: Rig) -> None:
@@ -750,3 +758,21 @@ def test_the_example_configuration_is_valid() -> None:
 
     cfg = load(Path(__file__).parents[2] / "configs" / "ssb_source.example.yaml")
     assert set(cfg.tables) == {"positions", "events", "tracked"}
+
+
+def test_compare_reads_everything_again_and_finds_what_is_missing(rig: Rig) -> None:
+    rig.go()
+    before = rig.history.current_name()
+    n = len({r["id"] for r in rig.world.tables["positions"] if r["received_at"] <= _iso(rig)})
+    same = import_ssb(rig.settings, engine=rig.engine, now=rig.world.now, compare=True)
+    p = same["tables"]["positions"]
+    assert (p["added"], p["corrected"], same["dry_run"]) == (0, 0, True) and p["received"] >= n
+    old = dict(rig.world.tables["positions"][0]) | {"id": "lost", "at": "2026-11-02T00:00:30Z"}
+    rig.world.tables["positions"].insert(0, old)  # too old for the usual overlap
+    again = import_ssb(rig.settings, engine=rig.engine, now=rig.world.now, compare=True)
+    assert again["tables"]["positions"]["added"] == 1
+    assert rig.history.current_name() == before
+
+
+def _iso(rig: Rig) -> str:
+    return rig.world.now.strftime("%Y-%m-%dT%H:%M:%SZ")

@@ -98,6 +98,9 @@ class Meaning(BaseModel):
     date_from: str | None = None
     date_to: str | None = None
     last_days: int | None = Field(default=None, ge=1, le=3660)
+    #: set by code only: "last 24 hours", and the word ("today") the dates were worked out from
+    hours: int | None = Field(default=None, ge=1, le=100000)
+    clock: str = ""
     group_by: str | None = None
     order: Literal["asc", "desc"] | None = None
     limit: int | None = Field(default=None, ge=1, le=1000)
@@ -133,6 +136,7 @@ class Meaning(BaseModel):
     def _date(cls, v: str | None) -> str | None:
         if v in (None, ""):
             return None
+        v = re.sub(r"(?<=^\d{4}-\d\d-\d\d)[T ][\d:.]+Z?$", "", v or "")  # a clock time after it
         if not _DATE.match(v or ""):
             raise ValueError("dates are YYYY-MM-DD")
         return v

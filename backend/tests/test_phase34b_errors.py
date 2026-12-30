@@ -53,6 +53,8 @@ def read(
     def complete(p: PromptTemplate, values: dict[str, str]) -> str | None:
         if p.name == "bound":
             return json.dumps({"included": included})
+        if p.name == "clock":
+            return json.dumps({"words": "", "when": "none", "n": 0, "unit": "none"})
         calls.append(values)
         return json.dumps({"domain": "vessel_data"} | queue.pop(0)) if queue else None
 

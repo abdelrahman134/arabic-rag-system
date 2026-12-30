@@ -52,6 +52,11 @@ elif "run" in a and "-v" in a:
         slow = 9.0 if "RERANKER_DEVICE=cpu" in line else 5.0
         put("/results/load.json", {"levels": [{"users": 10, "answers": 9, "errors": 0,
             "p50_s": 2.0, "p95_s": slow}], "inflight": 2, "llm": {}})
+    if "import_tests.xml" in line:
+        put("/results/import_tests.xml", 0)
+        q = Path(vol["/results"]) / "import_tests.xml"
+        q.write_text('<testsuites><testsuite name="p" errors="0" failures="0" skipped="0" tests="7">')
+    if "phase36.bench" in line: put("/results/import_speed.jsonl", {"rows": 1})
     if "benchmark report" in line: put("/eval/reports/phase34/ocr/summary.json", {"cer": 0.2})
 """
 
@@ -126,6 +131,7 @@ def test_all_steps_then_rollback(box: Any) -> None:
     text = (d / "data/part-b/RESULTS_TO_SEND.md").read_text()
     assert "| bank | ar | 174/232" in text and "Best setting: **llm" in text
     assert text.count("| 2/4 (15%-85%) | 1 | 1 |") == 6  # three held-out parts, two languages
+    assert '"tests": 7' in text and '"speed"' in text
     assert "SECRET QUESTION" not in text and "hunter2" not in text
     assert "ALLOW_REMOTE_MODELS=false" in (d / ".env").read_text()
     c = calls(d)

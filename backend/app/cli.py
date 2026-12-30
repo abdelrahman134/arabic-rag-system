@@ -10,6 +10,7 @@
     python -m app.cli create-user <username> --roles super_admin [--display-name N]
     python -m app.cli api [--host 0.0.0.0] [--port 8000]
     python -m app.cli import-ssb [--dry-run]       # one delivery of the SSB data, now
+    python -m app.cli import-ssb --compare         # reads all again: is anything missing here?
     python -m app.cli test-ssb-source              # columns and 10 rows; saves nothing
     python -m app.cli ssb-scheduler                # the service that follows the schedule
     python -m app.cli repair-review-ok [--dry-run | --apply --backup F | --restore F | --verify]
@@ -735,7 +736,9 @@ def cmd_import_ssb(args: argparse.Namespace, settings: Settings) -> int:
 
     low_priority()
     try:
-        out = import_ssb(settings, by=args.by, kind=args.kind, dry_run=args.dry_run)
+        out = import_ssb(
+            settings, by=args.by, kind=args.kind, dry_run=args.dry_run, compare=args.compare
+        )
     except Busy:
         print("An import is running already.", file=sys.stderr)
         return 3
@@ -928,6 +931,11 @@ def main(argv: list[str] | None = None) -> int:
     rv.add_argument("--collection", default="", help="physical collection (default: configured)")
     im = sub.add_parser("import-ssb", help="fetch, check, import and publish one SSB delivery")
     im.add_argument("--dry-run", action="store_true", help="check everything, save nothing")
+    im.add_argument(
+        "--compare",
+        action="store_true",
+        help="read all of the source again, save nothing: added must be 0",
+    )
     im.add_argument("--kind", default="manual", choices=["manual", "schedule", "retry"])
     im.add_argument("--by", default="", help="who started it")
     sub.add_parser("test-ssb-source", help="columns and 10 sample rows of the SSB source")

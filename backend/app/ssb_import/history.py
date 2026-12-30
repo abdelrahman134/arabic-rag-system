@@ -83,8 +83,8 @@ class State:
     @property
     def until(self) -> datetime | None:
         """The newest time in the data: "now" for every question."""
-        times = [datetime.fromisoformat(t.until) for t in self.tables.values() if t.until]
-        return max(times, default=None)
+        times = {k: datetime.fromisoformat(t.until) for k, t in self.tables.items() if t.until}
+        return times.get("positions") or max(times.values(), default=None)
 
     def paths(self) -> set[str]:
         """All files of the state."""

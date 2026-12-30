@@ -80,6 +80,8 @@ class Answer:
     language_fix: str | None = None  # None | regenerated | translated | failed
     sql: str | None = None
     llm_error: str | None = None
+    #: how new the vessel data is; added below the answer
+    freshness: str = ""
     timings_ms: dict[str, float] = field(default_factory=dict)
     retrieval_candidates: list[dict[str, Any]] = field(default_factory=list)
     #: Why the answer is absent or limited (app.generation.answer_state).

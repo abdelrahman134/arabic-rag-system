@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,13 +15,13 @@ from app.generation.answer_state import MISSING_INPUT, NO_MATCH, NOT_PERMITTED, 
 from app.services.rbac import ssb_role_ids
 from app.services.storage import LocalStorage
 from app.understanding import register
-from app.understanding.answer import WHICH_VESSEL, describe, understood, write
+from app.understanding.answer import WHICH_VESSEL, describe, freshness, understood, write
 from app.understanding.entities import norm
 from app.understanding.examples import ExampleIndex, load
 from app.understanding.execute import Outcome, month_year, run
 from app.understanding.ground import grouped
 from app.understanding.meaning import Meaning
-from app.understanding.parser import Complete, Parsed, Parser
+from app.understanding.parser import TODAY_OR_EACH, Complete, Parsed, Parser
 from app.understanding.register import NEEDS_VESSEL, REGISTER
 from app.understanding.slots import extract
 from app.understanding.store import Store, open_store
@@ -79,6 +80,8 @@ class Understood:
     #: about a document
     unanchored: bool = False
     visual: dict[str, Any] | None = None  # table, chart and track for the chat
+    #: "Data up to <time>", and a warning when a delivery is late
+    freshness: str = ""
     failed: str = ""  # why the query could not be what was asked (for one more reading)
     #: a question that asks several things: the pipeline answers them one by one
     parts: list[str] = field(default_factory=list)
@@ -136,8 +139,8 @@ def _within(part: Meaning, whole: Meaning) -> bool:
         return (m.domain, m.dataset, "rows") if rows else (m.domain, m.dataset, m.metric, m.agg)
 
     def said(m: Meaning) -> set[tuple[str, ...]]:
-        times = [(k, str(getattr(m, k))) for k in ("date_from", "date_to", "last_days", "group_by")
-                 if getattr(m, k)]  # fmt: skip
+        keys = ("date_from", "date_to", "last_days", "hours", "group_by")
+        times = [(k, str(getattr(m, k))) for k in keys if getattr(m, k)]
         return {(c.field, c.op, c.value) for c in m.filters} | set(times)
 
     # A part that lost a condition may also have lost the words that name the table.
@@ -232,11 +235,21 @@ class Understanding:
                     one = self._joined(split, store, previous, skip)
                     if one is not split and one.meaning is not None and not one.unmet:
                         out = self._respond(one, store, lang, s, roles)  # one table says it all
+            if out.answer_state != MISSING_INPUT and out.text and not out.parts:
+                out.freshness = freshness(out.meaning, store, lang, self._is_late(s, store))
             t["compute"] = (time.perf_counter() - t0) * 1000
             out.timings_ms = t
             if out.public is not None and (p.unsure or p.votes):
                 out.public["reading"] = {"unsure": p.unsure, "votes": p.votes}
             return out
+
+    @staticmethod
+    def _is_late(s: Session, store: Store) -> bool:
+        from app.ssb_import.schedule import is_late, schedule
+
+        if not store.imported or store.until is None:
+            return False
+        return is_late(schedule(s), store.until.replace(tzinfo=UTC), datetime.now(UTC))
 
     def _joined(
         self, p: Parsed, store: Store, previous: Meaning | None, skip: str | None
@@ -367,6 +380,12 @@ class Understanding:
         ask = self._months(p, m, store, ar)
         if ask is None and m.missing_info == "vessel" and not (m.vessels or m.record_id):
             ask = WHICH_VESSEL["ar" if ar else "en"]
+        if ask is None and TODAY_OR_EACH in p.unmet:
+            ask = (
+                "هل تقصد اليوم فقط، أم عددًا لكل يوم على حدة؟"
+                if ar
+                else "Do you mean today only, or a number for each day?"
+            )
         if ask is None and p.unmet:
             what = (
                 "، ".join(_plain(u, True) for u in p.unmet)

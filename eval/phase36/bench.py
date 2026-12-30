@@ -13,6 +13,8 @@ import json
 import resource
 import shutil
 import statistics
+import subprocess
+import sys
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -180,6 +182,51 @@ def _open_again(con: Any, store: Any, t0: float) -> Any:
     return store
 
 
+def during(tmp: Path, seconds: float = 25.0) -> dict[str, Any]:
+    """The same questions alone, and while one delivery after the other is imported."""
+    settings, engine = rig(tmp)
+
+    def ask() -> dict[str, float]:
+        times, end = [], time.monotonic() + seconds
+        while time.monotonic() < end or len(times) < 5:
+            times.append(after(settings, engine, repeat=1))
+        return _median(times)
+
+    alone = ask()
+    log = tmp / "feed.log"
+    with log.open("w") as f:
+        feed = subprocess.Popen(
+            [sys.executable, "-m", "eval.phase36.bench", "--feed", str(tmp)], stdout=f
+        )
+    try:
+        while not log.read_text() and feed.poll() is None:
+            time.sleep(0.1)
+        busy = ask()
+    finally:
+        feed.terminate()
+        feed.wait()
+    a, b = (sum(v for k, v in x.items() if k[:3] in ("one", "all")) for x in (alone, busy))
+    return {
+        "data part alone": alone, "data part during imports": busy,
+        "imports meanwhile": len(log.read_text().splitlines()),
+        "extra seconds per question": round((b - a) / (len(ONE) + len(ALL)), 3),
+        "extra percent of the data part": round(100 * (b / a - 1), 1),
+    }  # fmt: skip
+
+
+def feed(tmp: Path) -> None:
+    """Import deliveries without a pause, as the scheduler starts them: in a process of its own."""
+    settings, engine = rig(tmp)
+    now = END
+    for n in range(2, 10000):
+        # a large delivery: 40,000 rows of the newest day
+        start, now = now, now + timedelta(hours=6)
+        globals()["END"] = now
+        make(40000, tmp / "inbox", start=start, name=str(n))
+        r = import_ssb(settings, engine=engine, now=now)
+        print(r["state"], r["seconds"], flush=True)
+
+
 def main() -> None:
     """Print and save one JSON object per size."""
     ap = argparse.ArgumentParser(description=__doc__)
@@ -187,7 +234,12 @@ def main() -> None:
     ap.add_argument("--work", type=Path, default=Path("data/bench36"))
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--old", action="store_true", help="measure the way before Phase 36 too")
+    ap.add_argument("--during", action="store_true", help="also answer while importing")
+    ap.add_argument("--feed", type=Path, default=None, help=argparse.SUPPRESS)
     a = ap.parse_args()
+    if a.feed:
+        feed(a.feed)
+        return
     for millions in a.rows:
         rows = int(millions * 1e6)
         tmp = a.work / f"{millions:g}m"
@@ -213,6 +265,8 @@ def main() -> None:
         res["after"] = after(settings, engine)
         if a.old:
             res["before"] = before(tmp / "old.parquet", tmp)
+        if a.during:
+            res["during"] = during(tmp)
         res["max_memory_mb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
         print(json.dumps(res, indent=1), flush=True)
         if a.out:

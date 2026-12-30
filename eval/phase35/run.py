@@ -97,6 +97,9 @@ def items(split: str) -> list[dict[str, Any]]:
 
 
 def judge(x: dict[str, Any], row: dict[str, Any]) -> tuple[str, list[str]]:
+    lines = (row["text"] or "").splitlines()  # without the line on how new the data is
+    lines = [y for y in lines if not y.startswith(("Data up to", "البيانات حتى"))]
+    row = row | {"text": "\n".join(lines).strip()}
     if "t" in x:
         return score.verdict(x["t"], row)
     s = scoring.score(

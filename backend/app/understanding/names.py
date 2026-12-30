@@ -66,6 +66,11 @@ def _slack(alike: float, name: str) -> float:
     return CLOSE_SAME_SOUND if alike > SAME_SOUND else CLOSE
 
 
+def short(name: str) -> bool:
+    """Two consonants are little to go by: وصل (arrived) sounds like Salalah."""
+    return len(set("".join(map(sound, norm(name).split())))) < 3
+
+
 def stored(index: EntityIndex) -> dict[str, tuple[str, set[tuple[str, str]]]]:
     """Normalised name -> (as stored, columns that hold it)."""
     out: dict[str, tuple[str, set[tuple[str, str]]]] = {}

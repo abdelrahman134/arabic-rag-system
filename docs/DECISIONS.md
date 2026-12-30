@@ -1566,3 +1566,26 @@ yes/no check, with four new examples. Details of several records now really star
 (right / asked / wrong). They were written for this repair, so they say nothing about new questions.
 «كام حدث معلومات» still adds a table by event type to the right total. Raw answers:
 `eval/phase35/results/info_words_dev.jsonl`.
+
+## D-36 - Scheduled import of the vessel data (Phase 36, 2026-12-30)
+
+Built and tested with a made-up source only. No new server: DuckDB and Parquet files, the existing
+Postgres, two small Docker services.
+
+- **Store:** one set of monthly files per table, sorted by ship and time, real types. Files never change; a delivery writes new files for the months it touches, then one pointer moves. So a question sees the old state or the new one, undo is moving the pointer back, and a backup copies only new files. The last 10 states are kept.
+- **Permissions:** still the document `ssb:table:*` of each table, checked in SQL before a file is opened. Uploaded tables keep working until the first import; after it the import is used.
+- **No text chunks from deliveries.** The sample of 1,454 reports became 448 searchable chunks; one real delivery would make thousands and the history millions. Vessel questions are answered from the tables, so an import creates none and gives the document worker no work.
+- **Every delivered row is kept** as it came, which about doubles the storage. Nothing is deleted until a retention period is chosen; after that the daily summaries stay.
+- **Rows without a "received" or "updated" time** are missed when they arrive later than the overlap (24 h). `import-ssb --compare` finds them.
+- **"Now" is the newest position report** (UTC), not the clock of the computer and not an event, which can be stamped later. The answer states it.
+- **A time without a report of any ship** (at least about 30 were to be expected) is missing data and not counted in gaps.
+- **Closed network:** only `ssb-gateway` has a way out, and it connects to the host and port of `SSB_SOURCE_URL` only.
+- **PostgreSQL is the only database** with a driver in the image.
+- There is no cache of finished answers. The ship-name and value indexes are keyed by the state, so they are new after each delivery.
+- The web process never imports: the scheduler service starts `import-ssb` as a process of its own with low priority.
+
+**Found and repaired on the way**
+
+- "today", "yesterday", "last 24 hours" were ignored without a word: "How many events today?" counted all events. One short check per question now asks the model for such a limit; code works out the dates.
+- "Where is X?" was refused as "not recorded".
+- «وصل» (arrived) was read as the port Salalah. A name of two consonants now needs the model's yes.

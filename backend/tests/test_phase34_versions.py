@@ -119,6 +119,6 @@ def test_the_model_may_write_every_field_of_a_meaning() -> None:
     from app.understanding.meaning import json_schema
 
     allowed = json_schema()["properties"]
-    not_from_the_model = {"compare", "area"}  # unused; coordinates are copied from the question
+    not_from_the_model = {"compare", "area", "hours", "clock"}  # worked out by code
     assert set(Meaning.model_fields) - not_from_the_model == set(allowed)
     assert allowed["version"]["enum"] == ["earlier", "all"]

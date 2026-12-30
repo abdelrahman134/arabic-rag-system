@@ -54,6 +54,8 @@ class Store:
     sources: dict[str, dict[str, str]] = field(default_factory=dict)
     #: newest time in the data that this caller may read: "now" for every question
     until: datetime | None = None
+    #: the data comes from the scheduled import, not from uploaded files
+    imported: bool = False
     #: times without a report of any ship (missing deliveries, not silent ships)
     silences: list[tuple[datetime, datetime]] = field(default_factory=list)
     #: a view ``days`` with one row per ship and day exists
@@ -161,11 +163,18 @@ def _describe(con: duckdb.DuckDBPyConnection, names: set[str]) -> Known:
         ]
     index = EntityIndex(ids)
     index.values = values
-    return index, values, _until(con, names)
+    index.until = _until(con, names)
+    return index, values, index.until
 
 
 def _until(con: duckdb.DuckDBPyConnection, names: set[str]) -> datetime | None:
-    clocks = [n for n in _OBSERVED if n in names] or [n for n in sorted(names) if DATASETS[n].time]
+    """Position reports come without a break, so they say how far the data goes; an event may be
+    stamped later. Other tables decide only when there are no reports."""
+    clocks = (
+        [n for n in _OBSERVED[:1] if n in names]
+        or [n for n in _OBSERVED if n in names]
+        or [n for n in sorted(names) if DATASETS[n].time]
+    )
     times = [
         con.execute(f"SELECT max({q(DATASETS[n].time or '')}) FROM {q(n)}").fetchone()
         for n in clocks
@@ -262,6 +271,7 @@ def open_store(session: Session, roles: list[int], storage: LocalStorage) -> Ite
             con.execute(f"SET allowed_paths={paths!r}")
         store = _open(con, relations, tuple(sorted(versions)), sources, ready)
         con.execute("SET enable_external_access=false")
+        store.imported = bool(ready)
         if "positions" in ready:
             ts = state.tables["positions"]
             store.silences = [

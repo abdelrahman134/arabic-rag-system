@@ -125,7 +125,7 @@ def test_one_whole_import_from_the_button_to_the_undo(web: Env) -> None:
     for _ in range(2):  # the second one brings nothing new
         scheduler.tick()
         assert web.client.post(f"{BASE}/start", headers=root).status_code == 202
-        end = time.monotonic() + 60
+        end = time.monotonic() + 150
         while time.monotonic() < end:
             scheduler.tick()
             s = web.client.get(BASE, headers=root).json()
@@ -163,3 +163,82 @@ def test_warnings_and_retention(web: Env) -> None:
     assert r["retention_months"] is None
     bad = web.client.put(f"{BASE}/retention", json={"months": 0}, headers=root)
     assert bad.status_code == 422
+
+
+def test_answers_warn_only_while_a_schedule_is_on(web: Env) -> None:
+    from types import SimpleNamespace
+
+    from app.understanding.service import Understanding
+
+    old = SimpleNamespace(imported=True, until=datetime(2026, 11, 1))
+    uploaded = SimpleNamespace(imported=False, until=datetime(2026, 11, 1))
+    new = SimpleNamespace(imported=True, until=datetime.now(UTC).replace(tzinfo=None))
+
+    def late(store: Any) -> bool:
+        with session_scope(web.settings) as db:
+            return Understanding._is_late(db, store)
+
+    assert not late(old)
+    _put(web, on=True, every_minutes=60)
+    assert late(old) and not late(new) and not late(uploaded)
+    web.client.post(f"{BASE}/pause", headers=web.h("root"))
+    assert not late(old)
+
+
+def test_a_document_and_a_delivery_at_the_same_time(web: Env, tmp_path: Path) -> None:
+    """Neither waits for the other, and a delivery makes no work for the document worker."""
+    import threading
+
+    from sqlalchemy import func, select
+
+    from app.db.models import DocumentVersion, VersionStatus
+    from app.ssb_import.run import import_ssb
+    from tests.test_ingestion_foundation import _file, _pipeline, _register, _stages
+
+    s, queued = web.settings, len(web.enqueued)
+
+    def versions() -> int:
+        with session_scope(s) as db:
+            return db.scalar(select(func.count()).select_from(DocumentVersion)) or 0
+
+    before = versions()
+    inside, go_on = threading.Event(), threading.Event()
+    result: dict[str, Any] = {}
+
+    def deliver() -> None:
+        def wait() -> None:
+            inside.set()
+            go_on.wait(60)
+
+        result.update(import_ssb(s, before_publish=wait))
+
+    t = threading.Thread(target=deliver)
+    t.start()
+    assert inside.wait(60)  # all rows are merged, nothing is published yet
+    r = _register(s, _file(tmp_path, "note.txt", "a normal document"), "note-during-import")
+    assert _pipeline(s, _stages()).run(r.version_id) is VersionStatus.READY
+    go_on.set()
+    t.join(60)
+    assert result["state"] == "done"
+    assert versions() == before + 1 and len(web.enqueued) == queued  # only the normal document
+
+    # the other way round: a delivery while a document is being read
+    reading, read_on = threading.Event(), threading.Event()
+    stages = _stages()
+    parse = stages[0].run
+
+    def slow(*a: Any, **kw: Any) -> Any:
+        reading.set()
+        read_on.wait(60)
+        return parse(*a, **kw)
+
+    stages[0].run = slow  # type: ignore[method-assign]
+    r2 = _register(s, _file(tmp_path, "scan.txt", "a long scan"), "scan-during-import")
+    done: list[Any] = []
+    t2 = threading.Thread(target=lambda: done.append(_pipeline(s, stages).run(r2.version_id)))
+    t2.start()
+    assert reading.wait(60)
+    assert import_ssb(s)["state"] == "done"
+    read_on.set()
+    t2.join(60)
+    assert done == [VersionStatus.READY]

@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from datetime import datetime
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -197,6 +198,8 @@ class EntityIndex:
         self.identities = identities
         #: dataset -> field -> stored values (set by the store)
         self.values: dict[str, dict[str, list[str]]] = {}
+        #: newest time in the data, which is "now" for every question (set by the store)
+        self.until: datetime | None = None
         #: embeddings of the stored proper names (names.py), computed on first use
         self.name_vectors: Any = None
         #: forms of the stored values (values.py), built on first use

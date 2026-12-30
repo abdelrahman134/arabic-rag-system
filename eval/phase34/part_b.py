@@ -158,6 +158,14 @@ def report(folder: Path) -> dict[str, Any]:
     p = folder / "ocr.json"
     if p.exists():
         out["ocr"] = json.loads(p.read_text("utf-8"))
+    p = folder / "import_tests.xml"
+    if p.exists():  # counts only
+        found = re.search(r"<testsuite [^>]*>", p.read_text("utf-8"))
+        tag = found.group() if found else ""
+        out["import"] = {
+            "tests": {k: int(v) for k, v in re.findall(r'(errors|failures|skipped|tests)="(\d+)"', tag)},
+            "speed": [json.loads(x) for x in (folder / "import_speed.jsonl").read_text("utf-8").splitlines()],
+        }  # fmt: skip
     return out
 
 
@@ -187,7 +195,7 @@ def markdown(r: dict[str, Any]) -> str:
                     f"{t['peak_vram_mb']} |"
                 )
         lines += ["", f"Best setting: **{r['tune_best'] or 'none fits'}**"]
-    for k in ("security", "ocr", "steps"):
+    for k in ("security", "ocr", "import", "steps"):
         if r.get(k):
             lines += ["", f"## {k}", "```json", json.dumps(r[k], indent=1), "```"]
     return "\n".join(lines) + "\n"

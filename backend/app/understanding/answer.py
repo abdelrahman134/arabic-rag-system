@@ -5,7 +5,7 @@ labels; vessel names and identifiers stay exactly as stored.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from app.ssb.identity import imo_check_digit
@@ -95,6 +95,19 @@ def number(v: Any) -> str:
 
 def when(v: Any) -> str:
     return v.strftime("%Y-%m-%d %H:%M UTC") if isinstance(v, datetime) else str(v)
+
+
+_DAY = {
+    "today": ("today", "اليوم"),
+    "yesterday": ("yesterday", "أمس"),
+    "since_yesterday": ("since yesterday", "منذ أمس"),
+    "this_month": ("this month", "هذا الشهر"),
+    "this_year": ("this year", "هذا العام"),
+}
+
+
+def _ships_ar(n: int) -> str:
+    return {1: "سفينة واحدة", 2: "سفينتان"}.get(n, f"{n:,} {'سفن' if n <= 10 else 'سفينة'}")
 
 
 class Writer:
@@ -227,6 +240,16 @@ class Writer:
                 f"in the last {m.last_days} days of the data",
                 f"في آخر {m.last_days} أيام من البيانات",
             )
+        if m.hours:
+            since = when(self.store.until - timedelta(hours=m.hours)) if self.store.until else ""
+            return self.t(
+                f"in the last {m.hours} hours of the data (since {since})",
+                f"في آخر {m.hours} ساعة من البيانات (منذ {since})",
+            )
+        if m.clock in _DAY and m.date_from:
+            en, ar = _DAY[m.clock]
+            days = m.date_from if m.date_from == m.date_to else f"{m.date_from} – {m.date_to}"
+            return self.t(f"{en} ({days})", f"{ar} ({days})")
         if m.date_from and m.date_from == m.date_to:
             return self.t(f"on {m.date_from}", f"في {m.date_from}")
         if m.date_from and m.date_to:
@@ -315,10 +338,20 @@ class Writer:
             return self.t(f"The data covers {a} to {b}.", f"تغطي البيانات الفترة من {a} إلى {b}.")
         n = c["n"]
         what = self.rows_word(n)
-        return self.t(
+        text = self.t(
             f"Based on {n:,} {what}, {a} to {b}.",
             f"استنادًا إلى {self.many(n, after=True)}، من {a} إلى {b}.",
         )
+        quiet = [x for x in self.store.silences if x[1] > c["first"] and x[0] < c["last"]]
+        if quiet and self.m.metric == "gap":
+            hours = number(sum((y - x).total_seconds() for x, y in quiet) / 3600)
+            text += self.t(
+                f" Times without a report of any ship ({hours} hours in all) are missing data and "
+                "are not counted as gaps.",
+                f" الأوقات التي لا يوجد فيها بلاغ لأي سفينة ({hours} ساعة إجمالًا) هي بيانات "
+                "ناقصة ولا تُحسب فجوات.",
+            )
+        return text
 
     def table(self, head: list[str], rows: list[list[str]]) -> str:
         line = "| " + " | ".join(head) + " |\n|" + "---|" * len(head)
@@ -753,7 +786,7 @@ class Writer:
             total = n + self.o.truncated
             return self.t(
                 f"{total} vessel{'' if total == 1 else 's'}, by {what_en}{scope}:",
-                f"{total} سفن، حسب {what}{scope}:",
+                f"{_ships_ar(total)}، حسب {what}{scope}:",
             ), table
         if m.group_by == "day" and m.metric == "records" and not self.o.truncated and not m.limit:
             return self._days(n, scope), table  # "how many days" is answered as well
@@ -1135,6 +1168,32 @@ class Writer:
 def write(out: Outcome, store: Store, lang: str) -> str:
     """The answer text."""
     return Writer(out, store, lang).text()
+
+
+def freshness(m: Meaning | None, store: Store, lang: str, late: bool = False) -> str:
+    """How new the data is. "Now" is never the clock of the computer but the newest time here."""
+    if store.until is None:
+        return ""
+    at, ar = store.until.strftime("%Y-%m-%d %H:%M"), lang == "ar"
+    out = f"البيانات حتى {at} (UTC)" if ar else f"Data up to {at} (UTC)"
+    if m is not None and (m.clock or m.hours or m.last_days):
+        out += "، وهو ما يُحسب «الآن» و«اليوم»" if ar else ', which counts as "now" and "today"'
+    out += "."
+    if store.detail_from and m is not None and m.dataset in (None, "positions"):
+        since = f"{store.detail_from[:7]}-01"  # older reports were deleted by the retention period
+        out += (
+            f" التفاصيل الكاملة للمواقع محفوظة منذ {since} فقط، وما قبله ملخصات يومية."
+            if ar
+            else f" Position reports are kept in full since {since}; before that, only as daily"
+            " summaries."
+        )
+    if late:
+        out += (
+            " تنبيه: البيانات أقدم مما يسمح به جدول الاستيراد، فقد تأخر وصول دفعة جديدة."
+            if ar
+            else " Warning: this is older than the import schedule allows, a delivery is late."
+        )
+    return out
 
 
 def understood(out: Outcome, store: Store, lang: str) -> str:

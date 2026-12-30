@@ -16,7 +16,7 @@ import logging
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from functools import cache
 from typing import Any
 
@@ -28,10 +28,10 @@ from app.understanding.examples import Example, ExampleIndex, by_structure, dive
 from app.understanding.ground import Evidence, gather, ground
 from app.understanding.layer import COUNTRIES, DATASETS
 from app.understanding.meaning import GROUPS, Condition, Meaning, json_schema
-from app.understanding.names import Spoken, is_country, spoken_names, stored
+from app.understanding.names import Spoken, is_country, short, spoken_names, stored
 from app.understanding.register import REGISTER
 from app.understanding.relations import RELATION_FIELDS
-from app.understanding.slots import DIGITS, Slots, extract
+from app.understanding.slots import DIGITS, Slots, extract, numbers_in
 from app.understanding.values import ValueIndex, find, words_of
 
 logger = logging.getLogger(__name__)
@@ -134,7 +134,7 @@ def compact(m: Meaning | dict[str, Any]) -> str:
         if isinstance(m, Meaning)
         else m
     )
-    d = {k: v for k, v in d.items() if k not in ("compare", "confidence")}
+    d = {k: v for k, v in d.items() if k not in ("compare", "confidence", "hours", "clock")}
     if d.get("filters"):  # the quoted words first: the model reads them before it names the value
         order = ("from", "field", "op", "value")
         d["filters"] = [{k: c[k] for k in order if k in c} for c in d["filters"]]
@@ -159,6 +159,7 @@ class Parser:
         self.end = _prompt("end")
         self.asks = _asks()
         self.stored = _prompt("stored")
+        self.clock = _prompt("clock")
         self.vote = False  # read an unsure question three times
 
     def parse(
@@ -239,6 +240,13 @@ class Parser:
                 return out
             words = self.not_stored(question, m, out.evidence)
             if words:
+                when, _, _, now = self.moment(question)
+                if when == "now" and now in question:
+                    # "Where is X now?": the newest record is meant, no live signal
+                    again = self._parse(question.replace(now, " ", 1), index, previous, skip=skip)
+                    if again.meaning is not None and not again.meaning.not_stored:
+                        again.meaning.clock = "now"
+                        return again
                 ships = [x.text for x in linked.mentions]
                 out.meaning = Meaning(domain="vessel_data", not_stored=words, vessels=ships)
                 out.known = {x.text: x.matches for x in linked.mentions if x.matches}
@@ -278,6 +286,19 @@ class Parser:
     ) -> Evidence | None:
         if index.value_index is None:
             index.value_index = ValueIndex(index.values)
+        moment = cache(lambda: self.moment(question))
+        if spoken:  # "وصل امبارح" (arrived yesterday) sounds like Salalah: words that name the
+            taken = set(words_of(moment()[3]))  # time are not the name of a place as well
+            spoken[:] = [
+                x
+                for x in spoken
+                if not taken & set(words_of(x.words))
+                and not (
+                    short(x.name)
+                    and self.stated(question, f'"{x.words}" is the name of the place {x.name}')
+                    is False
+                )
+            ]
         out = gather(slots, linked, spoken, index.value_index, lambda c: self.stated(question, c))
         about = out.about = cache(lambda: self.asked(question))
         out.whose = lambda taken: self.whose_ships(about(), question, taken)
@@ -286,7 +307,27 @@ class Parser:
         )
         out.counted = lambda options: self.wanted(about(), question, options)
         out.without = lambda words: self.unwanted(question, words)
+        out.clock = lambda: moment()[:3]
         return out
+
+    def moment(self, question: str) -> tuple[str, int, str, str]:
+        """The time limit that counts from now: (when, n, unit, the words of the question)."""
+        none = ("", 0, "", "")
+        raw = self.complete(self.clock, {"question": question.strip()}) or ""
+        try:
+            d = json.loads(raw)
+            words, when = str(d["words"]).strip(), str(d["when"])
+            n, unit = int(d.get("n") or 0), str(d.get("unit") or "")
+        except (ValueError, KeyError, TypeError):
+            return none
+        if when == "none" or not words or not find(words, words_of(question)):
+            return none
+        if when == "last" and (n < 1 or unit not in ("hour", "day", "week", "month")):
+            return none
+        written = numbers_in(words.translate(DIGITS))
+        if when == "last" and written and n not in written:
+            return none
+        return when, n, unit, words
 
     def asked(self, question: str) -> dict[str, Any]:
         """What the question asks for, in one call; {} when the model gives no usable answer."""
@@ -476,7 +517,8 @@ class Parser:
         words = first or second
         if not words:
             return ""
-        values = {"question": question.strip(), "fact": words, "facts": FACTS}
+        facts = f"position (where a ship is or was), {FACTS}"
+        values = {"question": question.strip(), "fact": words, "facts": facts}
         try:
             d = json.loads(self.complete(self.stored, values) or "")
             stored, noun = str(d.get("stored")), str(d.get("fact") or "").strip(' ؟?.،,"«»')
@@ -723,7 +765,7 @@ def check(
         and DATASETS[m.dataset or "positions"].time
     ):  # still about the same vessel and no other period named: the period stays too
         m.date_from, m.date_to = previous.date_from, previous.date_to
-        m.last_days = previous.last_days
+        m.last_days, m.hours, m.clock = previous.last_days, previous.hours, previous.clock
     earlier = {norm(v) for v in (previous.vessels if previous else [])}
     m = _stored_wording(m, linked, index, spoken or [])
     if slots.records:
@@ -788,6 +830,7 @@ def check(
         if x.matches and (x in linked.mentions or x.text in m.vessels):
             known[x.text] = x.matches
 
+    by_day = m.group_by == "day"
     # ---- every condition is in the question, and every value of the question in a condition
     if evidence is not None and m.metric not in REGISTER:
         m, left = ground(m, evidence, previous)
@@ -808,11 +851,25 @@ def check(
                 m.metric = "records"
             m = m.canonical()
 
+    # ---- today, yesterday, the last 24 hours: counted from the newest time in the data
+    written_date = bool(slots.dates or slots.bare_months or years)
+    ticked = False
+    if evidence is not None and not written_date and m.metric not in REGISTER and index.until:
+        clock = evidence.clock()
+        # Arabic "في اليوم" can be "on this day" and "per day": when two readings differ, ask
+        arabic = bool(_ARABIC.search(linked.masked))
+        evidence.today_or_each |= by_day and clock[0] == "today" and arabic
+        if evidence.today_or_each:
+            unmet.append(TODAY_OR_EACH)
+        ticked = _tick(m, clock, index.until)
+        if by_day and clock[0] in ("today", "yesterday"):
+            m.group_by = None  # it is one day
+
     # ---- a date that is not in the question
-    if not (slots.dates or slots.bare_months or years):
+    if not ticked and not (slots.dates or slots.bare_months or years):
         here_now = DATASETS[m.dataset or "positions"].fields.items()
-        clock = {"time"} | {f for f, x in here_now if x.type == "time"}
-        made_up = [c for c in m.filters if c.field in clock]
+        time_fields = {"time"} | {f for f, x in here_now if x.type == "time"}
+        made_up = [c for c in m.filters if c.field in time_fields]
         if made_up and not m.last_days:
             unmet.append("the question contains no date, but the JSON has one")
             m.filters = [c for c in m.filters if c not in made_up]
@@ -828,7 +885,9 @@ def check(
     ]
 
     # ---- time
-    inherited = previous and (m.date_from, m.date_to) == (previous.date_from, previous.date_to)
+    inherited = ticked or (
+        previous and (m.date_from, m.date_to) == (previous.date_from, previous.date_to)
+    )
     if slots.period:
         a, b = slots.period
         if len(slots.dates) == 1 and a == b and bool(m.date_from) != bool(m.date_to):
@@ -896,7 +955,7 @@ def check(
             unmet.append(f"the date cannot be applied to {m.metric}")
 
     # ---- numbers
-    pool = [float(m.limit or 0), float(m.last_days or 0), float(m.page or 0)]
+    pool = [float(m.limit or 0), float(m.last_days or 0), float(m.page or 0), float(m.hours or 0)]
     pool += [m.having.value] if m.having else []
     for c in m.filters:
         with contextlib.suppress(ValueError):
@@ -916,6 +975,50 @@ def check(
         ):
             unmet.append(f"{c.field} is not a field of {m.dataset}")
     return m.canonical(), known, unmet
+
+
+def _tick(m: Meaning, clock: tuple[str, int, str], until: datetime) -> bool:
+    """Write "today" or "the last 24 hours" into ``m`` as dates; False when nothing is said."""
+    when, n, unit = clock
+    if not when:
+        return False
+    m.clock = when
+    if when == "now":  # the present state, or the newest record: nothing to limit
+        m.date_from = m.date_to = m.last_days = None
+        m.filters = [c for c in m.filters if not _made_up_time(c, m)]
+        return True
+    day = until.date()
+    a, b = {
+        "today": (day, day),
+        "yesterday": (day - timedelta(days=1), day - timedelta(days=1)),
+        "since_yesterday": (day - timedelta(days=1), day),
+        "this_month": (day.replace(day=1), day),
+        "this_year": (day.replace(month=1, day=1), day),
+    }.get(when, (None, None))
+    if a and b:  # "due today": the date belongs to the column that the condition is about
+        due = [c for c in m.filters if _made_up_time(c, m) and c.field not in _CLOCKS]
+        for c in due:
+            c.op, c.value = "=" if a == b else ">=", (b if a == b else a).isoformat()
+        if due:
+            a = b = None
+    m.filters = [c for c in m.filters if not (_made_up_time(c, m) and c.field in _CLOCKS)]
+    m.last_days = m.hours = None
+    if when == "last" and unit == "hour":
+        m.hours = n
+    elif when in ("last", "this_week"):
+        m.last_days = {"day": 1, "month": 30}.get(unit, 7) * max(n, 1)
+    m.date_from, m.date_to = (d.isoformat() if d else None for d in (a, b))
+    return True
+
+
+TODAY_OR_EACH = "today or for each day"
+#: columns that say when a row was observed
+_CLOCKS = ("time", "first_seen", "last_seen")
+
+
+def _made_up_time(c: Condition, m: Meaning) -> bool:
+    f = DATASETS[m.dataset or "positions"].fields.get(c.field)
+    return c.field in _CLOCKS or bool(f and f.type == "time")
 
 
 def _years(m: Meaning, slots: Slots, linked: Linked) -> list[float]:

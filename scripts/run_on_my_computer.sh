@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Part B of Phases 34 and 35: proves and tunes the new version on this computer (WSL2 + Docker).
+# Part B of Phases 34 to 36: proves and tunes the new version on this computer (WSL2 + Docker).
 # Only the current version is tested, never an older one.
 #
 #   scripts/run_on_my_computer.sh            next steps, in order, until something needs you
 #   scripts/run_on_my_computer.sh <step>     one step: check backup build test-phase35
-#                                            heldout tune ocr report rollback
+#                                            heldout import-tests tune ocr report rollback
 #   scripts/run_on_my_computer.sh status     what is done
 #
 # A failed step says why and stops. The next run continues there. The script never deploys,
 # merges, deletes data or changes the live collection. Results: data/part-b/RESULTS_TO_SEND.md
 set -euo pipefail
 cd "$(dirname "$0")/.."
-STEPS=(check backup build test-phase35 heldout tune ocr report)
+STEPS=(check backup build test-phase35 heldout import-tests tune ocr report)
 # at least 460 questions of the bank: fewer say too little about a language
 W=data/part-b; SMALL="${PART_B_BANK:-460}"; ((SMALL >= 460)) || SMALL=460; LOAD_S="${PART_B_LOAD_SECONDS:-180}"; SOAK_S="${PART_B_SOAK_SECONDS:-3600}"
 if [[ -n "${COMPOSE_FILE:-}" ]]; then DC=(docker compose); else DC=(docker compose -f docker-compose.prod.yml); fi
@@ -234,6 +234,34 @@ PY
   finish ocr
 }
 
+# Phase 36 with a made-up source: schedule, import, failures, backup; then 1, 5 and 20 million rows.
+# Everything happens in new containers and temporary folders: your data is neither read nor changed.
+step_import-tests() {
+  need build
+  local net=part-b-tests s=$W/src-p35 i=rag-backend:p35-tests n
+  mkdir -p "$W/results"; chmod a+rwX "$W/results"
+  printf 'FROM rag-backend:p35\nUSER root\nRUN uv pip install --python /app/.venv/bin/python pytest==9.2.0 pytest-asyncio==1.5.0\n' >"$W/tests.Dockerfile"
+  once image-tests docker build -t "$i" -f "$W/tests.Dockerfile" "$W/results"
+  # a database of its own, in a network without a way out; the password protects nothing
+  printf 'POSTGRES_HOST=part-b-postgres\nPOSTGRES_USER=rag\nPOSTGRES_DB=rag\nPOSTGRES_PASSWORD=only-for-tests\nAUTH_JWT_SECRET=only-for-tests-only-for-tests-only-for-tests\nAPP_ENV=development\nALLOW_REMOTE_MODELS=false\n' >"$W/tests.env"
+  end_tests() { docker rm -f part-b-postgres >/dev/null 2>&1 || true; docker network rm part-b-tests >/dev/null 2>&1 || true; }
+  end_tests; trap 'code=$?; end_tests; exit $code' EXIT
+  docker network create --internal "$net" >/dev/null
+  docker run -d --rm --name part-b-postgres --network "$net" --env-file "$W/tests.env" postgres:16.16-bookworm >/dev/null
+  for ((n = 0; n < 60; n++)); do docker exec part-b-postgres pg_isready -qh 127.0.0.1 -U rag && break; sleep 1; done
+  fresh() { # command...
+    docker run --rm --network "$net" --env-file "$W/tests.env" -v "$PWD/$s:/src" -v "$PWD/$W/tests.env:/src/.env:ro" \
+      -v "$PWD/$W/results:/results" -w /src/backend "$i" "$@"
+  }
+  once import-tests fresh python -m pytest -q -p no:cacheprovider --junitxml /results/import_tests.xml \
+    tests/test_ssb_import.py tests/test_ssb_schedule.py tests/test_ssb_import_api.py tests/test_understanding_clock.py
+  once import-speed fresh env PYTHONPATH=/src/backend:/src python -m eval.phase36.bench --rows 1 5 20 --during \
+    --work /tmp/bench --out /results/import_speed.jsonl
+  cp "$W/results/import_speed.jsonl" "$W/results/import_tests.xml" "$W/"
+  end_tests; trap - EXIT
+  finish import-tests
+}
+
 step_report() {
   only_local
   "${HELP[@]}" report "$W" .env || stop "the report was not written (reason above)"
@@ -258,6 +286,6 @@ exec 9>"$W/lock"; flock -n 9 || { echo "The script is already running."; exit 1;
 case "${1:-}" in
   "") for STEP in "${STEPS[@]}"; do is_done "$STEP" || { say "=== $STEP"; "step_$STEP"; }; done; say "all steps are done" ;;
   status) for STEP in "${STEPS[@]}"; do is_done "$STEP" && echo "done     $STEP" || echo "waiting  $STEP"; done ;;
-  check | backup | build | test-phase35 | heldout | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
+  check | backup | build | test-phase35 | heldout | import-tests | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
   *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

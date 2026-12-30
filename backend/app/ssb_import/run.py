@@ -210,12 +210,17 @@ def import_ssb(
     by: str = "",
     kind: str = "manual",
     dry_run: bool = False,
+    compare: bool = False,
     now: datetime | None = None,
     engine: Engine | None = None,
     source: SourceAdapter | None = None,
     before_publish: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
-    """One delivery. Returns what the page shows; raises only :class:`Busy`."""
+    """One delivery. Returns what the page shows; raises only :class:`Busy`.
+
+    ``compare``: read everything from the source again and save nothing. ``added`` is then what is
+    missing here and ``corrected`` what differs; both must be 0."""
+    dry_run = dry_run or compare
     now = now or datetime.now(UTC)
     engine = engine or get_engine(settings)
     make = sessionmaker(bind=engine, expire_on_commit=False)
@@ -235,7 +240,9 @@ def import_ssb(
         watch = _Watch(make, run, stats)
         t0 = time.monotonic()
         try:
-            _import(settings, h, watch, run.hex, dry_run, now, make, source, before_publish)
+            _import(
+                settings, h, watch, run.hex, dry_run, compare, now, make, source, before_publish
+            )
             stats["state"] = "done"
         except ImportFailed as e:
             stats |= {"state": "cancelled" if isinstance(e, Cancelled) else "failed",
@@ -274,6 +281,7 @@ def _import(
     watch: _Watch,
     run: str,
     dry_run: bool,
+    compare: bool,
     now: datetime,
     make: sessionmaker[Session],
     source: SourceAdapter | None,
@@ -299,7 +307,10 @@ def _import(
         for name, t in cfg.tables.items():
             ts = state.tables.setdefault(name, TableState())
             watch.step("fetch", name)
-            got = source.fetch(name, t, since(t, ts, cfg, now), ts.files_done, work, watch.tick)
+            start, seen = since(t, ts, cfg, now), ts.files_done
+            if compare:
+                start, seen = None, {}
+            got = source.fetch(name, t, start, seen, work, watch.tick)
             if not got.files or not got.columns:
                 if t.delivery == "full" and cfg.source.type != "folder" and ts.rows:
                     raise ImportFailed("copy_too_small", name)  # an empty copy deletes nothing

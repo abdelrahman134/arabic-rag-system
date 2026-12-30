@@ -49,6 +49,7 @@ def make(store: Store, monkeypatch: pytest.MonkeyPatch) -> Any:
             "counted": ["{}"] * 9,
             "asks": ['{"ships": "unsaid"}'] * 9,
             "role": ['{"role": "only"}'] * 9,
+            "clock": ['{"words": "", "when": "none", "n": 0, "unit": "none"}'] * 9,
             "single": ['{"wanted": "one"}'] * 9,
         } | replies
         llm = _FakeLLM({"parse": [p if p is None else json.dumps(p) for p in parses], **replies})
@@ -157,7 +158,7 @@ def test_follow_up_uses_the_earlier_question(make: Any) -> None:
     )
     hist = [("user", "zxcv distance PEARL KARIM covered?"), ("assistant", "…")]
     a = p.answer("وماذا عن السرعة؟", [1], history=hist)
-    assert "PEARL KARIM" in a.text and llm.calls == ["parse", "asks"] * 2 + ["covers"]
+    assert "PEARL KARIM" in a.text and llm.calls == ["parse", "asks", "clock"] * 2 + ["covers"]
 
 
 def test_ambiguous_name_offers_full_questions_to_click(make: Any) -> None:

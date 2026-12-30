@@ -178,14 +178,14 @@ class _Query:
 
     def _time(self) -> None:
         col = self.d.time
-        if not (self.m.date_from or self.m.date_to or self.m.last_days):
+        if not (self.m.date_from or self.m.date_to or self.m.last_days or self.m.hours):
             return
         if not col:
             raise Cannot("time", self.d.name)
-        if self.m.last_days:
-            end = self.store.rows(f"SELECT max({q(col)}) m FROM {q(self.d.name)}")[0]["m"]
+        if self.m.last_days or self.m.hours:
+            end = self.store.until
             if end is not None:
-                self.start = end - timedelta(days=self.m.last_days)
+                self.start = end - timedelta(days=self.m.last_days or 0, hours=self.m.hours or 0)
                 self.where.append(f"{q(col)} >= ?")
                 self.params.append(self.start)
         if self.m.date_from:
@@ -303,7 +303,12 @@ class _Query:
         m = self.m
         if self.detail or not self.store.has_days or self.d.name != "positions":
             return None
-        if m.filters or m.last_days or m.group_by not in (None, "vessel", "day", "month"):
+        if (
+            m.filters
+            or m.last_days
+            or m.hours
+            or m.group_by not in (None, "vessel", "day", "month")
+        ):
             return None
         return (
             '(SELECT mmsi, "time", CASE WHEN _r = 1 THEN km WHEN km IS NULL THEN km_in '
@@ -664,7 +669,7 @@ def _longest(x: _Query, done: Any) -> None:
 def _last_seen(x: _Query) -> Outcome | None:
     """A ship without any AIS report: its last speed in the area contacts, if they have one."""
     m, d = x.m, DATASETS["contacts"]
-    whole = not (m.date_from or m.date_to or m.last_days or m.filters or m.group_by)
+    whole = not (m.date_from or m.date_to or m.last_days or m.hours or m.filters or m.group_by)
     if m.dataset != "positions" or m.metric != "speed" or not whole or len(x.vessels) != 1:
         return None
     if not (_absent(x) and d.name in x.store.datasets and x.vessels[0].mmsi):
