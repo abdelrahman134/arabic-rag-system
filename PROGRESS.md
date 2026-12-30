@@ -7,7 +7,10 @@ The earlier log is `docs/archive/PROGRESS_phase34.md`.
 Goal: fewer wrong answers. Every result has three numbers: right, asked back, wrong.
 Models unchanged (Qwen3-8B). No keyword lists for meaning.
 
-**Finished. Code frozen at `40b5cf2`. Report: `docs/PHASE35_REPORT.md` (do not merge yet).**
+**Phase 35 finished** (frozen at `40b5cf2`, `docs/PHASE35_REPORT.md`).
+**Phase 35b finished** (frozen at `b6fb266`, `docs/PHASE35B_REPORT.md`, do not merge yet): 30 of 33
+new questions right, 15 of 17 earlier wrong ones fixed, 84 to 55 s per question. Open: Arabic
+"لكل ..." can lose its split (D-35-5). Raw answers: `eval/phase35/results/`.
 
 Rule for this and all later phases (from the user): test only the current version, with one final
 run of at most 2 hours of model time. Never run older versions again. Bigger tests run on the

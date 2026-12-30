@@ -1516,3 +1516,14 @@ Evidence: `docs/PHASE7_DELIVERY.md`. Guides: INSTALL, ADMIN_GUIDE (en/ar), UPGRA
 
 - **Facts that are not stored** (owner, captain, cargo) are answered with a similar column: no instruction and no example covers them.
 - **"Which ships ..." with a condition** on tracked or other ships gives the number without the names: no example shows it.
+
+## D-35-4 - One combined check instead of up to five (2026-12-30)
+
+- **What:** `asks.v1` replaces the checks source, covers (when one thing is asked), ships, per and counted. `stored.v1` decides only when two readings disagree about a fact that is not stored. Closes the first two gaps of D-35-3.
+- **Measured:** 3.8 to 2.7 calls and 84 to 55 s per question on this CPU; the same 17 questions 101 to 51 s. The test server keeps one more prompt beginning in memory, which is part of the gain.
+- **Correction:** `llm_cache.created_at` is the start of a call. Reading the question took about 33 s before this phase as well, not 13.5 s.
+
+## D-35-5 - Known gaps left open at the freeze of Phase 35b (2026-12-30)
+
+- **Arabic "لكل ..." loses its split** (2 of 50) although both readings found it: `Parser.lines` asks a third time and removes it. Not changed after the final run.
+- One ship-by-ship count split by severity, one "how many different" that counts ships, one Arabic "warship" taken for a stored type.
