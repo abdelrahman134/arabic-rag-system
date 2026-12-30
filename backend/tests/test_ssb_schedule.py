@@ -27,6 +27,7 @@ from app.ssb_import.schedule import (
     Scheduler,
     change,
     is_late,
+    runs,
     schedule,
     usual_seconds,
 )
@@ -273,3 +274,46 @@ def test_the_gateway_reaches_the_source_and_nothing_else() -> None:
         return got
 
     assert asyncio.run(talk()) == b"from the source: hello\n"
+
+
+def test_an_import_that_dies_at_once_is_a_failure_and_not_forgotten(pc: Machine) -> None:
+    """The process ended before it could write anything, after an earlier good import."""
+    pc.set(on=True, every_minutes=60)
+    pc.run(timedelta(minutes=70))
+    good = pc._start
+
+    class Dead:
+        def poll(self) -> int:
+            return 1
+
+    def dies(kind: str, by: str, dry_run: bool) -> Any:
+        pc.log.append((kind, pc.t))
+        return Dead()
+
+    pc.scheduler.start = dies
+    started = pc.run(timedelta(minutes=75))
+    assert [k for k, _ in started] == ["schedule", "retry"]
+    with Session(pc.engine) as s:
+        last = runs(s, 1)[0]
+        assert (last.stats["state"], last.stats["error"]) == ("failed", "internal")
+        assert last.stats["kind"] == "retry" and last.finished_at is not None
+    pc.scheduler.start = good
+    assert pc.run(timedelta(minutes=20))[0][0] == "retry"
+
+
+def test_the_import_process_starts_from_any_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.ssb_import import schedule as plans
+
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    monkeypatch.chdir(tmp_path)
+    seen: dict[str, Any] = {}
+    monkeypatch.setattr(plans.subprocess, "Popen", lambda cmd, **kw: seen.update(cmd=cmd, **kw))
+    plans.start_process("manual", "root", False)
+    import subprocess
+
+    monkeypatch.undo()
+    r = subprocess.run([*seen["cmd"][:3], "--help"], cwd=tmp_path, env=seen.get("env"),
+                       capture_output=True, text=True)  # fmt: skip
+    assert r.returncode == 0, r.stderr

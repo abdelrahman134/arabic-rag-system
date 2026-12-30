@@ -8,6 +8,7 @@ goes on correctly after a restart. Every import is its own low-priority process.
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -149,7 +150,10 @@ class Job(Protocol):
 def start_process(kind: str, by: str, dry_run: bool) -> Job:
     """``import-ssb`` as its own process: a crash of it never stops the scheduler."""
     cmd = [sys.executable, "-m", "app.cli", "import-ssb", "--kind", kind, "--by", by]
-    return subprocess.Popen(cmd + (["--dry-run"] if dry_run else []))
+    code = str(Path(__file__).resolve().parents[2])  # found from any working directory
+    paths = [code, *filter(None, [os.environ.get("PYTHONPATH")])]
+    env = os.environ | {"PYTHONPATH": os.pathsep.join(paths)}
+    return subprocess.Popen(cmd + (["--dry-run"] if dry_run else []), env=env)
 
 
 class Scheduler:
@@ -165,7 +169,8 @@ class Scheduler:
         """``root``: the store (:class:`app.ssb_import.history.History`)."""
         self.engine, self.root, self.start, self.now = engine, root, start, now
         self.job: Job | None = None
-        self.kind = ""
+        self.kind = self.by = ""
+        self.before: Any = None  # the newest run when the job was started
 
     def tick(self) -> str:
         """Do what is due now; returns the kind of the import that was started."""
@@ -174,9 +179,11 @@ class Scheduler:
             set_value(s, HEARTBEAT_KEY, now.isoformat())
             s.commit()
             if self.job is not None:
-                if self.job.poll() is None:
+                code = self.job.poll()
+                if code is None:
                     return ""
                 self.job = None
+                self._not_recorded(s, now, code)
                 self._ended(s, now)
                 s.commit()
             if is_running(self.engine, self.root):  # started by hand on the command line
@@ -185,9 +192,11 @@ class Scheduler:
                 self._failed(s, now)
             s.commit()
             kind, by, dry_run = self._due(s, now)
+            newest = next(iter(runs(s, 1)), None)
+            self.before = newest.id if newest is not None else None
             s.commit()
         if kind:
-            self.kind = kind
+            self.kind, self.by = kind, by
             self.job = self.start(kind, by, dry_run)
         return kind
 
@@ -213,6 +222,15 @@ class Scheduler:
             set_value(s, STATE_KEY, state | {"retry_at": None})
             return "retry", "", False
         return "", "", False
+
+    def _not_recorded(self, s: Session, now: datetime, code: int) -> None:
+        """An import that died before it wrote anything (3: another one was running)."""
+        newest = next(iter(runs(s, 1)), None)
+        if code in (0, 3) or (newest is not None and newest.id != self.before):
+            return
+        said = {"state": "failed", "kind": self.kind, "by": self.by, "error": "internal"}
+        s.add(IngestRun(started_at=now, finished_at=now, source=SOURCE, stats=said))
+        s.flush()
 
     def _ended(self, s: Session, now: datetime) -> None:
         last = next(iter(runs(s, 1)), None)
