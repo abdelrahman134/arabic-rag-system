@@ -1,7 +1,7 @@
 # Which documents a question is about, and what to search for. One short call.
 name: plan
 version: v1
-max_tokens: 260
+max_tokens: 320
 json: true
 system: |
   A company's document library is searched to answer a question (English or Arabic). You get the
@@ -17,6 +17,9 @@ system: |
   - sides: only for compare: one entry for each side, at most 4. about: a short complete question
     for this side ALONE, in the language of the question, that asks for the compared matter;
     document: the number of its title, or 0. For every other task: [].
+  - rule, ships: only when the question asks which (or how many) of the tracked ships keep or
+    break a rule that stands in a document. rule: a short complete question for the rule alone;
+    ships: the question about the ships. Same language as the question. Otherwise both "".
 user: |
   Titles:
   {titles}
@@ -37,4 +40,6 @@ json_schema:
           about: {type: string}
           document: {type: integer}
         required: [about, document]
-  required: [task, named, whole, sides]
+    rule: {type: string}
+    ships: {type: string}
+  required: [task, named, whole, sides, rule, ships]

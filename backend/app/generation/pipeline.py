@@ -34,6 +34,7 @@ from app.core.language import question_language
 from app.core.settings import Settings
 from app.generation.answer_state import (
     CONFLICTING_IDENTITY,
+    MISSING_INPUT,
     NOT_RETRIEVED,
     RELATIONSHIP_UNESTABLISHED,
     has_refusal,
@@ -197,7 +198,7 @@ class QueryPipeline(DocumentLane, TableLane, AnswerChecks):
                 "completeness",
                 "premise",
             )
-        } | {n: load_prompt("query", n) for n in ("plan", "library")}
+        } | {n: load_prompt("query", n) for n in ("plan", "library", "apply_rule")}
 
     # ------------------------------------------------------------------ helpers
     # Answer A/B (Qwen3-8B-AWQ, Dec 2026): no-think answers were equal or better, never
@@ -272,7 +273,6 @@ class QueryPipeline(DocumentLane, TableLane, AnswerChecks):
         if u.parts and split:
             return self._answer_parts(u.parts, question, lang, role_ids, history or [], u)
         if u.parts:  # a part that still asks several things
-            from app.generation.answer_state import MISSING_INPUT
             from app.understanding.service import UNREADABLE
 
             u = replace(u, text=UNREADABLE[lang], answer_state=MISSING_INPUT, parts=[])
@@ -286,6 +286,13 @@ class QueryPipeline(DocumentLane, TableLane, AnswerChecks):
         done: list[Answer] = []
         for part in parts:
             a = self.answer(part, roles, history, lang, split=False)
+            before = done[-1] if done else None
+            if (
+                before is not None and before.sources and before.route != "vessel_data"
+                and a.route == "vessel_data" and a.answer_state == MISSING_INPUT
+                and (ships := self._apply_rule(part, before))
+            ):  # "which ships break this limit": the limit stands in the document
+                a = self.answer(ships, roles, history, lang, split=False)
             history = [*history, ("user", part), ("assistant", a.text)]
             done.append(a)
             if len(done) < len(parts):  # checked and final: may be shown at once

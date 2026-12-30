@@ -583,3 +583,54 @@ def test_two_readings_of_the_question_choose_the_way(
         monkeypatch.setattr(p, name, lane)
     lib.ask(p, "annual leave", first)
     assert taken == [way]
+
+
+# ---------------------------------------------------------------- step 5: ships and documents
+def _chartering(
+    lib: _Library, monkeypatch: pytest.MonkeyPatch, ships: str, domain: str = "vessel_data"
+) -> tuple[Any, list[str]]:
+    lib.add("Chartering policy", "charter.pdf", ["The age limit of a ship is 25 years."])
+    plan = _plan(
+        named=[1], rule="What is the age limit of a ship?", ships="Which ships break the age limit?"
+    )
+    p, _, _ = lib.pipe(
+        plan=plan, apply_rule=json.dumps({"ships": ships}), answer_en="The limit is 25 years [1]."
+    )
+    asked: list[str] = []
+
+    def understood(q: str, *_: Any, **__: Any) -> Any:
+        asked.append(q)
+        return SimpleNamespace(
+            text="3 ships: A, B, C [1]", answer_state=None, meaning=SimpleNamespace(domain=domain),
+            file={"file_name": "vessels.csv"}, sql="SELECT 1", visual=None, public={}, choices=[],
+            timings_ms={}, freshness="Data up to 2026-12-01",
+        )  # fmt: skip
+
+    monkeypatch.setattr(p, "understanding", lambda: SimpleNamespace(ask=understood))
+    return lib.ask(p, "Which ships break the age limit in the chartering policy?", "fact"), asked
+
+
+def test_a_rule_is_read_first_and_then_applied_to_the_ships(
+    lib: _Library, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    question = f"Which ships were built before {datetime.now(UTC).year - 25}?"
+    ans, asked = _chartering(lib, monkeypatch, question)
+    assert asked == [question]
+    assert [s.file_name for s in ans.sources] == ["charter.pdf", "vessels.csv"]
+    assert "25 years [1]" in ans.text and "A, B, C [2]" in ans.text and question in ans.text
+    assert ans.freshness == "Data up to 2026-12-01"
+
+
+@pytest.mark.parametrize("ships", ["Which ships were built before 1950?", ""])
+def test_a_limit_that_the_rule_does_not_give_is_never_used(
+    lib: _Library, monkeypatch: pytest.MonkeyPatch, ships: str
+) -> None:
+    ans, asked = _chartering(lib, monkeypatch, ships)
+    assert not asked and "25 years [1]" in ans.text and "could not be turned into" in ans.text
+
+
+def test_a_rewritten_question_that_is_not_about_ships_is_not_answered(
+    lib: _Library, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ans, _ = _chartering(lib, monkeypatch, "Which ships are older than 25 years?", "documents")
+    assert "could not be turned into" in ans.text and "A, B, C" not in ans.text

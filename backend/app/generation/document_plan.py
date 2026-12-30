@@ -64,6 +64,8 @@ class Plan:
     named: list[Title] = field(default_factory=list)
     whole: bool = False
     sides: list[Side] = field(default_factory=list)
+    rule: str = ""  # asked of the documents first, when the tracked ships are measured by it
+    ships: str = ""
 
 
 def library(session: Session, roles: Sequence[int], details: bool = False) -> list[Title]:
@@ -168,7 +170,10 @@ def read_plan(raw: str | None, titles: list[Title]) -> Plan | None:
     ]
     if task != "compare" or len(sides) < 2:
         sides = []
-    return Plan(task, named, bool(d.get("whole")), sides)
+    rule, ships = (str(d.get(k) or "").strip() for k in ("rule", "ships"))
+    if not rule or not ships:
+        rule = ships = ""
+    return Plan(task, named, bool(d.get("whole")), sides, rule, ships)
 
 
 #: File types of the library, by the word people use.

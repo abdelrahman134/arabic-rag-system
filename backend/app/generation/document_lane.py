@@ -11,6 +11,7 @@ Whatever was not covered is said by code, never left to the model.
 
 from __future__ import annotations
 
+import json
 import re
 import time
 from collections import Counter
@@ -39,7 +40,7 @@ from app.generation.document_plan import (
     period,
     read_plan,
 )
-from app.generation.finish import _CITE, _attach_coverage
+from app.generation.finish import _CITE, _attach_coverage, merge_answers
 from app.generation.prompts import PromptTemplate
 from app.retrieval.search import Retriever, SearchResult
 
@@ -57,6 +58,8 @@ SAY: dict[str, dict[str, str]] = {
         "which": "Which document do you mean?",
         "not_inside": "“{doc}” does not say anything about this that I could find.",
         "elsewhere": "Another document may: {docs}.",
+        "not_applied": "This rule could not be turned into a query of the tracked ships. Please "
+        "ask for the ships with the limit you want, for example “ships built before 2000”.",
         "offer": "In all documents: {q}",
         "side_missing": "Nothing was found for this side: {sides}.",
         "side_unused": "The passages found for this side did not answer it: {sides}.",
@@ -82,6 +85,8 @@ SAY: dict[str, dict[str, str]] = {
         "which": "أي مستند تقصد؟",
         "not_inside": "لم أجد في «{doc}» ما يتعلق بهذا السؤال.",
         "elsewhere": "قد يوجد ذلك في مستند آخر: {docs}.",
+        "not_applied": "تعذّر تحويل هذه القاعدة إلى استعلام عن السفن المتتبَّعة. اسأل عن السفن "
+        "بالحد الذي تريده، مثل «السفن المبنية قبل عام 2000».",
         "offer": "في جميع المستندات: {q}",
         "side_missing": "لم أجد شيئًا عن هذا الطرف من المقارنة: {sides}.",
         "side_unused": "المقاطع التي وُجدت عن هذا الطرف لا تجيب عنه: {sides}.",
@@ -133,6 +138,8 @@ class DocumentLane:
     _count: Callable[[str], int]
     _budget: Callable[..., int]
     _table_calc: Callable[..., Answer]
+    _answer_understood: Callable[..., Answer]
+    understanding: Callable[[], Any]
     prompts: dict[str, PromptTemplate]
 
     # ------------------------------------------------------------------ what is asked
@@ -175,6 +182,8 @@ class DocumentLane:
         """Answer from ordinary documents. ``task`` is the first reading of the question; the
         plan is the second. Where they differ, the evidence decides."""
         plan, titles = self._plan(standalone, roles, t, task)
+        if plan is not None and plan.rule:
+            return self._rule_and_ships(question, lang, roles, t, plan)
         kind = {"table": "calculate"}.get(task, task)
         if plan is not None:
             if "compare" in (kind, plan.task):
@@ -214,6 +223,46 @@ class DocumentLane:
         if a.not_found:
             self._review_note(a, standalone, lang, roles, titles)
         return a
+
+    def _rule_and_ships(
+        self, question: str, lang: str, roles: list[int], t: dict[str, float], plan: Plan
+    ) -> Answer:
+        """The rule from the documents, then the ship query with its limit; both are shown."""
+        inside = [x.document_id for x in plan.named] or None
+        rule = self._fact(plan.rule, plan.rule, lang, roles, {}, documents=inside)
+        if rule.not_found:
+            return replace(rule, question=question)
+        ships = self._apply_rule(plan.ships, rule)
+        u = self.understanding().ask(ships, lang, roles, [], part=True) if ships else None
+        if u is None or u.meaning.domain != "vessel_data" or u.text is None:
+            rule.text += "\n\n" + SAY[lang]["not_applied"]
+            return replace(rule, question=question)
+        found = self._answer_understood(u, ships, lang, roles, None)
+        return merge_answers(question, lang, [plan.rule, ships or ""], [rule, found], t)
+
+    def _apply_rule(self, question: str, rule: Answer) -> str | None:
+        """The ship question with the limit of the rule in it. None: the rule gives no limit,
+        or the new question has a number that neither the rule nor the question has."""
+        year = datetime.now(UTC).year
+        raw = self._ask_json(
+            self.prompts["apply_rule"],
+            {
+                "question": question, "rule": rule.text,
+                "year": str(year), "example": str(year - 30),
+            },
+        )  # fmt: skip
+        try:
+            ships = str(json.loads(raw or "")["ships"]).strip()
+        except (ValueError, KeyError, TypeError):
+            return None
+
+        def numbers(text: str) -> set[int]:
+            plain = _CITE.sub(" ", text).replace(",", "").replace("٬", "")
+            return {int(n) for n in re.findall(r"\d+", plain)}  # also Arabic digits
+
+        given = numbers(rule.text) | numbers(question)
+        given |= {year, *(year - n for n in given)}
+        return ships if ships and numbers(ships) <= given else None
 
     def _fitting(
         self, question: str, roles: list[int], named: list[Title], kind: str
