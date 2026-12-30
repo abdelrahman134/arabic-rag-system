@@ -272,3 +272,18 @@ def test_a_known_country_that_no_ship_has_counts_nothing(store: Store) -> None:
     raw = {"dataset": "contacts", "metric": "records", "agg": "count"}
     _, text = ask(store, **raw, filters=[{"field": "flag", "value": "Norwegian"}])
     assert "0" in text and "Norway" in text
+
+
+def test_details_of_several_records_start_with_the_most_recent() -> None:
+    rows = [
+        {"id": f"e{i}", "mmsi": "622110001", "kind": "ais_gap", "severity": "info",
+         "occurred_at": f"2026-12-{day:02d}T00:00:00Z"}
+        for i, day in enumerate((8, 13, 2))
+    ]  # fmt: skip
+    with store_from_rows({"events": rows}) as store:
+        m = Meaning(
+            domain="vessel_data", dataset="events", metric="details", vessels=["622110001"]
+        ).canonical()
+        out = run(m, store)
+        assert [r["id"] for r in out.rows] == ["e1", "e0", "e2"]
+        assert "2026-12-13" in write(out, store, "en")

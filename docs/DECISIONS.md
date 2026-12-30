@@ -1554,3 +1554,15 @@ The 9 earlier questions behind the six points are right when read by hand (8 by 
 The runs after the repairs used cached model replies, so their times mean nothing.
 Seen and left: "كام حدث معلومات" answers with a table by event type and the right total (6), not one number.
 The model also confirms "info" for "أعطني معلومات عن أحداث AMAL 7", which could add a wrong severity limit (seen in a direct check of the prompt, not run end to end).
+
+## D-35-7 - «معلومات عن» means "tell me about", not the event level (2026-12-30)
+
+The bare word «معلومات» / "info" no longer names the severity *info*. Only a phrase that names the
+level does («بدرجة معلومات», «بمستوى معلومات», «أحداث معلومات», "info-level events", "severity info").
+A coded value whose word stands in the question without such a phrase goes to the model's
+yes/no check, with four new examples. Details of several records now really start with the most recent one.
+
+`dev35e`, 6 questions in both languages, full answers read by hand: English 6 / 0 / 0, Arabic 6 / 0 / 0
+(right / asked / wrong). They were written for this repair, so they say nothing about new questions.
+«كام حدث معلومات» still adds a table by event type to the right total. Raw answers:
+`eval/phase35/results/info_words_dev.jsonl`.

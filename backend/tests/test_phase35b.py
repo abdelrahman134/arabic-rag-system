@@ -355,3 +355,25 @@ def test_info_read_as_an_event_type_moves_to_the_severity() -> None:
            "filters": [flt("kind", "info", "kind")]}  # fmt: skip
     r, _ = read("كام حدث معلومات zxcv عند AMAL 7؟", raw, asks={"kind": "rows"})
     assert [(c.field, c.value) for c in r.meaning.filters] == [("severity", "info")]
+
+
+@pytest.mark.parametrize(
+    ("q", "field", "said"),
+    [
+        ("أعطني معلومات عن أحداث السفينة AMAL 7 zxcv", "severity", "معلومات"),
+        ("أعطني معلومات عن أحداث السفينة AMAL 7 zxcv", "kind", "معلومات"),
+        ("Give me info on the events of AMAL 7 zxcv", "severity", "info"),
+    ],
+)
+def test_information_about_is_no_event_level(q: str, field: str, said: str) -> None:
+    raw = {"dataset": "events", "metric": "records", "agg": "list", "vessels": ["AMAL 7"],
+           "filters": [flt(field, "info", said)]}  # fmt: skip
+    r, _ = read(q, raw, asks={"kind": "rows"})
+    assert r.meaning.filters == []
+
+
+@pytest.mark.parametrize("words", ["بدرجة معلومات", "بمستوى معلومات", "بمستوى المعلومات"])
+def test_the_level_said_as_a_level_is_used(words: str) -> None:
+    raw = {"dataset": "events", "metric": "records", "agg": "count", "vessels": ["AMAL 7"]}
+    r, _ = read(f"كم حدثًا {words} zxcv للسفينة AMAL 7؟", raw, asks={"kind": "rows"})
+    assert [(c.field, c.value) for c in r.meaning.filters] == [("severity", "info")]

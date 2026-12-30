@@ -496,7 +496,8 @@ def _run(x: _Query) -> Outcome:
         )
 
     if m.metric == "details":
-        return done(f"SELECT * FROM {x.base()} LIMIT {ROW_LIMIT}")
+        latest = f" ORDER BY {q(d.time)} DESC NULLS LAST" if d.time else ""  # "the most recent"
+        return done(f"SELECT * FROM {x.base()}{latest} LIMIT {ROW_LIMIT}")
     if m.metric == "movement":
         return done(
             'SELECT mmsi, count(*) AS records, min("time") AS first, max("time") AS last, '

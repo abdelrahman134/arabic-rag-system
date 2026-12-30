@@ -12,8 +12,9 @@ Models unchanged (Qwen3-8B). No keyword lists for meaning.
 new questions right, 15 of 17 earlier wrong ones fixed, 84 to 55 s per question. Raw answers: `eval/phase35/results/`.
 **Small fix after 35b finished** (six points, D-35-6): 24 of 24 development questions right after
 repairs, 1,153 backend tests pass.
-**Phase 36 not started**: `PHASE36_DATA_UPDATES_PROMPT.md` was not received (not in the repository,
-any branch or the uploads). Next step: get the file, then Part A with a fake source application.
+**«معلومات عن» fixed** (D-35-7): 12 of 12 full answers right.
+**Phase 36 Part A in work** (`docs/PHASE36_TASK.md`): scheduled import of the SSB data from another
+application, built with a made-up source (`eval/phase36/fake_source.py`). Part B runs on the user's computer.
 
 Rule for this and all later phases (from the user): test only the current version, with one final
 run of at most 2 hours of model time. Never run older versions again. Bigger tests run on the

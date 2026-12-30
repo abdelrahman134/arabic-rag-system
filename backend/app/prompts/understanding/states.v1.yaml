@@ -17,5 +17,9 @@ system: |
   Question: How many tankers are sailing to Egyptian ports? Condition: inside Egypt's EEZ -> {{"stated":"no"}}
   Question: كام مركب رايح مصر؟ Condition: bound for Egypt -> {{"stated":"yes"}}
   Question: How many ships are Greek? Condition: built after 2010 -> {{"stated":"no"}}
+  Question: أعطني معلومات عن أحداث السفينة AMAL 7 Condition: severity = info -> {{"stated":"no"}}
+  Question: Give me some info on the alerts of AMAL 7. Condition: severity = info -> {{"stated":"no"}}
+  Question: كم حدثًا بدرجة معلومات للسفينة AMAL 7؟ Condition: severity = info -> {{"stated":"yes"}}
+  Question: كام حدث معلومات أو تحذير؟ Condition: severity = info -> {{"stated":"yes"}}
 user: |
   Question: {question} Condition: {condition}

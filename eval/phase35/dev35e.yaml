@@ -1,0 +1,7 @@
+# "معلومات عن" means "tell me about"; the event level only when the level is named.
+- {id: i1, query: {table: vessel_events, ask: count, where: [[vessel, "=", MERIDIAN LILY]]}, en: ["Give me info on the events of MERIDIAN LILY."], ar: ["أعطني معلومات عن أحداث السفينة MERIDIAN LILY"]}
+- {id: i2, query: {table: vessel_events, ask: count, where: [[vessel, "=", PEARL KARIM]]}, en: ["I want information about PEARL KARIM's events, how many are there?"], ar: ["محتاج معلومات عن أحداث PEARL KARIM، كام حدث عندها؟"]}
+- {id: i3, query: {table: vessel_events, ask: count, where: [[vessel, "=", CEDAR TRADER], [severity, "=", critical]]}, en: ["Give me info on the critical events of CEDAR TRADER: how many?"], ar: ["أريد معلومات عن الأحداث الحرجة للسفينة CEDAR TRADER، كم عددها؟"]}
+- {id: i4, query: {table: vessel_events, ask: count, where: [[vessel, "=", MERIDIAN LILY], [severity, "=", info]]}, en: ["How many events of severity info does MERIDIAN LILY have?"], ar: ["كم عدد أحداث MERIDIAN LILY بدرجة معلومات؟"]}
+- {id: i5, query: {table: vessel_events, ask: count, where: [[vessel, "=", CEDAR TRADER], [severity, "=", info]]}, en: ["Count CEDAR TRADER's info-level events."], ar: ["كام حدث بمستوى معلومات للسفينة CEDAR TRADER؟"]}
+- {id: i6, query: {table: vessel_events, ask: count, where: [[vessel, "=", PEARL KARIM], [severity, "=", info]]}, en: ["How many info events are there for PEARL KARIM?"], ar: ["كام حدث معلومات عند PEARL KARIM؟"]}

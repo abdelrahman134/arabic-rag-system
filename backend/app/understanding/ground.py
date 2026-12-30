@@ -168,6 +168,8 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
                 if ok and f and _names_table(find(c.value, e.words), m, e):
                     e.used |= at
                     continue  # "naval ships" among the sightings of naval ships
+                if ok and f and f.values:
+                    ok = False  # "info on the events": the word of a code, not said as one
                 if not ok:
                     open_.append(c)
                     kept.append(c)
@@ -293,7 +295,7 @@ def _is(x: Link, c: Condition, e: Evidence) -> bool:
 
 
 def _agrees(x: Link, c: Condition, m: Meaning) -> bool:
-    """A weak word ("معلومات") that the reading took for the same value, in another column."""
+    """A weak word ("حدث معلومات") that the reading took for the same value, in another column."""
     here = any(d == m.dataset for d, _, _ in x.homes)
     return here and not x.sure and norm(c.value) == norm(x.label)
 
