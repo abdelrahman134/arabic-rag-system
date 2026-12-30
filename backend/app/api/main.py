@@ -17,7 +17,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text, update
 from sqlalchemy.orm import sessionmaker
 
-from app.api import admin, auth, chat, documents, evaluation, quality, users
+from app.api import admin, auth, chat, documents, evaluation, quality, ssb_import, users
 from app.api.admin import apply_stored_settings
 from app.api.services import Services, production_services
 from app.core.bootstrap import bootstrap
@@ -113,6 +113,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         evaluation.router,
         admin.router,
         quality.router,
+        ssb_import.router,
     ):
         app.include_router(r, prefix="/api")
 

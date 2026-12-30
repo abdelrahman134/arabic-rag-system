@@ -11,6 +11,7 @@ import { ChangePassword, Login } from "./pages/Login";
 import { Evaluation, Settings } from "./pages/admin/Evaluation";
 import { Audit, History, UsageDashboard } from "./pages/admin/Monitoring";
 import { Quality } from "./pages/admin/Quality";
+import { SsbImport } from "./pages/admin/SsbImport";
 import { Roles, Users } from "./pages/admin/Users";
 
 export function App() {
@@ -49,6 +50,7 @@ export function App() {
         <Route path="admin/usage" element={guard(["view_usage_dashboard"], <UsageDashboard />)} />
         <Route path="admin/quality" element={guard(["view_usage_dashboard"], <Quality />)} />
         <Route path="admin/evaluation" element={guard(["run_evaluation", "view_evaluation"], <Evaluation />)} />
+        <Route path="admin/ssb-import" element={guard(["manage_settings"], <SsbImport />)} />
         <Route path="admin/settings" element={guard(["manage_settings"], <Settings />)} />
         <Route path="*" element={<Navigate to={home} replace />} />
       </Route>

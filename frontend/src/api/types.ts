@@ -309,3 +309,48 @@ export interface TrashedDocument extends DocumentSummary {
   purge_at: string;
   deleted_by: string | null;
 }
+
+/** Scheduled SSB import (admin page). */
+export interface SsbRun {
+  id: string;
+  started_at: string;
+  finished_at: string | null;
+  kind: "manual" | "schedule" | "retry";
+  by: string;
+  dry_run: boolean;
+  state: "running" | "done" | "failed" | "cancelled";
+  step: string;
+  table: string;
+  fetched: number;
+  error: string;
+  detail: string;
+  seconds: number;
+  tables: Record<string, Partial<Record<"received" | "added" | "corrected" | "repeated" | "rejected" | "closed" | "rows", number>>>;
+  reasons: Record<string, Record<string, number>>;
+  until: string;
+}
+
+export interface SsbImportStatus {
+  schedule: { on: boolean; paused: boolean; kind: "every" | "at"; every_minutes: number; times: string[]; zone: string };
+  next_planned: string | null;
+  retry_at: string | null;
+  scheduler_alive: boolean;
+  running: boolean;
+  requested: boolean;
+  runs: SsbRun[];
+  warnings: ("late" | "failed" | "scheduler_off" | "disk")[];
+  data_until: string | null;
+  rows: Record<string, number>;
+  data_bytes: number;
+  free_bytes: number;
+  can_undo: boolean;
+  usual_seconds: number;
+  retention_months: number | null;
+}
+
+export interface SsbSourceTest {
+  ok: boolean;
+  error: string;
+  detail: string;
+  tables: { table: string; columns: string[]; mapping: Record<string, string>; missing: string[]; rows: string[][] }[];
+}
