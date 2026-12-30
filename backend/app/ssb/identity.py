@@ -77,6 +77,9 @@ class Observation:
     callsign: str | None = None
     hull: str | None = None
     observed_at: datetime | None = None
+    #: AIS reports of one ship are one observation: how many, and the time of the first one
+    n: int = 1
+    first_at: datetime | None = None
     identity_id: str | None = None
     classification: str = "UNRESOLVED"
     flags: list[str] = field(default_factory=list)
@@ -97,6 +100,8 @@ class Identity:
     callsigns: set[str] = field(default_factory=set)
     datasets: set[str] = field(default_factory=set)
     observations: list[str] = field(default_factory=list)
+    #: dataset -> number of records
+    records: Counter[str] = field(default_factory=Counter)
     first_seen: datetime | None = None
     last_seen: datetime | None = None
     status: str = "CONFIRMED_IDENTIFIER"
@@ -108,7 +113,7 @@ class Identity:
             "imo": sorted(self.imo),
             "names": [self.original_names.get(n, n) for n in self.names],
             "datasets": sorted(self.datasets),
-            "observations": len(self.observations),
+            "observations": self.records.total(),
             "first_seen": str(self.first_seen) if self.first_seen else None,
             "last_seen": str(self.last_seen) if self.last_seen else None,
             "status": self.status,
@@ -134,7 +139,9 @@ class Inventory:
 
     # -------------------------------------------------------------- statistics
     def stats(self) -> dict[str, Any]:
-        classes = Counter(o.classification for o in self.observations)
+        classes: Counter[str] = Counter()
+        for o in self.observations:
+            classes[o.classification] += o.n
         valid_mmsi = sorted(k for k, v in self.mmsi_values.items() if v.valid)
         invalid_mmsi = sorted(k for k, v in self.mmsi_values.items() if not v.valid)
         valid_imo = sorted(k for k, v in self.imo_values.items() if v.valid)

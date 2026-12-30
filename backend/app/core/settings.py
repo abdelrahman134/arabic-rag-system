@@ -367,6 +367,25 @@ class AuthSettings(BaseSettings):
     password_require_classes: int = Field(default=3, ge=1, le=4)
 
 
+class SsbSettings(BaseSettings):
+    """Scheduled import of the SSB data. Address and password of the source live only here."""
+
+    model_config = _base_config("SSB_")
+
+    #: http(s)://host:port/path or postgresql://host:port/database (no user or password in it)
+    source_url: str = ""
+    source_user: str = ""
+    source_password: SecretStr = SecretStr("")
+    #: host:port of the gateway (production: the closed network has no other way out)
+    source_via: str = ""
+    source_ca_file: str = ""  # certificate of a private authority, for https
+    source_folder: Path = Path("./data/ssb-inbox")
+    import_config: Path = Path("./configs/ssb_source.yaml")
+    # The import is a background job: chat keeps the rest of the machine.
+    import_threads: int = Field(default=2, gt=0)
+    import_memory_gb: float = Field(default=2.0, gt=0)
+
+
 class Settings(BaseSettings):
     """Root settings object. Obtain via :func:`get_settings`."""
 
@@ -430,6 +449,7 @@ class Settings(BaseSettings):
     retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
     concurrency: ConcurrencySettings = Field(default_factory=ConcurrencySettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)
+    ssb: SsbSettings = Field(default_factory=SsbSettings)
 
     @field_validator("local_model_hosts", "default_document_roles", "cors_origins", mode="before")
     @classmethod

@@ -152,6 +152,8 @@ class _Query:
         self.params: list[Any] = []
         self.gap: list[Condition] = []
         self.near: dict[str, float] = {}
+        self.start: datetime | None = None  # the period begins here
+        self.detail = False  # do not use the daily summaries
         self._vessels()
         self._own = len(self.where), len(self.params)  # conditions on the vessels come first
         self._time()
@@ -183,11 +185,13 @@ class _Query:
         if self.m.last_days:
             end = self.store.rows(f"SELECT max({q(col)}) m FROM {q(self.d.name)}")[0]["m"]
             if end is not None:
+                self.start = end - timedelta(days=self.m.last_days)
                 self.where.append(f"{q(col)} >= ?")
-                self.params.append(end - timedelta(days=self.m.last_days))
+                self.params.append(self.start)
         if self.m.date_from:
+            self.start = datetime.fromisoformat(self.m.date_from)
             self.where.append(f"{q(col)} >= ?")
-            self.params.append(datetime.fromisoformat(self.m.date_from))
+            self.params.append(self.start)
         if self.m.date_to:
             self.where.append(f"{q(col)} < ?")
             self.params.append(datetime.fromisoformat(self.m.date_to) + timedelta(days=1))
@@ -268,7 +272,7 @@ class _Query:
     def steps(self) -> str:
         """Positions with the time and distance since the vessel's previous position."""
         return (
-            "(SELECT *, date_diff('second', prev_time, \"time\") / 3600.0 AS gap_hours, "
+            f"(SELECT *, {self.silent()} AS gap_hours, "
             "CASE WHEN prev_lat IS NOT NULL THEN "  # least() skips NULL: guard the first position
             f"2 * {EARTH_KM} * asin(sqrt(least(1.0, pow(sin(radians(lat - prev_lat) / 2), 2) + "
             "cos(radians(prev_lat)) * cos(radians(lat)) * "
@@ -276,6 +280,54 @@ class _Query:
             'SELECT *, lag("time") OVER w AS prev_time, lag(lat) OVER w AS prev_lat, '
             f"lag(lon) OVER w AS prev_lon FROM {self.base()} "
             'WINDOW w AS (PARTITION BY mmsi ORDER BY "time")))'
+        )
+
+    def silent(self) -> str:
+        """Hours without a report of the ship while other ships were reported.
+
+        A time in which no ship at all has a report is a missing delivery, not a silent ship.
+        """
+        hours = "date_diff('second', prev_time, \"time\") / 3600.0"
+        for a, b in self.store.silences:
+            lo, hi = f"greatest(prev_time, TIMESTAMP '{a}')", f"least(\"time\", TIMESTAMP '{b}')"
+            hours += f" - greatest(0, date_diff('second', {lo}, {hi})) / 3600.0"
+        return (
+            f"({hours})"
+            if not self.store.silences
+            else (f"CASE WHEN prev_time IS NOT NULL THEN {hours} END")
+        )
+
+    def daily_steps(self) -> str | None:
+        """The distances from the daily summaries, when they say exactly the same as the reports:
+        whole days, no condition on single reports."""
+        m = self.m
+        if self.detail or not self.store.has_days or self.d.name != "positions":
+            return None
+        if m.filters or m.last_days or m.group_by not in (None, "vessel", "day", "month"):
+            return None
+        return (
+            '(SELECT mmsi, "time", CASE WHEN _r = 1 THEN km WHEN km IS NULL THEN km_in '
+            "ELSE km + coalesce(km_in, 0) END AS km FROM (SELECT *, row_number() OVER "
+            '(PARTITION BY mmsi ORDER BY "time") AS _r FROM (SELECT mmsi, first AS "time", km, '
+            f"km_in FROM days){self.clause}))"
+        )
+
+    def long_gaps(self) -> str | None:
+        """The gaps that are longer than usual, found at the import."""
+        m = self.m
+        if self.detail or not self.store.has_days or self.d.name != "positions":
+            return None
+        own = [c for c in m.filters if c.field != "gap_hours"]
+        if own or m.group_by not in (None, "vessel", "day", "month"):
+            return None
+        if self.gap and not any(
+            c.op in (">", ">=") and _number(c.value) >= DEFAULT_GAP_HOURS for c in self.gap
+        ):
+            return None
+        since = f"WHERE prev_time >= TIMESTAMP '{self.start}'" if self.start else ""
+        return (
+            f"(SELECT * REPLACE ({self.silent()} AS gap_hours) FROM "
+            f"(SELECT * FROM gaps {since}){self.clause})"
         )
 
 
@@ -315,10 +367,10 @@ def _value_sql(x: _Query, metric: str, agg: str | None) -> tuple[str, str]:
             raise Cannot("metric", metric)
         return x.base(), f"count(DISTINCT CAST({q(x.d.time)} AS DATE))"
     if metric == "distance":
-        return x.steps(), "sum(km)"
+        return x.daily_steps() or x.steps(), "sum(km)"
     if metric == "gap":
         cond = " AND ".join(f"gap_hours {c.op} {_number(c.value)!r}" for c in x.gap)
-        rel = x.steps()
+        rel = (x.long_gaps() if agg in ("count", "max") else None) or x.steps()
         if agg == "count":
             return rel, f"count(*) FILTER (WHERE {cond or f'gap_hours > {DEFAULT_GAP_HOURS}'})"
         rel = f"(SELECT * FROM {rel} WHERE gap_hours IS NOT NULL{' AND ' + cond if cond else ''})"
@@ -519,7 +571,8 @@ def _run(x: _Query) -> Outcome:
         cond = " AND ".join(f"gap_hours {c.op} {_number(c.value)!r}" for c in x.gap)
         out = done(
             'SELECT mmsi, prev_time AS "from", "time" AS "to", gap_hours FROM '
-            f"{x.steps()} WHERE {cond or f'gap_hours > {DEFAULT_GAP_HOURS}'} ORDER BY prev_time"
+            f"{x.long_gaps() or x.steps()} "
+            f"WHERE {cond or f'gap_hours > {DEFAULT_GAP_HOURS}'} ORDER BY prev_time"
         )
         return _cut(out, m.limit)
     if (
@@ -553,6 +606,8 @@ def _run(x: _Query) -> Outcome:
     agg = m.agg
     if m.metric == "gap" and agg in (None, "list"):
         agg = "count"
+    if m.metric == "gap" and agg == "max" and not x.gap:
+        _longest(x, done)
     rel, expr = _value_sql(x, m.metric or "records", agg)
     if m.group_by:
         g, alias = _group_columns(d, m.group_by)
@@ -586,6 +641,24 @@ def _run(x: _Query) -> Outcome:
     if out.rows and out.rows[0]["value"] is None:
         out.status = "not_recorded"
     return out
+
+
+def _longest(x: _Query, done: Any) -> None:
+    """The stored gaps are those over six hours: a shorter longest gap needs all reports."""
+    rel = x.long_gaps()
+    if rel is None:
+        return
+    if x.m.group_by is None:
+        found = done(f"SELECT max(gap_hours) AS value FROM {rel}").rows
+    else:
+        n = x.m.limit if x.m.order == "desc" and not x.m.having else None
+        if x.m.group_by != "vessel" or not n:
+            x.detail = True
+            return
+        sql = f"SELECT mmsi, max(gap_hours) AS value FROM {rel} GROUP BY 1 "
+        found = done(f"{sql} ORDER BY value DESC LIMIT {n}").rows
+        x.detail = len(found) < n
+    x.detail |= any((r["value"] or 0) <= DEFAULT_GAP_HOURS for r in found)
 
 
 def _last_seen(x: _Query) -> Outcome | None:

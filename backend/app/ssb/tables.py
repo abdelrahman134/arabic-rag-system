@@ -39,6 +39,21 @@ class SsbTableFile:
     sheet: str | None
 
 
+def permitted_ssb_documents(session: Session, roles: list[int]) -> dict[str, str]:
+    """Key -> ID of the SSB table documents that ``roles`` may read (the filter is in the SQL)."""
+    rows = session.execute(
+        select(Document.document_key, Document.id)
+        .join(DocumentRole, DocumentRole.document_id == Document.id)
+        .where(
+            Document.document_key.in_(_SSB_TABLE_KEYS),
+            DocumentRole.role_id.in_(roles),
+            Document.deleted_at.is_(None),
+        )
+        .order_by(Document.document_key)
+    ).all()
+    return {key: str(i) for key, i in rows}
+
+
 def permitted_ssb_tables(
     session: Session, roles: list[int], storage: LocalStorage
 ) -> list[SsbTableFile]:

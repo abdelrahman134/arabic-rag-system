@@ -9,6 +9,9 @@
     python -m app.cli seed-rbac
     python -m app.cli create-user <username> --roles super_admin [--display-name N]
     python -m app.cli api [--host 0.0.0.0] [--port 8000]
+    python -m app.cli import-ssb [--dry-run]       # one delivery of the SSB data, now
+    python -m app.cli test-ssb-source              # columns and 10 rows; saves nothing
+    python -m app.cli ssb-scheduler                # the service that follows the schedule
     python -m app.cli repair-review-ok [--dry-run | --apply --backup F | --restore F | --verify]
 
 ``create-user`` reads the initial password from ``RAG_NEW_USER_PASSWORD`` or prompts for
@@ -726,6 +729,39 @@ def cmd_api(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_import_ssb(args: argparse.Namespace, settings: Settings) -> int:
+    """One delivery of the SSB data. Safe to run twice."""
+    from app.ssb_import.run import Busy, import_ssb, low_priority
+
+    low_priority()
+    try:
+        out = import_ssb(settings, by=args.by, kind=args.kind, dry_run=args.dry_run)
+    except Busy:
+        print("An import is running already.", file=sys.stderr)
+        return 3
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+    return 0 if out["state"] == "done" else 1
+
+
+def cmd_test_ssb_source(args: argparse.Namespace, settings: Settings) -> int:
+    """Show what the source sends, with the names of our columns."""
+    from app.ssb_import.probe import probe
+
+    out = probe(settings)
+    print(json.dumps(out, indent=1, ensure_ascii=False, default=str))
+    return 0 if out["ok"] else 1
+
+
+def cmd_ssb_scheduler(args: argparse.Namespace, settings: Settings) -> int:
+    """Follow the schedule of the admin page until stopped."""
+    from app.db.session import get_engine
+    from app.ssb_import.history import History
+    from app.ssb_import.schedule import serve
+
+    serve(get_engine(settings), History(settings.storage_root).root)
+    return 0
+
+
 def cmd_ingest_ssb(args: argparse.Namespace, settings: Settings) -> int:
     """Ingest the SSB sample (pilot by default) through the existing pipeline."""
     from app.ssb import ingest as ssb_ingest
@@ -890,6 +926,13 @@ def main(argv: list[str] | None = None) -> int:
     rv.add_argument("--backup", type=Path, help="where to write the restore file (with --apply)")
     rv.add_argument("--json", type=Path, help="also write the full manifest/report here")
     rv.add_argument("--collection", default="", help="physical collection (default: configured)")
+    im = sub.add_parser("import-ssb", help="fetch, check, import and publish one SSB delivery")
+    im.add_argument("--dry-run", action="store_true", help="check everything, save nothing")
+    im.add_argument("--kind", default="manual", choices=["manual", "schedule", "retry"])
+    im.add_argument("--by", default="", help="who started it")
+    sub.add_parser("test-ssb-source", help="columns and 10 sample rows of the SSB source")
+    sub.add_parser("ssb-scheduler", help="the service that starts the scheduled SSB imports")
+
     ss = sub.add_parser("ingest-ssb", help="ingest the SSB sample (pilot by default)")
     ss.add_argument("--root", default="", help="SSB sample directory (default: the known one)")
     ss.add_argument("--full", action="store_true", help="full sample (needs --authorized-full)")
@@ -934,6 +977,9 @@ def main(argv: list[str] | None = None) -> int:
         "api": cmd_api,
         "repair-review-ok": cmd_repair_review_ok,
         "ingest-ssb": cmd_ingest_ssb,
+        "import-ssb": cmd_import_ssb,
+        "test-ssb-source": cmd_test_ssb_source,
+        "ssb-scheduler": cmd_ssb_scheduler,
     }
     return handlers[args.cmd](args, settings)
 

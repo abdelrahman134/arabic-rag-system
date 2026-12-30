@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from app.generation.identity_guard import (
     AMBIGUOUS,
     CONFLICT,
@@ -60,7 +62,7 @@ class _PermSession:
         return _Rows(rows)
 
 
-def test_name_index_cache_is_permission_aware(monkeypatch) -> None:
+def test_name_index_cache_is_permission_aware(monkeypatch, tmp_path) -> None:
     from app.ssb import inventory as INV
 
     monkeypatch.setattr(INV, "_NAME_INDEX_CACHE", {})
@@ -71,12 +73,12 @@ def test_name_index_cache_is_permission_aware(monkeypatch) -> None:
         lambda *a, **k: builds.append(1) or [],
     )
     session = _PermSession([("doc-a", 4)], [(4, 1)])
-    INV.name_identity_index(session, [4], object())  # type: ignore[arg-type]
-    INV.name_identity_index(session, [4], object())  # type: ignore[arg-type]
+    INV.name_identity_index(session, [4], SimpleNamespace(root=tmp_path))
+    INV.name_identity_index(session, [4], SimpleNamespace(root=tmp_path))
     assert len(builds) == 1  # second call served from the cache
     # A permission change changes the fingerprint and forces a rebuild.
     changed = _PermSession([("doc-a", 4), ("doc-b", 2)], [(4, 1)])
-    INV.name_identity_index(changed, [4], object())  # type: ignore[arg-type]
+    INV.name_identity_index(changed, [4], SimpleNamespace(root=tmp_path))
     assert len(builds) == 2
 
 

@@ -256,7 +256,7 @@ def render(
                     else f"Identity {ident.inventory_id}: {_format_id(ident, lang)}; "
                     f"names: {', '.join(ident.names) or '-'}."
                 )
-                by_ds = Counter(o.split(":", 1)[0] for o in ident.observations)
+                by_ds = ident.records
                 for ds, n in sorted(by_ds.items()):
                     lines.append(f"  - {ds}: {n} {'سجلًا' if ar else 'records'}")
                 if ident.first_seen:
@@ -278,11 +278,16 @@ def render(
             )
         ]
         paged, page, pages = _page(obs, page, page_size)
+        total = sum(o.n for o in obs)
         lines.append(
-            f"السجلات التي تحتوي {value}: {_num(len(obs))}."
+            f"السجلات التي تحتوي {value}: {_num(total)}."
             if ar
-            else f"Records containing {value}: {_num(len(obs))}."
+            else f"Records containing {value}: {_num(total)}."
         )
+        if total > len(obs):
+            lines.append(
+                "من بلاغات AIS يظهر أحدثها فقط." if ar else "Of the AIS reports, the latest is shown."
+            )
         for o in paged:
             lines.append(
                 f"- {o.dataset} [{o.record_id}] {o.name_original or '-'} "
@@ -361,7 +366,7 @@ def render(
         for i in paged:
             lines.append(
                 f"- {i.inventory_id}: {', '.join(sorted(i.datasets))} "
-                f"({len(i.observations)} {'سجلًا' if ar else 'records'})"
+                f"({i.records.total()} {'سجلًا' if ar else 'records'})"
             )
         lines.append(_page_line(page, pages, lang, len(idents), page_size))
         scope()
@@ -389,7 +394,7 @@ def render(
                         by_dataset[o.dataset].append(o)
                 for dataset in sorted(by_dataset):
                     group = by_dataset[dataset]
-                    lines.append(f"- {dataset}: {len(group)} {'سجلًا' if ar else 'records'}")
+                    lines.append(f"- {dataset}: {sum(o.n for o in group)} {'سجلًا' if ar else 'records'}")
                     for o in group[:3]:
                         ev = []
                         if o.mmsi and o.mmsi.valid:
@@ -413,7 +418,7 @@ def render(
             f"({', '.join(f'{k}={v}' for k, v in stats['dataset_rows'].items())})",
             f"- {'السجلات المفحوصة' if ar else 'Records examined'}: {_num(stats['records_examined'])}",
             f"- {'صفوف بلا حقول سفن (أحداث الخريطة)' if ar else 'Rows without vessel fields (map events)'}: {_num(stats['rows_without_vessel_fields'])}",
-            f"- {'سجلات ذات معلومات سفن' if ar else 'Records with vessel information'}: {_num(len(inv.observations))}",
+            f"- {'سجلات ذات معلومات سفن' if ar else 'Records with vessel information'}: {_num(sum(o.n for o in inv.observations))}",
             f"- {'معرّفات غير صالحة' if ar else 'Invalid identifiers'}: MMSI {stats['mmsi']['invalid']}, IMO {stats['imo']['invalid']}",
             f"- {'أسماء بلا هوية' if ar else 'Name-only names'}: {_num(stats['name_only_rows'])}",
             f"- {'تعارضات' if ar else 'Conflicts'}: {stats['identities']['conflicts']}",

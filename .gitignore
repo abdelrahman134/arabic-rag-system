@@ -47,3 +47,5 @@ tmp_*
 /*.env
 **/sealed_phase37*/
 sealed_expected*.json
+# Mapping of this installation (docs: CONNECT_SSB_SOURCE.md); the example is committed
+configs/ssb_source.yaml

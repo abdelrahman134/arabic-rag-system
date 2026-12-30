@@ -82,6 +82,7 @@ def dataset_inventory(session: Session, roles: list[int]) -> list[dict[str, Any]
         if when:
             g["first"] = min(g["first"] or when, when)
             g["last"] = max(g["last"] or when, when)
+    _add_imported(session, roles, registry)
     cat = dataset_catalog()
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -137,6 +138,29 @@ def dataset_inventory(session: Session, roles: list[int]) -> list[dict[str, Any]
             }
         )
     return out
+
+
+def _add_imported(
+    session: Session, roles: list[int], registry: dict[str, dict[str, Any]]
+) -> None:
+    """Tables with scheduled imports have no uploaded file, but they are here."""
+    from app.core.settings import get_settings
+    from app.ssb.tables import permitted_ssb_documents
+    from app.ssb_import.history import History
+    from app.understanding.layer import DATASETS
+
+    tables = History(get_settings().storage_root).current().tables
+    here = {DATASETS[n].document_key: t for n, t in tables.items() if t.files}
+    if not here:
+        return
+    for key in permitted_ssb_documents(session, roles):
+        if key in here:
+            g = registry.setdefault(
+                _TABLE_DATASET.get(key, "structured tables"),
+                {"ingested": 0, "languages": set(), "first": None, "last": None},
+            )
+            g["ingested"] = max(1, g["ingested"])
+            g["last"] = here[key].until or g["last"]
 
 
 _VESSEL_DATASET_FAMILIES = {

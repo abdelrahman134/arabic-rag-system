@@ -92,8 +92,11 @@ def load_source_rows(
         )
         .order_by(Document.document_key, TableRecord.id)
     )
-    out: list[dict[str, Any]] = []
+    out = _stored_rows(session, roles, storage, wanted)
+    ready = {r["document_key"] for r in out}
     for record, version, document in session.execute(stmt).all():
+        if document.document_key in ready:
+            continue
         path = storage.local_path(duckdb_key(version.id))
         if not path.exists():
             continue
@@ -127,6 +130,63 @@ def load_source_rows(
     return out
 
 
+def _stored_rows(
+    session: Session, roles: list[int], storage: LocalStorage, wanted: list[str]
+) -> list[dict[str, Any]]:
+    """The same for tables with scheduled imports. The AIS reports of a ship are one row with
+    their number: there can be millions of them."""
+    from app.ssb.tables import permitted_ssb_documents
+    from app.ssb_import.history import History, sources
+    from app.understanding.layer import DATASETS
+
+    history = History(storage.root)
+    state = history.current()
+    if not state.name:
+        return []
+    names = {d.document_key: d for d in DATASETS.values()}
+    out: list[dict[str, Any]] = []
+    for key, document_id in permitted_ssb_documents(session, roles).items():
+        d = names.get(key)
+        if d is None or key not in wanted or d.name not in state.tables:
+            continue
+        files = [history.path(p) for p, _ in state.tables[d.name].files.values()]
+        if not files:
+            continue
+        rel = sources(files)
+        if d.name == "positions":
+            rel = (
+                'SELECT mmsi, mmsi || \' @ \' || max("time") AS id, count(*) AS _n, '
+                f'min("time") AS _first, max("time") AS at FROM {rel} GROUP BY mmsi ORDER BY mmsi'
+            )
+        else:
+            at = f', "{d.time}" AS at' if d.time else ""
+            rel = f"SELECT *{at}, 1 AS _n FROM {rel}"
+        with duckdb.connect(":memory:") as con:
+            cur = con.execute(rel)
+            columns = [c[0] for c in cur.description or []]
+            rows = [dict(zip(columns, r, strict=True)) for r in cur.fetchall()]
+        dataset = TABLE_DATASETS[key]
+        out += [
+            {
+                "dataset": dataset,
+                "record_id": _text(row.get("id")) or f"{dataset}:row:{i}",
+                "document_key": key,
+                "document_id": document_id,
+                "version_id": "",
+                "file_name": f"SSB {d.en}",
+                "sheet": "",
+                "table": d.name,
+                "row": row,
+            }
+            for i, row in enumerate(rows, 1)
+        ]
+    return out
+
+
+def _weight(src: dict[str, Any]) -> int:
+    return int(src["row"].get("_n") or 1)
+
+
 #: Bounded per-process cache of the name index, keyed by (roles, permission fingerprint).
 _NAME_INDEX_CACHE: dict[tuple[tuple[int, ...], str], Inventory] = {}
 _NAME_INDEX_CACHE_LIMIT = 8
@@ -157,13 +217,17 @@ def name_identity_index(session: Session, roles: list[int], storage: LocalStorag
     with the same permission filtering as the full inventory. Cached per process
     and invalidated by any permission change (fingerprint), bounded to 8 entries.
     """
-    key = (tuple(sorted(roles)), _permission_fingerprint(session))
+    from app.ssb_import.history import History
+
+    # the state changes with every import, so new ships are known at once
+    fingerprint = _permission_fingerprint(session) + History(storage.root).current_name()
+    key = (tuple(sorted(roles)), fingerprint)
     cached = _NAME_INDEX_CACHE.get(key)
     if cached is not None:
         return cached
     inv = Inventory()
     for src in load_source_rows(session, roles, storage, datasets=set(NAME_INDEX_DATASETS)):
-        inv.datasets_seen[src["dataset"]] = inv.datasets_seen.get(src["dataset"], 0) + 1
+        inv.datasets_seen[src["dataset"]] = inv.datasets_seen.get(src["dataset"], 0) + _weight(src)
         obs = extract_observation(src)
         if obs is not None:
             observe(inv, obs)
@@ -214,6 +278,8 @@ def extract_observation(src: dict[str, Any]) -> Observation | None:
         callsign=callsign,
         hull=hull,
         observed_at=parse_time(_get(row, _COL_TIME)),
+        n=_weight(src),
+        first_at=parse_time(row.get("_first")),
     )
 
 
@@ -221,9 +287,9 @@ def extract_observation(src: dict[str, Any]) -> Observation | None:
 def build_inventory(session: Session, roles: list[int], storage: LocalStorage) -> Inventory:
     """Load, extract, validate and classify the whole accessible SSB inventory."""
     sources = load_source_rows(session, roles, storage)
-    inv = Inventory(records_examined=len(sources))
+    inv = Inventory(records_examined=sum(_weight(src) for src in sources))
     for src in sources:
-        inv.datasets_seen[src["dataset"]] = inv.datasets_seen.get(src["dataset"], 0) + 1
+        inv.datasets_seen[src["dataset"]] = inv.datasets_seen.get(src["dataset"], 0) + _weight(src)
         inv.source_meta.setdefault(
             src["dataset"],
             {
@@ -249,11 +315,11 @@ def observe(inv: Inventory, obs: Observation) -> None:
     if obs.mmsi is not None:
         k = obs.mmsi.normalized or obs.mmsi.original
         inv.mmsi_values.setdefault(k, obs.mmsi)
-        inv.mmsi_rows[k] += 1
+        inv.mmsi_rows[k] += obs.n
     if obs.imo is not None:
         k = obs.imo.normalized or obs.imo.original
         inv.imo_values.setdefault(k, obs.imo)
-        inv.imo_rows[k] += 1
+        inv.imo_rows[k] += obs.n
     if obs.name_normalized:
         inv.name_originals.setdefault(obs.name_normalized, obs.name_original or "")
 
@@ -294,8 +360,10 @@ def assemble(inv: Inventory) -> Inventory:
             ident.callsigns.add(obs.callsign)
         ident.datasets.add(obs.dataset)
         ident.observations.append(f"{obs.dataset}:{obs.record_id}")
+        ident.records[obs.dataset] += obs.n
         if obs.observed_at:
-            ident.first_seen = min(filter(None, (ident.first_seen, obs.observed_at)))
+            first = obs.first_at or obs.observed_at
+            ident.first_seen = min(filter(None, (ident.first_seen, first)))
             ident.last_seen = max(filter(None, (ident.last_seen, obs.observed_at)))
     # stable, human-readable ids: mmsi first, then imo
     for ident in raw.values():
