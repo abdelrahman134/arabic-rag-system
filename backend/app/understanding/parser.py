@@ -23,7 +23,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.generation.prompts import PromptTemplate, load_prompt
-from app.understanding.entities import EntityIndex, Identity, Linked, norm
+from app.understanding.entities import EntityIndex, Identity, Linked, Mention, norm
 from app.understanding.examples import Example, ExampleIndex, by_structure, diverse
 from app.understanding.ground import Evidence, gather, ground
 from app.understanding.layer import COUNTRIES, DATASETS
@@ -599,19 +599,20 @@ def check(
     ]
     written = [v.removesuffix("'s").removesuffix("\u2019s") for v in [*m.vessels, *named]]
     written = [_name_only(v, linked) for v in written]
+    mentions = [*linked.mentions, *linked.maybe]
     for v in dict.fromkeys(written):
         ids = {_key(i) for i in index.by_id.get(v, []) or index.name_matches(v)}
         hit = next(
             (
                 k
-                for k, x in enumerate(linked.mentions)
+                for k, x in enumerate(mentions)
                 if k not in used and (norm(x.text) == norm(v) or ids & {_key(i) for i in x.matches})
             ),
             None,
         )
         if hit is not None:
             used.add(hit)
-            vessels.append(linked.mentions[hit].text)
+            vessels.append(mentions[hit].text)
         elif norm(v) in earlier:
             vessels.append(v)
         elif _written(v, slots):
@@ -624,14 +625,21 @@ def check(
             or {_key(i) for i in x.matches} & {_key(i) for i in index.name_matches(c.value)}
             for c in m.filters
         )
-        # an approximate spelling is only added when the meaning names no vessel at all
-        if not in_filter and (x.how in ("id", "exact", "unknown") or not vessels):
-            vessels.append(x.text)
-    m.vessels = list(dict.fromkeys(vessels))
+        # an approximate spelling is only added when the meaning names no vessel at all, and one
+        # that only sounds like the name when the question does mean a ship by it
+        if in_filter or (x.how in ("fuzzy", "sound") and vessels):
+            continue
+        if x.how == "sound" and evidence is not None:
+            label = x.matches[0].label
+            if evidence.confirm(f'"{x.text}" is the name of the ship {label}') is False:
+                continue
+        vessels.append(x.text)
+    m.vessels = _one_each(list(dict.fromkeys(vessels)), mentions)
+    m = m.canonical()
     if m.vessels and m.missing_info == "vessel":
         m.missing_info = None
-    for x in linked.mentions:
-        if x.matches:
+    for x in mentions:
+        if x.matches and (x in linked.mentions or x.text in m.vessels):
             known[x.text] = x.matches
 
     # ---- every condition is in the question, and every value of the question in a condition
@@ -855,6 +863,14 @@ def _country(c: Condition) -> tuple[str, ...]:
 
 def _key(i: Identity) -> str:
     return i.mmsi or i.imo or norm(i.name or "")
+
+
+def _one_each(vessels: list[str], mentions: list[Mention]) -> list[str]:
+    """ "GULF HERON (MMSI 622110001)" is one ship: the number says which of the name's ships."""
+    ids = {x.text: {_key(i) for i in x.matches} for x in mentions}
+    numbers = [x for x in mentions if x.how == "id" and x.text in vessels]
+    again = {v for v in vessels for n in numbers if v != n.text and ids[n.text] & ids.get(v, set())}
+    return [v for v in vessels if v not in again]
 
 
 def _written(v: str, slots: Slots) -> bool:

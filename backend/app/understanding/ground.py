@@ -8,11 +8,12 @@ question is read again or the user is asked about exactly these words.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.understanding.entities import Linked, norm
+from app.understanding.entities import Linked, norm, ordinary
 from app.understanding.layer import DATASETS, Field
 from app.understanding.meaning import GROUPS, ONE_ROW_PER_VESSEL, Condition, Meaning
 from app.understanding.names import Spoken
@@ -130,7 +131,12 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
         elif f and f.type == "time":
             ok = True  # dates are checked against the dates of the question
         elif f and f.type == "flag":
-            ok = _yes_no(c, f, at, e)
+            twin = any(
+                o is not c and o.said == c.said
+                for o in m.filters
+                if o.field in columns and columns[o.field].type == "flag"
+            )  # one phrase was read as two conditions: each must be stated
+            ok = e.confirm(f.question) is not False if twin and at else _yes_no(c, f, at, e)
             for x in e.links:  # "bound for Suez" says more than "bound for Egypt"
                 if x.sure and x.homes and norm(x.label) not in norm(f.en):
                     at -= set(range(x.start, x.end))
@@ -160,6 +166,10 @@ def ground(m: Meaning, e: Evidence, previous: Meaning | None) -> tuple[Meaning, 
             kept.append(c)
             e.used |= at
     misread = [
+        f'the condition on {c.field} ("{c.said}") has no value'
+        for c in m.filters
+        if c.op not in ("=", "!=") and not c.value.strip()
+    ] + [
         f'"{c.said}" in the question was read as {c.field} {c.op} {c.value}'
         for c, at in lost
         if not at <= e.used and len(at) < len(e.words) and not _names_table(at, m, e)
@@ -295,9 +305,29 @@ def _titled_measure(m: Meaning, e: Evidence) -> Meaning:
     return m
 
 
+def _own_values(m: Meaning, e: Evidence) -> list[Link]:
+    """The values that say something about the table. The Egypt in "inside Egypt's EEZ" is part
+    of a yes/no condition, not a flag that only one table holds."""
+    fields = {n: f for d in DATASETS.values() for n, f in d.fields.items() if f.type == "flag"}
+    inside: set[int] = set()
+    for c in m.filters:
+        if c.field in fields:
+            label = norm(fields[c.field].en)
+            for x in e.links:
+                if norm(x.label) in label and set(range(x.start, x.end)) <= find(c.said, e.words):
+                    inside.add(x.start)
+    return [x for x in e.links if x.sure and x.homes and x.start not in inside]
+
+
+def _names_of(dataset: str) -> list[str]:
+    """What the definitions call a table: "the other ships in the area (area contacts)"."""
+    d = DATASETS[dataset]
+    return [t.strip() for t in re.split(r"[()]", d.en) if t.strip()] + [d.ar]
+
+
 def _table(m: Meaning, e: Evidence) -> Meaning:
     """A value that only one table holds is strong evidence for that table."""
-    sure = [x for x in e.links if x.sure and x.homes]
+    sure = _own_values(m, e)
     ds = m.dataset or "positions"
     if not sure or m.record_id or m.vessels:
         return m
@@ -322,7 +352,7 @@ def _whose(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
         return m
     if other is None or m.vessels or m.record_id or (previous and previous.dataset == ds):
         return m
-    sure = [x for x in e.links if x.sure and x.homes]
+    sure = _own_values(m, e)
     if sure and other not in set.intersection(*(x.datasets for x in sure)):
         return m
     needs = {c.field for c in m.filters} | {m.metric or "records", m.group_by or "vessel"}
@@ -337,6 +367,8 @@ def _whose(m: Meaning, e: Evidence, previous: Meaning | None) -> Meaning:
     said = (
         "others"
         if only_there and m.metric in DATASETS[other].fields
+        else "others"
+        if any(find(title, e.words) for title in _names_of(ds) if ds == "contacts")
         else e.whose(" ".join(c.said for c in m.filters))
     )
     if (said == "others" and ds != "contacts") or (said in ("ours", "unsaid") and ds == "contacts"):
@@ -482,6 +514,8 @@ def left_over(m: Meaning, e: Evidence, free: list[Link]) -> list[str]:
             continue
         if _bound(m, x, e) or _add(m, x, e):
             continue
+        if ordinary(x.words) and e.confirm(f"{x.label} (a name) is meant by {x.words}") is False:
+            continue  # "المسافة الكلية" sounds like Kiel
         where = sorted({f"{f} in {d}" for d, f, _ in x.homes})
         out.append(
             f'"{x.words.lower()}" in the question is not used '

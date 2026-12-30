@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
 from typing import Any
 
 from rapidfuzz import fuzz
@@ -53,6 +55,8 @@ class Linked:
     """Result of linking one question."""
 
     mentions: list[Mention] = field(default_factory=list)
+    #: ordinary words that sound like a stored name ("كانت"): a ship only if the model says so
+    maybe: list[Mention] = field(default_factory=list)
     masked: str = ""
     #: numbers that are not part of a vessel name, date or identifier
     numbers: list[float] = field(default_factory=list)
@@ -161,6 +165,26 @@ def spelled(word: str) -> str:
     )
 
 
+def _folded(word: str) -> str:
+    """One spelling for the forms of alef, ya and ta marbuta; no vowel marks."""
+    word = re.sub("[\u064b-\u0652\u0640]", "", word)
+    return word.translate(str.maketrans("أإآىةؤئ", "ااايهوي"))
+
+
+@cache
+def _common() -> frozenset[str]:
+    text = Path(__file__).with_name("common_ar.txt").read_text(encoding="utf-8")
+    return frozenset(map(_folded, text.split()))
+
+
+def ordinary(text: str) -> bool:
+    """Every Arabic word of the text is a common word of the language, not only a name."""
+    words = [_folded(w) for w in text.split() if _AR.search(w)]
+    return bool(words) and all(
+        len(w) == 1 or any(f[0] in _common() for f in _strip_prefix([w])) for w in words
+    )
+
+
 def _roman(tok: str) -> str:
     """II / 2 written either way."""
     return {"II": "2", "III": "3", "IV": "4", "VI": "6", "VII": "7", "VIII": "8"}.get(tok, tok)
@@ -226,6 +250,9 @@ class EntityIndex:
                     continue
                 words = " ".join(t[0] for t in toks[i : i + size])
                 words = words.removesuffix("'s").removesuffix("\u2019s")
+                if how == "sound" and ordinary(words):
+                    out.maybe.append(Mention(words, how, hits, score, (i, i + size)))
+                    continue
                 out.mentions.append(Mention(words, how, hits, score, (i, i + size)))
                 used[i : i + size] = [True] * size
                 spans.append((toks[i][1], toks[i + size - 1][2]))

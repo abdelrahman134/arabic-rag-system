@@ -1064,3 +1064,97 @@ def test_any_event_is_no_condition() -> None:
     raw = {"dataset": "events", "metric": "records", "filters": [flt("kind", "any", "about")]}
     r, calls = read("How many events zxcv about the ships?", raw)
     assert r.meaning.filters == [] and not r.unmet and len(calls) == 1
+
+
+def crowded() -> EntityIndex:
+    """Names as a real register has them: short, and like ordinary words when only heard."""
+    names = ["ANITA A", "MANA", "MIN", "MYTOY", "OFEK", "SEA VIEW", "ZUMBA", "MSC LEA II"]
+    out = EntityIndex(
+        [Identity(n, str(636000000 + i), None, frozenset({"tracked"})) for i, n in enumerate(names)]
+    )
+    out.values = {
+        "tracked": {"flag": ["PA"]},
+        "contacts": {"flag": ["EG", "PA"], "name": ["X"]},
+    }
+    return out
+
+
+@pytest.mark.parametrize(
+    "question", ["كم سفينة كانت هنا؟", "عدد القراءات من AIS في 2026-11-12", "متى وصلت؟"]
+)
+def test_ordinary_words_are_no_ships(question: str) -> None:
+    linked = crowded().link(extract(question))
+    assert linked.mentions == [] and "VESSEL" not in linked.masked
+
+
+def heard(question: str, raw: dict[str, Any], stated: tuple[str, ...] = ()) -> Meaning:
+    r, _ = parser(json.dumps({"domain": "vessel_data"} | raw), stated=stated)
+    m = r.parse(question, crowded()).meaning
+    assert m is not None
+    return m
+
+
+FIXES = {"dataset": "positions", "metric": "records", "agg": "count"}
+
+
+def test_an_ordinary_word_is_a_ship_when_the_model_says_so() -> None:
+    m = heard("كام قراءة zxcv للسفينة مانا؟", FIXES | {"vessels": ["مانا"]})
+    assert m.vessels == ["مانا"]
+
+
+def test_a_name_that_was_only_heard_needs_a_yes() -> None:
+    q = "كام قراءة zxcv زومبا؟"
+    assert heard(q, FIXES).vessels == []
+    yes = ('"زومبا" is the name of the ship ZUMBA',)
+    assert heard(q, FIXES, stated=yes).vessels == ["زومبا"]
+
+
+def test_a_name_with_its_number_is_one_ship() -> None:
+    q = "How many events zxcv of MSC LEA II (MMSI 636000007)?"
+    m = heard(q, {"dataset": "events", "metric": "records", "vessels": ["MSC LEA II"]})
+    assert m.vessels == ["636000007"] and not m.compare
+
+
+def test_the_egypt_in_a_yes_no_condition_is_no_flag() -> None:
+    raw = {"dataset": "tracked", "metric": "records", "agg": "count"}
+    f = flt("inside_eez", "yes", "inside Egypt's EEZ")
+    m = heard("How many tracked vessels zxcv are inside Egypt's EEZ?", raw | {"filters": [f]})
+    assert m.dataset == "tracked"
+
+
+def test_the_name_of_the_table_says_whose_ships() -> None:
+    r, _ = read("How many area-contact records zxcv?", CONTACTS)
+    assert r.meaning.dataset == "contacts"
+
+
+def test_a_limit_without_a_number_is_read_again() -> None:
+    f = {"from": "exceeded one day", "field": "gap_hours", "op": ">", "value": ""}
+    raw = {"dataset": "positions", "metric": "gap", "agg": "count", "filters": [f]}
+    fixed = raw | {"filters": [f | {"value": "24"}]}
+    r, calls = read("How often did a gap zxcv exceed one day?", raw, fixed)
+    assert len(calls) == 2 and [c.value for c in r.meaning.filters] == ["24"]
+
+
+def test_one_phrase_is_not_two_conditions() -> None:
+    said = "inside Egypt's EEZ"
+    f = [flt("inside_eez", "yes", said), flt("dest_is_egypt", "yes", said)]
+    q = "How many tracked vessels zxcv are inside Egypt's EEZ?"
+    r, _ = read(q, TRACKED | {"filters": f}, stated=("inside the exclusive economic zone (EEZ)",))
+    assert [c.field for c in r.meaning.filters] == ["inside_eez"] and not r.unmet
+
+
+@pytest.mark.parametrize("meant", [True, False])
+def test_an_ordinary_word_that_sounds_like_a_place(meant: bool) -> None:
+    from app.understanding.ground import gather, ground
+    from app.understanding.names import Spoken
+
+    q = "إيه المسافة الكلية للسفينة؟"
+    slots, index = extract(q), fixture_index()
+    spoken = [Spoken("الكلية", "Kiel", frozenset({("sightings", "place")}))]
+    linked = index.link(slots)
+    e = gather(slots, linked, spoken, ValueIndex({}), lambda c: meant if "Kiel" in c else None)
+    m = Meaning.model_validate(
+        {"domain": "vessel_data", "dataset": "positions", "metric": "distance"}
+    )
+    _, left = ground(m, e, None)
+    assert bool(left) is meant
