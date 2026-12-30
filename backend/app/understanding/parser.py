@@ -13,7 +13,6 @@ import contextlib
 import hashlib
 import json
 import logging
-import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -38,8 +37,6 @@ logger = logging.getLogger(__name__)
 #: (prompt, values) -> completion text or None when the LLM is unavailable
 Complete = Callable[[PromptTemplate, dict[str, str]], str | None]
 EXAMPLES_SHOWN = 4
-#: TEMPORARY, for measuring the steps of Phase 35 one at a time
-STEPS = set(os.environ.get("P35_STEPS", "1 2 3 4 5 6").split())
 #: A meaning of a kind that none of the nearest verified examples has is not trusted at once.
 NEAR_GROUPS = 8
 #: Other example sets shown when an unsure question is read again (positions in the ranking).
@@ -87,8 +84,7 @@ def prompt() -> PromptTemplate:
 
 def _static_values() -> dict[str, str]:
     datasets = "\n  ".join(
-        f"- {d.name}: {(d.definition if '4' in STEPS else '') or d.description}"
-        for d in DATASETS.values()
+        f"- {d.name}: {d.definition or d.description}" for d in DATASETS.values()
     )
     lines = []
     for d in DATASETS.values():
@@ -203,7 +199,7 @@ class Parser:
         hits = self.examples.nearest(linked.masked, 60, skip=skip)
         out.spoken = spoken_names(linked.masked, index, self.examples.embedder)
         out.evidence = self._evidence(question, slots, linked, out.spoken, index)
-        if out.evidence and "6" in STEPS:
+        if out.evidence:
             hits = by_structure(hits, [x.fields for x in out.evidence.links if x.homes])
         near = diverse(hits, NEAR_GROUPS)
         values = _values(question, near[:EXAMPLES_SHOWN], previous, out.spoken, out.evidence)
@@ -241,8 +237,6 @@ class Parser:
     def _evidence(
         self, question: str, slots: Slots, linked: Linked, spoken: list[Spoken], index: EntityIndex
     ) -> Evidence | None:
-        if "3" not in STEPS:
-            return None
         if index.value_index is None:
             index.value_index = ValueIndex(index.values)
         out = gather(slots, linked, spoken, index.value_index, lambda c: self.stated(question, c))
@@ -385,7 +379,7 @@ class Parser:
                     c.op = {(">", True): ">=", ("<", True): "<="}.get(  # type: ignore[assignment]
                         (c.op[0], inside), c.op[0]
                     )
-        if "1" in STEPS and m.limit == 1 and m.group_by and m.agg == "count":
+        if m.limit == 1 and m.group_by and m.agg == "count":
             raw = self.complete(self.single, {"question": question.strip(), "group": m.group_by})
             if '"all"' in (raw or ""):
                 m.limit = m.order = None
