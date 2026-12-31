@@ -19,12 +19,14 @@ from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import progress
 from app.core.corpus import MAIN
+from app.core.language import question_language
 from app.core.textutils import is_repeat, line_tokens
 from app.db.models import Chunk, ChunkKind, DocumentVersion, Unit
 from app.generation.answer_state import MISSING_INPUT, NOT_RETRIEVED
@@ -38,6 +40,7 @@ from app.generation.document_plan import (
     by_nearness,
     library,
     nearest_titles,
+    newest,
     period,
     read_plan,
 )
@@ -59,6 +62,7 @@ PASSAGE_TOKENS = 900
 SAY: dict[str, dict[str, str]] = {
     "en": {
         "which": "Which document do you mean?",
+        "newer": "This is from “{doc}”, the newest one. There is also: {others}.",
         "not_inside": "“{doc}” does not say anything about this that I could find.",
         "elsewhere": "Another document may: {docs}.",
         "not_applied": "This rule could not be turned into a query of the tracked ships. Please "
@@ -86,6 +90,7 @@ SAY: dict[str, dict[str, str]] = {
     },
     "ar": {
         "which": "أي مستند تقصد؟",
+        "newer": "هذه الإجابة من «{doc}»، وهو الأحدث. ويوجد أيضًا: {others}.",
         "not_inside": "لم أجد في «{doc}» ما يتعلق بهذا السؤال.",
         "elsewhere": "قد يوجد ذلك في مستند آخر: {docs}.",
         "not_applied": "تعذّر تحويل هذه القاعدة إلى استعلام عن السفن المتتبَّعة. اسأل عن السفن "
@@ -210,11 +215,11 @@ class DocumentLane:
 
     def _documents(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float],
-        task: str,
+        task: str, planned: tuple[Plan | None, list[Title]] | None = None,
     ) -> Answer:
         """Answer from ordinary documents. ``task`` is the first reading of the question; the
         plan is the second. Where they differ, the evidence decides."""
-        plan, titles = self._plan(standalone, roles, t, task)
+        plan, titles = planned or self._plan(standalone, roles, t, task)
         if plan is not None and plan.rule:
             return self._rule_and_ships(question, lang, roles, t, plan)
         kind = {"table": "calculate"}.get(task, task)
@@ -228,11 +233,17 @@ class DocumentLane:
             elif "list" in (kind, plan.task) and "calculate" not in (kind, plan.task):
                 kind = "list"
         named = plan.named if plan and kind != "compare" else []
-        if len(named) > 1:
+        older: list[Title] = []
+        if plan is not None and len(named) > 1:
             fits = self._fitting(standalone, roles, named, kind)
             if len(fits) > 1:
-                return self._which(question, standalone, lang, fits)
-            named = fits or named
+                relation, fits, older = self._relation(standalone, lang, fits)
+                if relation == "each":
+                    kind = "compare"
+                    plan = replace(plan, sides=[Side(standalone, x) for x in fits[:4]])
+                elif len(fits) > 1:
+                    return self._which(question, standalone, lang, fits)
+            named = [] if kind == "compare" else fits or named
         inside = [x.document_id for x in named] or None
         a: Answer
         if kind == "compare":
@@ -244,15 +255,24 @@ class DocumentLane:
             a = self._fact(
                 question, standalone, lang, roles, t, top_k=k, task=kind, documents=inside
             )
-        elif kind == "calculate" or (plan is not None and plan.task == "calculate"):
-            agreed = plan is None or (task == "table" and plan.task == "calculate")
+        elif kind == "calculate" or (
+            plan is not None and (plan.task == "calculate" or plan.counts)
+        ):
+            agreed = plan is None or (
+                task == "table" and (plan.task == "calculate" or plan.counts)
+            )
             a = self._table_calc(
-                question, standalone, lang, roles, t, documents=inside, agreed=agreed
+                question, standalone, lang, roles, t, documents=inside, agreed=agreed,
+                otherwise=self._list if kind == "list" else self._fact,
             )
         elif kind == "list":
             a = self._list(question, standalone, lang, roles, t, documents=inside)
         else:
             a = self._fact(question, standalone, lang, roles, t, documents=inside)
+        if older and not a.not_found:
+            a.text = a.text.rstrip() + "\n\n" + SAY[lang]["newer"].format(
+                doc=named[0].title, others=", ".join(x.line() for x in older)
+            )  # fmt: skip
         if a.not_found and named:
             return self._not_inside(a, question, standalone, lang, roles, named[0])
         if a.not_found:
@@ -315,6 +335,68 @@ class DocumentLane:
         top = max(s for s, _ in out)
         need = min(top / 2, self.settings.retrieval.rerank_sure_score)
         return [x for s, x in out if s and s >= need]
+
+    def _relation(
+        self, question: str, lang: str, fits: list[Title]
+    ) -> tuple[str, list[Title], list[Title]]:
+        """(how several fitting documents relate, those that answer, older ones to name).
+
+        The model says how they relate; languages and dates are checked here, and what they
+        do not support is asked back.
+        """
+        ids = [UUID(x.version_id) for x in fits]
+        with self.session_factory() as s:
+            stored = {
+                str(v.id): v.enrichment or {}
+                for v in s.scalars(select(DocumentVersion).where(DocumentVersion.id.in_(ids)))
+            }
+            parts: dict[str, list[Chunk]] = {}
+            for c in s.scalars(
+                select(Chunk)
+                .where(Chunk.version_id.in_(ids), Chunk.kind == ChunkKind.PARENT)
+                .order_by(Chunk.ordinal)
+            ):
+                parts.setdefault(str(c.version_id), []).append(c)
+        first: dict[str, str] = {}
+        speaks: dict[str, Any] = {}
+        for x in fits:
+            mine = parts.get(x.version_id, [])
+            first[x.document_id] = " ".join(mine[0].text.split())[:200] if mine else ""
+            found = Counter(
+                c.language if c.language in ("ar", "en") and c.language
+                else question_language(c.text)
+                for c in mine if c.text.strip()
+            )  # fmt: skip
+            speaks[x.document_id] = (
+                found.most_common(1)[0][0] if found else question_language(x.title)
+            )
+        raw = self._ask_json(
+            self.prompts["relation"],
+            {
+                "question": question,
+                "titles": "\n".join(
+                    f"{i}. {x.line()} [{speaks[x.document_id]}] {first[x.document_id]}"
+                    for i, x in enumerate(fits, 1)
+                ),
+            },
+        )
+        try:
+            relation = str(json.loads(raw or "")["relation"])
+        except (ValueError, KeyError, TypeError):
+            relation = "unclear"
+        if relation == "translation":
+            same = [x for x in fits if speaks[x.document_id] == lang]
+            if len({speaks[x.document_id] for x in fits}) == len(fits):
+                return relation, same or fits[:1], []
+        if relation == "newer":
+            dates = {
+                x.document_id: str(e)
+                for x in fits
+                if (e := stored.get(x.version_id, {}).get("effective_date"))
+            }
+            if last := newest(fits, dates, datetime.now(UTC).date()):
+                return relation, [last], [x for x in fits if x is not last]
+        return ("each" if relation == "each" else "unclear"), fits, []
 
     def _which(self, question: str, standalone: str, lang: str, fits: list[Title]) -> Answer:
         self.stats["asked_which_document"] += 1
@@ -380,6 +462,13 @@ class DocumentLane:
         progress.report("searching")
         results = [self._side(x, roles) for x in sides]
         t["retrieve"] = (time.perf_counter() - t0) * 1000
+        if (
+            plan is not None
+            and all(r.not_found for r in results)
+            and not any(x.title for x in sides)
+            and len(found := self._sides_found(standalone, roles)) > 1
+        ):  # "both reports" without a name: the documents that say something about it
+            return self._compare(question, standalone, lang, roles, t, replace(plan, sides=found))
         groups = [
             _diverse(r.sections, per_doc=PER_SIDE, docs=2)[:PER_SIDE] if not r.not_found else []
             for r in results
@@ -445,6 +534,23 @@ class DocumentLane:
 
     _mark_versions: Callable[[list[SourceRef], str], None]
 
+    def _sides_found(self, question: str, roles: list[int]) -> list[Side]:
+        """The documents with a passage about the question, best first, as sides."""
+        res = self.retriever.search(question, roles, corpus=MAIN, top_k=10)
+        with self.session_factory() as s:
+            titles = {x.document_id: x for x in library(s, roles)}
+        return [Side(question, titles[d]) for d in self._clearly(res) if d in titles][:3]
+
+    def _clearly(self, res: SearchResult) -> list[str]:
+        """Documents whose best passage is about as good as the best of all."""
+        best: dict[str, float] = {}
+        for h in res.hits:
+            best[h.document_id] = max(best.get(h.document_id, 0.0), h.rerank_score or 0.0)
+        if not best:
+            return []
+        need = min(max(best.values()) / 2, self.settings.retrieval.rerank_sure_score)
+        return [d for d, x in sorted(best.items(), key=lambda b: -b[1]) if x >= need]
+
     def _side(self, side: Side, roles: list[int]) -> SearchResult:
         if side.title is None:
             return self.retriever.search(side.about, roles, top_k=PER_SIDE)
@@ -482,8 +588,6 @@ class DocumentLane:
         self, document_id: str, roles: list[int], lang: str, budget: int
     ) -> tuple[list[SourceRef], str]:
         """Passages that stand for a whole document, and what they cover."""
-        from uuid import UUID
-
         say = SAY[lang]
         with self.session_factory() as s:
             if document_id not in {x.document_id for x in library(s, roles)}:

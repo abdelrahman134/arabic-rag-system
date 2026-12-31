@@ -66,6 +66,7 @@ class Plan:
     sides: list[Side] = field(default_factory=list)
     rule: str = ""  # asked of the documents first, when the tracked ships are measured by it
     ships: str = ""
+    counts: bool = False  # "how many ... are in the table"
 
 
 def library(session: Session, roles: Sequence[int], details: bool = False) -> list[Title]:
@@ -184,7 +185,30 @@ def read_plan(raw: str | None, titles: list[Title]) -> Plan | None:
         rule = sides[0].about
     if not rule or not ships:
         rule = ships = ""
-    return Plan(task, named, bool(d.get("whole")), sides, rule, ships)
+    return Plan(task, named, bool(d.get("whole")), sides, rule, ships, bool(d.get("counts")))
+
+
+_YEAR = re.compile(r"(?<!\d)(?:1[89]|2[01])\d\d(?!\d)")
+
+
+def newest(titles: list[Title], effective: dict[str, str], today: date) -> Title | None:
+    """The latest of them that is already in force; None when their dates do not tell.
+
+    The date is the stored effective date, or the last year in the title or file name.
+    """
+    dated: list[tuple[str, Title]] = []
+    for x in titles:
+        years = _YEAR.findall(x.title) or _YEAR.findall(x.file_name)
+        when = effective.get(x.document_id) or max(years, default="")
+        if not when:
+            return None
+        if when <= (today.isoformat() if len(when) > 4 else str(today.year)):
+            dated.append((when, x))
+    dated.sort(key=lambda d: d[0], reverse=True)
+    if not dated or (len(dated) > 1 and dated[0][0][:4] == dated[1][0][:4]
+                     and min(len(d[0]) for d in dated[:2]) == 4):  # fmt: skip
+        return None  # two of the same year
+    return None if len(dated) > 1 and dated[0][0] == dated[1][0] else dated[0][1]
 
 
 #: File types of the library, by the word people use.

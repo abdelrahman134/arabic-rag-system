@@ -61,7 +61,7 @@ from app.generation.context import (
     estimate_tokens,
 )
 from app.generation.document_lane import DocumentLane
-from app.generation.document_plan import library
+from app.generation.document_plan import Plan, library
 from app.generation.finish import (
     _attach_coverage,
     _dedupe_and_cap,
@@ -202,7 +202,10 @@ class QueryPipeline(DocumentLane, TableLane, AnswerChecks):
                 "completeness",
                 "premise",
             )
-        } | {n: load_prompt("query", n) for n in ("plan", "library", "apply_rule")}
+        } | {
+            n: load_prompt("query", n)
+            for n in ("plan", "library", "apply_rule", "relation", "rows")
+        }
 
     # ------------------------------------------------------------------ helpers
     # Answer A/B (Qwen3-8B-AWQ, Dec 2026): no-think answers were equal or better, never
@@ -474,36 +477,61 @@ class QueryPipeline(DocumentLane, TableLane, AnswerChecks):
         which: str, task: str = "fact",
     ) -> Answer:
         """A question about a replaced version, or about what changed between versions."""
-        if self.session_factory is not None and not self._any_replaced(roles):
-            # Nothing was ever replaced: an ordinary question ("the report of 2019").
-            a = self._documents(question, standalone, lang, roles, t, task)
-            if which == "earlier" and not a.not_found:
-                a.text = a.text.rstrip() + "\n\n" + NO_EARLIER_VERSION[lang]
-            return a
+        inside: dict[str, Any] = {}
+        if self.session_factory is not None:
+            planned = self._plan(standalone, roles, t, task)
+            replaced = self._replaced(standalone, roles, planned[0])
+            if not replaced:
+                # What it asks about was never replaced: an ordinary question ("the report
+                # of 2019"), whatever happened to other documents.
+                a = self._documents(question, standalone, lang, roles, t, task, planned)
+                if which == "earlier" and not a.not_found:
+                    a.text = a.text.rstrip() + "\n\n" + NO_EARLIER_VERSION[lang]
+                return a
+            inside = {"documents": replaced}
         if which == "all":
             return self._fact(
-                question, standalone, lang, roles, t, top_k=10, task="compare", versions="all"
-            )
-        a = self._fact(question, standalone, lang, roles, t, versions="earlier")
+                question, standalone, lang, roles, t, top_k=10, task="compare", versions="all",
+                **inside,
+            )  # fmt: skip
+        a = self._fact(question, standalone, lang, roles, t, versions="earlier", **inside)
         if not a.not_found:
             used = {s.version for s in a.sources if s.version and s.n in a.cited}
             if used:
                 a.text = a.text.rstrip() + "\n\n" + FROM_VERSION[lang] + "; ".join(sorted(used))
             return a
-        a = self._fact(question, standalone, lang, roles, t)
+        a = self._fact(question, standalone, lang, roles, t, **inside)
         if not a.not_found:
             a.text = a.text.rstrip() + "\n\n" + NO_EARLIER_VERSION[lang]
         return a
 
-    def _any_replaced(self, roles: list[int]) -> bool:
-        """Does a document these roles may read have an earlier version?"""
+    def _replaced(self, question: str, roles: list[int], plan: Plan | None) -> list[str]:
+        """Of the documents this question is about, those with an earlier version.
+
+        They are the ones it names, or else those with a passage that clearly answers it (in any
+        version: the old one may be the only one that still says it).
+        """
+        about = {x.document_id for x in plan.named} if plan else set()
+        if plan is not None:
+            about |= {x.title.document_id for x in plan.sides if x.title is not None}
+        if not about:
+            res = self.retriever.search(question, roles, corpus=MAIN, top_k=10)
+            about = set(self._clearly(res))
         with self.session_factory() as s:
-            mine = [UUID(x.document_id) for x in library(s, roles)]
-            return bool(mine) and s.scalar(
-                select(DocumentVersion.id).where(
-                    DocumentVersion.document_id.in_(mine), DocumentVersion.is_latest.is_(False)
-                ).limit(1)
-            ) is not None  # fmt: skip
+            mine = [UUID(x.document_id) for x in library(s, roles) if x.document_id in about]
+            if not mine:
+                return []
+            return [
+                str(d)
+                for d in s.scalars(
+                    select(DocumentVersion.document_id)
+                    .where(
+                        DocumentVersion.document_id.in_(mine),
+                        DocumentVersion.is_latest.is_(False),
+                    )
+                    .distinct()
+                )
+            ]
 
     def _chitchat(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]

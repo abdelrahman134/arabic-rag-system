@@ -9,6 +9,9 @@ system: |
   - task: fact (one thing or a few things) | list (every item of something) | summary (what a
     document or a part of it says as a whole) | compare (two or more documents, laws, periods or
     things side by side, or the same matter asked for each of them) | calculate (count, add, average or rank the rows of a table).
+  - counts: true when the question asks how many rows, entries or things of a kind a table or list
+    of a document holds ("how many ports are in the table?"); false for an amount that the text
+    itself states (days, money, people).
   - named: the numbers of the titles that the question itself refers to by name, by subject and
     kind ("the leave policy"), by file name or with a typing mistake. One reference that fits
     several titles equally well: all of them. A title may be in the other language: match its
@@ -31,6 +34,7 @@ json_schema:
   type: object
   properties:
     task: {type: string, enum: [fact, list, summary, compare, calculate]}
+    counts: {type: boolean}
     named: {type: array, maxItems: 4, items: {type: integer}}
     whole: {type: boolean}
     sides:
@@ -44,4 +48,4 @@ json_schema:
         required: [about, document]
     rule: {type: string}
     ships: {type: string}
-  required: [task, named, whole, sides, rule, ships]
+  required: [task, counts, named, whole, sides, rule, ships]

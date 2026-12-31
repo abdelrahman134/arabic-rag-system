@@ -42,6 +42,10 @@ faults are repaired; the final run measured 28 of 118 questions: 11 right, 6 ask
 "not found", 8 wrong or partly wrong. Repairs made after it are not measured. Questions, raw
 answers and tools: `eval/documents37/`. Main code: `generation/document_lane.py`, `document_plan.py`.
 
+**Phase 37b, steps 1-3 done, not measured with a model** (D-39, top of the same report): versions, "which
+document?", table counts. Waiting for a Qwen3-8B key: 3 trial questions, part summaries, then the
+118 questions once by API. Never on the CPU again.
+
 Next: Part B by the user (answers to the six questions, the real source, the 468 unopened questions, the document questions).
 
 Rule for this and all later phases (from the user): test only the current version, with one final

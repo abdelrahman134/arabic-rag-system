@@ -36,6 +36,8 @@ _FORBIDDEN = re.compile(
 #: End of the first line of a description: 'from file.pdf, pages 4-5.'
 _PAGES = re.compile(r", pages \d+-(\d+)\.$")
 _AGGREGATE = re.compile(r"\b(sum|avg|count|min|max|median)\s*\(", re.IGNORECASE)
+#: Largest table whose rows are read one by one to count things of a kind.
+MAX_JUDGED_ROWS = 200
 #: Rows of the table shown below a calculated result.
 SHOWN_ROWS = 12
 
@@ -205,7 +207,10 @@ def run_sql(
         rows = cur.fetchall()
         out: dict[str, Any] = {"sql": clean, "columns": cols, "rows": rows}
         if used := _rows_behind(con, clean):
+            every = used.pop("every", None)
             out["used"] = used
+            if every is not None:
+                out["every"] = every
         return out
     finally:
         con.close()
@@ -215,6 +220,7 @@ def _rows_behind(con: duckdb.DuckDBPyConnection, sql: str) -> dict[str, Any] | N
     """The table rows a calculation was made from: the same query without its calculation.
 
     Only for one SELECT over one table with GROUP BY or an aggregate; None otherwise.
+    ``every``: all rows, when the query only counts them and chooses none.
     """
     if not _AGGREGATE.search(sql):
         return None
@@ -227,6 +233,13 @@ def _rows_behind(con: duckdb.DuckDBPyConnection, sql: str) -> dict[str, Any] | N
         star = con.execute("SELECT json_serialize_sql('SELECT * FROM t')").fetchone()
         assert star is not None
         plain = json.loads(star[0])["statements"][0]["node"]
+        only_counts = (
+            not node["group_expressions"]
+            and len(node["select_list"]) == 1
+            and node["select_list"][0].get("function_name") in ("count", "count_star")
+            and not node["select_list"][0].get("distinct")
+        )
+        table = node["from_table"]["table_name"]
         node["select_list"] = plain["select_list"]
         for key in ("group_expressions", "group_sets", "aggregate_handling", "having", "qualify",
                     "modifiers"):  # fmt: skip
@@ -239,7 +252,14 @@ def _rows_behind(con: duckdb.DuckDBPyConnection, sql: str) -> dict[str, Any] | N
     except (duckdb.Error, KeyError, IndexError, TypeError):
         return None
     keep = [i for i, c in enumerate(cols) if c != TOTAL_COLUMN]
-    return {
+    more: dict[str, Any] = {}
+    if only_counts and 1 < len(rows) <= MAX_JUDGED_ROWS:
+        has_total = TOTAL_COLUMN in cols
+        where = f" WHERE {_q(TOTAL_COLUMN)} IS NOT TRUE" if has_total else ""
+        n = con.execute(f"SELECT count(*) FROM {_q(table)}{where}").fetchone()
+        if n and n[0] == len(rows):
+            more["every"] = [[r[i] for i in keep] for r in rows]
+    return more | {
         "columns": [cols[i] for i in keep],
         "count": len(rows),
         "rows": [[r[i] for i in keep] for r in rows[:SHOWN_ROWS]],
@@ -262,6 +282,8 @@ def format_result(res: dict[str, Any], max_rows: int = 50) -> str:
         text += f"\nRows used ({used['count']}):\n{shown}"
         if used["count"] > len(used["rows"]):
             text += "\n..."
+    if left := res.get("left_out"):
+        text += f"\nNot counted, because they are something else: {left} other rows of the table"
     return text
 
 

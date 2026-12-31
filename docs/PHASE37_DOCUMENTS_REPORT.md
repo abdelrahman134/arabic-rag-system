@@ -1,3 +1,28 @@
+# Phase 37b: asking less, counting right (2026-12-31)
+
+**Status: steps 1-3 are built and tested without the language model. No model was run**, because no key for Qwen3-8B was in the environment. How well the model fills in the new replies is therefore **not measured**. Do not merge yet. The 468 ship questions are closed.
+
+| | Before | Now |
+|---|---|---|
+| Earlier versions | one replaced file anywhere brought the fault back (4 failing tests) | only the documents the question names, or that clearly hold the answer, are checked; the old version is searched only there |
+| One report in two languages | asked which one | the one in the language of the question |
+| Older and newer law or policy | asked which one | the newest one answers, and the others are named |
+| "Each law", "both reports" | asked, or nothing found | compared; without names, the documents with a passage about it are compared |
+| "How many basins" | all rows counted, or no calculation | the model marks rows of another kind (legend, headings), **code counts** the rest and shows the counted rows; same way in Arabic |
+
+- **When it still asks:** the documents differ, or no date decides. "Newest" is the stored effective date or the year in the title; a law of next year is not used. The system does not read whether a law was formally repealed, so the answer says "newest", not "in force".
+- **Large tables:** above 200 rows all rows are counted as before.
+- **The basin question:** the table has 11 water systems and, below them in the map legend, 4 more rows called "basin". The expected answer is 11; 15 could also be argued. I did not change it.
+- **Cost:** one more short model call only when several documents fit or a whole table is counted.
+
+Tests: 1,353 backend tests pass; the 140 saved ship answers are unchanged; right passages for comparisons (53 of 60) and lists (127 of 130) are unchanged.
+
+**API and local results can differ.** Your computer uses the smaller AWQ version of Qwen3-8B; an API normally runs the full one. A run by API shows whether the method works. Only the run on your computer shows how good your system is.
+
+**Next, with a key:** 3 questions to check JSON and that thinking is off, then the part summaries, then all 118 questions once; the 90 never asked are reported apart from the 28 already seen.
+
+---
+
 # Phase 37: better answers from ordinary documents (2026-12-31)
 
 **Recommendation: do not merge yet.** The faults are repaired and tested without the language model, but answers are **not shown to be good enough**: the final run reached only 28 of 118 questions on this slow CPU, and 11 were right. Run `scripts/run_on_my_computer.sh` first. The 468 ship questions are still closed.

@@ -1633,3 +1633,13 @@ The import silences the HTTP library below WARNING, because it logs the address 
 - **Comparisons** read 5 passages a side, and a chosen document is not emptied by a low score: 50 to 53
   of 60 right passages. Tried and removed: mixing search hits into a summary without stored parts
   (32 to 28 of 96).
+
+## D-39 - Ask less which document is meant, count things and not rows (Phase 37b, 2026-12-31)
+
+- **Earlier versions** are searched only in the documents the question is about and that were
+  replaced. Looking at the whole library was a fault: any replaced file changed the way.
+- **Several documents fit:** one short call says how they relate (each, translation, newer, unclear).
+  Code checks it: a translation needs different languages, "newer" needs dates that decide. Otherwise
+  the user is asked. Reports of different periods are not "newer".
+- **Counts:** when a query counts all rows of a table, the model names the rows of another kind and
+  code counts the rest. A wrong or empty reply leaves the count of all rows. No words are matched.

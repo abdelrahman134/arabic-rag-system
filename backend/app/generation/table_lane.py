@@ -31,6 +31,9 @@ def _doc_of(res: Any, version_id: str) -> str:
 
 #: Tables whose description is compared with the question (nearest passages first).
 MAX_COMPARED = 24
+#: Rows read in one call, and counted rows shown below the answer.
+ROWS_AT_ONCE = 60
+SHOWN_COUNTED = 40
 #: Tables offered to the SQL step.
 MAX_OFFERED = 3
 _PAGE = re.compile(r"\b(?:page|p\.|صفحة|ص)\s*(\d{1,4})")
@@ -124,13 +127,55 @@ class TableLane:
     _call: Callable[..., tuple[str | None, str | None]]
     _fact: Callable[..., Answer]
     _generate: Callable[..., Answer]
+    _ask_json: Callable[..., str | None]
+    prompts: dict[str, Any]
+
+    def _counted(self, question: str, result: dict[str, Any]) -> dict[str, Any]:
+        """A count of all rows counts only the rows of the asked kind.
+
+        A table may also hold a legend, headings or other things. The model names the rows that
+        are something else; the counting is done here, and the counted rows are shown.
+        """
+        rows = result.pop("every", None)
+        if not rows:
+            return result
+        other: set[int] = set()
+        for start in range(0, len(rows), ROWS_AT_ONCE):
+            part = rows[start : start + ROWS_AT_ONCE]
+            raw = self._ask_json(
+                self.prompts["rows"],
+                {
+                    "question": question,
+                    "columns": " | ".join(result["used"]["columns"]),
+                    "rows": "\n".join(
+                        f"{i}. " + " | ".join("" if v is None else str(v)[:200] for v in r)
+                        for i, r in enumerate(part, start + 1)
+                    ),
+                },
+            )
+            try:
+                said = [int(n) for n in json.loads(raw or "")["other"]]
+            except (ValueError, KeyError, TypeError):
+                return result
+            other |= {n for n in said if start < n <= start + len(part)}
+        if not other or len(other) == len(rows):  # nothing left is no answer: count all, shown
+            return result
+        self.stats["count_without_other_rows"] += 1
+        kept = [r for i, r in enumerate(rows, 1) if i not in other]
+        return result | {
+            "rows": [[len(kept)]],
+            "used": result["used"] | {"count": len(kept), "rows": kept[:SHOWN_COUNTED]},
+            "left_out": len(other),
+        }
 
     def _table_calc(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float],
         documents: list[str] | None = None, agreed: bool = True,
+        otherwise: Callable[..., Answer] | None = None,
     ) -> Answer:
         """``documents``: only tables of these. ``agreed``: both readings of the question see a
-        calculation; otherwise a table must also be a sure match, or the text answers."""
+        calculation; otherwise a table must also be a sure match, or the text answers
+        (``otherwise``: the way it is read then)."""
         t0 = time.perf_counter()
         only: dict[str, Any] = {} if documents is None else {"documents": documents}
         res = self.retriever.search(standalone, roles, top_k=8, **only)
@@ -162,7 +207,8 @@ class TableLane:
             return self._fact(question, standalone, lang, roles, t, documents=documents)
         sure = self.settings.retrieval.rerank_sure_score
         if not agreed and reranker is not None and (not ranked or ranked[0][0] < sure):
-            return self._fact(question, standalone, lang, roles, t, documents=documents)
+            way = otherwise or self._fact
+            return way(question, standalone, lang, roles, t, documents=documents)
         # Only the best-ranked tables are offered AND executable: the SQL validator
         # then rejects a query against any other table instead of accepting a
         # confident answer from the wrong one.
@@ -194,6 +240,7 @@ class TableLane:
                 # an answer: fall through to text retrieval instead of saying "not found".
                 self.stats["sql_unused_result"] += 1
                 break
+            result = self._counted(standalone, result)
             used = [tb for tb in tables if tb.name in result["sql"]] or tables[:1]
             tb = used[0]
             if not _rows_entity_ok(standalone, result):

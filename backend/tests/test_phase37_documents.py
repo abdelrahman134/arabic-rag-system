@@ -136,9 +136,12 @@ class _Search:
             )
             for p in self.passages
             if set(p["roles"]) & set(roles) and p.get("review", False) == wait
+            and p.get("old", False) in {"latest": (False,), "earlier": (True,)}.get(
+                kw.get("versions", "latest"), (True, False))
             and (kw.get("documents") is None or p["doc"] in kw["documents"])
         ]  # fmt: skip
-        found = sorted((h for h in hits if h.rerank_score >= kw.get("min_score", 0.02)), key=lambda h: -h.rerank_score)
+        least = kw.get("min_score", 0.02)
+        found = sorted((h for h in hits if h.rerank_score >= least), key=lambda h: -h.rerank_score)
         found = found[: kw.get("top_k") or 6]
         sections = [Section(None, h.text, [h]) for h in found]
         return SearchResult(query, "en", None, hits, found, sections, not found)
@@ -767,3 +770,223 @@ def test_a_text_table_is_not_an_excel_file() -> None:
 
     assert {"xlsx", "xls"} <= TYPES["excel"] and not {"csv", "tsv"} & TYPES["excel"]
     assert {"csv", "tsv"} <= TYPES["text"]
+
+
+# ---------------------------------------------------------------- Phase 37b, 1: earlier versions
+def _replace(lib: _Library, doc: str, text: str) -> None:
+    """Give a document an earlier version with this text."""
+    with lib.session() as s:
+        d = s.get(Document, uuid.UUID(doc))
+        assert d is not None
+        s.add(
+            DocumentVersion(
+                document=d, version_no=0, file_name="old.pdf", file_type="pdf",
+                sha256=uuid.uuid4().hex, size_bytes=1, storage_key="old", is_latest=False,
+                unit_count=1, enrichment={}, status=VersionStatus.READY,
+            )
+        )  # fmt: skip
+        s.commit()
+    lib.passages.append({"doc": doc, "version": "old", "file": "old.pdf", "page": 1, "text": text,
+                         "roles": (STAFF,), "old": True})  # fmt: skip
+
+
+@pytest.mark.parametrize("which", ["earlier", "all"])
+@pytest.mark.parametrize("named", [[1], []])
+def test_an_unrelated_replaced_document_changes_nothing(
+    lib: _Library, which: str, named: list[int]
+) -> None:
+    lib.add("Accident report 2019", "accident.pdf", ["The boat sank because of high wind."])
+    other = lib.add("Canteen menu", "menu.pdf", ["Soup on Monday."])
+    _replace(lib, other, "Fish on Monday.")
+    p, llm, search = lib.pipe(plan=_plan(named=named), answer_en="High wind [1].")
+    q = "why the boat sank in the accident of 2019"
+    ans = p._versions(q, q, "en", [STAFF], {}, which, "fact")
+    assert "High wind" in ans.text and len(llm.of("plan")) == 1
+    assert not [kw for _, kw in search.asked if kw.get("versions", "latest") != "latest"]
+
+
+def test_the_replaced_document_of_the_question_is_searched_in_its_old_version(
+    lib: _Library,
+) -> None:
+    lib.add("Accident report 2019", "accident.pdf", ["The boat sank because of high wind."])
+    menu = lib.add("Canteen menu", "menu.pdf", ["Soup on Monday."])
+    _replace(lib, menu, "Fish on Monday.")
+    p, llm, search = lib.pipe(plan=_plan(named=[2]), answer_en="Fish [1].")
+    q = "what was on Monday in the earlier canteen menu"
+    p._versions(q, q, "en", [STAFF], {}, "earlier", "fact")
+    old = [kw for _, kw in search.asked if kw.get("versions") == "earlier"]
+    assert old and all(kw["documents"] == [menu] for kw in old)
+    assert "Fish on Monday" in llm.of("answer_en")[0]["sources"]
+
+
+# ---------------------------------------------------------------- Phase 37b, 2: ask less
+LAWS = ("Maternity leave is 90 days.", "Maternity leave is 120 days.")
+
+
+def _laws(lib: _Library) -> None:
+    lib.add("Labour Law 2003", "l2003.pdf", [LAWS[0]])
+    lib.add("Labour Law 2025", "l2025.pdf", [LAWS[1]])
+
+
+def test_the_newer_law_answers_and_the_older_one_is_named(lib: _Library) -> None:
+    _laws(lib)
+    p, llm, _ = lib.pipe(
+        plan=_plan(named=[1, 2]), relation='{"relation": "newer"}', answer_en="120 days [1]."
+    )
+    ans = lib.ask(p, "maternity leave days in the labour law", "fact")
+    given = llm.of("answer_en")[0]["sources"]
+    assert LAWS[1] in given and LAWS[0] not in given
+    assert "Labour Law 2025" in ans.text and "Labour Law 2003" in ans.text and not ans.not_found
+
+
+@pytest.mark.parametrize(
+    "titles", [("Labour Law", "Labour Law (copy)"), ("Labour Law 2003", "Labour Law")]
+)
+def test_without_two_dates_the_newer_one_is_not_guessed(
+    lib: _Library, titles: tuple[str, str]
+) -> None:
+    for i, x in enumerate(titles):
+        lib.add(x, f"{'ab'[i]}.pdf", [LAWS[i]])
+    p, llm, _ = lib.pipe(plan=_plan(named=[1, 2]), relation='{"relation": "newer"}')
+    ans = lib.ask(p, "maternity leave days in the labour law", "fact")
+    assert ans.answer_state == "missing_input" and not llm.of("answer_en")
+
+
+def test_a_law_of_next_year_is_not_in_force(lib: _Library) -> None:
+    year = datetime.now(UTC).year
+    for y, x in zip((2003, year, year + 1), (*LAWS, "Maternity leave is 150 days."), strict=True):
+        lib.add(f"Labour Law {y}", f"l{y}.pdf", [x])
+    p, llm, _ = lib.pipe(
+        plan=_plan(named=[1, 2, 3]), relation='{"relation": "newer"}', answer_en="120 days [1]."
+    )
+    lib.ask(p, "maternity leave days in the labour law", "fact")
+    assert LAWS[1] in llm.of("answer_en")[0]["sources"]
+    assert "150" not in llm.of("answer_en")[0]["sources"]
+
+
+def test_each_law_is_compared(lib: _Library) -> None:
+    _laws(lib)
+    p, llm, _ = lib.pipe(
+        plan=_plan(named=[1, 2]),
+        relation='{"relation": "each"}',
+        answer_en="| 2003 | 2025 |\n|---|---|\n| 90 days [1] | 120 days [2] |",
+        completeness='{"complete": true}',
+    )
+    ans = lib.ask(p, "maternity leave days according to each law", "fact")
+    given = llm.of("answer_en")[0]["sources"]
+    assert ans.route == "compare" and LAWS[0] in given and LAWS[1] in given
+
+
+@pytest.mark.parametrize(("lang", "want"), [("en", "poverty.pdf"), ("ar", "faqr.pdf")])
+def test_of_one_report_in_two_languages_the_question_decides(
+    lib: _Library, lang: str, want: str
+) -> None:
+    lib.add("Poverty Report 2026", "poverty.pdf", ["Poverty affects 811 million people."])
+    lib.add("تقرير الفقر 2026", "faqr.pdf", ["يعيش في الفقر 811 مليون شخص."])
+    p, _, _ = lib.pipe(
+        plan=_plan(named=[1, 2]),
+        relation='{"relation": "translation"}',
+        score=lambda q, x: 0.9,
+        answer_en="811 million [1].",
+        answer_ar="811 مليون شخص [1].",
+    )
+    q = "poverty report people" if lang == "en" else "كم عدد الفقراء في تقرير الفقر"
+    ans = p._documents(q, q, lang, [STAFF], {}, "fact")
+    assert {s.file_name for s in ans.sources} == {want}
+
+
+def test_two_documents_of_one_language_are_no_translation(lib: _Library) -> None:
+    _laws(lib)
+    p, llm, _ = lib.pipe(plan=_plan(named=[1, 2]), relation='{"relation": "translation"}')
+    ans = lib.ask(p, "maternity leave days in the labour law", "fact")
+    assert ans.answer_state == "missing_input" and not llm.of("answer_en")
+
+
+def test_a_comparison_of_unnamed_reports_uses_the_reports_that_search_finds(lib: _Library) -> None:
+    lib.add("Boat report", "boat.pdf", ["Crew training was missing on the boat."])
+    lib.add("Pipeline report", "pipe.pdf", ["Controller training was not sufficient."])
+    lib.add("Menu", "menu.pdf", ["Soup."])
+    sides = [{"about": x, "document": 0} for x in ("zzz one", "zzz two")]
+    p, llm, _ = lib.pipe(
+        plan=_plan(task="compare", sides=sides),
+        answer_en="| Boat | Pipeline |\n|---|---|\n| missing [1] | not sufficient [2] |",
+        completeness='{"complete": true}',
+    )
+    lib.ask(p, "what do both reports say about training", "compare")
+    given = str(llm.of("answer_en")[0])
+    assert "- Boat report:" in given and "- Pipeline report:" in given and "Menu" not in given
+
+
+# ---------------------------------------------------------------- Phase 37b, 3: counts
+WATER = [
+    ["Name", "الاسم"], ["North Basin", "حوض الشمال"], ["South Watershed", "مستجمع الجنوب"],
+    ["LEGEND", "مفتاح"], ["town", "مدينة"], ["West Basin", "حوض الغرب"], ["lake", "بحيرة"],
+]  # fmt: skip
+
+
+def _count_water(
+    lib: _Library, monkeypatch: pytest.MonkeyPatch, tmp_path: Any, lang: str, sql: str, other: Any,
+    first: str = "table", **plan: Any,
+) -> tuple[Any, _Llm]:  # fmt: skip
+    from app.generation import table_lane
+
+    lib.add("Water plan", "water.pdf", ["Main basins."])
+    [t], _ = detect_tables(WATER, 1)
+    path = tmp_path / "w.duckdb"
+    write_tables(path, [("u0_t1", t)])
+    table = PermittedTable("w1", "u0_t1", str(uuid.uuid4()), "water.pdf", None, 1, "Name", 1.0)
+    monkeypatch.setattr(table_lane, "permitted_tables", lambda *_, **__: [table])
+    p, llm, _ = lib.pipe(
+        score=lambda q, x: 0.9,
+        plan=_plan(**plan),
+        sql=json.dumps({"sql": sql, "table": "w1"}),
+        rows=other,
+        answer_en="There are 3 basins [1].",
+        answer_ar="عدد الأحواض 3 [1].",
+    )
+    monkeypatch.setattr(p, "storage", SimpleNamespace(local_path=lambda _: path))
+    q = "how many basins are in the table" if lang == "en" else "كم عدد الأحواض في الجدول"
+    return p._documents(q, q, lang, [STAFF], {}, first), llm
+
+
+ALL_ROWS = 'SELECT count(*) AS n FROM "w1" WHERE "is_total_row" IS NOT TRUE'
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+@pytest.mark.parametrize(
+    ("first", "plan"),
+    [("table", {"task": "calculate"}), ("list", {"task": "list", "counts": True}),
+     ("fact", {"counts": True})],
+)  # fmt: skip
+def test_only_things_of_the_asked_kind_are_counted(
+    lib: _Library, monkeypatch: pytest.MonkeyPatch, tmp_path: Any, lang: str, first: str, plan: Any
+) -> None:
+    ans, llm = _count_water(
+        lib, monkeypatch, tmp_path, lang, ALL_ROWS, '{"other": [3, 4, 6, 99]}', first, **plan
+    )
+    evidence = llm.of(f"answer_{lang}")[0]["sources"]
+    assert "n = 3" in evidence and "Rows used (3)" in evidence and "3 other rows" in evidence
+    assert "South Watershed" in evidence and "LEGEND" not in evidence and "3" in ans.text
+
+
+@pytest.mark.parametrize("reply", ['{"other": []}', "{}", '{"other": [1, 2, 3, 4, 5, 6]}'])
+def test_a_count_of_entries_stays_the_count_of_all_rows(
+    lib: _Library, monkeypatch: pytest.MonkeyPatch, tmp_path: Any, reply: str
+) -> None:
+    _, llm = _count_water(lib, monkeypatch, tmp_path, "en", ALL_ROWS, reply)
+    assert "n = 6" in llm.of("answer_en")[0]["sources"]
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        ALL_ROWS + " AND \"Name\" LIKE '%Basin%'",
+        'SELECT count(DISTINCT "Name") AS n FROM "w1" WHERE "is_total_row" IS NOT TRUE',
+        'SELECT "Name", count(*) AS n FROM "w1" WHERE "is_total_row" IS NOT TRUE GROUP BY 1',
+    ],
+)
+def test_a_query_that_already_chooses_rows_is_left_alone(
+    lib: _Library, monkeypatch: pytest.MonkeyPatch, tmp_path: Any, sql: str
+) -> None:
+    _, llm = _count_water(lib, monkeypatch, tmp_path, "en", sql, '{"other": [1]}')
+    assert not llm.of("rows")
