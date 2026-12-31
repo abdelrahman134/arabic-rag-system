@@ -303,7 +303,7 @@ def test_each_side_is_searched_and_a_missing_one_is_named(lib: _Library) -> None
     given = llm.of("answer_en")[0]
     assert "90 days" in given["sources"] and "120 days" in given["sources"]
     assert sum(kw.get("top_k") == 5 for _, kw in search.asked) == 3
-    assert "Nothing was found for this side: Law 1981" in ans.text and ans.route == "compare"
+    assert "this side: maternity leave days (Law 1981)" in ans.text and ans.route == "compare"
 
 
 # ---------------------------------------------------------------- 4. summaries
@@ -562,6 +562,7 @@ def test_the_right_title_is_offered_among_thousands() -> None:
         ("fact", {"task": "list"}, "_list"),
         ("list", {}, "_list"),
         ("fact", {"task": "summary", "whole": True}, "_summary"),
+        ("list", {"task": "summary", "whole": True}, "_list"),
         ("summary", {"task": "fact"}, "_fact"),  # a summary of one subject, not of a document
         ("fact", {"task": "compare", "sides": [{"about": "a", "document": 0}] * 2}, "_compare"),
         ("table", {}, "_table_calc"),
@@ -688,3 +689,19 @@ def test_a_title_chosen_by_mistake_is_dropped_when_the_evidence_is_elsewhere(lib
     p, _, _ = lib.pipe(plan=_plan(named=[2]), answer_en="700 riyals [1].")  # 2: Car Rules
     ans = lib.ask(p, "hotel rate riyals in the business travel policy", "fact")
     assert not ans.not_found and [s.document_id for s in ans.sources] == [travel]
+
+
+def test_two_sides_in_one_document_keep_their_own_names(lib: _Library) -> None:
+    lib.add("Travel Policy", "travel.pdf", ["Hotel cap riyals 700.", "Meal cap riyals 90."])
+    lib.add("Other", "other.pdf", ["Nothing here."])
+    sides = [{"about": x, "document": 2} for x in ("hotel cap riyals", "meal cap riyals")]
+    sides.append({"about": "zoo", "document": 1})
+    p, llm, _ = lib.pipe(
+        plan=_plan(task="compare", sides=sides),
+        answer_en="| Hotel | Meal |\n|---|---|\n| 700 [1] | 90 [2] |",
+        completeness='{"complete": true}',
+    )
+    ans = lib.ask(p, "compare the hotel cap and the meal cap", "compare")
+    given = str(llm.of("answer_en")[0])
+    assert "- hotel cap riyals:" in given and "- meal cap riyals:" in given
+    assert "side: zoo (Other)" in ans.text

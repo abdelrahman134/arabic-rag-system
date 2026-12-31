@@ -220,6 +220,8 @@ class DocumentLane:
         if plan is not None:
             if "compare" in (kind, plan.task):
                 kind = "compare" if plan.sides or kind == "compare" else kind
+            elif {"summary", "list"} == {kind, plan.task}:  # "all the duties in the policy"
+                kind = "list"
             elif "summary" in (kind, plan.task):  # of a whole document, or of one subject
                 kind = "summary" if plan.whole else "summary_part"
             elif "list" in (kind, plan.task) and "calculate" not in (kind, plan.task):
@@ -393,7 +395,14 @@ class DocumentLane:
                         seen[key] = s
                         sources.append(s)
                     mine[i].append(seen[key])
-        names = [self._side_name(x) for x in sides]
+        used = Counter(x.title for x, g in zip(sides, groups, strict=True) if g)
+        names = []
+        for x, g in zip(sides, groups, strict=True):
+            about = x.about.rstrip(" ?؟")
+            if x.title is None or (g and used[x.title] > 1):  # one document has several sides
+                names.append(about)
+            else:  # nothing found: say what was looked for, and where
+                names.append(x.title.title if g else f"{about} ({x.title.title})")
         missing = [n for n, g in zip(names, groups, strict=True) if not g]
         if not sources:
             return self._not_found(question, standalone, lang, "compare")
@@ -438,10 +447,6 @@ class DocumentLane:
     def _side(self, side: Side, roles: list[int]) -> SearchResult:
         docs = [side.title.document_id] if side.title else None
         return self.retriever.search(side.about, roles, top_k=5, documents=docs)
-
-    @staticmethod
-    def _side_name(side: Side) -> str:
-        return side.title.title if side.title else side.about.rstrip(" ?؟")
 
     # ------------------------------------------------------------------ summary
     def _summary(
