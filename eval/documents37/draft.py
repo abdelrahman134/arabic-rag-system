@@ -35,7 +35,7 @@ CACHE = HERE / "drafts.jsonl"
 OUT = HERE / "questions.yaml"
 # the daily number of requests per model is small: DRAFT_AUTHOR=openai/gpt-oss-20b for a part
 AUTHOR = os.environ.get("DRAFT_AUTHOR", "openai/gpt-oss-120b")
-READER = "qwen/qwen3.8-27b"
+READER = os.environ.get("DRAFT_READER", "qwen/qwen3.8-27b")
 WANT = {"compare": 15, "summary": 10, "list": 10, "table": 10, "library": 5, "none": 10}
 _WORD = re.compile(r"[A-Za-z]{3,}|[\u0621-\u064a]{3,}|\d+")
 
@@ -303,9 +303,9 @@ def table(n: int) -> dict[str, Any] | None:
     random.Random(37).shuffle(two)
     random.Random(38).shuffle(rest)
     side, k = (two, n // 2) if n % 2 == 0 else (rest, n // 2)
-    if k >= len(side):
+    if k >= 3 * len(side):  # at most three questions about one table
         return None
-    t = side[k]
+    t = side[k % len(side)]
     form = ("needs rows from BOTH pages" if t["two"] else "needs several rows")
     task = (f"This is one table{' that goes on on the next page' if t['two'] else ''}. Write ONE question "
             "about it that needs a calculation or a search over its rows (how many, total, highest, lowest, average, "
@@ -350,7 +350,7 @@ def main(kinds: list[str]) -> None:
                 break
             if r and kind == "table" and sum(x["two_pages"] == r["two_pages"] for x in got) >= 5:
                 r = None
-            if r:
+            if r and r["en"] not in [x["en"] for x in got]:
                 got.append({"id": f"{kind[:3]}{len(got) + 1:02d}", **r})
             print(kind, "tried", n + 1, "kept", len(got), flush=True)
         (HERE / f".part_{kind}.yaml").write_text(yaml.safe_dump(got, allow_unicode=True, sort_keys=False, width=200), "utf-8")

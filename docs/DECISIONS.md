@@ -1605,3 +1605,25 @@ names the same split. A different split from the tie-break does not count (H06, 
 recorded" only when the lookup agrees and the fact names no stored column, table or used value; a
 value alone is not enough when the check says "not stored" ("cargo" is also a ship type).
 The import silences the HTTP library below WARNING, because it logs the address of the source.
+
+## D-38 - Better answers from ordinary documents (Phase 37, 2026-12-31)
+
+- **Search:** documents get every place. Ship texts are searched on their own places, and only when the
+  documents give nothing good.
+- **One plan call per document question** (which files are named, which sides are compared, whole or
+  part). It is the second reading of the question; code decides where the two readings differ. A file
+  the model chose is dropped when it holds nothing, another file does, and that file's title is
+  nearer to the question. A shortcut that skipped the plan for plain facts was tried and removed:
+  it lost "in the leave policy".
+- **Sentences for the prompt** are chosen by meaning (the embedding model), not by shared words. The
+  best passage is always given whole.
+- **Lists** read up to 60 passages in 3 calls, then say when there may be more. **Summaries** use a
+  stored summary of every part and say which pages they cover. **Library questions** are a database
+  query with the user's roles inside it.
+- **Tables over several pages** are one table. A repeated header may differ a little (a word less,
+  broken letters). Rows used for a calculation are shown.
+- **A page without any text does not hide its document** (at most a quarter of the pages). Before, 3
+  picture pages hid a 36-page report from every search, and no screen or command could release it.
+  A page with doubtful text still hides the document. The administrator still sees "needs review".
+- **A rule from a document applied to the ships:** the rule is read first; the model puts the limit
+  into the ship question; code refuses a number that neither the rule nor the question has.
