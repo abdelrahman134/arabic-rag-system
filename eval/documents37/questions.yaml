@@ -1,0 +1,1072 @@
+- id: com01
+  type: compare
+  en: What notice period must an employee give the employer before taking leave for an exam according to each law?
+  ar: ما هي مدة الإخطار التي يجب على العامل أن يقدمها لصاحب العمل قبل أخذ إجازة للامتحان وفقًا لكل قانون؟
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  points:
+  - en: The 2025 law requires the employee to notify the employer ten days before the exam leave.
+    ar: قانون 2025 يفرض على العامل إبلاغ صاحب العمل قبل الإجازة عشرة أيام.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: إخطار صاحب العمل قبلها بعشرة أيام
+  - en: The 2003 law requires the employee to notify the employer at least fifteen days before the exam leave.
+    ar: قانون 2003 يفرض على العامل إبلاغ صاحب العمل قبل الإجازة خمسة عشر يوماً على الأقل.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: يخطر صاحب العمل قبل قيامه بالأجازة بخمسة عشر يوما
+- id: com02
+  type: compare
+  en: According to the Egyptian Constitution 2014 (rev. 2019) and the Jordanian Constitution 1952 (rev. 2016), what right do individuals have to address public authorities?
+  ar: وفقًا لدستور مصر 2014 (مُعدَّل 2019) ودستور الأردن 1952 (مُعدَّل 2016)، ما هو الحق الذي يتمتع به الأفراد في مخاطبة السلطات العامة؟
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  - Jordan Constitution 1952 rev 2016.pdf
+  points:
+  - en: 'Egypt: Every individual may address public authorities in writing and with a signature.'
+    ar: 'مصر: يحق لكل فرد أن يوجه مخاطبة إلى السلطات العامة كتابةً وتوقيعًا.'
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Each individual has the right to address public authorities in writing and in signature.
+  - en: 'Jordan: Jordanians have the right to address public authorities on personal matters or public affairs as prescribed by law.'
+    ar: 'الأردن: يحق للأردنيين مخاطبة السلطات العامة في الشؤون الشخصية أو العامة وفقًا للقانون.'
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Jordanians shall have the right to address the public authorities on personal matters affecting them
+- id: com03
+  type: compare
+  en: How do the two reports describe the role of training in preventing the accidents?
+  ar: كيف يصف التقريران دور التدريب في منع الحوادث؟
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  - MIR2401 Anchor Strike of Underwater Pipeline.pdf
+  points:
+  - en: MAR2001 Sinking of Stretch Duck 7 – recommends improved training for small passenger vessel operators on recognizing weather conditions
+    ar: تقرير غرق ستريتش داك 7 – يوصي بتحسين التدريب لمشغلي السفن الصغيرة على التعرف على ظروف الطقس
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: Improved training is needed for small passenger vessel operators on rivers routes to recognize and better understand weather conditions.
+  - en: MIR2401 Anchor Strike – concludes insufficient training of pipeline controllers caused delayed response and increased oil release
+    ar: تقرير ضرب المرسى – يستنتج أن نقص تدريب مراقبي الأنابيب أدى إلى تأخر الاستجابة وزيادة تسرب النفط
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: The NTSB concludes that although the dayshift pipeline controller was likely affected by fatigue, the incorrect response ... was due to insufficient training of the dayshift pipeline controller
+- id: com04
+  type: compare
+  en: According to the Egyptian Constitution and the Jordanian Constitution, under what circumstances may a person's freedom be restricted?
+  ar: وفقًا للدستور المصري والدستور الأردني، في أي ظروف يمكن تقييد حرية الشخص؟
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  - Jordan Constitution 1952 rev 2016.pdf
+  points:
+  - en: 'Egypt: Freedom may be restricted only in cases of in flagrante delicto and must be based on a causal judicial warrant.'
+    ar: 'مصر: لا يجوز تقييد الحرية إلا في حالات ارتكاب الجريمة في لحظتها ويجب أن يكون ذلك بناءً على أمر قضائي مسبب.'
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Except in cases of in flagrante delicto, citizens may only be apprehended... by a causal judicial warrant
+  - en: 'Jordan: Freedom may be restricted only as provided for by law.'
+    ar: 'الأردن: لا يجوز تقييد الحرية إلا وفقًا لما ينص عليه القانون.'
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: No person may be seized, detained, imprisoned or the freedom thereof restricted except in accordance with the provisions of the law.
+- id: com05
+  type: compare
+  en: What is the maximum permitted duration of a collective bargaining agreement according to both the 2025 Labor Law and the 2003 Labor Law?
+  ar: ما هي أقصى مدة مسموح بها لاتفاقية العمل الجماعية وفقًا لكل من قانون العمل 2025 وقانون العمل 2003؟
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  points:
+  - en: The 2025 law limits the agreement to no more than three years.
+    ar: قانون 2025 يحد الاتفاقية على ألا تزيد عن ثلاث سنوات.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: إبرام االتفاقية الجماعية لمدة ال تزيد على ثالث سنوات
+  - en: The 2003 law also caps the agreement at three years.
+    ar: قانون 2003 يحدد الحد الأقصى للاتفاقية بثلاث سنوات.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: إبرام الاتفاقية الجماعية لمدة محددة لا تزيد على ثلاث سنوات
+- id: com06
+  type: compare
+  en: According to the Jordan Constitution 1952 (rev 2016) and the Egypt Constitution 2014 (rev 2019), which office holder is designated as the Supreme Commander of the armed forces?
+  ar: وفقًا لدستور الأردن 1952 (مُعدَّل 2016) ودستور مصر 2014 (مُعدَّل 2019)، أي منصب يُعَيَّن كقائد أعلى للقوات المسلحة؟
+  files:
+  - Jordan Constitution 1952 rev 2016.pdf
+  - Egypt Constitution 2014 rev 2019.pdf
+  points:
+  - en: 'Jordan: The King is the Supreme Commander of the Land, Naval and Air Forces (Article 32).'
+    ar: 'الأردن: الملك هو القائد الأعلى للقوات البرية والبحرية والجوية (المادة 32).'
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: The King is the Supreme Commander of the Land, Naval and Air Forces.
+  - en: 'Egypt: The President of the Republic is the Supreme Commander of the Armed Forces (Article 152).'
+    ar: 'مصر: رئيس الجمهورية هو القائد الأعلى للقوات المسلحة (المادة 152).'
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: The President of the Republic is the Supreme Commander of the Armed Forces.
+- id: com07
+  type: compare
+  en: According to the Egyptian Labour Law No. 12 of 2003 and the Labour Law No. 14 of 2025, what scientific and professional qualifications must members of the safety and health inspection device possess?
+  ar: وفقًا لقانون العمل المصري رقم 12 لسنة 2003 وقانون العمل رقم 14 لسنة 2025، ما هي المؤهلات العلمية والعملية التي يجب أن تتوفر في أعضاء جهاز تفتيش السلامة والصحة المهنية؟
+  files:
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  points:
+  - en: Members must have scientific qualifications and the necessary experience in fields such as medicine, engineering, and sciences.
+    ar: يجب أن يتوفر في الأعضاء مؤهلات علمية وخبرة لازمة في مجالات الطب والهندسة والعلوم وغيرها.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أعضاء تتوافر فيهم المؤهلات العلمية والخبرة اللازمة
+  - en: Members must have scientific and practical qualifications in medical, veterinary, pharmacy, engineering, science, and environmental fields.
+    ar: يجب أن يتوفر في الأعضاء مؤهلات علمية وعملية في الطب البشري والبيطري والصيدلة والهندسة والعلوم والبيئة.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: من أعضاء تتوافر فيهم المؤهالت العلمية والعملية
+- id: com08
+  type: compare
+  en: Which agency is identified as the primary investigator of the incident in the MAR2001 Sinking of Stretch Duck 7 report and the Fire aboard Whiskey Business report?
+  ar: ما هي الجهة التي تم تحديدها كالمحقق الرئيسي للحادث في تقرير غرق سترة البط 7 لعام 2001 وتقرير حريق سفينة ويسكي بيزنس؟
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  - MIR2434 Fire aboard Whiskey Business.pdf
+  points:
+  - en: The NTSB (National Transportation Safety Board) is listed as the investigating agency.
+    ar: تم ذكر مجلس السلامة الوطنية للنقل (NTSB) كجهة التحقيق.
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: NTSB (National Transportation Safety Board).
+  - en: The NTSB (National Transportation Safety Board) is described as the independent federal agency conducting the investigation.
+    ar: وُصف مجلس السلامة الوطنية للنقل (NTSB) بأنه الوكالة الفدرالية المستقلة التي تجري التحقيق.
+    file: MIR2434 Fire aboard Whiskey Business.pdf
+    quote: The National Transportation Safety Board (NTSB) is an independent federal agency
+- id: com09
+  type: compare
+  en: According to Egyptian Labor Law No. 14 of 2025 and Syrian Labor Law, what is the minimum number of workers that triggers the employer’s duty to provide ambulance or medical rescue services, and what
+    specific provision must the employer fulfill?
+  ar: حسب قانون العمل المصري رقم 14 لسنة 2025 وقانون العمل السوري، ما هو الحد الأدنى لعدد العمال الذي يفرض على صاحب العمل توفير خدمات الإسعاف أو الإنقاذ الطبي، وما هو الإجراء المحدد الذي يجب على صاحب العمل
+    اتخاذه؟
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  - قانون العمل السوري.pdf
+  points:
+  - en: 'Egyptian law: when the number of workers in one place exceeds 50 workers, the employer must use at least one qualified nurse or ambulance crew per shift and assign a doctor to a clinic on site,
+      providing necessary medicines free of charge.'
+    ar: 'قانون مصر: عندما يتجاوز عدد العمال في مكان واحد خمسين عاملاً، يجب على صاحب العمل استعمال ممرّض أو طاقم إسعاف مؤهل على الأقل لكل نوبة وتعيين طبيب لعيادة في الموقع، وتوفير الأدوية اللازمة مجاناً.'
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: إذا زاد عدد عمال المنشأة ... على خمسين لماعًا، تلتزم المنشأة بأن تستخدم ضرممًا لهؤمًا أو أكثر ألعمال التمريض أو اإلسعاف بكل وردية عمل بها، وأن تعهد إلى طبيب لعيادتهم ... وأن تقدم لهم األدوية
+      الالزمة للعالج، وذلك كله بالمجان.
+  - en: 'Syrian law: when the number of workers in one place exceeds 100 workers, the employer must employ a qualified nurse with ambulance equipment and assign a doctor to a clinic on site, providing necessary
+      medicines free of charge.'
+    ar: 'قانون سوريا: عندما يتجاوز عدد العمال في مكان واحد مائة عامل، يجب على صاحب العمل توظيف ممرّض مؤهل بوسائل إسعاف طبية وتعيين طبيب لعيادتهم في الموقع، وتوفير الأدوية اللازمة مجاناً.'
+    file: قانون العمل السوري.pdf
+    quote: إذا زاد عدد عماله ... على مائة عامل أن يستخدم ممرضا ملما بوسائل اإلسعاف الطبية يخصص للقيام بها وأن يعهد إلى طبيب بعيادتهم ... وأن يقدم لهم األدوية الالزمة للعالج وذلك كله دون مقابل.
+- id: com10
+  type: compare
+  en: How do the Egypt Constitution 2014 (rev 2019) and the Jordan Constitution 1952 (rev 2016) each address the openness of court proceedings?
+  ar: كيف يتناول كل من دستور مصر 2014 (مراجعة 2019) ودستور الأردن 1952 (مراجعة 2016) مسألة شفافية جلسات المحكمة؟
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  - Jordan Constitution 1952 rev 2016.pdf
+  points:
+  - en: 'Egypt Constitution: Court sessions are public unless the court deems them confidential for public order or morals; verdict is given in an open session.'
+    ar: 'دستور مصر: جلسات المحكمة عامة إلا إذا اعتبرت المحكمة سرية لأسباب تتعلق بالنظام العام أو الأخلاق؛ يُصدر الحكم في جلسة مفتوحة.'
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Court sessions are public, unless, for reasons of public order or morals, the court deems them confidential.
+  - en: 'Jordan Constitution: Court sittings shall be public unless the court decides they be in camera for public order or morals; verdict is pronounced in a public sitting.'
+    ar: 'دستور الأردن: جلسات المحكمة عامة إلا إذا قررت المحكمة عقدها سرًا للحفاظ على النظام العام أو الأخلاق؛ يُعلن الحكم في جلسة عامة.'
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Court sittings shall be public unless the court decides that they be in camera in consideration of public order or in preservation of morals.
+- id: com11
+  type: compare
+  en: According to the Stretch Duck 7 report and the Genesis River and Voyager report, in which year was the most recent certification or major maintenance performed?
+  ar: وفقًا لتقرير ستيتش داك 7 وتقرير جينيسيس ريفر وفويجر، في أي سنة تم إجراء أحدث شهادة أو صيانة رئيسية؟
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  - MAR2101 Collision Genesis River and Voyager Tow.pdf
+  points:
+  - en: The Stretch Duck 7’s certificate of inspection was renewed in February 2017.
+    ar: تم تجديد شهادة تفتيش ستيتش داك 7 في فبراير 2017.
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: The Stretch Duck 7’s certificate of inspection (COI) was renewed in February 2017
+  - en: The Voyager’s last listed major shipyard maintenance was in 2018.
+    ar: كانت آخر صيانة رئيسية لسفينة فويجر مسجلة في عام 2018.
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: major shipyard maintenance and repair periods were conducted on the vessel in 2010, 2013, 2016, and 2018
+- id: com12
+  type: compare
+  en: What numeric limits do the Egyptian Labor Law and the Syrian Labor Law each set regarding employer obligations?
+  ar: ما هي الحدود العددية التي يحددها قانون العمل المصري وقانون العمل السوري بشأن التزامات صاحب العمل؟
+  files:
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  - قانون العمل السوري.pdf
+  points:
+  - en: Egyptian Law limits the employer to pay the worker an amount equal to at most three months’ wages when a suspension of dismissal is ordered.
+    ar: قانون العمل المصري يحدّ صاحب العمل من دفع مبلغ لا يتجاوز أجر ثلاثة أشهر عند أمر إيقاف تنفيذ الفصل.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: '...ألزمت صاحب العمل أن يؤدى إلى العامل مبلغا يعادل أجره عن ثلاثة أشهر على الأكثر...'
+  - en: Syrian Law limits the proportion of workers that must be hired from the pool of qualified disabled persons to 2 % of the total workforce.
+    ar: قانون العمل السوري يحدّ نسبة العمال الذين يجب توظيفهم من بين العاجزين المؤهلين إلى 2 ٪ من إجمالي عدد العمال.
+    file: قانون العمل السوري.pdf
+    quote: '...في حدود %2 من مجموع عدد عمالهم...'
+- id: com13
+  type: compare
+  en: How do the Jordan Constitution 1952 (rev 2016) and the Egypt Constitution 2014 (rev 2019) require a member to submit a resignation?
+  ar: كيف تشترط الدستور الأردني 1952 (مُعدَّل 2016) والدستور المصري 2014 (مُعدَّل 2019) تقديم استقالة العضو؟
+  files:
+  - Jordan Constitution 1952 rev 2016.pdf
+  - Egypt Constitution 2014 rev 2019.pdf
+  points:
+  - en: Jordan Constitution 1952 rev 2016 – resignation must be in writing addressed to the Speaker of the House.
+    ar: الدستور الأردني 1952 مُعدَّل 2016 – يجب أن تكون الاستقالة مكتوبة موجهة إلى رئيس مجلس النواب.
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Any member of the House of Representatives may resign his seat by addressing the Speaker of the House in writing
+  - en: Egypt Constitution 2014 rev 2019 – resignation must be submitted in writing and accepted only if not after revocation proceedings have started.
+    ar: الدستور المصري 2014 مُعدَّل 2019 – يجب تقديم الاستقالة كتابةً ولا تُقبل إذا كانت بعد بدء إجراءات إلغاء العضوية.
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: The House of Representatives accepts the resignation of its members, which must be submitted in writing
+- id: com14
+  type: compare
+  en: According to the 2025 Labor Law and the 2003 Labor Law, how is the average daily wage for production workers (or workers paid a basic wage plus commission/percentage) calculated?
+  ar: وفقًا لقانون العمل المصري رقم 14 لسنة 2025 وقانون العمل المصري رقم 12 لسنة 2003، كيف يُحسب متوسط الأجر اليومي لعمال الإنتاج (أو العمال الذين يتقاضون أجرًا أساسيًا مضافًا إليه عمولة/نسبة مئوية)؟
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  points:
+  - en: Average daily wage is based on the worker’s actual work days in the previous year (or the period actually worked if shorter), divided by the number of actual work days in that period.
+    ar: يُحسب متوسط الأجر اليومي على أساس أيام العمل الفعلية في السنة السابقة (أو المدة التي اشتغلها إذا كانت أقصر)، مقسومًا على عدد أيام العمل الفعلية في تلك الفترة.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: يكون حساب متوسط أجر اليومى لعمال الإنتاج، أو العمال الذين يتقاضون أروجاً أساسية مضافاً إليها عمولة أو نسبة مئوية على أساس متوسط ما تقاضاه العامل عن أيام العمل الفعلية فى السنة الميالدية السابقة،
+      أو عن المدة التى اشتغلها إن فى ذلك، أموسقمً على عدد أيام العمل الفعلية عن ذات الفترة.
+  - en: Average daily wage is calculated on the basis of the worker’s actual work days in the last year (or the period actually worked if shorter), divided by the actual work days in that period.
+    ar: يُحسب متوسط الأجر اليومي على أساس أيام العمل الفعلية في السنة الأخيرة (أو المدة التي اشتغلها إذا كانت أقصر)، مقسومًا على عدد أيام العمل الفعلية في تلك الفترة.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: يكون حسا متوسط الأجر اليومي لعمال الإنتاج أو العمال الذين يتقاضون أجوراً ثابتة مضافا إليها عمولة أو نسبة مئوية على أساس متوسط ما تقاضاه العامل عن أيام العمل الفعلية في السنة الأخيرة أو عن المدة
+      التى اشتغلها إن قلت عن ذلك مقسوماً على عدد أيام العمل الفعلية عن ذات الفترة.
+- id: com15
+  type: compare
+  en: What does the Egyptian Constitution (2014 rev 2019) and the Jordanian Constitution (1952 rev 2016) each provide regarding a person's right to address public authorities?
+  ar: ما الذي تنص عليه الدستور المصري (2014 تعديل 2019) والدستور الأردني (1952 تعديل 2016) بشأن حق الفرد في مخاطبة الجهات العامة؟
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  - Jordan Constitution 1952 rev 2016.pdf
+  points:
+  - en: 'Egypt: Every individual has the right to address public authorities in writing and with a signature; groups may not address them except legal persons.'
+    ar: 'مصر: لكل فرد حق مخاطبة الجهات العامة كتابةً وتوقيعاً؛ ولا يجوز للمجموعات مخاطبتها إلا إذا كانت شخصاً قانونياً.'
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Each individual has the right to address public authorities in writing and in signature.
+  - en: 'Jordan: Jordanians have the right to address public authorities on personal matters affecting them or on public affairs, in the manner and conditions prescribed by law.'
+    ar: 'الأردن: يحق للأردنيين مخاطبة الجهات العامة في المسائل الشخصية التي تؤثر عليهم أو في الشؤون العامة، وفقاً للطريقة والشروط التي يحددها القانون.'
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Jordanians shall have the right to address the public authorities on personal matters affecting them, or on what is relative to public affairs
+- id: sum01
+  type: summary
+  en: Summarize the entire Egyptian Labor Law No. 14 of 2025, covering licensing of foreign workers, exemptions, emergency fund for irregular workers, workers’ duties, and the mediation process.
+  ar: لخص قانون العمل المصري رقم 14 لسنة 2025 بالكامل، مع التركيز على ترخيص العمال الأجانب، الاستثناءات، صندوق الطوارئ للعمالة غير المنتظمة، واجبات العمال، وإجراءات الوساطة.
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  points:
+  - en: Foreign workers may work only with a licence issued by the competent ministry and a work‑purpose residence permit.
+    ar: لا يجوز للعمال الأجانب العمل إلا بترخيص من الوزارة المختصة وبإقامة بغرض العمل.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ال يعمل األجنبي إال بترخيص من الوزارة المختصة وبإقامة بغرض العمل
+  - en: Workers employed for more than one year before the auxiliary law are exempt from needing a licence.
+    ar: يعفى من الترخيص العمال الذين اشتغلوا لدى صاحب العمل لمدة تزيد على سنة قبل صدور القانون المرافق.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: يوُعفى من الترخيص العمال الذين اشتغلوا لدى صاحب العمل مدة تزيد على سنة قبل صدور القانون المرافق
+  - en: In emergencies the President may approve rapid emergency grants for irregular workers or their families.
+    ar: يجوز بقرار من رئيس الجمهورية في حالات الطوارئ العامة صرف إعانات طوارئ عاجلة لفئات العمالة غير المنتظمة.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: يجوز بقرار من رئيس الجمهورية في حاالات الطوارئ العامة صرف إعانات طوارئ عاجلة لفئات العمالة غير المنتظمة
+  - en: Workers must perform their duties personally, accurately and honestly.
+    ar: أن يؤدى بنفسه الواجبات المنوطة به بدقة وأمانة.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: أن يؤدى بنفسه الواجبات المنوطة به بدقة وأمانة
+  - en: The mediator’s task starts upon referral of the dispute and must be completed within one month.
+    ar: تبدأ مهمة الوسيط من تاريخ إحالة النزاع إليه، وعليه إنجاز مهمته خلال شهر.
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: تبدأ مهمة الوسيط من تاريخ إحالة النزاع إليه، وعليه إنجاز مهمته خالل شهر
+- id: sum02
+  type: summary
+  en: Please give a concise summary of the Poverty, Prosperity, and Planet Report 2026 that captures its key findings and themes.
+  ar: الرجاء تقديم ملخص مختصر لتقرير الفقر والازدهار والكوكب 2026 يبرز نتائجه الرئيسية وموضوعاته.
+  files:
+  - Poverty Prosperity and Planet 2026 - Overview.pdf
+  points:
+  - en: Extreme poverty affects 811 million people (1 in 10) and has not changed since 2019.
+    ar: الفقر المدقع يؤثر على 811 مليون شخص (واحد من كل عشرة) ولم يتغير منذ 2019.
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: In 2026, an estimated 811 million people, 1 in 10, live below the international extreme poverty line
+  - en: The share of the world population living in high‑inequality economies fell from 70 in 2000 to 42 in 2024.
+    ar: نسبة سكان العالم الذين يعيشون في اقتصادات ذات عدم مساواة عالية انخفضت من 70 في 2000 إلى 42 في 2024.
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: The number of economies with high inequality... declined from 70 in 2000 to 42 in 2024
+  - en: 1.5 billion people are exposed to climate hazards and lack means to cope, many above the extreme‑poverty line.
+    ar: 1.5 مليار شخص معرضون لمخاطر المناخ ولا يملكون وسائل للتعامل، كثير منهم فوق خط الفقر المدقع.
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: 1.5 billion people, most living above the extreme poverty line, are exposed to climate hazards but lack the means to cope
+  - en: Jobs are central to poverty reduction; both more jobs and better‑paying jobs are needed.
+    ar: الوظائف محورية لتقليل الفقر؛ يلزم كل من زيادة عدد الوظائف وتحسين الأجور.
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: Jobs are the most direct pathway out of poverty for most households
+  - en: Simulations show raising employment to 75 % could cut the global poverty rate by one‑fifth.
+    ar: تظهر المحاكاة أن رفع معدل التوظيف إلى 75 ٪ قد يخفض معدل الفقر العالمي بخمسٍ.
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: Raising the employment rate among poor households to a benchmark of 75 percent would reduce the global poverty rate by a fifth
+  - en: Nearly half of humanity (3.7 billion) lives below the $8.30‑a‑day line, vulnerable to falling back into extreme poverty.
+    ar: ما يقرب من نصف البشرية (3.7 مليار) يعيشون تحت خط 8.30 دولار يوميًا، معرضون للعودة إلى الفقر المدقع.
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: Nearly half of humanity, 3.7 billion people, live below the $8.30‑a‑day poverty line
+- id: sum03
+  type: summary
+  en: Please provide a concise summary of the NTSB Marine Accident Report on the July 19 2018 sinking of the amphibious passenger vessel Stretch Duck 7, covering the accident overview, safety briefing and
+    equipment, side‑curtain actions, testing findings, and key safety recommendations.
+  ar: يرجى تقديم ملخص موجز لتقرير لجنة سلامة النقل البحري (NTSB) عن غرق القارب المائي للركاب "سترتش داك 7" في 19 يوليو 2018، مع تغطية نظرة عامة على الحادث، وإجراءات الإحاطة الأمنية والمعدات، وإجراءات الستائر
+    الجانبية، ونتائج الاختبارات، والتوصيات الأمنية الرئيسية.
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  points:
+  - en: The report documents the sinking of the amphibious passenger vessel Stretch Duck 7 on July 19 2018 at Table Rock Lake, Missouri.
+    ar: يوثق التقرير غرق القارب المائي للركاب "سترتش داك 7" في 19 يوليو 2018 ببحيرة تيبل روك بولاية ميسوري.
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: Sinking of Amphibious Passenger Vessel Stretch Duck 7 Table Rock Lake, near Branson, Missouri July 19, 2018
+  - en: The captain gave a safety briefing covering fire‑extinguisher locations, life‑ring locations and how to release adult, child and infant lifejackets.
+    ar: قدّم القبطان إحاطة أمان شملت مواقع طفايات الحريق، مواقع حلقات النجاة، وكيفية فك سترة النجاة للبالغين والأطفال والرضع.
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: the safety briefing provided by the captain covered the topics listed in the operations manual
+  - en: 'The vessel was required to carry lifesaving equipment for 38 persons: 38 adult, 4 child lifejackets and 2 ring buoys, but recovered 56 lifejackets (38 adult, 14 child, 4 infant).'
+    ar: 'كان من المفترض أن يحمل القارب معدات إنقاذ لـ 38 شخصًا: 38 سترة بالغة، 4 سترات أطفال، وحلقتي نجاة، لكن تم استرداد 56 سترة (38 بالغة، 14 طفل، 4 رضيع).'
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: The Stretch Duck 7’s COI required the vessel to carry lifesaving equipment for 38 persons
+  - en: Side curtains were lowered by the captain despite the manual advising not to lower them in extreme wind, which impeded passenger egress and likely increased fatalities.
+    ar: تم خفض الستائر الجانبية من قبل القبطان رغم نص دليل التشغيل بعدم خفضها في الرياح الشديدة، مما أعاق خروج الركاب وربما زاد الوفيات.
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: under extreme wind conditions you should not lower the side curtains
+  - en: Post‑accident tests included curtain release, bilge alarm and pump operation, and air‑shutoff system checks, confirming functional equipment but highlighting alarm silencing issues.
+    ar: شملت الاختبارات بعد الحادث اختبار فتح الستارة، إنذار وخزان المضخة، وفحص نظام إغلاق مدخل الهواء، مؤكدة عمل المعدات مع إبراز مشكلة عدم كتم الصوت للإنذار.
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: The only issue was that the audible alarm was unable to be silenced
+- id: sum04
+  type: summary
+  en: Please give a concise summary of the 2014 Egyptian Constitution (rev. 2019) covering its core principles, citizens’ rights, economic goals, and key political structures.
+  ar: يرجى تقديم ملخص مختصر لدستور مصر 2014 (معدل 2019) يشمل مبادئه الأساسية، حقوق المواطنين، أهدافه الاقتصادية، والهياكل السياسية الرئيسية.
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  points:
+  - en: The Constitution defines Egypt as an Arab Republic based on Islamic Sharia and guarantees political sovereignty.
+    ar: الدستور يعرّف مصر كجمهورية عربية تستند إلى الشريعة الإسلامية وتضمن السيادة السياسية.
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Article 1. Nature of the Republic
+  - en: It establishes a comprehensive set of public rights, including human dignity, equality, and personal freedom.
+    ar: يضع مجموعة شاملة من الحقوق العامة، بما فيها كرامة الإنسان، المساواة، والحرية الشخصية.
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Article 51. Human dignity
+  - en: Children are defined as anyone under 18 and are granted extensive rights to health, education, and protection.
+    ar: يُعرّف الطفل بأنه من لم يبلغ الثامنة عشرة ويُمنح حقوقًا واسعة في الصحة والتعليم والحماية.
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: Article 80. Rights of the child
+  - en: The economic system aims for sustainable development, social justice, job creation, and a fair tax system.
+    ar: النظام الاقتصادي يهدف إلى التنمية المستدامة، العدالة الاجتماعية، خلق فرص عمل، ونظام ضرائب عادل.
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: The economic system aims at achieving prosperity
+  - en: The President is elected for a six‑year term, may serve two consecutive terms, and cannot hold partisan positions.
+    ar: يُنتخب الرئيس لمدة ست سنوات، ولا يجوز له تولي أكثر من فترتين متتاليتين ولا يشغل مناصب حزبية.
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: The president shall be elected for a period of six calendar years
+  - en: The President may dissolve the House of Representatives only after a public referendum and must call early elections within set time limits.
+    ar: يمكن للرئيس حل مجلس النواب فقط بعد استفتاء عام ويجب أن يحدد انتخابات مبكرة ضمن حدود زمنية محددة.
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: The President of the Republic may not dissolve the House of Representatives except when necessary by a causal decision and following a public referendum
+- id: sum05
+  type: summary
+  en: Please give a brief summary of the Anchor Strike of Underwater Pipeline report, covering the key events, response actions, causes, findings, and safety recommendations.
+  ar: يرجى تقديم ملخص مختصر لتقرير حادثة ضربة المرسى للخط الأنابيب تحت الماء، يغطي الأحداث الرئيسية، إجراءات الاستجابة، الأسباب، النتائج، وتوصيات السلامة.
+  files:
+  - MIR2401 Anchor Strike of Underwater Pipeline.pdf
+  points:
+  - en: The oil release was detected after a vessel reported a sheen and the right‑of‑way inspection vessel confirmed oil in the water.
+    ar: تم اكتشاف تسرب النفط بعد أن أبلغت سفينة عن بريق وأكدت سفينة التفتيش حق المرور وجود النفط في الماء.
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: At 1813 on October 1, the crew of a vessel in San Pedro Bay discovered a sheen in the water
+  - en: Beta initiated its oil spill response plan, closed valves, and used pumps to create a vacuum that pulled oil and seawater from the leak site.
+    ar: بدأت شركة بيتا خطة الاستجابة لتسرب النفط، أغلقت الصمامات واستخدمت المضخات لخلق فراغ سحب النفط ومياه البحر من موقع التسرب.
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: Beta initiated its oil spill response plan... created a vacuum in the pipeline, which alleviated pressure at the oil release site
+  - en: A unified command involving federal, state and local agencies, including the Coast Guard and NOAA, was established to manage the incident.
+    ar: تم إنشاء قيادة موحدة تشمل الوكالات الفدرالية والولائية والمحلية، بما فيها خفر السواحل وNOAA، لإدارة الحادث.
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: A unified command formed, consisting of Amplify and local, state, and federal agencies
+  - en: The report recommends implementing ANSI/API RP 1173 pipeline safety management systems to improve safety culture and incident response.
+    ar: التقرير يوصي بتطبيق نظام إدارة سلامة الخطوط وفق ANSI/API RP 1173 لتحسين ثقافة السلامة والاستجابة للحوادث.
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: ANSI/API RP 1173... builds upon pipeline operators’ existing pipeline safety programs
+- id: sum06
+  type: summary
+  en: Please provide a brief summary of the Marine Accident Report on the Genesis River‑Voyager collision covering its main findings and conclusions.
+  ar: يرجى تقديم ملخص قصير لتقرير الحادث البحري عن تصادم جنيسيس ريفر‑فويجر يتضمن النتائج والاستنتاجات الرئيسية.
+  files:
+  - MAR2101 Collision Genesis River and Voyager Tow.pdf
+  points:
+  - en: The collision occurred on May 10 2019 in the lower Houston Ship Channel when Genesis River struck barge 30015T towed by Voyager.
+    ar: وقع التصادم في 10 مايو 2019 في القناة السفلى لميناء هيوستن عندما صدم جنيسيس ريفر البارجة 30015T التي تجرها فويجر.
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: the Genesis River struck barge 30015T
+  - en: Pilot and crew credentials, alcohol/drug use, fatigue and environmental conditions were not factors.
+    ar: لم تكن مؤهلات الطيار والطاقم أو تعاطي الكحول/المخدرات أو التعب أو الظروف البيئية عوامل مؤثرة.
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: Pilot and crew credentialing and experience, use of alcohol or other tested-for drugs, fatigue, and environmental conditions were not factors
+  - en: Mechanical and electrical systems on both vessels operated as designed and were not a factor.
+    ar: عملت الأنظمة الميكانيكية والكهربائية على السفين كما صُممت ولم تكن عاملاً.
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: Mechanical and electrical systems on the Genesis River and Voyager operated as designed
+  - en: The Genesis River’s ARPA and ECDIS were placed in standby per pilot request, but this was not deemed a causal factor.
+    ar: وُضعت أنظمة الرادار الإلكتروني (ARPA) وECDIS في وضع الاستعداد بناءً على طلب الطيار، لكن ذلك لم يُعتبر سبباً.
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: the Genesis River’s two radars and online ECDIS were placed in standby
+  - en: Channel geometry and hydrodynamic forces in the lower Houston Ship Channel contributed to loss of control.
+    ar: ساهمت هندسة القناة والقوى الهيدروديناميكية في القناة السفلى لميناء هيوستن في فقدان السيطرة.
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: Wide-beam, deep-draft vessels meeting ... have a higher risk of loss of control due to complex and varying hydrodynamic forces
+- id: sum07
+  type: summary
+  en: Please give me a brief summary of the Syrian Labour Law covering its main provisions and scope.
+  ar: الرجاء تقديم ملخص مختصر لقانون العمل السوري يشمل أهم أحكامه ونطاقه.
+  files:
+  - قانون العمل السوري.pdf
+  points:
+  - en: The law nullifies any clause contrary to its provisions, even if previously applied, except beneficial ones for workers.
+    ar: القانون يبطل أي شرط يخالف أحكامه حتى وإن كان ساريًا مسبقًا، إلا إذا كان أكثر فائدة للعامل.
+    file: قانون العمل السوري.pdf
+    quote: يقع باطال كل شرط يخالف أحكام هذا القانون ولو كان سابقا على العمل به
+  - en: Workers are exempt from court fees in all litigation stages and may receive full or partial cost awards if their claim is rejected.
+    ar: يعفى العمال من الرسوم القضائية في جميع مراحل التقاضي وقد تُحكم عليهم بالمصروفات كلها أو بعضها إذا رُفضت الدعوى.
+    file: قانون العمل السوري.pdf
+    quote: تعفى من الرسوم القضائية في جميع مراحل التقاضي الدعاوى التي يرفعها العمال
+  - en: The law sets a standard workday of eight hours (48 hours weekly) with possible extensions to nine or reductions to seven hours by ministerial decree for certain categories.
+    ar: القانون يحدد يوم عمل أساسي ثمان ساعات (48 ساعة أسبوعيًا) مع إمكانية زيادة إلى تسع ساعات أو تقليل إلى سبع ساعات بقرار وزاري لفئات معينة.
+    file: قانون العمل السوري.pdf
+    quote: لا يجوز تشغيل العمال تشغيال فعليا أكثر من ثمان ساعات في اليوم الواحد أو 48 ساعة في الأسبوع
+  - en: Upon termination, workers are entitled to end‑of‑service benefits based on length of service, with specific rules for resignation and death or disability.
+    ar: عند إنهاء الخدمة، يحق للعمال مكافأة نهاية الخدمة حسب مدة الخدمة، مع قواعد خاصة للاستقالة والوفاة أو العجز.
+    file: قانون العمل السوري.pdf
+    quote: ينتهي عقد العمل بوفاة العامل أو بعجزه عن تأدية عمله أو بمرضه مرضا استوجب انقطاعه عن العمل
+- id: sum08
+  type: summary
+  en: Please give a brief summary of the Jordan Constitution 1952 (rev. 2016) covering its main provisions.
+  ar: يرجى تقديم ملخص موجز لدستور الأردن 1952 (معدل 2016) يشمل أهم أحكامه.
+  files:
+  - Jordan Constitution 1952 rev 2016.pdf
+  points:
+  - en: Basic education is compulsory and free in government schools.
+    ar: التعليم الأساسي إلزامي ومجاني في المدارس الحكومية.
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Basic education shall be compulsory for Jordanians and free of charge in Government schools.
+  - en: Political refugees cannot be extradited for their political beliefs or defence of freedom.
+    ar: لا يجوز تسليم اللاجئين السياسيين بسبب معتقداتهم السياسية أو دفاعهم عن الحرية.
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Political refugees shall not be extradited on account of their political principles or their defence of freedom.
+  - en: Every Jordanian has the right to work, with wages commensurate to work quality and paid rest days.
+    ar: لكل أردني حق العمل مع أجر يتناسب مع جودة العمل وأيام راحة مدفوعة.
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: Work is the right of all citizens, and the State shall... Giving the worker a wage commensurate with the quantity and quality of his work.
+  - en: The Prime Minister and Ministers sign Council decisions, which are submitted to the King for ratification and are accountable to the House of Representatives.
+    ar: يوقع رئيس الوزراء والوزراء قرارات المجلس وتُعرض على الملك للمصادقة وتُحاسَب أمام مجلس النواب.
+    file: Jordan Constitution 1952 rev 2016.pdf
+    quote: The Prime Minister and Ministers shall sign the decisions of the Council of Ministers, and these decisions shall be submitted to the King for their ratification.
+- id: sum09
+  type: summary
+  en: Summarize the main provisions of the Egyptian Labour Law No. 12 of 2003 as reflected in this document.
+  ar: لخص الأحكام الرئيسية لقانون العمل المصري رقم 12 لسنة 2003 كما هو موضح في هذا المستند.
+  files:
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  points:
+  - en: Requirement of a skill certificate for certain trades (Article 13).
+    ar: ضرورة شهادة مهارة لبعض الحرف (المادة 13).
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: لا يجوز تشغيل أي عامل إلا إذا كان حاصلا على هذه الشهادة
+  - en: Annual leave entitlement and conditions, including special leave for exams and pilgrimage (Articles 49‑53).
+    ar: حق العامل في الإجازة السنوية وشروطها، بما في ذلك إجازة خاصة للامتحانات والحج (المواد 49‑53).
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: للعامل الحق في تحديد موعد أجازته السنوية إذا كان متقدما لأداء الامتحان
+  - en: Procedures for contract renewal, termination, and fixed‑term contracts (Articles 105‑110).
+    ar: إجراءات تجديد العقود وإنهائها والعقود ذات المدة المحددة (المواد 105‑110).
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: إذا انتهى عقد العمل محدد المدة بانقضاء مدته، جاز تجديده باتفاق صريح بين طرفيه
+  - en: Regulations on collective bargaining, agreement filing, and union involvement (Articles 150‑154).
+    ar: أنظمة المفاوضات الجماعية وتسجيل الاتفاقيات ومشاركة النقابات (المواد 150‑154).
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: يدون الاتفاق الذي تسفر عنه المفاوضة في اتفاقية جماعية طبقا للشروط والقواعد الخاصة باتفاقيات العمل الجماعية
+- id: sum10
+  type: summary
+  en: Please provide a concise summary of the George M‑MSC Aquarius collision report covering the incident overview, crew qualifications, maneuver details, identified causes, and safety lessons.
+  ar: يرجى تقديم ملخص مختصر لتقرير تصادم جورج إم‑MSC أكوا رياس يتضمن نظرة عامة على الحادث، مؤهلات الطاقم، تفاصيل المناورة، الأسباب المحددة، ودروس السلامة.
+  files:
+  - MIR2315 Collision George M and MSC Aquarius.pdf
+  points:
+  - en: Collision occurred on April 14 2022 in Houston Ship Channel involving tug George M and containership MSC Aquarius.
+    ar: وقع التصادم في 14 أبريل 2022 في قناة هيوستن للشحن بين السحب جورج إم والسفينة الحاوية MSC أكوا رياس.
+    file: MIR2315 Collision George M and MSC Aquarius.pdf
+    quote: Collision between Tugboat George M and Containership MSC Aquarius MIR-23-15
+  - en: Mate on George M was newly assigned to the vessel and lacked full qualification for the 30‑80 tug.
+    ar: كان المساعد على جورج إم معيناً حديثاً للسفينة ولم يحصل على التأهيل الكامل للزاحفة 30‑80.
+    file: MIR2315 Collision George M and MSC Aquarius.pdf
+    quote: The mate on the George M had completed the qualification process for the 30–75 tugboat in April 2021
+  - en: During the bow‑to‑bow assist the tug attempted the maneuver at 9.5‑10 knots, exceeding the recommended 7‑knot limit.
+    ar: أثناء المساعدة من المقدمة إلى المقدمة حاول السحب المناورة بسرعة 9.5‑10 عقدة، متجاوزاً الحد الموصى به 7 عقدة.
+    file: MIR2315 Collision George M and MSC Aquarius.pdf
+    quote: the speed of the MSC Aquarius at the time ... between 9.5 and 10 knots, was “on the high side”
+  - en: Probable cause was the mate’s attempt to make up bow‑to‑bow at excessive speed and his lack of experience.
+    ar: السبب المحتمل كان محاولة المساعد لإجراء المناورة من المقدمة إلى المقدمة بسرعة مفرطة ونقص خبرته.
+    file: MIR2315 Collision George M and MSC Aquarius.pdf
+    quote: probable cause ... was the George M mate’s attempt to make up bow to bow while ... speed that was excessive
+  - en: 'Lesson learned: operators should set and communicate speed limits for ASD tug bow‑to‑bow assists.'
+    ar: 'الدروس المستفادة: يجب على المشغلين تحديد وإبلاغ حدود السرعة لمناورات السحب ASD من المقدمة إلى المقدمة.'
+    file: MIR2315 Collision George M and MSC Aquarius.pdf
+    quote: owners and operators of ASD tugboats ... should set speed limits for these maneuvers
+- id: lis01
+  type: list
+  en: List all the different annual paid leave entitlements specified in the Egyptian Labour Law, including any extra days for special categories of workers.
+  ar: اذكر جميع استحقاقات الإجازة السنوية المدفوعة المحددة في قانون العمل المصري، بما في ذلك الأيام الإضافية للفئات الخاصة من العاملين.
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  points:
+  - en: 15 days per year for the first year of service
+    ar: خمسة عشر يوماً في السنة للسنة الأولى من الخدمة
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: خمسة عشر مويًا في السنة األولى.
+  - en: 21 days per year from the second year onward
+    ar: واحد وعشرون يوماً في السنة من السنة الثانية فصاعداً
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: واحد وعشرون مويًا رابتعاًا من السنة الثانية.
+  - en: 30 days per year for employees with ten or more years of service or aged over fifty
+    ar: ثلاثون يوماً في السنة للعمال الذين أمضوا عشر سنوات أو أكثر أو الذين تجاوزت أعمارهم خمسين عاماً
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ثالثون مويًا لمن أمضى عشر سنوات لدى صاحب عمل أو أكثر، أو لمن تجاوزت سنه خمسين ماعًا.
+  - en: 45 days per year for persons with disabilities or dwarfs
+    ar: خمسة وأربعون يوماً في السنة للأشخاص ذوي الإعاقة والأقزام
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: خمسة وأربعون مويًا لألشخاص ذوي اإلعاقة واألقزام.
+  - en: An additional 7 days for hazardous or remote work as decreed by the minister
+    ar: سبعة أيام إضافية للعمال الخطرة أو العاملين في المناطق النائية حسب قرار الوزير
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: وتزاد اإلجازة سبعة أيام لألعمال الخطرة أو المضرة بالصحة أو في المناطق النائية بقرار من الوزير المختص.
+- id: lis02
+  type: list
+  en: List all the specific safety actions or recommendations that the NTSB made regarding canopies, side curtains, framing, weather training, and related guidance in the MAR2001 Sinking of Stretch Duck 7
+    report.
+  ar: قائمة جميع إجراءات السلامة أو التوصيات المحددة التي قدمتها لجنة التحقيق في حوادث النقل البحري (NTSB) بخصوص المظلات والستائر الجانبية والهياكل وتدريب الطقس والإرشادات ذات الصلة في تقرير غرق "سترتش
+    دك 7" (MAR2001).
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  points:
+  - en: Recommend removal of canopies, side curtains, and their associated framing on original and stretch DUKWs lacking sufficient reserve buoyancy
+    ar: توصية بإزالة المظلات والستائر الجانبية والهياكل المرتبطة بها على القوارب الأصلية والمطولة التي تفتقر إلى طفو احتياطي كافٍ
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: require removal of canopies, side curtains, and their associated framing on original and stretch DUKWs lacking sufficient reserve buoyancy
+  - en: Safety Recommendation M‑02‑2 urging the Coast Guard to require canopy removal or approved canopies that do not restrict escape
+    ar: التوصية الأمنية M‑02‑2 التي تحث خفر السواحل على طلب إزالة المظلات أو الموافقة على مظلات لا تعيق الهروب
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: Safety Recommendation M‑02‑2 which recommended that the Coast Guard require removal of canopies
+  - en: Safety Recommendation M‑19‑16 to require removal of canopies, side curtains, and framing on amphibious vessels lacking reserve buoyancy
+    ar: التوصية الأمنية M‑19‑16 التي تطلب إزالة المظلات والستائر الجانبية والهياكل على القوارب البرمائية التي تفتقر إلى طفو احتياطي
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: Safety Recommendation M‑19‑16 to the Coast Guard to require removal of canopies, side curtains, and their associated framing
+  - en: Recommendation that the Coast Guard examine and possibly require additional weather‑related training for small passenger vessel operators
+    ar: توصية بأن يراجع خفر السواحل ويطلب ربما تدريبًا إضافيًا متعلقًا بالطقس لمشغلي القوارب الصغيرة للركاب
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: improved training is needed for small passenger vessel operators on rivers routes to recognize and better understand weather conditions
+  - en: Conclusion that NVIC 1‑01 did not effectively address Safety Recommendation M‑02‑2 regarding canopy removal
+    ar: استنتاج أن NVIC 1‑01 لم يتعامل بفعالية مع التوصية الأمنية M‑02‑2 المتعلقة بإزالة المظلات
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: NVIC 1‑01 did not effectively address the NTSB’s 2002 recommendation (M‑02‑2)
+- id: lis03
+  type: list
+  en: List all the regions that the report says climate risk is concentrated in, as mentioned in the Poverty Prosperity and Planet Report 2026 overview.
+  ar: قائمة جميع المناطق التي يشير إليها التقرير بأنها تركّز فيها مخاطر المناخ، كما ذُكرت في نظرة عامّة لتقرير الفقر والازدهار والكوكب 2026.
+  files:
+  - Poverty Prosperity and Planet 2026 - Overview.pdf
+  points:
+  - en: Middle East
+    ar: الشرق الأوسط
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: the risk is concentrated in the Middle East, North Africa, Afghanistan, and Pakistan
+  - en: North Africa
+    ar: شمال أفريقيا
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: the risk is concentrated in the Middle East, North Africa, Afghanistan, and Pakistan
+  - en: Afghanistan
+    ar: أفغانستان
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: the risk is concentrated in the Middle East, North Africa, Afghanistan, and Pakistan
+  - en: Pakistan
+    ar: باكستان
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: the risk is concentrated in the Middle East, North Africa, Afghanistan, and Pakistan
+  - en: Sub‑Saharan Africa
+    ar: إفريقيا جنوب الصحراء
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: nearly half and over a third of the population, respectively, are at high risk... in Sub‑Saharan Africa
+- id: lis04
+  type: list
+  en: List all the standard engine order positions shown on the Genesis River’s engine order telegraph (EOT) scale.
+  ar: قائمة جميع مواضع أوامر المحرك القياسية المعروضة على مقياس برقية أمر المحرك (EOT) لسفينة جينيسيس ريفر.
+  files:
+  - MAR2101 Collision Genesis River and Voyager Tow.pdf
+  points:
+  - en: stop
+    ar: إيقاف
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: stop, dead slow, slow, half, and full
+  - en: dead slow
+    ar: بطيء ميت
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: stop, dead slow, slow, half, and full
+  - en: slow
+    ar: بطيء
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: stop, dead slow, slow, half, and full
+  - en: half
+    ar: نصف
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: stop, dead slow, slow, half, and full
+  - en: full
+    ar: كامل
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: stop, dead slow, slow, half, and full
+  - en: Nav. Full
+    ar: السرعة العادية (Nav. Full)
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: Nav. Full engine order position
+  - en: Emerg. Full
+    ar: السرعة الطارئة (Emerg. Full)
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: Emerg. Full [emergency full]
+- id: lis05
+  type: list
+  en: What are the seven conditions that a person must meet to be listed as a mediator in the Egyptian Labor Law of 2025?
+  ar: ما هي الشروط السبعة التي يجب أن يفي بها الشخص ليكون مدرجًا كوسيط في قانون العمل المصري لسنة 2025؟
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  points:
+  - en: Must have a university degree in law or equivalent
+    ar: يجب أن يكون حائزًا على شهادة جامعية في القانون أو ما يعادلها
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: 'يُشترط فيمن يُقيد بقائمة الوسطاء الشروط اآلتية: أن يكون لصاحًا على مؤهل لاعٍ ١- .'
+  - en: Must have a clean criminal record
+    ar: يجب أن يكون لديه سجل جنائي نظيف
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: أال يكون قد سبق إدانته فى جناية أو جنحة مخلة بالشرف أو األمانة، ما لم يكن قد رُد إليه اعتباره.
+  - en: Must have a good reputation
+    ar: يجب أن يكون لديه سمعة طيبة
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ٢- أن يكون محمود السيرة، حسن السمعة.
+  - en: Must not be a current civil servant
+    ar: يجب ألا يكون موظفًا حكوميًا حاليًا
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ٣- أال يكون من العاملين بالجهاز اإلدارى للدولة.
+  - en: Must not have been dismissed for disciplinary reasons
+    ar: يجب ألا يكون قد تم فصله بسبب أسباب تأديبية
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ٤- أال يكون قد سبق فصله بالطريق التأديبى.
+  - en: Must complete initial mediation training
+    ar: يجب إكمال التدريب الأولي على أعمال الوساطة
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ٥- قضاء مدة التدريب األولى على أعمال الوساطة ومجاالتها بالمركز.
+  - en: Must pass the mediator exam with at least 70%
+    ar: يجب أن ينجح في اختبار الوساطة بنسبة لا تقل عن سبعين بالمائة
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ٦- اجتياز االختبار الذى يعقده مركز الوساطة والتحكيم بدرجة ال تقل عن سبعين بالمائة.
+- id: lis06
+  type: list
+  en: What are the five conditions a presidential candidate must meet according to the Constitution of Egypt (2014, revised 2019) as listed in Article 141?
+  ar: ما هي الشروط الخمسة التي يجب أن يفي بها المرشح للرئاسة وفقاً للدستور المصري (2014، معاد إصداره 2019) كما هو مدرج في المادة 141؟
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  points:
+  - en: Must be an Egyptian born to Egyptian parents
+    ar: يجب أن يكون مصرياً مولوداً من والديّ مصريين
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: A presidential candidate must be an Egyptian born to Egyptian parents
+  - en: Neither he, his parents or his spouse may have held other citizenship
+    ar: يجب ألا يكون له أو لوالديه أو لزوجته أي جنسية أخرى
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: neither he, his parents or his spouse may have held other citizenship
+  - en: Must have civil and political rights
+    ar: يجب أن يكون لديه الحقوق المدنية والسياسية
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: must have civil and political rights
+  - en: Must have performed the military service or have been exempted by law
+    ar: يجب أن يكون قد أدّى الخدمة العسكرية أو تم إعفاؤه بموجب القانون
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: must have performed the military service or have been exempted therefrom by law
+  - en: Cannot be younger than 40 years on the day that candidacy registration is opened
+    ar: يجب ألا يقل عمره عن 40 عاماً في اليوم الذي يُفتح فيه تسجيل المرشح
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: cannot be younger than 40 years on the day that candidacy registration is opened
+- id: lis07
+  type: list
+  en: What are the obligations of an employee as outlined in Article 56 of the Egyptian Labor Law 2003?
+  ar: ما هي واجبات العامل كما هو موضح في المادة 56 من قانون العمل المصري لسنة 2003؟
+  files:
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  points:
+  - en: Perform assigned duties with precision and honesty as specified by law, regulations, and contracts.
+    ar: أداء الواجبات المنوطة به بدقة وأمانة وفقاً لما هو محدد بالقانون واللوائح والعقود.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: يجب على العامل أن يؤدى بنفسه الواجبات المنوطة به بدقة وأمانة
+  - en: Execute duties within the specified time and with the care of a reasonable person.
+    ar: إنجاز الواجبات في الوقت المحدد وبعناية الشخص المعتاد.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن ينجزها في الوقت المحدد، وأن يبذل فيها عناية الشخص المعتاد
+  - en: Follow orders and instructions from the employer that do not conflict with contracts, law, or public morals.
+    ar: اتباع أوامر وتعليمات صاحب العمل غير المخالفة للعقد أو القانون أو الآداب العامة.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن ينفذ أوامر وتعليمات صاحب العمل الخاصة بتنفيذ الواجبات
+  - en: Maintain punctuality and adhere to established procedures for absenteeism or lateness.
+    ar: الحفاظ على مواعيد العمل والالتزام بالإجراءات المقررة عند الغياب أو التأخير.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يحافظ على مواعيد العمل، وأن يتبع الإجراءات المقررة في حالة التغيب
+  - en: Safeguard any tools, equipment, documents, or other items entrusted by the employer.
+    ar: حفظ ما يُسلم إليه من أدوات أو أجهزة أو مستندات أو أشياء أخرى.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يحافظ على ما يسلمه إليه صاحب العمل من أدوات أو أجهزة أو مستندات
+  - en: Use reasonable care to ensure the safety of these items.
+    ar: القيام بجميع الأعمال اللازمة لسلامة هذه الأشياء بعناية الشخص المعتاد.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: وأن يقوم بجميع الأعمال اللازمة لسلامتها
+  - en: Treat the employer and colleagues with courtesy and cooperation.
+    ar: معاملة صاحب العمل وزملاءه بالاحترام والتعاون.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يحسن معاملة صاحب العمل
+  - en: Respect the dignity of work and conduct oneself appropriately.
+    ar: حفظ كرامة العمل وسلوك ملائم.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يحافظ على كرامة العمل، وأن يسلك المسلك اللائق
+  - en: Adhere to safety and security regulations established by the employer.
+    ar: الالتزام بالنظم الموضوعة للمحافظة على سلامة المنشأة وأمنها.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يراعى النظم الموضوعة للمحافظة على سلامة المنشأة
+  - en: Keep trade secrets confidential and not disclose sensitive information.
+    ar: حفظ أسرار العمل وعدم إفشاء المعلومات السرية.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يحافظ على أسرار العمل، فلا يفشى المعلومات
+  - en: Provide accurate personal and social status information to the employer as required by law.
+    ar: إخطار صاحب العمل بالبيانات الصحيحة المتعلقة بالمحلة الاجتماعية والحالة العسكرية.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يخطر جهة العمل بالبيانات الصحيحة المتعلقة بمحل إقامته
+  - en: Follow employer‑set programs for skill development and professional growth.
+    ar: اتباع النظم التي يضعها صاحب العمل لتنمية وتطوير المهارات.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يتبع النظم التى يضعها صاحب العمل لتنمية وتطوير مهاراته
+- id: lis08
+  type: list
+  en: What are the three dimensions of multidimensional poverty, the two types of vulnerability, and the three mechanisms that explain the widening employment gap as described in the Poverty, Prosperity,
+    and Planet Report 2026?
+  ar: ما هي الأبعاد الثلاثة للفقر متعدد الأبعاد، وأنواع الضعف الثنائية، والآليات الثلاثة التي تفسر تزايد فجوة التوظيف كما هو موضح في تقرير فقر الازدهار والكوكب 2026؟
+  files:
+  - Poverty Prosperity and Planet 2026 - Overview.pdf
+  points:
+  - en: Access to basic infrastructure
+    ar: الوصول إلى البنية التحتية الأساسية
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: access to basic infrastructure
+  - en: Physical vulnerability
+    ar: الضعف الفيزيائي
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: physical (limited access to water and electricity or limited mobility)
+  - en: Economic vulnerability
+    ar: الضعف الاقتصادي
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: economic (low income, little education, no social protection, no access to financial services)
+  - en: Agriculture has shed workers more quickly than other sectors have absorbed them
+    ar: أفقد الزراعة العمال بسرعة أكبر من ما تستوعبه القطاعات الأخرى
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: agriculture has shed workers more quickly than other sectors have absorbed them
+  - en: Technical change may have lowered the demand for less well educated workers
+    ar: قد أدت التغييرات التقنية إلى تقليل الطلب على العمال الأقل تعليمًا
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: technical change may have lowered the demand for less well educated workers
+  - en: Women leaving agriculture face constraints in taking up other work, ranging from care responsibilities and social norms to transport
+    ar: تواجه النساء اللواتي يتركن الزراعة قيودًا في التقدم إلى عمل آخر، بدءًا من مسؤوليات الرعاية والأنماط الاجتماعية إلى النقل
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: women leaving agriculture face constraints in taking up other work
+- id: lis09
+  type: list
+  en: What are the key physical characteristics and routing details of the San Pedro Bay Pipeline as described in the report?
+  ar: ما هي الخصائص الفيزيائية الرئيسية وتفاصيل مسار خط أنابيب سان بيدرو بالي كما هو موصوف في التقرير؟
+  files:
+  - MIR2401 Anchor Strike of Underwater Pipeline.pdf
+  points:
+  - en: 'Diameter: 16 inches'
+    ar: 'القطر: 16 بوصة'
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: the San Pedro Bay Pipeline, a 16-inch-diameter, interstate transmission, common carrier pipeline,
+  - en: 'Total length: 17.3 miles'
+    ar: 'الطول الكلي: 17.3 ميل'
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: about 17.3 miles from Platform Elly to the Beta Pump Station
+  - en: First 10.9 miles lay on the ocean floor
+    ar: أول 10.9 ميل تقع على قاع المحيط
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: The first 10.9 miles of the pipeline laid on top of the ocean floor.
+  - en: Offshore section buried 10–15 feet below the ocean floor
+    ar: القسم البحري مدفون 10–15 قدم تحت قاع المحيط
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: the remainder of the offshore pipeline was buried 10–15 feet below the ocean floor until it reached the shoreline.
+  - en: Onshore section buried 5–15 feet below grade for 2.2 miles
+    ar: القسم البري مدفون 5–15 قدم تحت الأرض لمدة 2.2 ميل
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: the pipeline then continued onshore, where it was buried 5–15 feet below grade for about 2.2 miles to the Beta Pump Station.
+  - en: Starts at Platform Elly mainline valve
+    ar: يبدأ من صمام الخط الرئيسي لمنصة Elly
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: The San Pedro Bay Pipeline began at the 16-inch mainline valve located on Platform Elly
+  - en: Ends at Beta Pump Station
+    ar: ينتهي في محطة البتة المضخة
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: to the Beta Pump Station located ashore at the Port of Long Beach
+- id: lis10
+  type: list
+  en: List all the types of work that the Syrian Labor Law defines as "العمل" (work) as mentioned in Article 35.
+  ar: قائمة بجميع أنواع العمل التي يعرّفها قانون العمل السوري كـ "العمل" كما هو مذكور في المادة 35.
+  files:
+  - قانون العمل السوري.pdf
+  points:
+  - en: Industrial work
+    ar: العمل الصناعي
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+  - en: Commercial work
+    ar: العمل التجاري
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+  - en: Agricultural work
+    ar: العمل الزراعي
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+  - en: Financial work
+    ar: العمل المالي
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+  - en: Other work
+    ar: العمل غير المحدد
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+  - en: Domestic services
+    ar: الخدمات المنزلية
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+- id: tab01
+  type: table
+  en: How many departments listed in the departments.json table are located on floor 1?
+  ar: كم عدد الأقسام المذكورة في جدول departments.json الموجودة في الطابق 1؟
+  files:
+  - departments.json
+  points:
+  - en: 2 departments are on floor 1.
+    ar: هناك قسمان في الطابق 1.
+    file: departments.json
+    quote: OPS | العمليات | Operations | ماجد علي الزهراني | 1 | 2110
+  pages: []
+  two_pages: false
+- id: tab02
+  type: table
+  en: In the document “خطة إشراك أصحاب المصلحة - مشروع الري في اليمن” table of main surface water systems in Yemen, how many basin entries are listed?
+  ar: في وثيقة “خطة إشراك أصحاب المصلحة - مشروع الري في اليمن” جدول الأنظمة السطحية للمياه الرئيسية في اليمن، كم عدد الإدخالات التي تمثل الأحواض؟
+  files:
+  - خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf
+  points:
+  - en: There are 11 basin entries listed.
+    ar: هناك 11 إدخالًا يمثلون الأحواض.
+    file: خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf
+    quote: Main surface water systems in Yemen | ال يمن ي ف الرئيسية السطحية المياه أنظمة
+  pages:
+  - 61
+  - 62
+  two_pages: true
+- id: tab03
+  type: table
+  en: In the document "Sinking of Amphibious Passenger Vessel Stretch Duck 7" table showing alerts, how many rows indicate a "Severe thunderstorm watch"?
+  ar: في المستند "غرق السفينة البرمائية للركاب ستريتش داك 7" الجدول الذي يعرض التنبيهات، كم عدد الصفوف التي تشير إلى "مراقبة عواصف رعدية شديدة"؟
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  points:
+  - en: 5 rows show a Severe thunderstorm watch
+    ar: 5 صفوف تُظهر مراقبة عواصف رعدية شديدة
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: Severe thunderstorm watch issued by the Storm Prediction Center at 1120 for an area that included Stone County and Taney County, Missouri
+  pages:
+  - 49
+  two_pages: false
+- id: tab04
+  type: table
+  en: In the document “خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf”, the stakeholder engagement table lists several phases and rows with a status column (مكتمل/مخطط له). Which phase contains the most
+    rows marked as “مكتمل” and how many such rows are there?
+  ar: في المستند “خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf”، تُظهر جدول مشاركة أصحاب المصلحة عدة مراحل وصفوف تحتوي على عمود الحالة (مكتمل/مخطط له). أي مرحلة تحتوي على أكبر عدد من الصفوف التي تم
+    وضع علامة “مكتمل” عليها وما عدد هذه الصفوف؟
+  files:
+  - خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf
+  points:
+  - en: Phase "مرحلة الإعداد" has the highest number of rows marked "مكتمل" with 1 row.
+    ar: المرحلة "مرحلة الإعداد" هي التي تحتوي على أكبر عدد من الصفوف التي تم وضع علامة "مكتمل" عليها، وعددها 1 صف.
+    file: خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf
+    quote: مكتمل )يوليو – أغسطس )2025
+  pages:
+  - 45
+  - 46
+  - 47
+  - 48
+  - 49
+  two_pages: true
+- id: tab05
+  type: table
+  en: In the Syria airports document, which airport listed has the highest latitude value?
+  ar: في وثيقة مطارات سوريا، أي مطار مدرج لديه أعلى قيمة عرض جغرافي؟
+  files:
+  - syria_airports.xlsx
+  points:
+  - en: Syrian Arab Republic Kamishly National Airport – latitude 37.02056 is the highest.
+    ar: مطار كاميشي الوطني للجمهورية العربية السورية – عرض جغرافي 37.02056 هو الأعلى.
+    file: syria_airports.xlsx
+    quote: Syrian Arab Republic Kamishly National Airport | 37.02056 | 41.19139
+  pages: []
+  two_pages: false
+- id: tab06
+  type: table
+  en: In the document "خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf", which lists the steps of the grievance handling mechanism, how many distinct steps are listed in the entire table?
+  ar: في الوثيقة "خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf" التي تسرد خطوات آلية معالجة الشكاوى، كم عدد الخطوات المختلفة المذكورة في الجدول بالكامل؟
+  files:
+  - خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf
+  points:
+  - en: The table contains 7 distinct steps.
+    ar: الجدول يحتوي على 7 خطوات مختلفة.
+    file: خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf
+    quote: '| الفرز، المعالجة | ر س ل أي شكوى تم تلقيها إل جهة تنسيق مخصصة'
+  pages:
+  - 53
+  - 54
+  two_pages: true
+- id: tab07
+  type: table
+  en: In the Fleet maintenance register, what is the total odometer reading (in km) for all Isuzu D‑Max trucks?
+  ar: في سجل صيانة الأسطول، ما هو إجمالي قراءة عداد الكيلومترات لجميع شاحنات إيسوزو دي‑ماكس؟
+  files:
+  - fleet_maintenance.tsv
+  points:
+  - en: Total odometer for Isuzu D‑Max = 467,750 km
+    ar: إجمالي عداد الكيلومترات لإيسوزو دي‑ماكس = 467,750 كلم
+    file: fleet_maintenance.tsv
+    quote: KLX-3291 | Isuzu D-Max | 2018 | 97481 | 2025-11-04 | Dammam
+  pages: []
+  two_pages: false
+- id: tab08
+  type: table
+  en: In the document “Sinking of Amphibious Passenger Vessel Stretch Duck 7”, how many items are listed as Open—Acceptable Response and Open—Unacceptable Response combined?
+  ar: في المستند "غرق السفينة البرمائية للركاب ستريتش داك 7"، كم عدد العناصر المذكورة كاستجابة مقبولة مفتوحة واستجابة غير مقبولة مفتوحة مجتمعة؟
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  points:
+  - en: '6'
+    ar: ٦
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: Overall Status | Subtotal | Total | Closed—Acceptable Action | 7
+  pages:
+  - 53
+  two_pages: false
+- id: tab09
+  type: table
+  en: In the document “خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf”, which lists stakeholder meeting details, what is the total number of participants (عدد المشاركين) recorded across all rows of the
+    table?
+  ar: في الوثيقة “خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf”، التي تُظهر تفاصيل اجتماعات أصحاب المصلحة، ما هو إجمالي عدد المشاركين (عدد المشاركين) المسجل عبر جميع صفوف الجدول؟
+  files:
+  - خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf
+  points:
+  - en: The total number of participants is 7 (5 + 2).
+    ar: إجمالي عدد المشاركين هو ٧ (٥ + ٢).
+    file: خطة إشراك أصحاب المصلحة - مشروع الري في اليمن.pdf
+    quote: رئيس وحدة إدارة ر رشوعات م - إمدادات المياه، والمنسق، ي ض الف ت ي واالختصا
+  pages:
+  - 42
+  - 43
+  two_pages: true
+- id: lib01
+  type: library
+  en: How many documents are in the library?
+  ar: كم عدد المستندات في المكتبة؟
+  files: []
+  points: []
+  truth: count
+- id: lib02
+  type: library
+  en: Which Excel files are available?
+  ar: ما هي ملفات Excel المتاحة؟
+  files: []
+  points: []
+  truth: excel
+- id: lib03
+  type: library
+  en: What are the titles of the labour laws in the library?
+  ar: ما هي عناوين قوانين العمل الموجودة في المكتبة؟
+  files: []
+  points: []
+  truth: labour
+- id: lib04
+  type: library
+  en: What NTSB ship or boat accident reports have titles starting with MAR or MIR?
+  ar: ما هي تقارير حوادث السفن أو القوارب من NTSB التي تبدأ عناوينها بـ MAR أو MIR؟
+  files: []
+  points: []
+  truth: ntsb
+- id: lib05
+  type: library
+  en: How many files were added to the library this month?
+  ar: كم عدد الملفات التي أضيفت إلى المكتبة هذا الشهر؟
+  files: []
+  points: []
+  truth: month
+- id: non01
+  type: none
+  en: What is the exact monetary amount that the Ministry of Health allocates annually for workplace health inspections under this law?
+  ar: ما هو المبلغ المالي الدقيق الذي تخصصه وزارة الصحة سنوياً لتفتيشات الصحة المهنية في أماكن العمل وفقاً لهذا القانون؟
+  files: []
+  points: []
+- id: non02
+  type: none
+  en: What was the name of the contractor who installed the new leak detection system on the San Pedro Bay Pipeline?
+  ar: ما هو اسم المقاول الذي ركب نظام كشف التسرب الجديد على خط أنابيب سان بيدرو باي؟
+  files: []
+  points: []
+- id: non03
+  type: none
+  en: What is the minimum monthly salary for a worker under Syrian labor law?
+  ar: ما هو الحد الأدنى للراتب الشهري للعامل وفق قانون العمل السوري؟
+  files: []
+  points: []
+- id: non04
+  type: none
+  en: What is the total budget allocated to the Climate Support Facility in 2026?
+  ar: ما هو إجمالي الميزانية المخصصة لمرفق دعم المناخ في عام 2026؟
+  files: []
+  points: []
+- id: non05
+  type: none
+  en: What was the exact fuel consumption of the Genesis River during the upper channel transit?
+  ar: ما هو استهلاك الوقود الدقيق لسفينة جينيسيس ريفر أثناء عبورها للقناة العليا؟
+  files: []
+  points: []
+- id: non06
+  type: none
+  en: What is the maximum duration allowed for a strike under Egyptian Labour Law?
+  ar: ما هي أقصى مدة مسموح بها للإضراب وفقًا لقانون العمل المصري؟
+  files: []
+  points: []
+- id: non07
+  type: none
+  en: What is the exact number of members in the Jordanian Senate as defined in the Constitution?
+  ar: ما هو العدد الدقيق لأعضاء مجلس الشيوخ الأردني كما هو محدد في الدستور؟
+  files: []
+  points: []
+- id: non08
+  type: none
+  en: What is the frequency for reviewing and updating the cybersecurity risk management policy?
+  ar: ما هو تردد مراجعة وتحديث سياسة إدارة مخاطر الأمن السيبراني؟
+  files: []
+  points: []
+- id: non09
+  type: none
+  en: What is the projected unemployment rate for 2027 in high‑income countries according to this report?
+  ar: ما هو معدل البطالة المتوقَّع لعام 2027 في البلدان ذات الدخل المرتفع بحسب هذا التقرير؟
+  files: []
+  points: []
+- id: non10
+  type: none
+  en: What was the serial number of the soft‑start control device that failed on the Whiskey Business?
+  ar: ما هو الرقم التسلسلي لجهاز التحكم في بدء التشغيل السلس الذي فشل في سفينة وايسكي بيزنس؟
+  files: []
+  points: []

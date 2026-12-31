@@ -138,7 +138,7 @@ class _Search:
             if set(p["roles"]) & set(roles) and p.get("review", False) == wait
             and (kw.get("documents") is None or p["doc"] in kw["documents"])
         ]  # fmt: skip
-        found = sorted((h for h in hits if h.rerank_score >= 0.02), key=lambda h: -h.rerank_score)
+        found = sorted((h for h in hits if h.rerank_score >= kw.get("min_score", 0.02)), key=lambda h: -h.rerank_score)
         found = found[: kw.get("top_k") or 6]
         sections = [Section(None, h.text, [h]) for h in found]
         return SearchResult(query, "en", None, hits, found, sections, not found)
@@ -304,6 +304,23 @@ def test_each_side_is_searched_and_a_missing_one_is_named(lib: _Library) -> None
     assert "90 days" in given["sources"] and "120 days" in given["sources"]
     assert sum(kw.get("top_k") == 5 for _, kw in search.asked) == 3
     assert "this side: maternity leave days (Law 1981)" in ans.text and ans.route == "compare"
+
+
+def test_the_passages_of_a_chosen_document_are_shown_even_when_the_score_is_low(
+    lib: _Library,
+) -> None:
+    """Other words or another language: the score is low, the document is still the right one."""
+    lib.add("Law 2003", "law2003.pdf", ["Mothers stay home for ninety days."])
+    lib.add("Law 2025", "law2025.pdf", ["Maternity leave is 120 days."])
+    sides = [{"about": "maternity leave length", "document": n} for n in (1, 2)]
+    p, llm, _ = lib.pipe(
+        score=lambda q, x: 0.005 if "Mothers" in x else 0.9,
+        plan=_plan(task="compare", sides=sides),
+        answer_en="| 2003 | 2025 |\n|---|---|\n| ninety days [1] | 120 days [2] |",
+        completeness='{"complete": true}',
+    )
+    lib.ask(p, "compare maternity leave in the laws of 2003 and 2025", "compare")
+    assert "ninety days" in llm.of("answer_en")[0]["sources"]
 
 
 # ---------------------------------------------------------------- 4. summaries

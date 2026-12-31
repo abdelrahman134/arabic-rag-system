@@ -50,7 +50,9 @@ MAX_FILES = 30
 #: Files whose title and summary are compared with an asked subject.
 MAX_JUDGED = 1000
 #: Passages per side of a comparison.
-PER_SIDE = 3
+PER_SIDE = 5
+#: Lowest score of a passage from a document that the question chose.
+CHOSEN_MIN_SCORE = 0.001
 #: Tokens of one passage when a whole document is given to the model.
 PASSAGE_TOKENS = 900
 
@@ -444,8 +446,14 @@ class DocumentLane:
     _mark_versions: Callable[[list[SourceRef], str], None]
 
     def _side(self, side: Side, roles: list[int]) -> SearchResult:
-        docs = [side.title.document_id] if side.title else None
-        return self.retriever.search(side.about, roles, top_k=5, documents=docs)
+        if side.title is None:
+            return self.retriever.search(side.about, roles, top_k=PER_SIDE)
+        # The document is chosen, so a low score (other words, another language) hides nothing
+        # but passages with nothing in common. An unused side is named under the answer.
+        return self.retriever.search(
+            side.about, roles, top_k=PER_SIDE, documents=[side.title.document_id],
+            min_score=CHOSEN_MIN_SCORE,
+        )
 
     # ------------------------------------------------------------------ summary
     def _summary(
