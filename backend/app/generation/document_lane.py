@@ -26,6 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import progress
+from app.core.arabic import normalize_arabic
 from app.core.corpus import MAIN
 from app.core.language import question_language
 from app.core.textutils import is_repeat, line_tokens
@@ -57,6 +58,8 @@ MAX_JUDGED = 1000
 PER_SIDE = 5
 #: Lowest score of a passage from a document that the question chose.
 CHOSEN_MIN_SCORE = 0.001
+#: Fewer words than this are no search of their own.
+MIN_WORDS = 2
 #: Tokens of one passage when a whole document is given to the model.
 PASSAGE_TOKENS = 900
 
@@ -139,6 +142,35 @@ def spans(numbers: Sequence[int]) -> str:
         else:
             out.append([n, n])
     return ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in out)
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", normalize_arabic(text).lower())
+
+
+def _best_of(a: SearchResult, b: SearchResult) -> SearchResult:
+    """Two searches for the same thing as one: every passage once, the best first.
+
+    A score counts relative to the best one of its own search: names in the question raise the
+    scores of all passages that repeat them.
+    """
+    if a.not_found or b.not_found:
+        return b if a.not_found and not b.not_found else a
+    worth: dict[str, float] = {}
+    sections: dict[str, Any] = {}
+    for r in (b, a):
+        top = max((h.rerank_score or 0.0 for h in r.hits), default=0.0) or 1.0
+        for x in r.sections:
+            key = " ".join(x.text.split())
+            sections.setdefault(key, x)
+            mine = max((h.rerank_score or 0.0 for h in x.hits), default=0.0) / top
+            worth[key] = max(worth.get(key, 0.0), mine)
+    return replace(
+        a,
+        sections=[sections[k] for k in sorted(sections, key=lambda k: -worth[k])],
+        hits=list({h.chunk_id: h for h in [*b.hits, *a.hits]}.values()),
+        translation=" ".join(x for x in (a.translation, b.translation) if x) or None,
+    )
 
 
 class DocumentLane:
@@ -503,7 +535,7 @@ class DocumentLane:
             return self._fact(question, standalone, lang, roles, t, top_k=10, task="compare")
         t0 = time.perf_counter()
         progress.report("searching")
-        results = [self._side(x, roles) for x in sides]
+        results = self._each_side(sides, roles)
         t["retrieve"] = (time.perf_counter() - t0) * 1000
         if (
             plan is not None
@@ -594,15 +626,38 @@ class DocumentLane:
         need = min(max(best.values()) / 2, self.settings.retrieval.rerank_sure_score)
         return [d for d, x in sorted(best.items(), key=lambda b: -b[1]) if x >= need]
 
+    def _each_side(self, sides: list[Side], roles: list[int]) -> list[SearchResult]:
+        """Every side is searched with its words, and again without the names of the documents:
+        inside a chosen document they say nothing, but they can fill the whole search."""
+        names = {
+            w for x in sides if x.title
+            for w in _words(f"{x.title.title} {x.title.file_name.rsplit('.', 1)[0]}")
+        }  # fmt: skip
+        out = []
+        for x in sides:
+            found = self._side(x, roles)
+            rest = re.sub(r"\w+", lambda m: "" if set(_words(m[0])) <= names else m[0], x.about)
+            rest = " ".join(re.sub(r"\(\W*\)", " ", rest).split())
+            if x.title and MIN_WORDS <= len(_words(rest)) < len(_words(x.about)):
+                found = _best_of(found, self._side(replace(x, about=rest), roles))
+            out.append(found)
+        return out
+
     def _side(self, side: Side, roles: list[int]) -> SearchResult:
         if side.title is None:
             return self.retriever.search(side.about, roles, top_k=PER_SIDE)
         # The document is chosen, so a low score (other words, another language) hides nothing
         # but passages with nothing in common. An unused side is named under the answer.
-        return self.retriever.search(
-            side.about, roles, top_k=PER_SIDE, documents=[side.title.document_id],
-            min_score=CHOSEN_MIN_SCORE,
+        chosen = [side.title.document_id]
+        found = self.retriever.search(
+            side.about, roles, top_k=PER_SIDE, documents=chosen, min_score=CHOSEN_MIN_SCORE
         )
+        same = {h.language for h in found.candidates} <= {None, "", found.language}
+        if not found.not_found or same:
+            return found
+        # Between two languages even the right passage can score below everything. The best ones
+        # are read all the same: the answer then says what the document has, or has not.
+        return self.retriever.search(side.about, roles, top_k=2, documents=chosen, min_score=0.0)
 
     # ------------------------------------------------------------------ summary
     def _summary(

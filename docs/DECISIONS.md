@@ -1643,3 +1643,22 @@ The import silences the HTTP library below WARNING, because it logs the address 
   the user is asked. Reports of different periods are not "newer".
 - **Counts:** when a query counts all rows of a table, the model names the rows of another kind and
   code counts the rest. A wrong or empty reply leaves the count of all rows. No words are matched.
+
+## D-40 - Read documents correctly (Phase 38, 2026-12-31)
+
+- **Scanned tables:** the page is straightened, lines are removed, every cell is read alone. A merged
+  cell stands in every row and column it covers. The text decides the direction of a table and of text
+  columns, not the language of the file.
+- **Numbers in cells have two readers:** Western digits by shape and Tesseract, Eastern digits by the OCR
+  model and by shape. If they do not agree, the number is stored **and marked**. Quantity x price and
+  sums mark rows that do not fit. Nothing is corrected by calculation.
+- **An answer that uses a marked number says so** and links to the page, also when it was calculated.
+- **Stamps** are lifted off by colour. The number below is read with and without the stamp and marked
+  when it differs. Yellow paper and small stains are not stamps (5 of 70 real pages were taken for one).
+- **PDF text:** words that Docling cuts into letters come whole from pdfium; codes and joined letters held
+  backwards are turned by their place on the page, not by word lists. More than 20 % single letters
+  means the stored text is rubble: the page picture is read.
+- **Comparisons:** a chosen document in the other language is read even when it scores very low. In
+  the same language a side without a fitting passage is still named as missing.
+- **Tried and removed:** measuring colour against the paper (black ink became "coloured"); a limit of
+  8 % single letters (59 pages of one real report would have gone to OCR; now 6).

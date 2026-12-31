@@ -488,7 +488,8 @@ class QualityStage:
         if self._cells is False:
             found = cfg.cell_check and shutil.which("tesseract")
             self._cells = TesseractEngine("eng", 7, fit=False) if found else None
-        return self._cells
+        cells: OCREngine | None = self._cells
+        return cells
 
     def _doubtful_numbers(self, image: Image.Image, text: str) -> list[str]:
         """Numbers (dates, ids, amounts) of the OCR text that a second engine did not see."""

@@ -17,9 +17,9 @@ from app.ingestion.cell_image import clean_cell
 from app.ingestion.cell_reading import CellText, odd_points, read_cells
 from app.ingestion.digit_shapes import read_number
 from app.ingestion.model import Block
-from app.ingestion.page_layout import _differ, read_page
-from app.ingestion.parsers.pdf import _straighten, open_pdf, turned_codes, turned_ligatures, whole_words
-from app.ingestion.quality import assess
+from app.ingestion.page_layout import _differ, lift_stamps, read_page
+from app.ingestion.parsers.pdf import _straighten, open_pdf, turned_codes, turned_words, whole_words
+from app.ingestion.quality import assess, repair_arabic
 from app.tables.extract import check_scanned, detect_tables
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -238,11 +238,31 @@ def test_a_code_in_the_wrong_order_is_turned_only_where_the_page_shows_it() -> N
     assert blocks[0].rows == [["YT-026", "-20C"]] and blocks[1].text == "YT-026"
 
 
+def test_yellow_paper_and_stains_are_no_stamps() -> None:
+    page = Image.new("RGB", (1600, 2200), (225, 200, 140))
+    draw = ImageDraw.Draw(page)
+    for y in range(200, 2000, 60):
+        draw.rectangle((200, y, 1400, y + 14), fill=(30, 28, 25))
+    assert lift_stamps(page) == (page, [])
+    page = Image.new("RGB", (1600, 2200), "white")
+    draw = ImageDraw.Draw(page)
+    draw.rectangle((200, 300, 1400, 314), fill=(20, 20, 20))
+    draw.ellipse((600, 280, 660, 340), outline=(200, 120, 60), width=8)
+    assert lift_stamps(page)[1] == []
+    draw.ellipse((800, 180, 1080, 440), outline=(40, 60, 200), width=8)
+    assert len(lift_stamps(page)[1]) == 1
+
+
 def test_words_in_pieces_are_taken_whole_from_the_pdf_library() -> None:
     assert whole_words("ن وع ا ل ح ادث", "نوع الحادث") == "نوع الحادث"
     assert whole_words("- 025 FL", "-025FL") == "-025FL"
     assert whole_words("ن وع ا ل ح ادث", "الربع الأول") == "ن وع ا ل ح ادث"  # another place
     assert whole_words("المبلغ 1240", "المبلغ 1240") == "المبلغ 1240"
+
+
+def test_an_article_cut_off_its_word_is_joined() -> None:
+    assert repair_arabic("فصل ا لكهرباء")[0] == "فصل الكهرباء"
+    assert repair_arabic("فصل ا لكهرباء", pdf=False)[0] == "فصل ا لكهرباء"
 
 
 def test_a_text_layer_of_loose_letters_is_not_accepted() -> None:
@@ -261,8 +281,9 @@ class _Signs:
     def count_chars(self) -> int:
         return len(self.text)
 
-    def get_charbox(self, i: int) -> int:
-        return self.places[i]
+    def get_charbox(self, i: int) -> tuple[int, int, int, int]:
+        x = -10 * self.places[i]  # place 1 is the first one from the right
+        return x, 0, x + 9, 10
 
 
 def test_a_joined_letter_is_turned_by_its_place_not_by_the_word(monkeypatch: Any) -> None:
@@ -271,8 +292,20 @@ def test_a_joined_letter_is_turned_by_its_place_not_by_the_word(monkeypatch: Any
     fake = SimpleNamespace(FPDFText_GetUnicode=lambda raw, i: ord(raw.text[i]))
     monkeypatch.setattr(pdf, "pdfium_c", fake)
     one_sign = _Signs("خالل خالد", [1, 2, 2, 3, 4, 5, 6, 7, 8])
-    assert turned_ligatures(one_sign) == {"خالل": "خلال"}
-    assert turned_ligatures(_Signs("خالد", [1, 2, 3, 4])) == {}
+    assert turned_words(one_sign) == {"خالل": "خلال"}
+    assert turned_words(_Signs("خالد", [1, 2, 3, 4])) == {}
+
+
+def test_a_beginning_from_left_to_right_is_turned(monkeypatch: Any) -> None:
+    """A real law holds every word with tanween like this."""
+    import app.ingestion.parsers.pdf as pdf
+
+    fake = SimpleNamespace(FPDFText_GetUnicode=lambda raw, i: ord(raw.text[i]))
+    monkeypatch.setattr(pdf, "pdfium_c", fake)
+    assert turned_words(_Signs("قفو\u064bا", [3, 2, 1, 4, 5])) == {"قفو\u064bا": "وفق\u064bا"}
+    assert turned_words(_Signs("وفق\u064bا", [1, 2, 3, 4, 5])) == {}
+    assert turned_words(_Signs("2025", [4, 3, 2, 1])) == {}  # numbers do go from left to right
+    assert turned_words(_Signs("AB", [2, 1])) == {}
 
 
 # ------------------------------------------------------------------ answers

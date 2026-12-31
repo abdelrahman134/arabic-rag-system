@@ -52,7 +52,8 @@ def glyph(ink: Array) -> Array:
     page[y : y + size[1], x : x + size[0]] = np.asarray(im, dtype=np.float32) / 255
     page = ndimage.gaussian_filter(page, 1.0)
     page -= page.mean()
-    return (page / max(1e-6, float(np.linalg.norm(page)))).ravel()
+    out: np.ndarray = (page / max(1e-6, float(np.linalg.norm(page)))).ravel()
+    return out
 
 
 @lru_cache(maxsize=1)

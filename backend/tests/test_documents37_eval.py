@@ -69,3 +69,20 @@ def test_a_numbered_list_does_not_give_the_count_away() -> None:
     row = {"text": "7 documents:\n\n1. b\n2. c\n3. d\n4. e", "truth": truth, "not_found": False}
     assert verdict(x, row, None) == "wrong"
     assert verdict(x, row | {"text": "4 documents:\n1. b"}, None) == "right"
+
+
+def test_the_pack_of_phase_38_uses_the_same_program(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run, "SET", "docpack38")
+    items = run.items()
+    assert len(items) == 94
+    assert {x["type"] for x in items} <= set(run.KINDS) & set(run.TASK)
+    unread = {"type": "none", "id": "p_scan2"}
+    said = {"not_found": True, "text": "Not found. Page 3 could not be read."}
+    assert run.verdict(unread, said, None) == "right"
+    assert run.verdict(unread, {"not_found": True, "text": "Not found."}, None) == "wrong"
+
+
+def test_a_quote_with_letters_in_the_old_wrong_order_still_counts() -> None:
+    text = run.pairs("إجازة خمسة وأربعون يومًا للأشخاص ذوي الإعاقة")
+    assert run.reached("خمسة وأربعون مويًا لألشخاص ذوي اإلعاقة", text)
+    assert not run.reached("مدة 21 شهرا", run.pairs("مدة 12 شهرا"))

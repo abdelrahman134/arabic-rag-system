@@ -132,7 +132,7 @@ class _Search:
             Hit(
                 str(uuid.uuid5(uuid.NAMESPACE_OID, p["text"])), p["doc"], p["version"], p["file"],
                 p.get("page"), None, None, None, p["text"], "", None, p["roles"], 0.0,
-                self._score(query, p["text"]),
+                self._score(query, p["text"]), "en" if p["text"].isascii() else "ar",
             )
             for p in self.passages
             if set(p["roles"]) & set(roles) and p.get("review", False) == wait
@@ -324,6 +324,41 @@ def test_the_passages_of_a_chosen_document_are_shown_even_when_the_score_is_low(
     )
     lib.ask(p, "compare maternity leave in the laws of 2003 and 2025", "compare")
     assert "ninety days" in llm.of("answer_en")[0]["sources"]
+
+
+def test_a_chosen_document_in_the_other_language_is_read_whatever_it_scores(lib: _Library) -> None:
+    lib.add("Rope contract", "rope.pdf", ["Late delivery costs 1.5% a week."])
+    lib.add("عقد الدهانات", "paint.pdf", ["غرامة التأخير 2% عن كل أسبوع."])
+    sides = [{"about": "fine for late delivery", "document": n} for n in (1, 2)]
+    p, llm, _ = lib.pipe(
+        score=lambda q, x: 0.9 if "Late" in x else 0.0002,
+        plan=_plan(task="compare", sides=sides),
+        answer_en="| rope | paint |\n|---|---|\n| 1.5% [1] | 2% [2] |",
+        completeness='{"complete": true}',
+    )
+    lib.ask(p, "compare the fine for late delivery in both contracts", "compare")
+    assert "2%" in llm.of("answer_en")[0]["sources"]
+
+
+def test_the_names_of_the_documents_do_not_fill_the_search_of_a_side(lib: _Library) -> None:
+    """Every page of a law repeats its name and year; the page with the answer need not."""
+    pages = [f"Constitution 2016 amended, part {i}." for i in range(6)]
+    lib.add("Constitution 2016", "c2016.pdf", [*pages, "Court sessions are public."])
+    lib.add("Constitution 2014", "c2014.pdf", ["Constitution 2014: court sessions are open."])
+
+    def score(q: str, x: str) -> float:
+        named = 0.5 * ("2016" in q) if "part" in x else 0.0
+        return named + 0.1 * ("sessions" in q and "sessions" in x) or 0.002
+
+    about = "court sessions in constitution 2014 and constitution 2016"
+    p, llm, _ = lib.pipe(
+        score=score,
+        plan=_plan(task="compare", sides=[{"about": about, "document": n} for n in (1, 2)]),
+        answer_en="| 2014 | 2016 |\n|---|---|\n| open [1] | public [2] |",
+        completeness='{"complete": true}',
+    )
+    lib.ask(p, f"compare {about}", "compare")
+    assert "Court sessions are public" in llm.of("answer_en")[0]["sources"]
 
 
 # ---------------------------------------------------------------- 4. summaries
@@ -571,7 +606,7 @@ def test_the_right_title_is_offered_among_thousands() -> None:
         return [[1.0] for _ in texts]
 
     near = nearest_titles("what does the chatering polcy say about age?", many, embed, ["9002"])
-    assert {"9001", "9002"} <= {t.document_id for t in near} and len(near) == 12
+    assert {"9001", "9002"} <= {t.document_id for t in near} and len(near) == 16
     assert calls[0] < 400
 
 

@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.ingestion.digit_shapes import SCALE, glyph  # noqa: E402
+from app.ingestion.digit_shapes import SCALE, glyph
 
 SETS = {"ar": "٠١٢٣٤٥٦٧٨٩/", "en": "0123456789/"}
 

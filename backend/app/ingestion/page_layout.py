@@ -30,6 +30,7 @@ MAX_CELLS = 400
 MIN_COLUMN_LINES = 3
 UNSURE = 0.5  # the OCR model gave a digit less than this: the number is doubtful
 DUST = 4  # pixels at ANALYSIS_WIDTH
+STAMP_SIDE = 0.06  # smallest stamp or signature, as a share of the page width
 COLOURED = 0.14  # ink is coloured when its colour channels differ by this share
 
 
@@ -122,7 +123,10 @@ def lift_stamps(im: Image.Image) -> tuple[Image.Image, list[tuple[int, int, int,
         rows, cols = (
             slice(s.start * k, min(n, s.stop * k)) for s, n in zip(where, colour.shape, strict=True)
         )
-        if max(rows.stop - rows.start, cols.stop - cols.start) < 0.03 * im.width:  # JPEG noise
+        high, wide = rows.stop - rows.start, cols.stop - cols.start
+        if high > 0.6 * im.height and wide > 0.6 * im.width:
+            return im, []  # the paper itself is coloured: colour shows nothing here
+        if max(high, wide) < STAMP_SIDE * im.width:  # stains, JPEG noise
             continue
         inside = np.kron(ndimage.binary_fill_holes(labels[where] == i), np.ones((k, k), bool))
         inside = inside[: rows.stop - rows.start, : cols.stop - cols.start]

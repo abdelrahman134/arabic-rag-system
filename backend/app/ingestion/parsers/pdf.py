@@ -15,8 +15,8 @@ import io
 import re
 from collections import Counter
 from collections.abc import Callable
-from functools import partial
-from functools import lru_cache
+from functools import lru_cache, partial
+from itertools import pairwise
 from pathlib import Path
 from typing import Any, Literal
 
@@ -31,6 +31,7 @@ from app.ingestion.quality import lone_letters
 _AR_LETTER = re.compile("[\u0621-\u064a]")
 _LATIN_LETTER = re.compile("[A-Za-z]")
 _WORD = re.compile("[\\w\u064b-\u065f]+")
+_AR_ONLY = re.compile("[\u0621-\u064a\u064b-\u065f]+")
 _LAM_ALEF = ("لا", "لأ", "لإ", "لآ")
 
 ImageSink = Callable[[bytes, str], str]
@@ -135,15 +136,19 @@ def turned_codes(path: Path) -> list[dict[str, str]]:
     return out
 
 
-def turned_ligatures(tp: Any) -> dict[str, str]:
-    """Words of a page whose joined letters the text layer holds backwards ("خالل" for "خلال").
+def turned_words(tp: Any) -> dict[str, str]:
+    """Arabic words of a page whose letters the text layer holds in a wrong order.
 
-    One sign on the page then stands for several letters, so they have the same place. Letters
-    written side by side never do: "خالد" stays as it is. "لا" shows which way the page has it:
-    one sign for "ال" does not exist.
+    Two faults, both proved by the place of the letters on the page and not by the word:
+
+    * Joined letters backwards ("خالل" for "خلال"). One sign then stands for several letters, so
+      they have the same place. Letters written side by side never do: "خالد" stays as it is.
+      "لا" shows which way the page has it: one sign for "ال" does not exist.
+    * The beginning of a word backwards ("قفوًا" for "وفقًا"): its letters go from left to right.
     """
     n = tp.count_chars()
     signs = [chr(pdfium_c.FPDFText_GetUnicode(tp.raw, i) or 32) for i in range(n)]
+    text = "".join(signs)
     places = [tp.get_charbox(i) if _AR_LETTER.match(c) else None for i, c in enumerate(signs)]
     joined: list[tuple[int, int]] = []
     i = 0
@@ -154,23 +159,46 @@ def turned_ligatures(tp: Any) -> dict[str, str]:
         if j - i > 1:
             joined.append((i, j))
         i = j
-    text, right = "".join(signs), signs[:]
     turned = sum(text[a:b][::-1] in _LAM_ALEF for a, b in joined)
-    if turned <= sum(text[a:b] in _LAM_ALEF for a, b in joined):
-        return {}  # nothing shows it, or this page holds them the right way
-    for a, b in joined:
-        if text[a:b] not in _LAM_ALEF:
-            right[a:b] = signs[a:b][::-1]
+    if turned > sum(text[a:b] in _LAM_ALEF for a, b in joined):  # else nothing shows it
+        for a, b in joined:
+            if text[a:b] not in _LAM_ALEF:
+                signs[a:b] = signs[a:b][::-1]
     found: dict[str, str] = {}
     straight: set[str] = set()
-    whole = "".join(right)
     for m in _WORD.finditer(text):
-        good = whole[m.start() : m.end()]
+        a, b = m.span()
+        if not _AR_ONLY.fullmatch(m[0]):  # numbers and Latin words do go from left to right
+            continue
+        order = _reading_order([tp.get_charbox(i) for i in range(a, b)])
+        good = "".join(signs[a + i] for i in order)
         if good == m[0]:
             straight.add(good)
         else:
             found[m[0]] = good
     return {k: v for k, v in found.items() if k not in straight}
+
+
+def _reading_order(boxes: list[tuple[float, float, float, float]]) -> list[int]:
+    """The letters of one Arabic word from right to left, when its beginning is held backwards.
+
+    Only that exact pattern counts: small overlaps of letters and accents move nothing.
+    """
+    as_it_is = list(range(len(boxes)))
+    middle = [(x[0] + x[2]) / 2 for x in boxes]
+    k = 1  # letters at the start that go from left to right
+    while k < len(boxes) and middle[k] >= middle[k - 1]:
+        k += 1
+    for x, y in pairwise(boxes[:k]):  # beside each other, not one above the other as in "فحص"
+        if x[2] - y[0] > 0.5 * min(x[2] - x[0], y[2] - y[0]) and x[:4] != y[:4]:
+            return as_it_is
+    if k < 2 or middle[k - 1] - middle[0] < 1:
+        return as_it_is
+    order = sorted(as_it_is, key=lambda i: -middle[i])
+    rest = [i for i in order if i >= k]
+    if rest != as_it_is[k:] or (rest and middle[rest[0]] > middle[0]):
+        return as_it_is
+    return order
 
 
 def _straighten(blocks: list[Block], codes: dict[str, str], words: dict[str, str]) -> None:
@@ -371,8 +399,8 @@ def parse_pdf(
             unit.blocks.append(Block(kind="caption", text=text, bbox=bbox))
         elif text.strip():
             unit.blocks.append(Block(kind="paragraph", text=text, bbox=bbox))
-    ligatures = [turned_ligatures(tp) if a else {} for tp, a in zip(texts, arabic_page, strict=True)]
-    del texts
+    ligatures = [turned_words(tp) if a else {} for tp, a in zip(texts, arabic_page, strict=True)]
+    texts.clear()
     pdf.close()
     for u, codes, words in zip(units, turned_codes(path), ligatures, strict=True):
         _straighten(u.blocks, codes, words)

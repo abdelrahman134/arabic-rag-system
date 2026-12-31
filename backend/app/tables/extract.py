@@ -308,13 +308,14 @@ def row_rules(t: TypedTable) -> tuple[list[str], set[tuple[int, int]], set[tuple
     fits: set[tuple[int, int]] = set()
     breaks: set[tuple[int, int]] = set()
     for name, used, work in dict.fromkeys(tries):
-        good, bad = [], []
+        good: list[int] = []
+        bad: list[int] = []
         for i in rows:
             v = [value(i, c) for c in used]
             if any(x is None for x in v):
                 continue
             want = work(v[1:])
-            near = abs(want - v[0]) <= max(0.011 * (len(used) - 1), 1e-6 * abs(want))  # type: ignore[operator]
+            near = abs(want - v[0]) <= max(0.011 * (len(used) - 1), 1e-6 * abs(want))
             (good if near else bad).append(i)
         telling = {t.rows[i][used[0]] for i in good}
         if len(good) < MIN_RULE_ROWS or len(telling) < 3 or len(good) < 3 * len(bad):

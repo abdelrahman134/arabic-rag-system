@@ -22,6 +22,7 @@ sys.path[:0] = [str(HERE.parents[1] / "backend")]
 
 def main() -> None:
     from app.core.settings import get_settings
+    from app.ingestion.model_cache import CachedOCR
     from app.ingestion.ocr import build_ocr
     from app.ingestion.parsers.pdf import render_page
     from app.ingestion.stages.quality import QualityStage
@@ -33,7 +34,7 @@ def main() -> None:
     p.add_argument("--only", default="")
     a = p.parse_args()
     s = get_settings()
-    engine = build_ocr(s)
+    engine = CachedOCR(build_ocr(s), s)  # as in the application: an import finds the pages read here
     check = build_ocr(s, s.ocr.check_backend) if s.ocr.check_backend else None
     stage = QualityStage(lambda: engine, lambda: None, check)
     k, n = (int(x) for x in a.part.split("/"))

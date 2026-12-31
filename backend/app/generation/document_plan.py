@@ -21,7 +21,7 @@ from app.core.corpus import MAIN, SSB, corpus_of
 from app.db.models import Document, DocumentRole, DocumentVersion, VersionStatus
 
 #: Titles shown to the model.
-MAX_TITLES = 12
+MAX_TITLES = 16
 #: Titles compared by meaning: the best by spelling, and all the search found.
 MAX_COMPARED = 300
 

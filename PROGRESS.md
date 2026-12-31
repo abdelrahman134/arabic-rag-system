@@ -1,4 +1,4 @@
-# PROGRESS - Phases 35 to 37
+# PROGRESS - Phases 35 to 38
 
 Updated: 2026-12-31. Branch `phase35-fewer-wrong-answers` (from `phase34-quality-12gb`);
 `new-version` is always the same commit. Draft pull request `new-version` -> `main`, not merged.
@@ -45,6 +45,12 @@ answers and tools: `eval/documents37/`. Main code: `generation/document_lane.py`
 **Phase 37b, steps 1-3 done, not measured with a model** (D-39, top of the same report): versions, "which
 document?", table counts. Waiting for a Qwen3-8B key: 3 trial questions, part summaries, then the
 118 questions once by API. Never on the CPU again.
+
+**Phase 38 (read documents correctly) built and measured without the language model**
+(`docs/PHASE38_DOCUMENTS_REPORT.md`, D-40). Pack, score script and raw results: `eval/docpack38/`. Main
+code: `ingestion/cell_reading.py`, `digit_shapes.py`, `page_layout.py`, `parsers/pdf.py`,
+`tables/extract.py`. The 94 questions of the pack were **not asked**: they are the step `documents38` of
+`scripts/run_on_my_computer.sh`. Stored PDFs and scans must be read again (`RUN_WHEN_I_RETURN.md`).
 
 Next: Part B by the user (answers to the six questions, the real source, the 468 unopened questions, the document questions).
 

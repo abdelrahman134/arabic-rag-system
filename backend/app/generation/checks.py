@@ -84,10 +84,12 @@ def _uncertain_note(text: str, lang: str, sources: list[SourceRef]) -> str:
         if hit:
             vals = ", ".join(hit[:8])
             notes.append(
-                f"تنبيه: قيم غير مؤكدة لأنه لم يمكن تأكيد قراءتها في الصفحة الممسوحة ضوئيًا ({vals}). "
+                f"تنبيه: قيم غير مؤكدة لأنه لم يمكن تأكيد قراءتها في الصفحة الممسوحة ضوئيًا "
+                f"({vals}). "
                 f"قارنها بصورة الصفحة: {src.label()}."
                 if lang == "ar"
-                else f"Note: uncertain values: their reading from the scanned page could not be confirmed ({vals}). "
+                else "Note: uncertain values: their reading from the scanned page could not be "
+                f"confirmed ({vals}). "
                 f"Compare them with the page image: {src.label()}."
             )
         behind = [n for n in dict.fromkeys(numbers("\n".join(src.calculated_from))) if n in known]

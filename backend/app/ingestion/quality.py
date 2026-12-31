@@ -219,7 +219,7 @@ def noisy_token_share(text: str) -> tuple[float, int]:
 
 
 _LONE_WORD = re.compile("(?<![\\w\u064b-\u065f\u0640])[\u0621-\u064a\u064b-\u065f]+(?!\\w)")
-_MARKS = re.compile("[\u064b-\u065f]")
+_MARK = re.compile("[\u064b-\u065f]")
 LONE_MIN_WORDS, LONE_MAX_SHARE = 15, 0.2
 
 
@@ -230,7 +230,7 @@ def lone_letters(text: str) -> tuple[float, int]:
     pages the share is at most 0.05. From 0.1 to 0.2 some words are cut but the letters and the
     numbers are all there, which is better than reading a picture; above it is rubble.
     """
-    words = [_MARKS.sub("", w) for w in _LONE_WORD.findall(text)]
+    words = [_MARK.sub("", w) for w in _LONE_WORD.findall(text)]
     lone = sum(len(w) == 1 and w != "و" for w in words)
     return (lone / len(words) if words else 0.0), len(words)
 
@@ -337,6 +337,8 @@ _CODE_FLIPPED = re.compile(r"(?<![\w-])-((?:\d+-)*\d+)([A-Z]{1,6})(?![\w-])")
 # pdfium splits a word ending in tanween-alef ("بدءاً") into lone alef, the reversed stem
 # and a lone fathatan: "ا ءدب ً". A lone alef or a lone combining mark is never a word.
 _SPLIT_TANWEEN = re.compile("(?<!\\S)\u0627 ([\u0621-\u064a]+) \u064b(?!\\S)")
+# The article cut off its word: "ا لكهرباء". A lone alef is never a word.
+_SPLIT_ARTICLE = re.compile("(?<!\\S)\u0627 (?=\u0644[\u0621-\u064a]{2})")
 # A sentence-final full stop placed before the number in RTL lines: "عام .2027".
 _PERIOD_BEFORE_NUM = re.compile(r"(?<!\S)\.(\d[\d,]*)(?=[ \t]*$)", re.MULTILINE)
 # Brackets pdfium cannot place in RTL runs come out as isolated tokens: ") ( ) ... ( ...".
@@ -400,6 +402,7 @@ def repair_arabic(text: str, *, pdf: bool = True) -> tuple[str, dict[str, int]]:
     counts = {
         "reversed_words": 0,
         "split_tanween": 0,
+        "split_article": 0,
         "percent": 0,
         "arabic_comma": 0,
         "codes": 0,
@@ -419,6 +422,7 @@ def repair_arabic(text: str, *, pdf: bool = True) -> tuple[str, dict[str, int]]:
                 lambda m: "".join(reversed(_CLUSTER.findall(m.group(1)))) + "\u0627\u064b",
                 text,
             )
+            text, counts["split_article"] = _SPLIT_ARTICLE.subn("\u0627", text)
         text = _AR_WORD.sub(word_sub, text)
         text, counts["percent"] = _PERCENT_BEFORE.subn(r"\1%", text)
         text, counts["arabic_comma"] = _AR_COMMA_BEFORE_NUM.subn("\\1\u060c", text)

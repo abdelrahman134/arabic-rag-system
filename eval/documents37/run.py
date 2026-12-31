@@ -29,8 +29,8 @@ import yaml
 HERE = Path(__file__).parent
 QUESTIONS = HERE / "questions.yaml"
 #: The first reading of a question for each kind (what the understanding step returns).
-TASK = {"compare": "compare", "summary": "summary", "list": "list", "table": "table", "none": "fact"}
-KINDS = ("compare", "summary", "list", "table", "library", "none")
+TASK = {"compare": "compare", "summary": "summary", "list": "list", "table": "table", "none": "fact", "fact": "fact"}
+KINDS = ("compare", "summary", "list", "table", "library", "none", "fact")
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")
 
 
@@ -51,6 +51,10 @@ def items() -> list[dict[str, Any]]:
 def words(text: str) -> list[str]:
     text = re.sub(r"[\u064b-\u065f\u0640\u200e\u200f\u00ad]", "", text.translate(_DIGITS))
     text = re.sub("[أإآ]", "ا", text).replace("ى", "ي").replace("ة", "ه")
+    # Quotes were copied from the text layer of the time, which held letters in a wrong order
+    # ("ال تزيد" for "لا تزيد", "مويًا" for "يومًا"). The order inside an Arabic word therefore
+    # does not count; numbers and the order of the words do. No quote is changed.
+    text = re.sub("[\u0621-\u064a]+", lambda m: "".join(sorted(m[0])), text)
     return re.findall(r"\w+", text.lower())
 
 
@@ -205,7 +209,7 @@ def check(plan: str, out: Path, part: str, minutes: float) -> None:
 
 def show_check(rows: list[dict[str, Any]]) -> None:
     print("passages with the answer that reached the prompt / questions with all of them")
-    for kind in ("compare", "summary", "list", "table"):
+    for kind in ("fact", "compare", "summary", "list", "table"):
         line = f"  {kind:8}"
         for lang in ("en", "ar"):
             mine = [r for r in rows if r["type"] == kind and r["lang"] == lang]
@@ -359,6 +363,8 @@ def score(files: list[Path], out: Path | None) -> None:
         out.mkdir(parents=True, exist_ok=True)
         for kind in ("", *KINDS):
             sel = [v for v in verdicts if not kind or v["type"] == kind]
+            if not sel:
+                continue
             data = [
                 {"lang": v["lang"], "passed": v["verdict"] == "right", "seconds": v["s"],
                  "verdict": {"right": "right", "not_found": "asked", "asked_back": "asked"}.get(v["verdict"], "wrong")}

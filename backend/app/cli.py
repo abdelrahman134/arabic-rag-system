@@ -378,7 +378,8 @@ def scanned_versions(session: Any) -> list[tuple[Any, str]]:
 
 
 def cmd_read_scans(args: argparse.Namespace, settings: Settings) -> int:
-    """Read the pages of waiting documents (``--all``: also of stored scans) into the OCR cache."""
+    """Read the pages of waiting documents into the OCR cache. ``--all``: also of stored scans
+    and PDFs (one with a broken text layer is read from its page pictures too)."""
     from app.db.session import get_engine
     from app.ingestion.factory import _ocr
     from app.ingestion.read_scans import read_version, waiting_versions
@@ -387,7 +388,13 @@ def cmd_read_scans(args: argparse.Namespace, settings: Settings) -> int:
         todo = waiting_versions(s)
         if args.all:
             have = {i for i, _ in todo}
-            todo += [(i, n) for i, n in scanned_versions(s) if i not in have]
+            pdfs = s.execute(
+                select(DocumentVersion.id, DocumentVersion.file_name)
+                .where(DocumentVersion.is_latest.is_(True), DocumentVersion.file_type == "pdf")
+                .order_by(DocumentVersion.file_name)
+            ).all()
+            more = dict([*scanned_versions(s), *((i, n) for i, n in pdfs)])
+            todo += [(i, n) for i, n in more.items() if i not in have]
     print(f"{len(todo)} document(s) to read on {settings.ocr.device.value}", flush=True)
     failed = 0
     for n, (vid, name) in enumerate(todo, 1):
