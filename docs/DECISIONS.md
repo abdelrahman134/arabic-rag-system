@@ -1660,5 +1660,9 @@ The import silences the HTTP library below WARNING, because it logs the address 
   means the stored text is rubble: the page picture is read.
 - **Comparisons:** a chosen document in the other language is read even when it scores very low. In
   the same language a side without a fitting passage is still named as missing.
-- **Tried and removed:** measuring colour against the paper (black ink became "coloured"); a limit of
+- **The words of a side are searched twice**, with and without the names of the documents. Scores count
+  relative to the best of their own search. 16 titles are offered to the planning step (12 before).
+- **scipy** is now a declared dependency (it was already installed through Docling).
+- **Tried and removed:** keeping the matching passage of every source whole when space is short (53 to
+  52 of 60); merging the two searches by raw score (no gain); measuring colour against the paper (black ink became "coloured"); a limit of
   8 % single letters (59 pages of one real report would have gone to OCR; now 6).
