@@ -8,6 +8,7 @@ like the ones above it. Its rows then get the header of the first part.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from typing import Any
 
 from app.tables.extract import _body_profile, _norm, cell_kind, detect_tables
@@ -18,6 +19,8 @@ FURNITURE_CHARS = 90
 EDGE_SHARE = 0.08
 #: A header is repeated only when it is a header, not a text column read as a table.
 HEADER_CELL_CHARS = 80
+#: Two header cells are the same words when their letters agree this much.
+HEADER_ALIKE = 0.6
 
 
 @dataclass
@@ -73,7 +76,19 @@ def _same_place(a: dict[str, Any], b: dict[str, Any]) -> bool:
 
 
 def _same_rows(a: list[list[str]], b: list[list[str]]) -> bool:
-    return [[_norm(c).lower() for c in r] for r in a] == [[_norm(c).lower() for c in r] for r in b]
+    """The header again: the same cells, or nearly (a word less, broken letters of the file)."""
+
+    def key(rows: list[list[str]]) -> list[str]:
+        return ["".join(_norm(c).lower().split()) for r in rows for c in r]
+
+    x, y = key(a), key(b)
+    if len(x) != len(y):
+        return False
+    filled = [(p, q) for p, q in zip(x, y, strict=True) if p or q]
+    same = sum(p == q for p, q in filled)
+    return 2 * same > len(filled) and all(
+        SequenceMatcher(None, p, q, autojunk=False).ratio() >= HEADER_ALIKE for p, q in filled
+    )
 
 
 def _like_body(row: list[str], profile: list[str]) -> bool:
@@ -124,6 +139,8 @@ def join_pages(units: list[tuple[int | None, bool, list[dict[str, Any]]]]) -> li
                 open_chain = None  # a table of its own
                 continue
             b["rows"] = [list(r) for r in header] + b["rows"]
+        else:
+            b["rows"][:h] = [list(r) for r in header]
         if len(b["rows"]) <= h:
             open_chain = None
             continue

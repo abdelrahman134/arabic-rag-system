@@ -33,7 +33,7 @@ from app.generation.pipeline import QueryPipeline, SourceRef
 from app.generation.table_sql import PermittedTable, SQLRejected, format_result, run_sql
 from app.ingestion.chunking import chunk_unit
 from app.ingestion.enrich import EnrichResult
-from app.ingestion.stages.indexing import EnrichStage
+from app.ingestion.stages.indexing import EnrichStage, may_be_searched
 from app.ingestion.stages.tables import _names
 from app.retrieval.search import Hit, Retriever, SearchResult, Section
 from app.tables.extract import detect_tables
@@ -576,6 +576,7 @@ def test_two_readings_of_the_question_choose_the_way(
     p, _, _ = lib.pipe(plan=None if plan is None else _plan(**plan))
     taken: list[str] = []
     for name in ("_fact", "_list", "_summary", "_compare", "_table_calc"):
+
         def lane(*_: Any, name: str = name, **__: Any) -> Any:
             taken.append(name)
             return SimpleNamespace(not_found=False)
@@ -634,3 +635,48 @@ def test_a_rewritten_question_that_is_not_about_ships_is_not_answered(
 ) -> None:
     ans, _ = _chartering(lib, monkeypatch, "Which ships are older than 25 years?", "documents")
     assert "could not be turned into" in ans.text and "A, B, C" not in ans.text
+
+
+def test_a_repeated_header_with_a_small_difference_is_still_the_header() -> None:
+    def page(head: list[str], rows: list[list[str]]) -> list[dict[str, Any]]:
+        return [{"kind": "table", "rows": [head, *rows], "header_rows": 1}]
+
+    first = page(
+        ["No", "Class", "Date Closed"],
+        [["M-1", "Open", "2020-01-02"], ["M-2", "Shut", "2020-02-03"]],
+    )
+    second = page(["No", "Class", "Closed"], [["M-3", "Open", "2020-03-04"]])
+    third = page(["Port", "Class", "Closed on"], [["Aden", "Open", "2020-03-04"]])
+    chains = join_pages([(1, True, first), (2, True, second), (3, True, third)])
+    assert len(chains) == 1 and len(chains[0].parts) == 2
+    assert [r[0] for r in chains[0].grid()] == ["No", "M-1", "M-2", "M-3"]
+    # broken letters of a text layer, only words in the table
+    a = page(
+        ["الوكالة", "التاري خ", "المكان", "مجموعة المشارك ين ن ال ر ئيسي"],
+        [["أ", "ب", "ج", "د"], ["ه", "و", "ز", "ح"]],
+    )
+    b = page(
+        ["الوكالة", "التاري خ", "المكان", "مجموعة المشارك ين ن ال ئيسي"], [["ط", "ي", "ك", "ل"]]
+    )
+    chains = join_pages([(1, True, a), (2, True, b)])
+    assert [r[0] for r in chains[0].grid()] == ["الوكالة", "أ", "ه", "ط"]
+
+
+EMPTY = {"quality": {"reasons": ["no text"], "signals": {"chars": 0}}}
+UNSURE = {"quality": {"reasons": ["symbols inside words"], "signals": {"chars": 165}}}
+
+
+@pytest.mark.parametrize(
+    ("flagged", "total", "want"),
+    [
+        ([], 5, True),
+        ([EMPTY, EMPTY], 36, True),  # a cover and a picture page hide nothing
+        ([EMPTY, UNSURE], 36, False),
+        ([EMPTY] * 5, 10, False),  # much of the file could not be read
+        ([{}], 36, False),  # reason not known
+    ],
+)
+def test_a_page_without_text_does_not_hide_the_document(
+    flagged: list[dict[str, Any]], total: int, want: bool
+) -> None:
+    assert may_be_searched(flagged, total) is want

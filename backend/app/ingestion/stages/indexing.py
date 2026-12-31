@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import uuid
 from collections import Counter
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
 
@@ -318,6 +319,22 @@ class EmbedStage:
         ctx.stats["points"] += len(points)
 
 
+#: A document stays searchable when at most this share of its pages gave no text at all.
+MAX_EMPTY_SHARE = 0.25
+
+
+def may_be_searched(flagged: Sequence[dict[str, Any] | None], total: int) -> bool:
+    """Whether a document with these pages in review (their quality flags) may be found.
+
+    A page where nothing was read (a cover, a picture) cannot give a wrong answer: it is only
+    missing, and the document stays marked for review. A page with doubtful text hides it.
+    """
+    if not flagged:
+        return True
+    reasons = [((f or {}).get("quality") or {}).get("reasons") for f in flagged]
+    return all(r == ["no text"] for r in reasons) and len(flagged) <= MAX_EMPTY_SHARE * total
+
+
 def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> list[dict[str, Any]]:
     """Qdrant points (dense + sparse + payload) for a version's child chunks.
 
@@ -327,11 +344,13 @@ def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> l
     doc = session.get(Document, v.document_id)
     assert doc is not None
     role_ids = [] if doc.deleted_at is not None else sorted(r.id for r in doc.roles)
-    flagged_units = session.scalar(
-        select(func.count())
-        .select_from(Unit)
-        .where(Unit.version_id == v.id, Unit.needs_review.is_(True))
+    flagged = session.scalars(
+        select(Unit.quality_flags).where(Unit.version_id == v.id, Unit.needs_review.is_(True))
+    ).all()
+    total = session.scalar(
+        select(func.count()).select_from(Unit).where(Unit.version_id == v.id)
     )
+    review_ok = may_be_searched(flagged, total or 0)
     children = session.scalars(
         select(Chunk)
         .where(Chunk.version_id == v.id, Chunk.kind == ChunkKind.CHILD)
@@ -368,7 +387,7 @@ def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> l
                     # stamped review_ok=false and become permanently invisible.
                     # The authoritative review state is the units' needs_review
                     # flag, which the quality stage has already set by now.
-                    "review_ok": not flagged_units,
+                    "review_ok": review_ok,
                     "file_name": v.file_name,
                     "file_type": v.file_type,
                     "page": c.page,

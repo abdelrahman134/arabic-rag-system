@@ -274,9 +274,11 @@ class _PointsSession:
         return self.doc
 
     def scalar(self, stmt: Any) -> int:
-        return int(any(u.needs_review for u in self.units))
+        return len(self.units)
 
     def scalars(self, stmt: Any) -> _Scalars:
+        if "quality_flags" in str(stmt):  # the pages in review
+            return _Scalars([{} for u in self.units if u.needs_review])
         return _Scalars(self.chunks)
 
 

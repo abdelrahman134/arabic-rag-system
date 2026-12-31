@@ -25,6 +25,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import DocumentVersion, Unit
+from app.ingestion.stages.indexing import may_be_searched
 
 REVIEW_OK = "review_ok"
 
@@ -37,6 +38,8 @@ class VersionReview:
     file_name: str
     status: str
     flagged_units: int = 0
+    #: Every flagged unit is only a page without text (see ``may_be_searched``).
+    only_empty: bool = False
     total_units: int = 0
     points: int = 0
     review_ok_points: int = 0
@@ -45,8 +48,8 @@ class VersionReview:
 
     @property
     def expected_review_ok(self) -> bool:
-        """True when no unit of the version is flagged for review."""
-        return self.flagged_units == 0
+        """True when no unit is flagged for review, or only a few pages without text."""
+        return self.flagged_units == 0 or self.only_empty
 
     @property
     def wrong_points(self) -> int:
@@ -79,13 +82,11 @@ def version_review_states(session: Session) -> list[VersionReview]:
     versions = session.execute(
         select(DocumentVersion.id, DocumentVersion.file_name, DocumentVersion.status)
     ).all()
-    flagged = dict(
-        session.execute(
-            select(Unit.version_id, func.count())
-            .where(Unit.needs_review.is_(True))
-            .group_by(Unit.version_id)
-        ).all()
-    )
+    flagged: dict[Any, list[dict[str, Any] | None]] = {}
+    for vid, flags in session.execute(
+        select(Unit.version_id, Unit.quality_flags).where(Unit.needs_review.is_(True))
+    ):
+        flagged.setdefault(vid, []).append(flags)
     total = dict(
         session.execute(select(Unit.version_id, func.count()).group_by(Unit.version_id)).all()
     )
@@ -94,7 +95,8 @@ def version_review_states(session: Session) -> list[VersionReview]:
             version_id=str(vid),
             file_name=str(name),
             status=str(getattr(status, "value", status)),
-            flagged_units=int(flagged.get(vid, 0)),
+            flagged_units=len(flagged.get(vid, [])),
+            only_empty=may_be_searched(flagged.get(vid, []), int(total.get(vid, 0))),
             total_units=int(total.get(vid, 0)),
         )
         for vid, name, status in versions
