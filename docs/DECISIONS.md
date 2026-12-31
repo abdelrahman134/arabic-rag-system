@@ -1627,3 +1627,9 @@ The import silences the HTTP library below WARNING, because it logs the address 
   A page with doubtful text still hides the document. The administrator still sees "needs review".
 - **A rule from a document applied to the ships:** the rule is read first; the model puts the limit
   into the ship question; code refuses a number that neither the rule nor the question has.
+- **After the final run:** when no readable document was ever replaced, a question read as "earlier
+  version" is an ordinary document question. An empty library result is not the answer when the
+  question names a document. csv and tsv are text files, not Excel.
+- **Comparisons** read 5 passages a side, and a chosen document is not emptied by a low score: 50 to 53
+  of 60 right passages. Tried and removed: mixing search hits into a summary without stored parts
+  (32 to 28 of 96).

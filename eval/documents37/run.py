@@ -233,7 +233,7 @@ def library_truth(key: str, roles: list[int]) -> dict[str, Any]:
     this_month = time.strftime("%Y-%m", time.gmtime())
     test = {
         "count": lambda n: True,
-        "excel": lambda n: n.endswith(".xlsx"),
+        "excel": lambda n: n.endswith((".xlsx", ".xls")),
         "word": lambda n: n.endswith(".docx"),
         "labour": lambda n: "العمل" in n and "قانون" in n,
         "ntsb": lambda n: n.startswith(("MAR", "MIR")),
@@ -299,16 +299,17 @@ NEAR = 0.6
 
 
 def verdict(x: dict[str, Any], row: dict[str, Any], near: Any) -> str:
-    """right | part | not_found | wrong (automatic; the published run is also read by hand)."""
+    """right | part | asked_back | not_found | wrong (automatic; the published run is also read by hand)."""
     if x["type"] == "none":
         return "right" if row["not_found"] else "wrong"
     if x["type"] == "library":
         t = row["truth"]
-        n = str(t["count"]) in words(row["text"])
+        # only the first line: the items below it are numbered as well
+        n = str(t["count"]) in words(row["text"].split("\n", 1)[0])
         listed = all(" ".join(words(f)) in " ".join(words(row["text"])) for f in t["files"])
         return "right" if n or (listed and t["files"]) else "wrong"
     if row["not_found"]:
-        return "not_found"
+        return "asked_back" if row.get("answer_state") == "missing_input" else "not_found"
     said = set(words(row["text"]))
     lines = [y for y in row["text"].splitlines() if y.strip()]
     ok = []
@@ -351,7 +352,7 @@ def score(files: list[Path], out: Path | None) -> None:
             sel = [v for v in verdicts if not kind or v["type"] == kind]
             data = [
                 {"lang": v["lang"], "passed": v["verdict"] == "right", "seconds": v["s"],
-                 "verdict": {"right": "right", "not_found": "asked"}.get(v["verdict"], "wrong")}
+                 "verdict": {"right": "right", "not_found": "asked", "asked_back": "asked"}.get(v["verdict"], "wrong")}
                 for v in sel
             ]  # fmt: skip
             name = f"documents37{'-' + kind if kind else ''}__p35.json"

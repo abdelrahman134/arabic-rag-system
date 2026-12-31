@@ -1,6 +1,6 @@
-# PROGRESS - Phases 35 and 36
+# PROGRESS - Phases 35 to 37
 
-Updated: 2026-12-30. Branch `phase35-fewer-wrong-answers` (from `phase34-quality-12gb`);
+Updated: 2026-12-31. Branch `phase35-fewer-wrong-answers` (from `phase34-quality-12gb`);
 `new-version` is always the same commit. Draft pull request `new-version` -> `main`, not merged.
 The earlier log is `docs/archive/PROGRESS_phase34.md`.
 
@@ -37,7 +37,12 @@ reading. On the final code 117 of the 120 questions and 23 of 26 new ones are me
 Not measured on it: H20 en + ar, H23 en, g5 ar, g13 en + ar. All of these questions are development
 data now; only the 468 closed ones can say how good the system is.
 
-Next: Part B by the user (answers to the six questions, the real source, the 468 unopened questions).
+**Phase 37 (documents) finished, not good enough yet** (`docs/PHASE37_DOCUMENTS_REPORT.md`, D-38): the
+faults are repaired; the final run measured 28 of 118 questions: 11 right, 6 asked back, 3 wrong
+"not found", 8 wrong or partly wrong. Repairs made after it are not measured. Questions, raw
+answers and tools: `eval/documents37/`. Main code: `generation/document_lane.py`, `document_plan.py`.
+
+Next: Part B by the user (answers to the six questions, the real source, the 468 unopened questions, the document questions).
 
 Rule for this and all later phases (from the user): test only the current version, with one final
 run of at most 2 hours of model time. Never run older versions again. Bigger tests run on the

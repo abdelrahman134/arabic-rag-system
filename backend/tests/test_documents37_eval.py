@@ -59,3 +59,13 @@ def test_the_perfect_plan_names_the_titles_of_the_question() -> None:
     assert [s["document"] for s in plan["sides"]] == [1, 3] and plan["named"] == []
     x |= {"type": "list", "files": ["leave.docx"]}
     assert json.loads(run.plan_of(x, titles))["named"] == [2]
+
+
+def test_a_numbered_list_does_not_give_the_count_away() -> None:
+    from eval.documents37.run import verdict
+
+    x = {"type": "library"}
+    truth = {"files": ["a.xlsx"] * 4, "count": 4}
+    row = {"text": "7 documents:\n\n1. b\n2. c\n3. d\n4. e", "truth": truth, "not_found": False}
+    assert verdict(x, row, None) == "wrong"
+    assert verdict(x, row | {"text": "4 documents:\n1. b"}, None) == "right"

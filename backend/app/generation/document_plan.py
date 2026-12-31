@@ -191,10 +191,10 @@ def read_plan(raw: str | None, titles: list[Title]) -> Plan | None:
 TYPES = {
     "pdf": {"pdf"},
     "word": {"docx", "doc", "rtf", "odt"},
-    "excel": {"xlsx", "xls", "xlsm", "ods", "csv", "tsv"},
+    "excel": {"xlsx", "xls", "xlsm", "ods"},
     "powerpoint": {"pptx", "ppt", "odp"},
     "image": {"png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp"},
-    "text": {"txt", "md", "html", "htm", "json", "yaml", "yml", "xml", "log"},
+    "text": {"csv", "tsv", "txt", "md", "html", "htm", "json", "yaml", "yml", "xml", "log"},
 }
 
 

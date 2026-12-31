@@ -31,7 +31,7 @@ It does these steps in order and asks you to type YES before it stops the applic
 | `build` | builds the new version (Phases 35 to 37) beside it |
 | `test-phase35` | Phase 35 on your real data: at least 460 questions of the bank, documents, permissions, prompt injection |
 | `heldout` | the 468 unopened held-out questions, once: everyday 200, hard 200, must not be answered 68. They ask about invented ships that are only in memory; your data is not read or changed |
-| `documents` | Phase 37: 60 questions about ordinary documents, each in English and Arabic. Downloads 16 public files (35 MB) and imports them with 55 invented ones into a database, a collection and a folder of their own; your documents are not read or changed. The chat pauses while the scans are read |
+| `documents` | Phase 37: 59 questions about ordinary documents, each in English and Arabic. Downloads 16 public files (35 MB) and imports them with 55 invented ones into a database, a collection and a folder of their own; your documents are not read or changed. The chat pauses while the scans are read |
 | `import-tests` | Phase 36 with a made-up source: about 60 tests of the scheduled import, then its speed with 1, 5 and 20 million rows. Separate containers; your data is not touched. Needs about 10 GB free |
 | `tune` | six graphics-card settings with 1, 10 and 50 users, then one hour of load |
 | `ocr` | reads 70 real test pages on the graphics card |

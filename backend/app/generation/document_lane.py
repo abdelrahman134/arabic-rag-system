@@ -65,7 +65,7 @@ SAY: dict[str, dict[str, str]] = {
         "ask for the ships with the limit you want, for example “ships built before 2000”.",
         "offer": "In all documents: {q}",
         "side_missing": "Nothing was found for this side: {sides}.",
-        "side_unused": "The passages found for this side did not answer it: {sides}.",
+        "side_unused": "The answer cites no passage for this side, so check it: {sides}.",
         "covers_all": "This summary covers the whole document{pages}.",
         "covers_some": "This summary covers only {pages} of {n}; the rest was not read.",
         "unread": "Not readable and therefore not covered: {pages}.",
@@ -92,7 +92,7 @@ SAY: dict[str, dict[str, str]] = {
         "بالحد الذي تريده، مثل «السفن المبنية قبل عام 2000».",
         "offer": "في جميع المستندات: {q}",
         "side_missing": "لم أجد شيئًا عن هذا الطرف من المقارنة: {sides}.",
-        "side_unused": "المقاطع التي وُجدت عن هذا الطرف لا تجيب عنه: {sides}.",
+        "side_unused": "لا تستشهد الإجابة بأي مقطع عن هذا الطرف، فتحقق منه: {sides}.",
         "covers_all": "يشمل هذا الملخص المستند كاملًا{pages}.",
         "covers_some": "يشمل هذا الملخص {pages} فقط من أصل {n}، ولم يُقرأ الباقي.",
         "unread": "صفحات غير مقروءة ولذلك لا يشملها الملخص: {pages}.",
@@ -199,7 +199,7 @@ class DocumentLane:
             nearer = ranks.get(other, len(ranks)) < ranks[x.document_id]
             if score < sure or other in sides or not nearer:
                 return False
-            return best(asked, [x.document_id])[0] < sure
+            return bool(best(asked, [x.document_id])[0] < sure)
 
         plan.sides = [
             replace(s, title=None) if s.title is not None and wrong(s.title, s.about) else s
@@ -671,6 +671,10 @@ class DocumentLane:
         t["retrieve"] = (time.perf_counter() - t0) * 1000
         a = Answer(question, standalone, lang, "metadata", "", False, [], [])
         if not files:
+            if about:  # "regions named in the 2026 report": it asks what a document says
+                plan, _ = self._plan(standalone, roles, t, "list")
+                if plan is not None and (plan.named or any(x.title for x in plan.sides)):
+                    return self._documents(question, standalone, lang, roles, t, plan.task)
             a.text = say["none"].format(what=what)
             return a
         shown = files[:MAX_FILES]

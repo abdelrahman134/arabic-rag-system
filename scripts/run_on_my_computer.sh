@@ -165,7 +165,7 @@ step_heldout() {
   finish heldout
 }
 
-# Phase 37: 60 questions about ordinary documents, in English and Arabic. The documents are public
+# Phase 37: 59 questions about ordinary documents, in English and Arabic. The documents are public
 # files and invented ones. They get a database, a collection and a folder of their own, next to
 # yours: your documents are neither read nor changed.
 step_documents() {

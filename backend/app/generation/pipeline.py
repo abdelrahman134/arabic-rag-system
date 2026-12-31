@@ -25,13 +25,16 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
+from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import progress
 from app.core.corpus import MAIN
 from app.core.language import question_language
 from app.core.settings import Settings
+from app.db.models import DocumentVersion
 from app.generation.answer_state import (
     CONFLICTING_IDENTITY,
     MISSING_INPUT,
@@ -58,6 +61,7 @@ from app.generation.context import (
     estimate_tokens,
 )
 from app.generation.document_lane import DocumentLane
+from app.generation.document_plan import library
 from app.generation.finish import (
     _attach_coverage,
     _dedupe_and_cap,
@@ -349,7 +353,7 @@ class QueryPipeline(DocumentLane, TableLane, AnswerChecks):
         elif m.domain == "chitchat":
             ans = self._chitchat(question, standalone, lang, roles, t)
         elif m.domain == "documents" and m.version != "latest":
-            ans = self._versions(question, standalone, lang, roles, t, m.version)
+            ans = self._versions(question, standalone, lang, roles, t, m.version, m.task)
             ans.route = "versions"
         else:
             ans = self._documents(question, standalone, lang, roles, t, m.task)
@@ -467,9 +471,15 @@ class QueryPipeline(DocumentLane, TableLane, AnswerChecks):
 
     def _versions(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float],
-        which: str,
+        which: str, task: str = "fact",
     ) -> Answer:
         """A question about a replaced version, or about what changed between versions."""
+        if self.session_factory is not None and not self._any_replaced(roles):
+            # Nothing was ever replaced: an ordinary question ("the report of 2019").
+            a = self._documents(question, standalone, lang, roles, t, task)
+            if which == "earlier" and not a.not_found:
+                a.text = a.text.rstrip() + "\n\n" + NO_EARLIER_VERSION[lang]
+            return a
         if which == "all":
             return self._fact(
                 question, standalone, lang, roles, t, top_k=10, task="compare", versions="all"
@@ -484,6 +494,16 @@ class QueryPipeline(DocumentLane, TableLane, AnswerChecks):
         if not a.not_found:
             a.text = a.text.rstrip() + "\n\n" + NO_EARLIER_VERSION[lang]
         return a
+
+    def _any_replaced(self, roles: list[int]) -> bool:
+        """Does a document these roles may read have an earlier version?"""
+        with self.session_factory() as s:
+            mine = [UUID(x.document_id) for x in library(s, roles)]
+            return bool(mine) and s.scalar(
+                select(DocumentVersion.id).where(
+                    DocumentVersion.document_id.in_(mine), DocumentVersion.is_latest.is_(False)
+                ).limit(1)
+            ) is not None  # fmt: skip
 
     def _chitchat(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]

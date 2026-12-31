@@ -722,3 +722,48 @@ def test_two_sides_in_one_document_keep_their_own_names(lib: _Library) -> None:
     given = str(llm.of("answer_en")[0])
     assert "- hotel cap riyals:" in given and "- meal cap riyals:" in given
     assert "side: zoo (Other)" in ans.text
+
+
+# ---------------------------------------------------------------- faults seen in the final run
+def test_no_earlier_version_means_an_ordinary_document_question(lib: _Library) -> None:
+    """Read as a question about versions: the summary was answered from two passages."""
+    parts = [
+        {"unit": i, "page": i + 1, "summary": f"Chapter {i + 1} is about subject{i + 1}."}
+        for i in range(12)
+    ]
+    lib.add("Handbook 2019", "handbook.pdf", LONG, enrichment={"sections": parts})
+    p, llm, _ = lib.pipe(plan=_plan(task="summary", named=[1], whole=True), answer_en="About [1].")
+    q = "summarise the handbook of 2019"
+    ans = p._versions(q, q, "en", [STAFF], {}, "earlier", "summary")
+    given = llm.of("answer_en")[0]["sources"]
+    assert "subject1." in given and "subject12." in given
+    assert ans.text.startswith("About")
+
+
+def test_an_empty_library_result_does_not_hide_the_named_document(lib: _Library) -> None:
+    lib.add("Climate Report 2026", "climate.pdf", ["Risk is concentrated in Alpha and Beta."])
+    lib.add("Other", "other.pdf", ["Nothing here."])
+    p, _, _ = lib.pipe(
+        library=_library_reply(want="list", about="regions of concentrated risk"),
+        plan=_plan(task="list", named=[1]),
+        answer_en="- Alpha [1]\n- Beta [1]",
+        score=lambda q, x: 0.9 if "concentrated in" in x else 0.0,
+    )
+    q = "which regions does the climate report 2026 say risk is concentrated in"
+    ans = p._metadata(q, q, "en", [STAFF], {})
+    assert "Alpha" in ans.text and "no document" not in ans.text.lower()
+
+
+def test_an_empty_library_result_stays_when_no_document_is_named(lib: _Library) -> None:
+    lib.add("Other", "other.pdf", ["Nothing here."])
+    p, _, _ = lib.pipe(library=_library_reply(want="list", about="piracy"), plan=_plan())
+    ans = p._metadata("which documents are about piracy", "which documents are about piracy",
+                      "en", [STAFF], {})  # fmt: skip
+    assert "no document" in ans.text.lower()
+
+
+def test_a_text_table_is_not_an_excel_file() -> None:
+    from app.generation.document_plan import TYPES
+
+    assert {"xlsx", "xls"} <= TYPES["excel"] and not {"csv", "tsv"} & TYPES["excel"]
+    assert {"csv", "tsv"} <= TYPES["text"]
