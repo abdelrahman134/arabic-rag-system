@@ -275,9 +275,9 @@ def test_nothing_in_the_named_document_is_said_and_all_offered(lib: _Library) ->
     lib.add("Leave Policy", "leave.pdf", ["Annual leave is 30 days."])
     lib.add("Travel Policy", "travel.pdf", ["Hotel rate is 700 riyals."])
     p, _, _ = lib.pipe(plan=_plan(named=[1]))
-    ans = lib.ask(p, "hotel rate of the policy", "fact")
+    ans = lib.ask(p, "hotel rate in the leave-policy", "fact")
     assert ans.not_found and "Leave Policy" in ans.text and "travel.pdf" in ans.text
-    assert ans.choices == ["In all documents: hotel rate of the policy"]
+    assert ans.choices == ["In all documents: hotel rate in the leave-policy"]
 
 
 def test_a_title_the_user_may_not_see_is_never_shown_to_the_model(lib: _Library) -> None:
@@ -680,3 +680,11 @@ def test_a_page_without_text_does_not_hide_the_document(
     flagged: list[dict[str, Any]], total: int, want: bool
 ) -> None:
     assert may_be_searched(flagged, total) is want
+
+
+def test_a_title_chosen_by_mistake_is_dropped_when_the_evidence_is_elsewhere(lib: _Library) -> None:
+    lib.add("Car Rules", "car.pdf", ["Cars are washed on Monday."])
+    travel = lib.add("Business Travel Policy", "travel.pdf", ["Hotel rate is 700 riyals."])
+    p, _, _ = lib.pipe(plan=_plan(named=[2]), answer_en="700 riyals [1].")  # 2: Car Rules
+    ans = lib.ask(p, "hotel rate riyals in the business travel policy", "fact")
+    assert not ans.not_found and [s.document_id for s in ans.sources] == [travel]

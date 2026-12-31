@@ -125,6 +125,16 @@ def nearest_titles(
     """The titles that could be meant: near in meaning, near in spelling, or found by search."""
     if len(titles) <= limit:
         return titles
+    return by_nearness(question, titles, embed, found)[:limit]
+
+
+def by_nearness(
+    question: str,
+    titles: list[Title],
+    embed: Callable[[list[str]], list[list[float]]] | None,
+    found: Sequence[str] = (),
+) -> list[Title]:
+    """All titles, the one most likely meant first."""
     asked = _grams(question)
     spelled = {
         t.document_id: len(asked & g) / (len(g) or 1)
@@ -147,8 +157,7 @@ def nearest_titles(
         for i, d in enumerate(sorted(scores, key=lambda d: -scores[d])):
             if d in ranks:
                 ranks[d] += 1 / (3 + i)
-    best = sorted(titles, key=lambda t: -ranks[t.document_id])
-    return best[:limit]
+    return sorted(titles, key=lambda t: -ranks[t.document_id])
 
 
 def read_plan(raw: str | None, titles: list[Title]) -> Plan | None:
@@ -171,6 +180,8 @@ def read_plan(raw: str | None, titles: list[Title]) -> Plan | None:
     if task != "compare" or len(sides) < 2:
         sides = []
     rule, ships = (str(d.get(k) or "").strip() for k in ("rule", "ships"))
+    if ships and not rule and sides:  # read as two sides: the rule and the ships
+        rule = sides[0].about
     if not rule or not ships:
         rule = ships = ""
     return Plan(task, named, bool(d.get("whole")), sides, rule, ships)

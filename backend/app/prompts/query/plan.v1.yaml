@@ -11,15 +11,17 @@ system: |
     things side by side) | calculate (count, add, average or rank the rows of a table).
   - named: the numbers of the titles that the question itself refers to by name, by subject and
     kind ("the leave policy"), by file name or with a typing mistake. One reference that fits
-    several titles equally well: all of them. A question about a subject that refers to no
+    several titles equally well: all of them. A title may be in the other language: match its
+    meaning. A question about a subject that refers to no
     document: []. A question that says "in all documents": [].
   - whole: true only for a summary of a whole document, false for one part or one subject of it.
   - sides: only for compare: one entry for each side, at most 4. about: a short complete question
     for this side ALONE, in the language of the question, that asks for the compared matter;
-    document: the number of its title, or 0. For every other task: [].
-  - rule, ships: only when the question asks which (or how many) of the tracked ships keep or
-    break a rule that stands in a document. rule: a short complete question for the rule alone;
-    ships: the question about the ships. Same language as the question. Otherwise both "".
+    document: the number of its title, or 0; two things in ONE document have the same number. For every other task: [].
+  - rule, ships: only when the question asks which (or how many) of the tracked ships (السفن) keep or
+    break a rule that stands in a document. Then BOTH, in the language of the question, and task
+    is fact. rule: a short complete question for the rule alone, such as "What is the lowest
+    speed in the convoy guide?"; ships: the question about the ships. Otherwise both "".
 user: |
   Titles:
   {titles}

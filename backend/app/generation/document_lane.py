@@ -35,6 +35,7 @@ from app.generation.document_plan import (
     Plan,
     Side,
     Title,
+    by_nearness,
     library,
     nearest_titles,
     period,
@@ -158,13 +159,8 @@ class DocumentLane:
         res = self.retriever.search(
             question, roles, corpus=MAIN, rerank=False, expand=False, top_k=20
         )
-        near = nearest_titles(question, titles, self._embed, [h.document_id for h in res.hits])
-        reranker = self.retriever.reranker
-        if task == "fact" and reranker is not None:
-            # a plain fact needs no plan when no title is anywhere near the question
-            best = max(reranker.score(question, [x.line() for x in near]), default=0.0)
-            if best < self.settings.retrieval.rerank_min_score:
-                return None, titles
+        found = [h.document_id for h in res.hits]
+        near = nearest_titles(question, titles, self._embed, found)
         raw = self._ask_json(
             self.prompts["plan"],
             {
@@ -172,8 +168,44 @@ class DocumentLane:
                 "question": question,
             },
         )
+        plan = read_plan(raw, near)
+        if plan is not None:
+            self._drop_misread(plan, question, roles, near)
         t["plan"] = (time.perf_counter() - t0) * 1000
-        return read_plan(raw, near), titles
+        return plan, titles
+
+    def _drop_misread(
+        self, plan: Plan, question: str, roles: list[int], near: list[Title]
+    ) -> None:
+        """Forget a title the model chose by mistake: it holds nothing, another document does,
+        and that one's title is also nearer to the question. Then everything is searched."""
+        ranks: dict[str, int] = {}
+        sides = {s.title.document_id for s in plan.sides if s.title is not None}
+
+        def wrong(x: Title, asked: str) -> bool:
+            best = {}
+            for docs in ([x.document_id], None):
+                r = self.retriever.search(
+                    asked, roles, corpus=MAIN, documents=docs, expand=False, top_k=1
+                )
+                best[docs is None] = r.hits[0] if r.hits else None
+            inside, any_ = best[False], best[True]
+            sure = self.settings.retrieval.rerank_sure_score
+            if any_ is None or (any_.rerank_score or 0.0) < sure or any_.document_id in sides:
+                return False
+            if inside is not None and (inside.rerank_score or 0.0) >= sure:
+                return False
+            if not ranks:
+                order = by_nearness(question, near, self._embed)
+                ranks.update({t.document_id: i for i, t in enumerate(order)})
+            return ranks.get(any_.document_id, len(ranks)) < ranks[x.document_id]
+
+        plan.sides = [
+            replace(s, title=None) if s.title is not None and wrong(s.title, s.about) else s
+            for s in plan.sides
+        ]
+        if not plan.sides and not plan.whole and len(plan.named) == 1:
+            plan.named = [x for x in plan.named if not wrong(x, question)]
 
     def _documents(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float],
