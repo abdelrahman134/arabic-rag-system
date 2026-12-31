@@ -1,0 +1,206 @@
+{
+ "en": {
+  "answerable": 103,
+  "unanswerable": 57,
+  "failures": {
+   "found": 94,
+   "dropped by the limit": 5,
+   "not in candidates": 2,
+   "dropped by the reranker": 1,
+   "not indexed": 1
+  },
+  "today": {
+   "found": [
+    0.912621359223301,
+    0.8461538461538461,
+    0.9711538461538461
+   ],
+   "gained": 0,
+   "lost": 0,
+   "unanswerable reach the model": "22/57"
+  },
+  "40 candidates": {
+   "found": [
+    0.912621359223301,
+    0.8461538461538461,
+    0.9711538461538461
+   ],
+   "gained": 1,
+   "lost": 1,
+   "unanswerable reach the model": "22/57"
+  },
+  "+ translated by meaning": {
+   "found": [
+    0.912621359223301,
+    0.8461538461538461,
+    0.9711538461538461
+   ],
+   "gained": 1,
+   "lost": 1,
+   "unanswerable reach the model": "22/57"
+  },
+  "+ rewritten form": {
+   "found": [
+    0.912621359223301,
+    0.8461538461538461,
+    0.9711538461538461
+   ],
+   "gained": 1,
+   "lost": 1,
+   "unanswerable reach the model": "22/57"
+  },
+  "+ translated + rewritten": {
+   "found": [
+    0.912621359223301,
+    0.8461538461538461,
+    0.9711538461538461
+   ],
+   "gained": 1,
+   "lost": 1,
+   "unanswerable reach the model": "22/57"
+  },
+  "+ Arabic stems": {
+   "found": [
+    0.8932038834951457,
+    0.8163265306122449,
+    0.9607843137254902
+   ],
+   "gained": 0,
+   "lost": 2,
+   "unanswerable reach the model": "22/57"
+  },
+  "limit 0.02": {
+   "answerable pass": 96,
+   "unanswerable pass": 22
+  },
+  "limit 0.05": {
+   "answerable pass": 87,
+   "unanswerable pass": 15
+  },
+  "limit 0.1": {
+   "answerable pass": 81,
+   "unanswerable pass": 10
+  },
+  "limit 0.22": {
+   "answerable pass": 76,
+   "unanswerable pass": 8
+  },
+  "neighbours 0": [
+   0.9611650485436893,
+   0.9215686274509803,
+   0.9905660377358491
+  ],
+  "neighbours 1": [
+   0.9611650485436893,
+   0.9215686274509803,
+   0.9905660377358491
+  ],
+  "neighbours 2": [
+   0.9611650485436893,
+   0.9215686274509803,
+   0.9905660377358491
+  ]
+ },
+ "ar": {
+  "answerable": 103,
+  "unanswerable": 57,
+  "failures": {
+   "found": 96,
+   "dropped by the reranker": 1,
+   "not in candidates": 1,
+   "dropped by the limit": 4,
+   "not indexed": 1
+  },
+  "today": {
+   "found": [
+    0.9320388349514563,
+    0.8725490196078431,
+    0.9809523809523809
+   ],
+   "gained": 0,
+   "lost": 0,
+   "unanswerable reach the model": "19/57"
+  },
+  "40 candidates": {
+   "found": [
+    0.9320388349514563,
+    0.8737864077669902,
+    0.9807692307692307
+   ],
+   "gained": 1,
+   "lost": 1,
+   "unanswerable reach the model": "19/57"
+  },
+  "+ translated by meaning": {
+   "found": [
+    0.9320388349514563,
+    0.8737864077669902,
+    0.9807692307692307
+   ],
+   "gained": 1,
+   "lost": 1,
+   "unanswerable reach the model": "19/57"
+  },
+  "+ rewritten form": {
+   "found": [
+    0.9320388349514563,
+    0.8725490196078431,
+    0.9809523809523809
+   ],
+   "gained": 0,
+   "lost": 0,
+   "unanswerable reach the model": "19/57"
+  },
+  "+ translated + rewritten": {
+   "found": [
+    0.941747572815534,
+    0.8846153846153846,
+    0.9901960784313726
+   ],
+   "gained": 1,
+   "lost": 0,
+   "unanswerable reach the model": "19/57"
+  },
+  "+ Arabic stems": {
+   "found": [
+    0.9320388349514563,
+    0.8725490196078431,
+    0.9809523809523809
+   ],
+   "gained": 0,
+   "lost": 0,
+   "unanswerable reach the model": "19/57"
+  },
+  "limit 0.02": {
+   "answerable pass": 98,
+   "unanswerable pass": 19
+  },
+  "limit 0.05": {
+   "answerable pass": 92,
+   "unanswerable pass": 16
+  },
+  "limit 0.1": {
+   "answerable pass": 85,
+   "unanswerable pass": 15
+  },
+  "limit 0.22": {
+   "answerable pass": 78,
+   "unanswerable pass": 11
+  },
+  "neighbours 0": [
+   0.970873786407767,
+   0.9333333333333333,
+   1.0
+  ],
+  "neighbours 1": [
+   0.970873786407767,
+   0.9333333333333333,
+   1.0
+  ],
+  "neighbours 2": [
+   0.970873786407767,
+   0.9333333333333333,
+   1.0
+  ]
+ }
+}

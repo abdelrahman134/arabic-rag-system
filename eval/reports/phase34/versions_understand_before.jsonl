@@ -1,0 +1,32 @@
+{"lang": "en", "i": 0, "q": "What was the hotel limit in the old travel policy?", "want": "earlier", "right": false, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 0, "q": "كم كان حد الفندق في سياسة السفر القديمة؟", "want": "earlier", "right": false, "meaning": {"domain": "documents"}}
+{"lang": "en", "i": 1, "q": "Before the last update, who had to approve purchases?", "want": "earlier", "right": false, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 1, "q": "قبل آخر تحديث، من كان يوافق على المشتريات؟", "want": "earlier", "right": false, "meaning": {"domain": "documents"}}
+{"lang": "en", "i": 2, "q": "What did version 2 of the security policy say about passwords?", "want": "earlier", "right": false, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 2, "q": "ماذا قال الإصدار الثاني من سياسة الأمن عن كلمات المرور؟", "want": "earlier", "right": false, "meaning": {"domain": "documents"}}
+{"lang": "en", "i": 3, "q": "How many remote work days were allowed under the replaced rules?", "want": "earlier", "right": false, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 3, "q": "كم يوم عمل عن بعد كان مسموحاً به في اللائحة الملغاة؟", "want": "earlier", "right": false, "meaning": {"domain": "documents"}}
+{"lang": "en", "i": 4, "q": "Which training hours did the former training plan require?", "want": "earlier", "right": false, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 4, "q": "كم ساعة تدريب كانت الخطة السابقة تشترط؟", "want": "earlier", "right": false, "meaning": {"domain": "documents"}}
+{"lang": "en", "i": 5, "q": "What is new in the updated purchasing policy compared with the one before?", "want": "all", "right": false, "meaning": {"domain": "documents", "task": "compare"}}
+{"lang": "ar", "i": 5, "q": "ما الجديد في سياسة المشتريات المحدّثة مقارنة بما قبلها؟", "want": "all", "right": false, "meaning": {"domain": "documents", "task": "compare"}}
+{"lang": "en", "i": 6, "q": "Did the password length change when the security policy was revised?", "want": "all", "right": false, "meaning": {"domain": "documents", "task": "compare"}}
+{"lang": "ar", "i": 6, "q": "هل تغيّر طول كلمة المرور عند مراجعة سياسة الأمن؟", "want": "all", "right": false, "meaning": {"domain": "documents", "task": "compare"}}
+{"lang": "en", "i": 7, "q": "Show me the differences between version 1 and version 2 of the travel policy.", "want": "all", "right": false, "meaning": {"domain": "documents", "task": "compare"}}
+{"lang": "ar", "i": 7, "q": "اعرض الفروق بين الإصدار الأول والثاني من سياسة السفر.", "want": "all", "right": false, "meaning": {"domain": "documents", "task": "compare"}}
+{"lang": "en", "i": 8, "q": "How do new employees get a building pass?", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 8, "q": "كيف يحصل الموظفون الجدد على بطاقة الدخول؟", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "en", "i": 9, "q": "What does the current travel policy say about flights?", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 9, "q": "ماذا تقول سياسة السفر الحالية عن الرحلات الجوية؟", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "en", "i": 10, "q": "How much revenue did the company make last year?", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 10, "q": "كم كانت إيرادات الشركة في السنة الماضية؟", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "en", "i": 11, "q": "Which old equipment must be returned to the IT department?", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 11, "q": "ما الأجهزة القديمة التي يجب إعادتها إلى قسم تقنية المعلومات؟", "want": "latest", "right": true, "meaning": {"domain": "documents", "task": "list"}}
+{"lang": "en", "i": 12, "q": "What previous experience does the job require?", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 12, "q": "ما الخبرة السابقة المطلوبة للوظيفة؟", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "en", "i": 13, "q": "How did sales change between 2024 and 2025?", "want": "latest", "right": true, "meaning": {"domain": "documents", "task": "compare"}}
+{"lang": "ar", "i": 13, "q": "كيف تغيّرت المبيعات بين 2024 و2025؟", "want": "latest", "right": true, "meaning": {"domain": "documents", "task": "compare"}}
+{"lang": "en", "i": 14, "q": "How often must a password be changed?", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 14, "q": "كل كم يوم يجب تغيير كلمة المرور؟", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "en", "i": 15, "q": "What was decided in the previous meeting?", "want": "latest", "right": true, "meaning": {"domain": "documents"}}
+{"lang": "ar", "i": 15, "q": "ماذا تقرر في الاجتماع السابق؟", "want": "latest", "right": true, "meaning": {"domain": "documents", "task": "summary"}}

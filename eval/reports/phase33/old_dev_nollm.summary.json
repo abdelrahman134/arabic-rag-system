@@ -1,0 +1,29 @@
+{
+ "label": "",
+ "split": "dev",
+ "done": 370,
+ "of": 370,
+ "en": {
+  "n": 185,
+  "correct": 0.14054054054054055,
+  "direct": 0.07567567567567568,
+  "consistency": 0.7675675675675675,
+  "all_wordings_correct": 0.0,
+  "wrong_same_answer": 0.0918918918918919,
+  "false_not_found": 0.0,
+  "language_match": 1.0,
+  "median_ms": 122
+ },
+ "ar": {
+  "n": 185,
+  "correct": 0.08648648648648649,
+  "direct": 0.05405405405405406,
+  "consistency": 0.8216216216216216,
+  "all_wordings_correct": 0.0,
+  "wrong_same_answer": 0.04864864864864865,
+  "false_not_found": 0.0,
+  "language_match": 0.7272727272727273,
+  "median_ms": 130
+ },
+ "gap_points": 5.4
+}

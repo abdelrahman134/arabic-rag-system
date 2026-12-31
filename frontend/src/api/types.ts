@@ -23,6 +23,56 @@ export interface Source {
   excerpt: string;
   cited: boolean;
   chunk_ids?: string[];
+  /** Table, speed, gaps and track of a vessel answer. */
+  data?: VesselData | null;
+}
+
+export interface VesselData {
+  table?: { columns: string[]; rows: (string | number | null)[][]; more: number };
+  vessel?: string;
+  /** Positions in the data (the track may show fewer). */
+  of?: number;
+  speed?: [string, number][];
+  track?: [number, number, string][];
+  gaps?: [string, string, number][];
+}
+
+export interface QualityRow {
+  message_id: string;
+  at: string;
+  language: string | null;
+  route: string | null;
+  seconds: number | null;
+  why: string;
+  question: string | null;
+}
+
+export interface LanguageQuality {
+  questions: number;
+  not_found: number | null;
+  errors: number | null;
+  disliked: number | null;
+  p50_s: number | null;
+  p95_s: number | null;
+}
+
+export interface QualityReport {
+  days: number;
+  languages: { ar: LanguageQuality; en: LanguageQuality };
+  failed: QualityRow[];
+  slowest: QualityRow[];
+  scanned_pages: number;
+  low_confidence_total: number;
+  low_confidence_pages: { file_name: string; document_id: string; page: number | null; score: number | null; needs_review: boolean; uncertain_numbers: string[] }[];
+}
+
+export interface ReviewRow {
+  message_id: string;
+  at: string;
+  question: string;
+  answer: string;
+  comment: string;
+  language: string | null;
 }
 
 export interface Feedback {
@@ -42,6 +92,10 @@ export interface Message {
   created_at: string;
   latency_ms: number | null;
   feedback: Feedback | null;
+  /** How the question was understood (new answers only: not stored). */
+  understood?: string | null;
+  /** Complete questions the user can click to clarify. */
+  choices?: string[];
 }
 
 export interface Conversation {
@@ -254,4 +308,49 @@ export interface TrashedDocument extends DocumentSummary {
   deleted_at: string;
   purge_at: string;
   deleted_by: string | null;
+}
+
+/** Scheduled SSB import (admin page). */
+export interface SsbRun {
+  id: string;
+  started_at: string;
+  finished_at: string | null;
+  kind: "manual" | "schedule" | "retry";
+  by: string;
+  dry_run: boolean;
+  state: "running" | "done" | "failed" | "cancelled";
+  step: string;
+  table: string;
+  fetched: number;
+  error: string;
+  detail: string;
+  seconds: number;
+  tables: Record<string, Partial<Record<"received" | "added" | "corrected" | "repeated" | "rejected" | "closed" | "rows", number>>>;
+  reasons: Record<string, Record<string, number>>;
+  until: string;
+}
+
+export interface SsbImportStatus {
+  schedule: { on: boolean; paused: boolean; kind: "every" | "at"; every_minutes: number; times: string[]; zone: string };
+  next_planned: string | null;
+  retry_at: string | null;
+  scheduler_alive: boolean;
+  running: boolean;
+  requested: boolean;
+  runs: SsbRun[];
+  warnings: ("late" | "failed" | "scheduler_off" | "disk")[];
+  data_until: string | null;
+  rows: Record<string, number>;
+  data_bytes: number;
+  free_bytes: number;
+  can_undo: boolean;
+  usual_seconds: number;
+  retention_months: number | null;
+}
+
+export interface SsbSourceTest {
+  ok: boolean;
+  error: string;
+  detail: string;
+  tables: { table: string; columns: string[]; mapping: Record<string, string>; missing: string[]; rows: string[][] }[];
 }

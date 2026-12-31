@@ -1,0 +1,823 @@
+# HELD OUT: never read and never tune on these. Written by a hosted model; a second one
+# understood every wording the same way. Not reviewed by a native speaker of Arabic.
+- id: e00
+  query:
+    table: positions
+    ask: count
+    where:
+    - - vessel
+      - '='
+      - GULF FALCON
+    - - speed
+      - '>'
+      - 15
+  en:
+  - Count the AIS entries for GULF FALCON where speed is over 15.
+  - How many times did GULF FALCON have a speed above 15 knots in the AIS logs?
+  ar:
+  - احسب عدد قراءات AIS للسفينة GULF FALCON حيث السرعة أكبر من 15.
+  - كم مرة كانت سرعة السفينة GULF FALCON تتجاوز 15 عقدة في التقارير؟
+- id: e01
+  query:
+    table: tracked_vessels
+    ask: which_max
+    column: gt
+    where:
+    - - flag
+      - '='
+      - Malta
+  en:
+  - Which Malta-flagged ship in our tracking list has the highest gross tonnage?
+  - Tell me the name of the biggest Malta-flagged vessel we track by tonnage.
+  ar:
+  - من هي أكبر سفينة ترفع علم مالطا متتبعة من حيث إجمالي الأطنان؟
+  - أي سفينة ترفع علم مالطا في قائمتنا المتتبعة لديها أعلى إجمالي أطنان؟
+- id: e02
+  query:
+    table: vessel_events
+    ask: count
+    where:
+    - - severity
+      - '='
+      - critical
+    - - vessel
+      - '='
+      - GULF FALCON
+  en:
+  - How many critical alerts did GULF FALCON have?
+  - How many critical issues flagged GULF FALCON?
+  ar:
+  - كم عدد التنبيهات الحرجة التي حدثت لسفينة GULF FALCON؟
+  - كم حادثة حرجة للـ GULF FALCON؟
+- id: e03
+  query:
+    table: area_contacts
+    ask: avg
+    column: speed
+    where:
+    - - destination
+      - '='
+      - ALEXANDRIA
+  en:
+  - Average speed of area contacts bound for Alexandria.
+  - Calculate the mean speed for untracked vessels targeting Alexandria.
+  ar:
+  - متوسط سرعة السفن في المنطقة المتجهة إلى الإسكندرية.
+  - احسب متوسط السرعة للسفن غير المتتبعة التي تستهدف الإسكندرية.
+- id: e04
+  query:
+    table: ship_sightings
+    ask: count
+    where:
+    - - place
+      - '='
+      - Limassol
+    - - confidence
+      - '='
+      - high
+  en:
+  - How many high-confidence sightings were recorded in Limassol?
+  - Can you count the confident sightings at Limassol?
+  ar:
+  - كم عدد الملاحظات عالية الثقة التي سُجلت في ليماسول؟
+  - عندي فضول، كم مرة رُصدت السفن بطريقة مطمئنة في ليماسول؟
+- id: e05
+  query:
+    table: military_contacts
+    ask: max
+    column: speed
+    where:
+    - - destination
+      - '='
+      - SOUDA
+    - - navy
+      - '='
+      - Royal Meridian Navy
+  en:
+  - Max speed for Royal Meridian Navy contacts going to Souda?
+  - What is the maximum speed recorded for Royal Meridian Navy ships heading to Souda?
+  ar:
+  - أقصى سرعة للجهات التابعة لبحرية ميريديان الملكية رايحة سودا؟
+  - عايز أعلى سرعة للقطع الحربية التابعة لبحرية ميريديان الملكية اللي رايحة سودا. الرقم بس.
+- id: e06
+  query:
+    table: positions
+    ask: max
+    column: speed
+    where:
+    - - vessel
+      - '='
+      - BLUE HERON
+  en:
+  - What is the highest speed recorded for BLUE HERON in the position data?
+  - Max speed value for the vessel BLUE HERON.
+  ar:
+  - أقصى سرعة وصلت لها BLUE HERON في السجلات؟
+  - أعلى قيمة سرعة للسفينة BLUE HERON.
+- id: e07
+  query:
+    table: tracked_vessels
+    ask: per
+    by: destination
+    where: []
+  en:
+  - Give me the count of our tracked vessels grouped by destination.
+  - Break down our tracked fleet by their destination ports, how many are going to each one?
+  ar:
+  - كم عدد السفن المتتبعة لدينا المتجهة إلى كل ميناء وصول؟
+  - أعطني عدد السفن المتتبعة مجمعة حسب وجهة الوصول.
+- id: e08
+  query:
+    table: vessel_events
+    ask: count_different
+    column: vessel
+    where:
+    - - kind
+      - '='
+      - ais_gap
+    - - severity
+      - '='
+      - warning
+  en:
+  - How many distinct ships triggered a warning for lost AIS?
+  - List the count of unique vessels with warning AIS gaps.
+  ar:
+  - كم سفينة مختلفة عندها فجوة AIS بتحذير؟
+  - كم عدد السفن المختلفة التي ظهرت لها فجوات AIS بمستوى تحذير؟
+- id: e09
+  query:
+    table: area_contacts
+    ask: count
+    where:
+    - - flag
+      - '='
+      - India
+    - - bound_for_egypt
+      - '='
+      - true
+  en:
+  - Number of Indian ships bound for Egypt in the local area?
+  - How many of the other ships in the area are flagged in India and going to Egypt?
+  ar:
+  - كم عدد السفن الأخرى في المنطقة التي تحمل العلم الهندي ومتجهة إلى مصر؟
+  - عدد السفن الهندية المرتبطة بمصر في المنطقة؟
+- id: e10
+  query:
+    table: ship_sightings
+    ask: list
+    where:
+    - - vessel_type
+      - '='
+      - Frigate
+    - - navy
+      - '='
+      - Hellenic Navy
+  en:
+  - Which Hellenic Navy frigates have been sighted?
+  - Show me the Hellenic frigates on the list.
+  ar:
+  - أين فرقاطات الإغريق في القائمة؟
+  - ما هي فرقاطات البحرية اليونانية التي تم رصدها؟
+- id: e11
+  query:
+    table: military_contacts
+    ask: which_max
+    column: speed
+    where:
+    - - navy
+      - '='
+      - Hellenic Navy
+  en:
+  - Which Hellenic Navy ship is moving the fastest right now?
+  - I need the name of the fastest Greek warship on our radar.
+  ar:
+  - ما هي أسرع سفينة حربية يونانية تظهر على رادارنا؟
+  - قولي اسم الزورق اليوناني الأسرع الآن.
+- id: e12
+  query:
+    table: positions
+    ask: count
+    where:
+    - - vessel
+      - '='
+      - GULF FALCON
+    - - speed
+      - '>'
+      - 15.0
+  en:
+  - How many high-speed reports have we got for GULF FALCON, specifically over 15 knots?
+  - Count GULF FALCON reports over 15 knots.
+  ar:
+  - كم مرة عبرت السفينة GULF FALCON بسرعة تتجاوز 15 عقدة؟
+  - بصراحة، عايز أعرف كم قراءة سرعة لـ GULF FALCON كانت فوق الـ 15 عقدة؟
+- id: e13
+  query:
+    table: tracked_vessels
+    ask: count
+    where:
+    - - ship_type
+      - '='
+      - Crude Oil Tanker
+    - - gt
+      - '>'
+      - 50000
+  en:
+  - Count the tracked crude oil tankers with GT > 50,000.
+  - Just give me the count of big crude tankers we track, specifically those above 50k GT.
+  ar:
+  - عدد ناقلات النفط الخام المتتبعه اللي GT أكبر من ٥٠ ألف.
+  - كم ناقلة نفط خام تتبعها سفينتنا ويزيد حجمها الإجمالي عن ٥٠ ألف طن؟
+- id: e14
+  query:
+    table: vessel_events
+    ask: count_different
+    column: vessel
+    where:
+    - - kind
+      - '='
+      - eez_enter
+  en:
+  - How many distinct ships had an EEZ entry event?
+  - How many different tracked ships were flagged for entering the EEZ?
+  ar:
+  - عدد السفن المختلفة اللي لها حادث دخول المنطقة الاقتصادية.
+  - اشرح لي كم سفينة مختلفة دخلت المنطقة الاقتصادية الخالصة دون تصريح.
+- id: e15
+  query:
+    table: area_contacts
+    ask: list
+    where:
+    - - destination
+      - '='
+      - SUEZ
+    - - speed
+      - '>'
+      - 12.0
+  en:
+  - List the names of the other ships in the area going to Suez that are moving faster than 12 knots.
+  - Who are the fast local ships bound for Suez? Show me the names.
+  ar:
+  - أسماء سفن المنطقة المتجهة للسويس بسرعة تزيد عن 12 عقدة؟
+  - اذكر أسماء السفن الأخرى في المنطقة المتجهة إلى السويس والتي تتحرك بسرعة أكبر من 12 عقدة.
+- id: e16
+  query:
+    table: ship_sightings
+    ask: count_different
+    column: place
+    where:
+    - - vessel_type
+      - '='
+      - Destroyer
+  en:
+  - How many unique locations did we spot destroyers in?
+  - Count the different places where destroyers showed up.
+  ar:
+  - كم عدد الأماكن المختلفة اللي شوفنا فيها مدمرات؟
+  - عرّفني على عدد المواقع المتفرقة لرصد المدمرات.
+- id: e17
+  query:
+    table: military_contacts
+    ask: avg
+    column: speed
+    where:
+    - - speed
+      - '>'
+      - 8.0
+  en:
+  - Average speed of military vessels > 8 knots?
+  - Calculate the mean speed for all fast naval contacts over 8 knots.
+  ar:
+  - السرعة المتوسطه للمراكب العسكرية سرعتها أكتر من 8؟
+  - ما متوسط سرعة السفن العسكرية التي تتحرك بسرعة تتجاوز 8 عُقد؟
+- id: e18
+  query:
+    table: positions
+    ask: max
+    column: speed
+    where:
+    - - vessel
+      - '='
+      - AMAL 7
+    - - date
+      - between
+      - - '2026-11-10'
+        - '2026-11-12'
+  en:
+  - AMAL 7 peak speed, Nov 10-12.
+  - Hey, look up the top speed for AMAL 7 during that mid-November window, from the 10th to the 12th.
+  ar:
+  - ما هي أقصى سرعة وصلت إليها السفينة AMAL 7 بين 10 و12 نوفمبر 2026؟
+  - أقصى سرعة لـ AMAL 7 من 10 لـ 12 نوفمبر.
+- id: e19
+  query:
+    table: tracked_vessels
+    ask: count
+    where:
+    - - ship_type
+      - '='
+      - Container Ship
+    - - flag
+      - '='
+      - Malta
+  en:
+  - Quick check, how many Maltese-flagged container ships are we tracking?
+  - How many container vessels flying the Maltese flag are in our list?
+  ar:
+  - اوشد عدد من سفن الحاويات المالطية.
+  - عدد لي بسرعة، كام سفينة حاويات مالطية بيتتبعها الإذن؟
+- id: e20
+  query:
+    table: vessel_events
+    ask: count
+    where:
+    - - severity
+      - '='
+      - critical
+    - - date
+      - between
+      - - '2026-11-01'
+        - '2026-11-30'
+  en:
+  - Give the total critical incidents in November 2026.
+  - Count the critical severity alerts from the first to the last day of November 2026.
+  ar:
+  - ما هو عدد الأحداث الحرجة التي وقعت خلال شهر نوفمبر 2026؟
+  - حسب لي كم تنبيه حرج حصلت في شهر نوفمبر 2026؟
+- id: e21
+  query:
+    table: area_contacts
+    ask: avg
+    column: dwt
+    where:
+    - - flag
+      - '='
+      - Greece
+    - - inside_eez
+      - '='
+      - true
+  en:
+  - What is the average deadweight tonnage of the Greek-flagged other ships currently inside our EEZ?
+  - Average DWT for the Greek locals in our zone?
+  ar:
+  - متوسط DWT للسفن اليونانية داخل المياه الإقليمية؟
+  - ما هي المتوسط الحمولات الكلية (DWT) للسفن اليونانية الأخرى الموجودة حاليًا ضمن مياهنا الإقليمية؟
+- id: e22
+  query:
+    table: ship_sightings
+    ask: count_different
+    column: vessel_type
+    where:
+    - - navy
+      - '='
+      - Hellenic Navy
+  en:
+  - How many different types of vessels have been sighted for the Hellenic Navy?
+  - How many unique vessel kinds are recorded for the Hellenic Navy?
+  ar:
+  - كم نوع مختلف من السفن رصد للجيش اليوناني؟
+  - كم عدد أنواع السفن المختلفة التي رُصدت لجيش البحر اليوناني؟
+- id: e23
+  query:
+    table: positions
+    ask: max
+    column: speed
+    where:
+    - - vessel
+      - '='
+      - ZAYTUNA
+    - - speed
+      - '>'
+      - 15.0
+  en:
+  - ZAYTUNA max speed over 15 knots?
+  - What is the highest speed recorded for ZAYTUNA when it was going faster than 15 knots?
+  ar:
+  - أقصى سرعة لـ ZAYTUNA فوق 15 عقدة؟
+  - ما هي أعلى مسجّلة لسرعة سفينة ZAYTUNA عندما كانت تتحرك بأكثر من 15 عقدة؟
+- id: e24
+  query:
+    table: tracked_vessels
+    ask: max
+    column: dwt
+    where:
+    - - ship_type
+      - '='
+      - Crude Oil Tanker
+    - - flag
+      - '='
+      - Liberia
+  en:
+  - What is the maximum deadweight tonnage of the Liberian crude oil tankers?
+  - How much can the heaviest Liberian crude oil tanker carry?
+  ar:
+  - أقصى وزن ميتة لأكبر سفينة نقل نفط خام ليبرية؟
+  - ما هي أقصى حمولة صافية لسفن نقل النفط الخام الليبرية؟
+- id: e25
+  query:
+    table: vessel_events
+    ask: count
+    where:
+    - - kind
+      - '='
+      - risk_alert
+    - - severity
+      - '='
+      - critical
+  en:
+  - Give me the total number of critical risks.
+  - Quick count of the serious risk warnings we've logged so far.
+  ar:
+  - كم عدد تنبيهات المخاطر الحادة المسجلة على السفن المدرجة لدينا؟
+  - اعمل لي حوسبة سريعة للتنبيهات الأمنية الخطيرة اللي طلعت.
+- id: e26
+  query:
+    table: area_contacts
+    ask: max
+    column: times_observed
+    where:
+    - - destination
+      - '='
+      - ALEXANDRIA
+    - - built
+      - '>='
+      - 2015
+  en:
+  - Most sightings recorded for post-2015 ships heading to Alexandria?
+  - Max observation count for new ships going to Alexandria?
+  ar:
+  - أعلى عدد ملاحظات لسفن 2015 وما فوق المتجهة لإسكندرية؟
+  - أكثر عدد مرات ملاحظة للسفن الحديثة اللي رايحة إسكندرية؟
+- id: e27
+  query:
+    table: ship_sightings
+    ask: list
+    where:
+    - - vessel_type
+      - '='
+      - Destroyer
+    - - confidence
+      - '='
+      - high
+  en:
+  - Show me the list of confirmed high-confidence destroyers.
+  - List the names of all destroyers with high confidence sightings.
+  ar:
+  - عندي طلب، قولي أسماء السفن الحربية من نوع الـ Destroyer اللي ثقتها فيها عالية.
+  - ايه هي أسماء زوارق الـ Destroyer اللي اتأكد منها بمعلومات عالية الثقة؟
+- id: e28
+  query:
+    table: positions
+    ask: count
+    where:
+    - - vessel
+      - '='
+      - NOUR ALBAHR II
+    - - speed
+      - <
+      - 5.0
+  en:
+  - How many position reports show NOUR ALBAHR II moving slower than 5 knots?
+  - Reports with NOUR ALBAHR II speed less than 5?
+  ar:
+  - كم مرة سجلت NOUR ALBAHR II سرعة أقل من 5؟
+  - كم تقرير موقع أظهر أن السفينة NOUR ALBAHR II تتحرك بأقل من 5 عقدة؟
+- id: e29
+  query:
+    table: tracked_vessels
+    ask: which_min
+    column: built
+    where:
+    - - flag
+      - '='
+      - Panama
+  en:
+  - Name the oldest vessel on the Panama flag among our tracked ships.
+  - Which of the Panama-flagged ships is the oldest?
+  ar:
+  - ما هي أقدم سفينة تحمل علم بنما بين السفن التي نتتبعها؟
+  - أقدم سفينة بعلم بنما.
+- id: e30
+  query:
+    table: vessel_events
+    ask: count_different
+    column: kind
+    where:
+    - - severity
+      - '='
+      - warning
+  en:
+  - Count the different warning event types.
+  - How many different types of warning events have we seen for our tracked ships?
+  ar:
+  - كم عدد أنواع التنبيهات التحذيرية المختلفة التي رصدناها للسفن التي نتتبعها؟
+  - عدد أنواع التنبيهات التحذيرية المختلفة.
+- id: e31
+  query:
+    table: area_contacts
+    ask: count
+    where:
+    - - destination
+      - '='
+      - JEDDAH
+    - - flag
+      - '='
+      - Turkey
+  en:
+  - Quick check, count the non-tracked vessels heading to Jeddah with a Turkish flag.
+  - Number of area contacts going to Jeddah from Turkey.
+  ar:
+  - تمام، عايز أعرف كام سفينة مش متتبعة رايحة جدة ولها علم تركي.
+  - كم عدد السفن الأخرى في المنطقة المتجهة إلى جدة وتتحمل علم تركيا؟
+- id: e32
+  query:
+    table: ship_sightings
+    ask: count
+    where:
+    - - date
+      - between
+      - - '2026-01-01'
+        - '2026-06-30'
+  en:
+  - What is the total number of reports from January to June 2026?
+  - How many sightings were recorded in the first half of 2026?
+  ar:
+  - كم عدد الرصدات المسجلة في النصف الأول من عام 2026؟
+  - كام مرة اتصور سفينه بين بداية 2026 ونص السنة؟
+- id: e33
+  query:
+    table: positions
+    ask: avg
+    column: speed
+    where:
+    - - vessel
+      - '='
+      - ZAYTUNA
+  en:
+  - What was the average speed of the ZAYTUNA?
+  - Average speed of ZAYTUNA?
+  ar:
+  - ما هو متوسط سرعة السفينة ZAYTUNA؟
+  - احسبلي متوسط السرعة اللي كانت عليها ZAYTUNA.
+- id: e34
+  query:
+    table: tracked_vessels
+    ask: list
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+    - - dwt
+      - '>'
+      - 80000
+  en:
+  - Give me the names of the big ships (over 80k dwt) going to Egypt that we are tracking.
+  - List the names of our tracked ships heading to Egypt with a deadweight tonnage above 80,000.
+  ar:
+  - اذكر أسماء السفن المتتبعة المتجهة إلى مصر والتي يتجاوز وزنها الساكن 80,000 طن.
+  - مين من السفن الكبيرة اللي ذاهبة لمصر ومتتبعة عنا؟
+- id: e35
+  query:
+    table: vessel_events
+    ask: last_date
+    where:
+    - - vessel
+      - '='
+      - NOUR ALBAHR II
+    - - kind
+      - '='
+      - eta_changed
+  en:
+  - When was the last time NOUR ALBAHR II had a change in its estimated arrival time?
+  - What is the most recent date for an ETA change alert on NOUR ALBAHR II?
+  ar:
+  - آخر مرة اتغير فيها وقت الوصول المتوقع للسفينة NOUR ALBAHR II كانت إمتى؟
+  - آخر تاريخ لتغير وقت الوصول المتوقع لـ NOUR ALBAHR II.
+- id: e36
+  query:
+    table: area_contacts
+    ask: avg
+    column: speed
+    where:
+    - - flag
+      - '='
+      - Greece
+    - - dwt
+      - '>'
+      - 50000
+  en:
+  - What is the average speed of the Greek ships in the area with a deadweight tonnage over 50,000?
+  - Give me the mean speed for the other Greek vessels that are heavy, above 50k dwt.
+  ar:
+  - متوسط سرعة السفن اليونانية الثقيلة في المنطقة.
+  - ما هي السرعة المتوسطة للسفن اليونانية في المنطقة التي يتجاوز عجزها 50,000 طن؟
+- id: e37
+  query:
+    table: ship_sightings
+    ask: count
+    where:
+    - - place
+      - '='
+      - Souda Bay
+  en:
+  - How many naval sighting reports did we log specifically for Souda Bay?
+  - Just getting Souda Bay's total sighting count real quick.
+  ar:
+  - إجمالي رصدات خليج سودا؟
+  - دي بالظبط كمية رصدات خليج سودا اللي عندنا؟
+- id: e38
+  query:
+    table: positions
+    ask: avg
+    column: speed
+    where:
+    - - vessel
+      - '='
+      - LINA MARINE
+    - - speed
+      - <
+      - 8.0
+  en:
+  - Calculate the mean speed for LINA MARINE readings under 8 knots.
+  - LINA MARINE, what's the avg speed for the slow logs (under 8)?
+  ar:
+  - متوسط سرعة LINA MARINE لما تكون أقل من 8 عقدة كام؟
+  - احسبلي متوسط سرعة LINA MARINE في القراءات اللي أقل من 8 عقد.
+- id: e39
+  query:
+    table: tracked_vessels
+    ask: count_different
+    column: destination
+    where:
+    - - inside_eez
+      - '='
+      - true
+  en:
+  - What is the number of unique ports of call for the tracked vessels within our EEZ?
+  - How many different destinations do our tracked ships currently inside the EEZ have?
+  ar:
+  - عد لي الوجهات المختلفة للسفن المتتبعة داخل المنطقة الاقتصادية الخالصة.
+  - إيه عدد المواني المختلفة اللي بتروح فيها السفن اللي جوه المنطقة الاقتصادية؟
+- id: e40
+  query:
+    table: vessel_events
+    ask: count
+    where:
+    - - vessel
+      - '='
+      - GULF FALCON
+    - - kind
+      - '='
+      - risk_alert
+  en:
+  - Quick check, what's the count of risk alerts on Gulf Falcon?
+  - How many risk alerts have we logged for Gulf Falcon?
+  ar:
+  - كم عدد تنبيهات المخاطر المسجلة للسفينة GULF FALCON؟
+  - عدد تنبيهات GULF FALCON للمخاطر؟
+- id: e41
+  query:
+    table: area_contacts
+    ask: count
+    where:
+    - - destination
+      - '='
+      - SUEZ
+    - - speed
+      - <
+      - 5.0
+  en:
+  - How many non-tracked vessels were heading to Suez while moving slower than 5 knots?
+  - Number of other vessels going to Suez at low speed (less than 5 knots).
+  ar:
+  - قولي كام سواق سكة في المنطقة رايح للملحق بسرعة أقل من 5 عقدة؟
+  - عدد السفن في المنطقة، اللي رايحين للسويس وبسرعة 5 أو أقل.
+- id: e42
+  query:
+    table: ship_sightings
+    ask: count_different
+    column: vessel_type
+    where:
+    - - navy
+      - '='
+      - Azure Coast Guard
+  en:
+  - Count the distinct vessel types for the Azure Coast Guard sightings.
+  - How many different naval ship types have we seen from the Azure Coast Guard?
+  ar:
+  - إيه أنواع السفن المختلفة لحرس السواحل الزرقاء؟
+  - كم نوع مختلف من السفن الحربية رصدناها من حرس سواحل السواحل الزرقاء؟
+- id: e43
+  query:
+    table: tracked_vessels
+    ask: count
+    where:
+    - - flag
+      - '='
+      - Egypt
+    - - gt
+      - '>'
+      - 50000
+  en:
+  - 'Quick check: how many Egyptian ships in our registry are bigger than 50k GT?'
+  - Count the Egyptian vessels we track that are over 50,000 GT.
+  ar:
+  - عدد السفن المصرية المسجلة التي تتجاوز 50 ألف طن.
+  - كم سفينة مصرية في سجلنا تتجاوز حمولتها الكلية 50,000 طن؟
+- id: e44
+  query:
+    table: vessel_events
+    ask: first_date
+    where:
+    - - severity
+      - '='
+      - critical
+  en:
+  - What's the date of the earliest critical alert in the log?
+  - When was the first critical severity event recorded for our tracked ships?
+  ar:
+  - أول تنبيه حرج في السجل، تاريخه إيه؟
+  - متى حدث أول حدث بدرجة خطورة حرجة للسفن التي تتابعها؟
+- id: e45
+  query:
+    table: area_contacts
+    ask: list
+    where:
+    - - flag
+      - '='
+      - India
+    - - bound_for_egypt
+      - '='
+      - true
+  en:
+  - Names of Indian-flagged vessels in the area that are headed to Egypt.
+  - List the names of area ships flagged as India that are bound for Egypt.
+  ar:
+  - اقولي لي أسماء الصوايع اللي علمها هندي ورايحة لمصر.
+  - ما هي أسماء السفن غير المتابعة التي ترفع علم الهند والمتجهة إلى مصر؟
+- id: e46
+  query:
+    table: ship_sightings
+    ask: count
+    where:
+    - - place
+      - '='
+      - Souda Bay
+    - - vessel_type
+      - '='
+      - Frigate
+  en:
+  - How many Frigate sightings did we log at Souda Bay?
+  - Quick check, how many Frigates were spotted in Souda Bay?
+  ar:
+  - كم مرة تم رصد فرقاطة في خليج سودا؟
+  - عدّ رصد فرقاطة في خليج سودا.
+- id: e47
+  query:
+    table: tracked_vessels
+    ask: count_different
+    column: flag
+    where:
+    - - bound_for_egypt
+      - '='
+      - true
+    - - dwt
+      - '>='
+      - 80000
+  en:
+  - How many distinct nationalities among the big ships (80k+ DWT) heading to Egypt?
+  - Count distinct flags for Egypt-bound ships over 80k DWT.
+  ar:
+  - عد الأعلام المختلفة للسفن المتجهة لمصر بإزاحة 80 ألف طن فأكثر.
+  - كم عدد الأعلام المختلفة للسفن المتجهة إلى مصر والتي إزاحتها الصافية 80,000 طن على الأقل؟
+- id: e48
+  query:
+    table: vessel_events
+    ask: list
+    where:
+    - - kind
+      - '='
+      - eez_enter
+    - - date
+      - '>'
+      - '2026-11-15'
+  en:
+  - Which ships entered the EEZ after November 15th?
+  - Who had an EEZ enter event after the 15th?
+  ar:
+  - أي السفن دخلت المنطقة الاقتصادية الخالصة بعد 15 نوفمبر؟
+  - مين اللي عنده حدث دخول المنطقة الاقتصادية بعد يوم 15؟
+- id: e49
+  query:
+    table: area_contacts
+    ask: max
+    column: dwt
+    where:
+    - - built
+      - '>'
+      - 2010
+  en:
+  - Find the highest DWT for area vessels constructed later than 2010.
+  - The biggest DWT value for any ship in the area built after 2010.
+  ar:
+  - ما هو أقصى وزن تحميل للحمولة (DWT) بين السفن غير المتابعة المبنية بعد عام 2010؟
+  - ابحسي عن أعلى وزن تحميل للسفن في المنطقة اللي اتعملت بعد 2010.

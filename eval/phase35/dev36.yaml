@@ -1,0 +1,13 @@
+# "today", "yesterday", "now", "the last 24 hours" are counted from the newest data time.
+# The newest position report decides the day for every table.
+- {id: d1, rel: today, state: by_hand, table: events, ask: count, en: ["How many events were recorded today?"], ar: ["كم حدثًا سُجل اليوم؟"]}
+- {id: d2, rel: yesterday, state: by_hand, table: positions, ask: count, en: ["How many position reports came in yesterday?"], ar: ["كام بلاغ موقع وصل امبارح؟"]}
+- {id: d3, rel: hours24, state: by_hand, table: positions, ask: vessels, en: ["Which ships were seen in the last 24 hours?"], ar: ["ما السفن التي ظهرت خلال آخر 24 ساعة؟"]}
+- {id: d4, rel: now, state: by_hand, table: positions, ask: last, vessel: MERIDIAN LILY, en: ["Where is MERIDIAN LILY now?"], ar: ["أين توجد السفينة MERIDIAN LILY الآن؟"]}
+- {id: d5, rel: today, state: by_hand, table: positions, ask: maxspeed, vessel: CEDAR TRADER, en: ["What is CEDAR TRADER's top speed today?"], ar: ["أعلى سرعة لـ CEDAR TRADER النهاردة كام؟"]}
+- {id: d6, rel: none, state: by_hand, table: positions, ask: count, en: ["How many position reports are there per day for CEDAR TRADER?"], ar: ["كم بلاغ موقع في اليوم للسفينة CEDAR TRADER؟"]}
+- {id: d7, rel: hours, state: by_hand, table: positions, ask: count, vessel: ZAYTUNA, en: ["How many positions did ZAYTUNA send in the past 12 hours?"], ar: ["كام موقع بعتته ZAYTUNA في آخر 12 ساعة؟"]}
+- {id: d8, rel: this_month, state: by_hand, table: events, ask: count, en: ["How many critical events this month?"], ar: ["كم حدثًا حرجًا هذا الشهر؟"]}
+- {id: d9, rel: now, state: by_hand, table: tracked, ask: count, en: ["How many tracked ships are heading to Egypt now?"], ar: ["كام سفينة من اللي بنتابعها رايحة مصر دلوقتي؟"]}
+- {id: d10, rel: none, state: by_hand, table: positions, ask: last_date, en: ["When was MERIDIAN LILY last seen?"], ar: ["متى كان آخر ظهور للسفينة MERIDIAN LILY؟"]}
+- {id: d11, rel: yesterday, state: by_hand, table: positions, ask: distance, en: ["How far did ZAYTUNA travel yesterday?"], ar: ["ZAYTUNA قطعت مسافة قد إيه أمس؟"]}

@@ -1,0 +1,29 @@
+{
+ "label": "",
+ "split": "heldout",
+ "done": 340,
+ "of": 340,
+ "en": {
+  "n": 170,
+  "correct": 0.09411764705882353,
+  "direct": 0.052941176470588235,
+  "consistency": 0.788235294117647,
+  "all_wordings_correct": 0.0,
+  "wrong_same_answer": 0.029411764705882353,
+  "false_not_found": 0.03125,
+  "language_match": 1.0,
+  "median_ms": 125
+ },
+ "ar": {
+  "n": 170,
+  "correct": 0.11764705882352941,
+  "direct": 0.07058823529411765,
+  "consistency": 0.8058823529411764,
+  "all_wordings_correct": 0.0,
+  "wrong_same_answer": 0.03529411764705882,
+  "false_not_found": 0.025,
+  "language_match": 0.8409090909090909,
+  "median_ms": 130
+ },
+ "gap_points": -2.4
+}

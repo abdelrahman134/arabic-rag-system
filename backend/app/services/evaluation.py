@@ -18,7 +18,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.language import detect_language
+from app.core.language import detect_language, question_language
 from app.db.models import EvalItem, EvalRun, EvalSet, Role
 from app.evaluation.grading import CITE, contains, numbers_supported
 
@@ -37,7 +37,7 @@ def grade(item: EvalItem, answer: Any) -> dict[str, Any]:
             and bool(answer.text)
             and all(contains(answer.text, m, item.expected_answer) for m in item.must_contain)
         )
-    q_lang = detect_language(item.question)
+    q_lang = question_language(item.question)
     a_lang = detect_language(CITE.sub(" ", answer.text)) if answer.text else None
     src = "\n".join(s.text for s in answer.sources)
     num_ok, num_total = (0, 0) if answer.not_found else numbers_supported(answer.text, src)

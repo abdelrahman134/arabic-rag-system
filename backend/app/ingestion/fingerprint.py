@@ -39,6 +39,7 @@ STAGE_DEPENDENCIES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "ingestion/convert.py",
             "ingestion/text_encoding.py",
             "ingestion/plausibility.py",
+            "ingestion/quality.py",
             "ingestion/stages/parse.py",
         ),
         ("parsing",),
@@ -47,6 +48,11 @@ STAGE_DEPENDENCIES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         (
             "ingestion/quality.py",
             "ingestion/ocr.py",
+            "ingestion/page_layout.py",
+            "ingestion/cell_image.py",
+            "ingestion/cell_reading.py",
+            "ingestion/digit_shapes.py",
+            "ingestion/digit_shapes.npz",
             "ingestion/stages/quality.py",
             "ingestion/plausibility.py",
             "core/language.py",
@@ -68,7 +74,13 @@ STAGE_DEPENDENCIES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         ("enrich",),
     ),
     "embed": (
-        ("retrieval", "ingestion/stages/indexing.py", "core/arabic.py"),
+        (
+            "retrieval/embeddings.py",
+            "retrieval/index.py",
+            "retrieval/sparse.py",
+            "ingestion/stages/indexing.py",
+            "core/arabic.py",
+        ),
         ("embedding", "qdrant"),
     ),
     "render": (
@@ -113,9 +125,20 @@ def _plain(value: Any) -> Any:
     return value
 
 
+#: where a model runs, not what it reads: pages read on the GPU stay valid on the CPU
+PLACE_ONLY = frozenset({"device", "dtype", "timeout_s"})
+
+
 def settings_hash(settings: Settings, sections: tuple[str, ...]) -> str:
     """SHA-256 over settings sections (secrets masked, model paths reduced to names)."""
-    data = {s: _plain(dict(getattr(settings, s))) for s in sections}
+    data = {
+        s: {
+            k: v
+            for k, v in _plain(dict(getattr(settings, s))).items()
+            if s != "ocr" or k not in PLACE_ONLY
+        }
+        for s in sections
+    }
     return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
 
 

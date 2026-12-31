@@ -88,7 +88,8 @@ def _table_row_groups(block: dict[str, Any], count: TokenCounter, target: int) -
         for row in rows:
             if not any(c.strip() for c in row):
                 break
-            values = [c for c in row if c is not None]
+            cells = t.get("cells") or range(len(row))
+            values = [row[j] if j < len(row) else "" for j in cells]
             line = " | ".join(
                 f"{c}: {v}" for c, v in zip(cols, values, strict=False) if str(v).strip()
             )

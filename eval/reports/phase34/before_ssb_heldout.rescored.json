@@ -1,0 +1,39 @@
+{
+ "label": "",
+ "split": "ssb_heldout",
+ "done": 228,
+ "of": 228,
+ "en": {
+  "n": 114,
+  "correct": 0.8508771929824561,
+  "direct": 0.8421052631578947,
+  "consistency": 0.8596491228070174,
+  "all_wordings_correct": 0.6578947368421053,
+  "wrong_same_answer": 0.05263157894736842,
+  "false_not_found": 0.09009009009009009,
+  "language_match": 1.0,
+  "median_ms": 21856,
+  "correct_ci95": [
+   0.772,
+   0.921
+  ],
+  "meaning": 0.868421052631579
+ },
+ "ar": {
+  "n": 114,
+  "correct": 0.7982456140350878,
+  "direct": 0.7807017543859649,
+  "consistency": 0.7807017543859649,
+  "all_wordings_correct": 0.6052631578947368,
+  "wrong_same_answer": 0.07017543859649122,
+  "false_not_found": 0.11711711711711711,
+  "language_match": 0.9912280701754386,
+  "median_ms": 22514,
+  "correct_ci95": [
+   0.702,
+   0.886
+  ],
+  "meaning": 0.7982456140350878
+ },
+ "gap_points": 5.3
+}

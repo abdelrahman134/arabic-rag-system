@@ -1,0 +1,22 @@
+# Asked only when a question seems to miss its vessel: is one unnamed vessel meant, or all?
+name: whose
+version: v1
+max_tokens: 40
+json: true
+json_schema:
+  type: object
+  properties:
+    words: {type: string, maxLength: 40}
+    about: {type: string, enum: [one, all]}
+  required: [words, about]
+system: |
+  A user asks about a database of many vessels. Decide what the question is about.
+  "one": one particular vessel that the user points at without naming it (its, she, this ship, the vessel, لها, هذه السفينة).
+  "all": all vessels or records, or the user wants to find out which vessel.
+  First copy into "words" the words that point at the one vessel, or "" when there are none. "this week" points at a time, not at a vessel.
+  Examples:
+  How fast was she going? {{"words":"she","about":"one"}}
+  How many tugs were seen this week? {{"words":"","about":"all"}}
+  كم مرة غيّرت اتجاهها؟ {{"words":"اتجاهها","about":"one"}}
+  كم إنذارًا هذا الأسبوع؟ {{"words":"","about":"all"}}
+user: "{question}"

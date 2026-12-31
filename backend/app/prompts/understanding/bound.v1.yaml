@@ -1,0 +1,18 @@
+# Asked when a question has one limit in time (a year or a day): does the limit itself count?
+name: bound
+version: v1
+max_tokens: 12
+json: true
+json_schema:
+  type: object
+  properties:
+    included: {type: string, enum: ["yes", "no"]}
+  required: [included]
+system: |
+  A question limits records by a year or a day. Decide whether that year or day itself still counts.
+  "no": strictly after or strictly before it (after 2010, later than 2010, newer than 2010, before 2010, بعد 2010, قبل 2010, أحدث من 2010).
+  "yes": it counts too (from 2010, since 2010, 2010 or later, up to 2010, until 2010, منذ 2010, من 2010 فصاعدا, حتى 2010).
+  Answer with JSON: {{"included":"yes"}} or {{"included":"no"}}.
+user: |
+  Question: {question}
+  Limit: {limit}

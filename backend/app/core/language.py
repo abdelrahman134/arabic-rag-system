@@ -162,3 +162,25 @@ def detect_language(text: str, previous: Language | None = None) -> Language | N
     if ar_l != lat_l:
         return "ar" if ar_l > lat_l else "en"
     return previous
+
+
+def question_language(text: str, previous: Language | None = None) -> Language | None:
+    """Language a *question* is asked in, when it may hold long names of the other language.
+
+    The sentence belongs to the language of its first grammatical word (question word,
+    preposition, auxiliary), however long a quoted title is. Without one, codes and ship
+    names in capitals are left out of the word count.
+    """
+    if previous is not None and len(_LATIN_LETTER_RE.findall(text)) + len(
+        _AR_LETTER_RE.findall(text)
+    ) < _MIN_LETTERS:
+        return previous
+    for w in _WORD_RE.findall(text):
+        if w in _AR_FUNCTION:
+            return "ar"
+        if w.lower() in _EN_FUNCTION and not (w.isupper() and len(w) > 1):
+            return "en"
+    if _AR_LETTER_RE.search(text):
+        plain = _WORD_RE.sub(lambda m: " " if m[0].isupper() else m[0], text)
+        return detect_language(plain, previous) or detect_language(text, previous)
+    return detect_language(text, previous)

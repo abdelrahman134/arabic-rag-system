@@ -1,0 +1,67 @@
+# The source of the vessel data. Copy to configs/ssb_source.yaml and change the right-hand sides.
+# Address, user and password are NOT here: they are in .env (SSB_SOURCE_URL, SSB_SOURCE_USER,
+# SSB_SOURCE_PASSWORD). Steps and checks: CONNECT_SSB_SOURCE.md
+
+source:
+  type: http            # http | database (PostgreSQL) | folder (files in data/ssb-inbox)
+  timeout_s: 60
+  retries: 3
+  http:                 # only for type http
+    auth: basic         # none | basic | bearer | header (then auth_header: X-Api-Key)
+    rows: data.items    # where the list is in the answer; empty: the answer is the list itself
+    paging:
+      kind: page        # none | page | offset | next (then next: path to the marker or link)
+      param: page
+      size_param: size
+      size: 5000
+
+# Times without a time zone in them are in this one. Must be right, it is never guessed.
+time_zone: Africa/Cairo
+times: iso              # iso | epoch_s | epoch_ms
+
+overlap_hours: 24       # read so much again each time, to catch late rows
+max_bad_share: 0.05     # more wrong rows than this: the delivery is rejected
+min_full_share: 0.5     # a full copy with fewer rows than this share is not believed
+
+# Our tables: positions, events, sightings (rows are added); tracked, contacts, military,
+# screening (present state, earlier values are kept). Leave out what the source does not have.
+# source: HTTP path | SQL table or SELECT | file pattern such as positions-*.csv
+# delivery: new (only new rows arrive; needs a cursor, except for a folder) | full (a whole copy;
+#           needs when_missing: keep | close)
+tables:
+  positions:
+    source: api/positions
+    delivery: new
+    cursor: {column: received_at, kind: time, param: since}   # kind: time | id
+    id: id                 # leave out when there is none: then ship + time identifies a row
+    updated: updated_at    # leave out when there is none
+    columns:               # our name: name in the source
+      mmsi: mmsi
+      time: at
+      speed: sog
+      course: cog
+      nav_status: nav_status
+      lat: lat
+      lon: lon
+      source: source
+  events:
+    source: api/events
+    delivery: new
+    cursor: {column: received_at, kind: time, param: since}
+    id: id
+    columns: {mmsi: mmsi, kind: kind, severity: severity, time: occurred_at, lat: lat, lon: lon}
+  tracked:
+    source: api/tracked
+    delivery: full
+    when_missing: keep
+    columns:
+      mmsi: mmsi
+      name: name
+      imo: imo
+      callsign: callsign
+      ship_type: ship_type
+      flag: flag
+      destination: destination
+      eta: eta
+      built: built
+      last_seen: last_seen_at

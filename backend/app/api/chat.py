@@ -7,6 +7,8 @@ started) and then the finished answer, not raw model tokens (D-033).
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
 import time
 import uuid
@@ -24,6 +26,8 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.api.deps import DB, AppSettings, CurrentUser, client_ip, require
 from app.api.documents import Svc
 from app.api.services import QueueFull
+from app.core import progress
+from app.core.maintenance import state
 from app.core.settings import Settings
 from app.db.models import Conversation, Feedback, Message, User
 from app.db.session import get_engine
@@ -60,6 +64,7 @@ class SourceOut(BaseModel):
     excerpt: str = ""
     cited: bool = False
     chunk_ids: list[str] = Field(default_factory=list)
+    data: dict[str, Any] | None = None
 
 
 class FeedbackOut(BaseModel):
@@ -176,6 +181,7 @@ def _sources(answer: Any) -> list[dict[str, Any]]:
             excerpt=s.text[:EXCERPT_CHARS],
             cited=s.n in cited,
             chunk_ids=list(s.chunk_ids)[:20],
+            data=getattr(s, "data", None),
         ).model_dump()
         for s in answer.sources
     ]
@@ -267,7 +273,13 @@ async def ask(
     body: AskIn, request: Request, settings: AppSettings, svc: Svc, cu: Chatter
 ) -> StreamingResponse:
     """Ask a question. Server-sent events: ``conversation``, ``queued``, ``started``,
-    ``answer`` (the stored message) or ``error``, then ``done``."""
+    ``progress`` (the stage reached, or a finished part of a several-part question),
+    ``answer`` (the stored message) or ``error``, then ``done``.
+
+    Text is only sent after its numbers and citations were checked: a number that the check
+    removes must never have been on the screen."""
+    if state(settings.storage_root) is not None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="maintenance")
     ip = client_ip(request)
     conv_id, title, history, prev_lang, _ = await anyio.to_thread.run_sync(
         _prepare, settings, cu, body, ip
@@ -283,13 +295,46 @@ async def ask(
             async with limiter.slot():
                 yield _sse("started", {"waited_ms": round((time.perf_counter() - t0) * 1000)})
                 pipeline = await anyio.to_thread.run_sync(svc.pipeline)
-                answer = await anyio.to_thread.run_sync(
-                    lambda: pipeline.answer(body.question, cu.role_ids, history or None, prev_lang)
-                )
+                send, receive = anyio.create_memory_object_stream[dict[str, Any]](100)
+                loop = asyncio.get_running_loop()
+
+                def notify(stage: str, data: dict[str, Any]) -> None:
+                    def put() -> None:
+                        with contextlib.suppress(anyio.WouldBlock, anyio.ClosedResourceError):
+                            send.send_nowait({"stage": stage, **data})
+
+                    loop.call_soon_threadsafe(put)
+
+                def work() -> Any:
+                    progress.listen(notify)
+                    try:
+                        return pipeline.answer(
+                            body.question, cu.role_ids, history or None, prev_lang
+                        )
+                    finally:
+                        loop.call_soon_threadsafe(send.close)
+
+                task = asyncio.create_task(anyio.to_thread.run_sync(work))
+                try:
+                    async with receive:
+                        async for step in receive:
+                            yield _sse("progress", step)
+                finally:  # a closed browser must not free the slot while the model works
+                    with anyio.CancelScope(shield=True):
+                        await asyncio.wait([task])
+                answer = task.result()
                 msg = await anyio.to_thread.run_sync(
                     _store_answer, settings, conv_id, answer, pipeline.model_label, None
                 )
-            yield _sse("answer", msg.model_dump(mode="json"))
+            payload = msg.model_dump(mode="json")
+            # Optional, backward-compatible fields (not stored: no migration).
+            payload["answer_state"] = getattr(answer, "answer_state", None)
+            payload["verification"] = getattr(answer, "verification", None)
+            payload["coverage"] = getattr(answer, "coverage", None)
+            # Only the sentence and the ready questions: never field names or SQL.
+            payload["understood"] = (getattr(answer, "meaning", None) or {}).get("understood")
+            payload["choices"] = list(getattr(answer, "choices", None) or [])
+            yield _sse("answer", payload)
         except QueueFull:
             yield _sse("error", {"detail": "queue_full"})
         except Exception as exc:  # stored so the conversation shows the failure

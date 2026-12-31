@@ -35,9 +35,18 @@ def test_only_nginx_is_published_and_the_network_has_no_egress() -> None:
         nets = set(svc.get("networks", []))
         if name == "frontend":
             assert nets == {"internal", "edge"} and svc.get("ports")
+        elif name == "ssb-gateway":  # the only way out: to the one address of the vessel source
+            assert nets == {"internal", "edge"} and "ports" not in svc
+            assert set(svc["environment"]) == {"SSB_SOURCE_URL"}  # no password, no other secret
+            assert "volumes" not in svc and svc["read_only"] and svc["cap_drop"] == ["ALL"]
+            assert svc["command"] == ["python", "-m", "app.ssb_import.gateway"]
         else:
             assert nets == {"internal"}, name
             assert "ports" not in svc, f"{name} must not publish ports"
+
+
+def test_an_import_leaves_the_processor_to_the_chat() -> None:
+    assert COMPOSE["services"]["ssb-scheduler"]["cpu_shares"] <= 64  # the others have 1024
 
 
 def test_production_template_is_safe() -> None:

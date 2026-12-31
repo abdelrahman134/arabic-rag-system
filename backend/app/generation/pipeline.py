@@ -1,7 +1,8 @@
 """Query pipeline after authentication (CLAUDE.md §7 steps 2-8, §6, §8).
 
-condense (follow-ups) -> detect language (code) -> route (rule hints + LLM JSON) ->
-route handler (retrieval / summary / compare / text-to-SQL / metadata / chitchat) ->
+detect language (code) -> understand (app.understanding: one checked meaning; vessel data is
+answered there) -> condense (document follow-ups) -> handler (retrieval / summary /
+compare / list / text-to-SQL / library / chitchat) ->
 answer with numbered sources -> citation check -> language post-check.
 
 Rules enforced in code, not left to the LLM:
@@ -17,75 +18,138 @@ Rules enforced in code, not left to the LLM:
 
 from __future__ import annotations
 
-import json
-import re
+import logging
+import threading
 import time
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import replace
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.language import detect_language
+from app.core import progress
+from app.core.corpus import MAIN
+from app.core.language import question_language
 from app.core.settings import Settings
-from app.db.models import Document, DocumentRole, DocumentVersion
-from app.generation.prompts import PromptTemplate, load_prompt
-from app.generation.table_sql import (
-    SQLRejected,
-    format_result,
-    permitted_tables,
-    run_sql,
+from app.db.models import DocumentVersion
+from app.generation.answer_state import (
+    CONFLICTING_IDENTITY,
+    MISSING_INPUT,
+    NOT_RETRIEVED,
+    RELATIONSHIP_UNESTABLISHED,
+    has_refusal,
+    refusal_only,
+    split_answer,
 )
+from app.generation.answer_types import (
+    FROM_VERSION,
+    LANG_NAME,
+    NO_EARLIER_VERSION,
+    NOT_FOUND,
+    Answer,
+    SourceRef,
+)
+from app.generation.checks import AnswerChecks
+from app.generation.context import (
+    _diverse,
+    _format_sources,
+    _sanitize_untrusted_sources,
+    _sources_from_sections,
+    estimate_tokens,
+)
+from app.generation.document_lane import DocumentLane
+from app.generation.document_plan import Plan, library
+from app.generation.finish import (
+    _attach_coverage,
+    _dedupe_and_cap,
+    _fallback_only,
+    _finish,
+    apply_verification,
+    merge_answers,
+)
+from app.generation.prompts import PromptTemplate, load_prompt
+from app.generation.table_lane import TableLane
 from app.ingestion.enrich import EnrichmentClient
-from app.retrieval.search import Retriever, Section
+from app.retrieval.search import Retriever
 from app.services.storage import Storage
 
-NOT_FOUND = {
-    "ar": "لم يتم العثور على هذه المعلومة في المستندات المتاحة.",
-    "en": "This information was not found in the available documents.",
-}
-LANG_NAME = {"ar": "Arabic", "en": "English"}
+logger = logging.getLogger(__name__)
+
+
 # Prompt versions in use (others: v1). Changing a version changes the LLM cache key.
-PROMPT_VERSIONS = {"sql": "v2"}
+PROMPT_VERSIONS = {
+    "sql": "v2",
+    "answer_ar": "v7",
+    "answer_en": "v7",
+    "completeness": "v1",
+    "premise": "v1",
+}
 ROUTES = {"fact", "summary", "compare", "table_calc", "metadata", "chitchat"}
-_CITE = re.compile(r"\[(\d{1,2})\]")
-_CHITCHAT = re.compile(
-    r"^\W*(السلام عليكم|مرحبا|أهلا|اهلا|شكرا|شكراً|صباح الخير|مساء الخير|hi|hello|hey|thanks|"
-    r"thank you|good (morning|evening)|bye|مع السلامة)\b",
-    re.IGNORECASE,
-)
-_METADATA = re.compile(
-    r"(ما|ماهي|ما هي) (المستندات|الملفات|الوثائق)|أي (المستندات|الملفات)|"
-    r"\b(which|what) (documents|files)\b|\buploaded\b|تم رفع",
-    re.IGNORECASE,
-)
-SOURCE_CHAR_BUDGET = 14000  # upper bound; lowered to fit LLM_MAX_CONTEXT_TOKENS
-# Tokens reserved for the prompt template, question and answer; the rest of the context
-# window holds sources. Characters per token is conservative for Arabic (~2.5-3).
-PROMPT_RESERVE_TOKENS = 1400
-CHARS_PER_TOKEN = 2.5
 
 
-def source_char_budget(max_context_tokens: int) -> int:
-    """Characters of source text that fit the model's context window."""
-    usable = max(max_context_tokens - PROMPT_RESERVE_TOKENS, 512)
-    return min(SOURCE_CHAR_BUDGET, int(usable * CHARS_PER_TOKEN))
+CONTEXT_LIMITED = {
+    "en": "Note: the answer uses {n} of {total} retrieved sources; the rest were dropped "
+    "to fit the context limit.",
+    "ar": "ملاحظة: الإجابة تستخدم {n} من {total} مصدرًا مسترجعًا؛ أُسقط الباقي لتجاوز حد السياق.",
+}
+
+
+# One retry when a list question is refused even though passages were retrieved: ask for
+# every element the passages mention (titles and URLs included), never outside knowledge.
+RETRY_REMINDER = {
+    "ar": (
+        "تنبيه: المقاطع أعلاه تتعلق بالسؤال. استخرج منها ما يمكن الإجابة به، واذكر كل عنصر "
+        "ورد فيها بصدد السؤال مع رقم المقطع، بما في ذلك ما يرد منها في عناوين الوثائق أو "
+        "روابطها. لا تستخدم معرفة خارجية."
+    ),
+    "en": (
+        "Note: the passages above are relevant to the question. Extract what answers it and "
+        "name every element they mention, with its passage number, including elements that "
+        "appear in document titles or URLs. Do not use outside knowledge."
+    ),
+}
+#: Safety margin (tokens) kept free below the model's context limit.
+CONTEXT_SAFETY_MARGIN = 128
 
 
 TASKS: dict[str, str | dict[str, str]] = {
     "fact": "",
     "summary": {
-        "ar": "المهمة: لخّص المستند المحدد من المصادر في فقرة قصيرة أو نقاط، مع أرقام المصادر.",
-        "en": "Task: summarise the identified document from the sources, briefly, with "
-        "source numbers.",
+        "ar": "المهمة: لخّص المستند من المصادر، وهي مرتبة من أوله إلى آخره. غطِّ كل الأجزاء لا "
+        "بدايته فقط: جملة عن موضوع المستند، ثم نقاط بأهم ما فيه، مع رقم المصدر لكل نقطة.",
+        "en": "Task: summarise the document from the sources, which are in order from its "
+        "beginning to its end. Cover all parts, not only the beginning: one sentence on what "
+        "the document is, then bullets with its main points, each with its source number.",
+    },
+    "summary_part": {
+        "ar": "المهمة: لخّص ما تقوله المصادر عن موضوع السؤال في نقاط قصيرة، مع رقم المصدر لكل نقطة.",
+        "en": "Task: summarise what the sources say about the subject of the question in short "
+        "bullets, each with its source number.",
+    },
+    "list": {
+        "ar": "المهمة: اذكر كل عنصر ورد في المصادر يجيب عن السؤال، كل عنصر مرة واحدة في سطر "
+        "مرقم مع رقم مصدره. لا تتوقف عند الأمثلة الأولى، ولا تضف عنصرًا لا يجيب عن السؤال.",
+        "en": "Task: list every item in the sources that answers the question, each once, on a "
+        "numbered line with its source number. Do not stop at the first examples, and add no "
+        "item that does not answer the question.",
     },
     "compare": {
         "ar": "المهمة: قارن بين المستندات أو القيم المطلوبة مقارنة منظمة (نقاط أو جدول قصير)، "
         "مع ذكر مصدر كل قيمة.",
         "en": "Task: compare the requested documents or values in a structured way (bullets "
         "or a short table), citing the source of each value.",
+    },
+    "compare_sides": {
+        "ar": "المهمة: قارن بين الأطراف التالية في جدول واحد: صف لكل نقطة مقارنة وعمود لكل طرف، "
+        "مع رقم المصدر في كل خانة. خذ قيمة كل طرف من مصادره فقط، وإن لم تذكرها مصادره فاكتب "
+        "«غير مذكور». ثم اكتب جملة واحدة بالفرق. الأطراف ومصادرها:",
+        "en": "Task: compare the sides below in one table: a row for each compared point, a "
+        "column for each side, and the source number in every cell. Take the value of a side "
+        "only from its own sources; if they do not give it, write \"not stated\". Then state "
+        "the difference in one sentence. The sides and their sources:",
     },
     "table_calc": {
         "ar": "المهمة: المصدر [1] نتيجة استعلام محسوبة من جدول المستند. أجب منها مباشرة "
@@ -102,57 +166,12 @@ TASKS: dict[str, str | dict[str, str]] = {
 }
 
 
-@dataclass
-class SourceRef:
-    """A numbered source given to the generator."""
-
-    n: int
-    kind: str  # section | summary | sql | document
-    file_name: str
-    version_id: str
-    document_id: str
-    page: int | None = None
-    slide: int | None = None
-    sheet: str | None = None
-    heading_path: str | None = None
-    chunk_ids: list[str] = field(default_factory=list)
-    text: str = ""
-
-    def label(self) -> str:
-        """Human-readable location."""
-        loc = (
-            f"page {self.page}"
-            if self.page
-            else f"slide {self.slide}"
-            if self.slide
-            else f"sheet {self.sheet}"
-            if self.sheet
-            else self.heading_path or ""
-        )
-        return f"{self.file_name}" + (f" — {loc}" if loc else "")
+TASKS["list_part"] = TASKS["list"]
+#: Numbered items kept in an answer that lists everything.
+MAX_ALL_ITEMS = 60
 
 
-@dataclass
-class Answer:
-    """Pipeline output."""
-
-    question: str
-    standalone_question: str
-    language: str
-    route: str
-    text: str
-    not_found: bool
-    sources: list[SourceRef]
-    cited: list[int]
-    invalid_citations: int = 0
-    language_fix: str | None = None  # None | regenerated | translated | failed
-    sql: str | None = None
-    llm_error: str | None = None
-    timings_ms: dict[str, float] = field(default_factory=dict)
-    retrieval_candidates: list[dict[str, Any]] = field(default_factory=list)
-
-
-class QueryPipeline:
+class QueryPipeline(DocumentLane, TableLane, AnswerChecks):
     """Answers one question for a user (role ids)."""
 
     def __init__(
@@ -169,25 +188,55 @@ class QueryPipeline:
         self.session_factory, self.storage = session_factory, storage
         self.llm = llm or EnrichmentClient(settings, section="llm")
         self.stats: Counter[str] = stats if stats is not None else Counter()
+        self._understanding: Any = None
+        self._clock = threading.local()
         self.prompts: dict[str, PromptTemplate] = {
             n: load_prompt("generation", n, PROMPT_VERSIONS.get(n, "v1"))
             for n in (
                 "answer_ar",
                 "answer_en",
                 "condense",
-                "router",
                 "sql",
                 "chitchat",
                 "translate_answer",
+                "completeness",
+                "premise",
             )
+        } | {
+            n: load_prompt("query", n)
+            for n in ("plan", "library", "apply_rule", "relation", "rows")
         }
 
     # ------------------------------------------------------------------ helpers
-    def _call(self, name: str, values: dict[str, str]) -> tuple[str | None, str | None]:
+    # Answer A/B (Qwen3-8B-AWQ, Dec 2026): no-think answers were equal or better, never
+    # emptied by hidden reasoning, and far fewer runs hit the token limit. Answer calls
+    # therefore use no-think too; the LLM client still retries on length/empty output.
+    _NO_THINK = {"condense", "chitchat", "translate_answer", "answer_ar", "answer_en"}
+
+    def _call(
+        self, name: str, values: dict[str, str], *, no_think: bool | None = None
+    ) -> tuple[str | None, str | None]:
+        use_no_think = (name in self._NO_THINK) if no_think is None else no_think
         with self.session_factory() as s:
-            r = self.llm.complete(s, self.prompts[name], values, self.stats)
+            r = self.llm.complete(s, self.prompts[name], values, self.stats, no_think=use_no_think)
             s.commit()
         return r.text, (r.error if r.text is None else None)
+
+    def _ask_json(self, prompt: PromptTemplate, values: dict[str, str]) -> str | None:
+        """One short call with a fixed reply form (cached like every other call)."""
+        with self.session_factory() as s:
+            r = self.llm.complete(s, prompt, values, self.stats, no_think=True)
+            s.commit()
+        return r.text
+
+    def _late(self) -> bool:
+        """The question has used its time budget: skip optional second LLM calls."""
+        limit = self.settings.answer_budget_seconds
+        start = getattr(self._clock, "start", None)
+        late = bool(limit and start is not None and time.perf_counter() - start > limit)
+        if late:
+            self.stats["optional_call_skipped_budget"] += 1
+        return late
 
     @property
     def model_label(self) -> str:
@@ -201,56 +250,169 @@ class QueryPipeline:
         role_ids: list[int],
         history: list[tuple[str, str]] | None = None,
         previous_language: str | None = None,
+        split: bool = True,
     ) -> Answer:
-        """Full pipeline for one question."""
-        t: dict[str, float] = {}
-        t0 = time.perf_counter()
-        lang = detect_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
+        """Full pipeline for one question (``split``: answer several asked things one by one)."""
+        a = self._answer(question, role_ids, history, previous_language, split)
+        if split and a.freshness and a.text:  # once, below all parts
+            a.text = f"{a.text}\n\n{a.freshness}"
+        return a
+
+    def _answer(
+        self,
+        question: str,
+        role_ids: list[int],
+        history: list[tuple[str, str]] | None,
+        previous_language: str | None,
+        split: bool,
+    ) -> Answer:
+        self._clock.start = time.perf_counter()
+        progress.report("understanding")
+        lang = question_language(question, previous_language) or previous_language or "ar"  # type: ignore[arg-type]
+        earlier = [text for who, text in history or [] if who == "user"]
+        u = self.understanding().ask(question, lang, role_ids, earlier, part=not split)
+        if u.unanchored and self._in_documents(question, role_ids):
+            from app.understanding.meaning import Meaning
+            from app.understanding.service import Understood
+
+            u = Understood(Meaning(domain="documents"), u.source, public={"domain": "documents"},
+                           timings_ms=u.timings_ms)  # fmt: skip
+        if u.parts and split:
+            return self._answer_parts(u.parts, question, lang, role_ids, history or [], u)
+        if u.parts:  # a part that still asks several things
+            from app.understanding.service import UNREADABLE
+
+            u = replace(u, text=UNREADABLE[lang], answer_state=MISSING_INPUT, parts=[])
+        return self._answer_understood(u, question, lang, role_ids, history)
+
+    def _answer_parts(
+        self, parts: list[str], question: str, lang: str, roles: list[int],
+        history: list[tuple[str, str]], u: Any,
+    ) -> Answer:
+        """Each part answered on its own, in order; a later part may refer to an earlier one."""
+        done: list[Answer] = []
+        for part in parts:
+            a = self.answer(part, roles, history, lang, split=False)
+            before = done[-1] if done else None
+            if (
+                before is not None and before.sources and before.route != "vessel_data"
+                and a.route == "vessel_data" and a.answer_state == MISSING_INPUT
+                and (ships := self._apply_rule(part, before))
+            ):  # "which ships break this limit": the limit stands in the document
+                a = self.answer(ships, roles, history, lang, split=False)
+            history = [*history, ("user", part), ("assistant", a.text)]
+            done.append(a)
+            if len(done) < len(parts):  # checked and final: may be shown at once
+                progress.report("part", n=len(done), of=len(parts), question=part, text=a.text)
+        return merge_answers(question, lang, parts, done, dict(u.timings_ms))
+
+    def _in_documents(self, question: str, roles: list[int]) -> bool:
+        """A permitted ordinary document clearly answers it (never one of the vessel files)."""
+        res = self.retriever.search(question, roles, corpus=MAIN, expand=False)
+        sure = self.settings.retrieval.rerank_sure_score
+        return any((h.rerank_score or 0.0) >= sure for h in res.hits[:1])
+
+    def understanding(self) -> Any:
+        """The understanding service (created on first use)."""
+        if self._understanding is None:
+            from app.understanding.review import FILE as REVIEWED
+            from app.understanding.service import Understanding
+
+            self._understanding = Understanding(
+                self.retriever.embedder, self._ask_json, self.session_factory, self.storage,
+                cache_dir=self.settings.storage_root / "cache",
+                extra_examples=self.settings.storage_root / REVIEWED,
+            )
+        return self._understanding
+
+    def _answer_understood(
+        self, u: Any, question: str, lang: str, roles: list[int],
+        history: list[tuple[str, str]] | None,
+    ) -> Answer:
+        """Answer from the structured meaning, which is the only router."""
+        t: dict[str, float] = dict(u.timings_ms)
+        m = u.meaning
+        if u.text is not None:
+            refused = u.answer_state is not None
+            src = SourceRef(
+                1, "sql", u.file.get("file_name", "SSB structured data"),
+                u.file.get("version_id", ""), u.file.get("document_id", ""),
+                text=f"Query: {u.sql}\nResult:\n{u.text}"[:4000], data=u.visual,
+            )
+            cited = [1] if "[1]" in u.text else []
+            return Answer(
+                question, question, lang, "vessel_data", u.text, refused and not cited,
+                [src] if cited else [], cited, sql=u.sql or None, answer_state=u.answer_state,
+                meaning=u.public, choices=u.choices, timings_ms={**t, "total": sum(t.values())},
+                freshness=u.freshness,
+            )
         standalone = question
-        if history:
-            hist = "\n".join(
-                f"{who}: {text}" for who, text in history[-max(self.settings.history_turns, 1) :]
-            )
-            text, _ = self._call(
-                "condense",
-                {"history": hist, "question": question, "language_name": LANG_NAME[lang]},
-            )
-            if text and text.strip():
-                standalone = text.strip().splitlines()[0]
-        t["condense"] = (time.perf_counter() - t0) * 1000
-
-        t0 = time.perf_counter()
-        route = self._route(standalone)
-        t["route"] = (time.perf_counter() - t0) * 1000
-
-        handler = {
-            "chitchat": self._chitchat,
-            "table_calc": self._table_calc,
-            "metadata": self._metadata,
-            "summary": self._summary,
-            "compare": self._compare,
-        }.get(route, self._fact)
-        ans = handler(question, standalone, lang, role_ids, t)
-        ans.route = route if ans.route == "" else ans.route
+        if history and m.domain != "chitchat":
+            t0 = time.perf_counter()
+            standalone = self._condense(question, history, lang)
+            t["condense"] = (time.perf_counter() - t0) * 1000
+        if m.domain == "library":
+            ans = self._metadata(question, standalone, lang, roles, t)
+        elif m.domain == "chitchat":
+            ans = self._chitchat(question, standalone, lang, roles, t)
+        elif m.domain == "documents" and m.version != "latest":
+            ans = self._versions(question, standalone, lang, roles, t, m.version, m.task)
+            ans.route = "versions"
+        else:
+            ans = self._documents(question, standalone, lang, roles, t, m.task)
+        ans.meaning = u.public
         ans.timings_ms = {**t, "total": sum(t.values())}
+        ans = self._identity_post_check(ans, roles)
+        return self._verify(ans, standalone)
+
+    def _condense(self, question: str, history: list[tuple[str, str]], lang: str) -> str:
+        hist = "\n".join(
+            f"{who}: {text}" for who, text in history[-max(self.settings.history_turns, 1) :]
+        )
+        text, _ = self._call(
+            "condense", {"history": hist, "question": question, "language_name": LANG_NAME[lang]}
+        )
+        return text.strip().splitlines()[0] if text and text.strip() else question
+
+
+    # ------------------------------------------------------------------ evidence
+    def _verify(self, ans: Answer, question: str) -> Answer:
+        """Deterministic claim verification (Phase 3.7, VERIFIER_MODE)."""
+        return apply_verification(ans, question, self.settings.verifier_mode)
+
+    def _identity_post_check(self, ans: Answer, role_ids: list[int]) -> Answer:
+        """Deterministic identity-safety labels on every route, before emission.
+
+        Uses the SSB identity index and the evidence text the answer was built
+        from - never capitalisation. Valid identifier links are left alone;
+        name-only, ambiguous and conflicting mentions get an explicit label.
+        """
+        if not ans.text or ans.route == "chitchat":
+            return ans
+        from app.generation.identity_guard import already_labelled, identity_findings, render
+        from app.ssb.inventory import name_identity_index
+
+        if already_labelled(ans.text):
+            return ans
+        with self.session_factory() as s:
+            index = name_identity_index(s, role_ids, self.storage)
+        evidence = " ".join(src.text or "" for src in ans.sources or [])
+        findings = identity_findings(ans.text, evidence, index)
+        if not findings:
+            return ans
+        label = render(findings, ans.language)
+        if not label:
+            return ans
+        ans.text = ans.text.rstrip() + "\n\n" + label
+        if ans.answer_state is None:
+            cats = {f.category for f in findings}
+            ans.answer_state = (
+                CONFLICTING_IDENTITY
+                if cats & {"AMBIGUOUS_NAME", "IDENTITY_CONFLICT"}
+                else RELATIONSHIP_UNESTABLISHED
+            )
         return ans
 
-    def _route(self, q: str) -> str:
-        words = q.split()
-        if _CHITCHAT.search(q) and len(words) <= 8:
-            return "chitchat"
-        text, _ = self._call("router", {"question": q})
-        route = "fact"
-        if text:
-            try:
-                route = str(json.loads(_json_part(text)).get("route", "fact"))
-            except (json.JSONDecodeError, AttributeError):
-                route = "fact"
-        if route not in ROUTES:
-            route = "fact"
-        if route == "fact" and _METADATA.search(q):
-            route = "metadata"  # rule hint: questions about the documents themselves
-        return route
 
     # ------------------------------------------------------------------ routes
     def _fact(
@@ -263,9 +425,15 @@ class QueryPipeline:
         *,
         top_k: int | None = None,
         task: str = "fact",
+        versions: str = "latest",
+        documents: list[str] | None = None,
     ) -> Answer:
         t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=top_k)
+        progress.report("searching")
+        which: dict[str, Any] = {} if versions == "latest" else {"versions": versions}
+        if documents is not None:
+            which["documents"] = documents
+        res = self.retriever.search(standalone, roles, top_k=top_k, **which)
         t["retrieve"] = (time.perf_counter() - t0) * 1000
         cands = [
             {
@@ -279,149 +447,91 @@ class QueryPipeline:
         if res.not_found:
             a = self._not_found(question, standalone, lang, task)
             a.retrieval_candidates = cands
-            return a
+            return _attach_coverage(a, res, lang)
         sections = res.sections
+        if len(sections) > 6 and documents is None:
+            # Light per-document diversity: one document cannot fill the context
+            # when several are relevant (rank order is preserved).
+            sections = _diverse(sections, per_doc=4, docs=8)
         if task == "compare":
             # at most 2 sections per document so one document cannot crowd out the others;
             # up to 5 documents (a cap of 3 dropped the 2nd compared document in q130)
-            sections = _diverse(sections, per_doc=2, docs=5)
+            sections = _diverse(sections, per_doc=2, docs=5, by_version=versions != "latest")
         sources = _sources_from_sections(sections)
-        a = self._generate(question, standalone, lang, task, sources, t)
+        self._mark_versions(sources, lang)
+        if versions == "latest" and sources and sources[0].pending:
+            # the version before it is still in force: show both
+            return self._fact(
+                question, standalone, lang, roles, t, top_k=10, task="compare", versions="all"
+            )
+        best = max((h.rerank_score or 0.0 for h in res.hits), default=0.0)
+        a = self._generate(
+            question, standalone, lang, task, sources, t, match_text=res.translation or "",
+            weak=best < self.settings.retrieval.rerank_sure_score,
+        )  # fmt: skip
         a.retrieval_candidates = cands
-        return a
+        return _attach_coverage(a, res, lang)
 
-    def _compare(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
+    def _versions(
+        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float],
+        which: str, task: str = "fact",
     ) -> Answer:
-        return self._fact(question, standalone, lang, roles, t, top_k=10, task="compare")
-
-    def _summary(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
-    ) -> Answer:
-        t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=12)
-        t["retrieve"] = (time.perf_counter() - t0) * 1000
-        if res.not_found:
-            return self._not_found(question, standalone, lang, "summary")
-        doc_id = res.hits[0].document_id
-        sections = [s for s in res.sections if s.hits[0].document_id == doc_id][:5]
-        sources = _sources_from_sections(sections)
-        with self.session_factory() as s:
-            v = s.scalar(
-                select(DocumentVersion).where(
-                    DocumentVersion.document_id == _uuid(doc_id),
-                    DocumentVersion.is_latest.is_(True),
-                )
-            )
-            summary = (v.enrichment or {}).get("summary") if v else None
-        if summary and v is not None:
-            sources.insert(
-                0,
-                SourceRef(
-                    0,
-                    "summary",
-                    v.file_name,
-                    str(v.id),
-                    doc_id,
-                    text=f"Document summary: {summary}",
-                ),
-            )
-            for i, src in enumerate(sources, 1):
-                src.n = i
-        return self._generate(question, standalone, lang, "summary", sources, t)
-
-    def _table_calc(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
-    ) -> Answer:
-        t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=8)
-        versions = list(dict.fromkeys(h.version_id for h in res.hits))[:3]
-        with self.session_factory() as s:
-            tables = permitted_tables(s, roles, versions or None)
-            if not tables:
-                tables = permitted_tables(s, roles)[:8]
-        t["retrieve"] = (time.perf_counter() - t0) * 1000
-        if not tables:
-            return self._fact(question, standalone, lang, roles, t)
-        schemas = "\n\n".join(tb.schema for tb in tables[:8])
-        error = ""
-        t0 = time.perf_counter()
-        for _attempt in range(2):
-            text, _ = self._call(
-                "sql", {"question": standalone, "schemas": schemas, "error": error}
-            )
-            if not text:
-                break
-            try:
-                data = json.loads(_json_part(text))
-                result = run_sql(self.storage, tables, str(data.get("sql", "")))
-            except (json.JSONDecodeError, SQLRejected, Exception) as exc:
-                error = f"The previous query failed: {str(exc)[:300]}. Write a corrected query."
-                self.stats["sql_failures"] += 1
-                continue
-            t["sql"] = (time.perf_counter() - t0) * 1000
-            used = [tb for tb in tables if tb.name in result["sql"]] or tables[:1]
-            tb = used[0]
-            src = SourceRef(
-                1,
-                "sql",
-                tb.file_name,
-                tb.version_id,
-                _doc_of(res, tb.version_id),
-                page=tb.page,
-                sheet=tb.sheet,
-                text=f"Query: {result['sql']}\nResult:\n{format_result(result)}",
-            )
-            a = self._generate(question, standalone, lang, "table_calc", [src], t)
-            a.sql = result["sql"]
+        """A question about a replaced version, or about what changed between versions."""
+        inside: dict[str, Any] = {}
+        if self.session_factory is not None:
+            planned = self._plan(standalone, roles, t, task)
+            replaced = self._replaced(standalone, roles, planned[0])
+            if not replaced:
+                # What it asks about was never replaced: an ordinary question ("the report
+                # of 2019"), whatever happened to other documents.
+                a = self._documents(question, standalone, lang, roles, t, task, planned)
+                if which == "earlier" and not a.not_found:
+                    a.text = a.text.rstrip() + "\n\n" + NO_EARLIER_VERSION[lang]
+                return a
+            inside = {"documents": replaced}
+        if which == "all":
+            return self._fact(
+                question, standalone, lang, roles, t, top_k=10, task="compare", versions="all",
+                **inside,
+            )  # fmt: skip
+        a = self._fact(question, standalone, lang, roles, t, versions="earlier", **inside)
+        if not a.not_found:
+            used = {s.version for s in a.sources if s.version and s.n in a.cited}
+            if used:
+                a.text = a.text.rstrip() + "\n\n" + FROM_VERSION[lang] + "; ".join(sorted(used))
             return a
-        t["sql"] = (time.perf_counter() - t0) * 1000
-        self.stats["sql_fallback_to_fact"] += 1
-        a = self._fact(question, standalone, lang, roles, t)
-        a.route = "table_calc->fact"
+        a = self._fact(question, standalone, lang, roles, t, **inside)
+        if not a.not_found:
+            a.text = a.text.rstrip() + "\n\n" + NO_EARLIER_VERSION[lang]
         return a
 
-    def _metadata(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
-    ) -> Answer:
-        t0 = time.perf_counter()
-        res = self.retriever.search(standalone, roles, top_k=10)
-        relevant = list(dict.fromkeys(h.document_id for h in res.hits))
-        # the passage that matched: a summary need not mention the asked term (q191)
-        passage: dict[str, str] = {}
-        for h in res.hits:
-            passage.setdefault(h.document_id, h.text[:600])
+    def _replaced(self, question: str, roles: list[int], plan: Plan | None) -> list[str]:
+        """Of the documents this question is about, those with an earlier version.
+
+        They are the ones it names, or else those with a passage that clearly answers it (in any
+        version: the old one may be the only one that still says it).
+        """
+        about = {x.document_id for x in plan.named} if plan else set()
+        if plan is not None:
+            about |= {x.title.document_id for x in plan.sides if x.title is not None}
+        if not about:
+            res = self.retriever.search(question, roles, corpus=MAIN, top_k=10)
+            about = set(self._clearly(res))
         with self.session_factory() as s:
-            q = (
-                select(Document, DocumentVersion)
-                .join(DocumentVersion, DocumentVersion.document_id == Document.id)
-                .join(DocumentRole, DocumentRole.document_id == Document.id)
-                .where(DocumentVersion.is_latest.is_(True), DocumentRole.role_id.in_(roles))
-            )
-            docs = {str(d.id): (d, v) for d, v in s.execute(q).all()}
-        t["retrieve"] = (time.perf_counter() - t0) * 1000
-        chosen = [docs[d] for d in relevant if d in docs][:8]
-        if not chosen:
-            return self._not_found(question, standalone, lang, "metadata")
-        sources = []
-        for i, (d, v) in enumerate(chosen, 1):
-            e = v.enrichment or {}
-            sources.append(
-                SourceRef(
-                    i,
-                    "document",
-                    v.file_name,
-                    str(v.id),
-                    str(d.id),
-                    text=(
-                        f"Title: {d.title}\nFile: {v.file_name} ({v.file_type})\n"
-                        f"Added: {v.created_at:%Y-%m-%d}\n"
-                        f"Summary: {e.get('summary') or '-'}\nKeywords: {e.get('keywords') or '-'}"
-                        f"\nMatching passage: {passage.get(str(d.id), '-')}"
-                    ),
+            mine = [UUID(x.document_id) for x in library(s, roles) if x.document_id in about]
+            if not mine:
+                return []
+            return [
+                str(d)
+                for d in s.scalars(
+                    select(DocumentVersion.document_id)
+                    .where(
+                        DocumentVersion.document_id.in_(mine),
+                        DocumentVersion.is_latest.is_(False),
+                    )
+                    .distinct()
                 )
-            )
-        return self._generate(question, standalone, lang, "metadata", sources, t)
+            ]
 
     def _chitchat(
         self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float]
@@ -444,7 +554,49 @@ class QueryPipeline:
     # ------------------------------------------------------------------ generation
     def _not_found(self, question: str, standalone: str, lang: str, route: str) -> Answer:
         self.stats["not_found_without_llm"] += 1
-        return Answer(question, standalone, lang, route, NOT_FOUND[lang], True, [], [])
+        return Answer(
+            question,
+            standalone,
+            lang,
+            route,
+            NOT_FOUND[lang],
+            True,
+            [],
+            [],
+            answer_state=NOT_RETRIEVED,
+        )
+
+    def _count(self, text: str) -> int:
+        """Tokens of ``text`` by the deployed model's tokenizer (conservative fallback)."""
+        counter = getattr(self.llm, "count_tokens", None)
+        n = counter(text) if callable(counter) else None
+        return int(n) if n is not None else estimate_tokens(text)
+
+    def _budget(self, lang: str, question: str, task: str, more_task: str = "") -> int:
+        """Tokens left for passages: the WHOLE prompt is measured with the real tokenizer
+        (instructions, question, and the output allowance the client will request)."""
+        tmpl = self.prompts["answer_ar" if lang == "ar" else "answer_en"]
+        text = TASKS.get(task, "")
+        line = text[lang] if isinstance(text, dict) else text
+        values = {"sources": "", "question": question, "task": f"{line}\n{more_task}".strip()}
+        overhead = (
+            self._count(tmpl.system.format(**values))
+            + self._count(tmpl.user.format(**values))
+            + 16  # the /no_think suffix
+        )
+        limit: int = self.settings.llm.max_context_tokens
+        return max(limit - tmpl.max_tokens - overhead - CONTEXT_SAFETY_MARGIN, 256)
+
+    def _nearness(self, query: str) -> Callable[[list[str]], list[float]] | None:
+        """Nearness in meaning of sentences to the question (embedding model, any language)."""
+        if getattr(self.retriever, "embedder", None) is None:
+            return None
+
+        def score(texts: list[str]) -> list[float]:
+            q, *rest = self._embed([query, *texts])
+            return [sum(a * b for a, b in zip(q, v, strict=True)) for v in rest]
+
+        return score
 
     def _generate(
         self,
@@ -454,154 +606,131 @@ class QueryPipeline:
         task: str,
         sources: list[SourceRef],
         t: dict[str, float],
+        match_text: str = "",
+        weak: bool = False,
+        more_task: str = "",
     ) -> Answer:
+        """``weak``: no passage is a sure match, so the topic itself is checked as well.
+
+        ``more_task`` is added to the task line (the sides of a comparison).
+        """
+        progress.report("writing")
         prompt = "answer_ar" if lang == "ar" else "answer_en"
         task_text = TASKS.get(task, "")
         task_line = task_text[lang] if isinstance(task_text, dict) else task_text
-        values: dict[str, str] = {
-            "sources": _format_sources(
-                sources, source_char_budget(self.settings.llm.max_context_tokens)
-            ),
-            "question": standalone,
-            "task": task_line,
-        }
+        task_line = f"{task_line}\n{more_task}".strip()
+        dropped = _sanitize_untrusted_sources(sources)
+        if dropped:
+            self.stats["injected_instruction_sentences_dropped"] += dropped
+        self._annotate_quality(sources)
+        budget = self._budget(lang, standalone, task, more_task)
+        query = f"{standalone} {match_text}".strip()
         t0 = time.perf_counter()
-        text, err = self._call(prompt, values)
+        pool = sources
+        for attempt in range(3):
+            formatted, included = _format_sources(
+                pool, budget, self._count, query=query, score=self._nearness(query)
+            )
+            values: dict[str, str] = {
+                "sources": formatted,
+                "question": standalone,
+                "task": task_line,
+            }
+            text, err = self._call(prompt, values)
+            overflow = bool(err) and (
+                "maximum context length" in (err or "").lower()
+                or "context length" in (err or "").lower()
+            )
+            if text is not None or not overflow or len(included) <= 1:
+                break
+            # Too long even with the measured budget (tokenizer drift, prompt growth):
+            # drop the least relevant source and rebuild instead of losing the answer.
+            self.stats["context_overflow_retries"] += 1
+            pool = included[:-1]
+            if attempt == 2:
+                break
+        if (
+            text is not None
+            and included
+            and task == "list"
+            and _fallback_only(text)
+            and not self._late()
+        ):
+            # Refused although passages were retrieved: one retry asking for every element
+            # the passages mention (max 2 attempts, list questions only).
+            self.stats["list_answer_retried"] += 1
+            retry_values = {
+                **values,
+                "task": (values["task"] + "\n" + RETRY_REMINDER[lang]).strip(),
+            }
+            text2, _ = self._call(prompt, retry_values)
+            if text2 and not _fallback_only(text2):
+                text = text2
         t["generate"] = (time.perf_counter() - t0) * 1000
         if text is None:
-            return Answer(question, standalone, lang, task, "", False, sources, [], llm_error=err)
+            return Answer(question, standalone, lang, task, "", False, included, [], llm_error=err)
+        listing = task in ("list", "list_part")
+        text = _dedupe_and_cap(text, MAX_ALL_ITEMS) if listing else _dedupe_and_cap(text)
+        fix: str | None = None
+        notes: list[str] = []
+        text, notes = split_answer(text)
+        # A refusal must stay a refusal, and warnings must never count as answer
+        # content. Decide before every post-processing step so neither the
+        # language retry nor verification can turn "not found" into an answer.
+        if has_refusal(text) and refusal_only(text):
+            return _finish(question, standalone, lang, task, text, included, fix)
+        if not text:
+            return replace(
+                _finish(question, standalone, lang, task, "", included, fix),
+                text=NOT_FOUND[lang],
+                not_found=True,
+            )
         text, fix = self._language_check(text, lang, prompt, values, t)
-        return _finish(question, standalone, lang, task, text, sources, fix)
-
-    def _language_check(
-        self, text: str, lang: str, prompt: str, values: dict[str, str], t: dict[str, float]
-    ) -> tuple[str, str | None]:
-        if _answer_language(text) in (lang, None):
-            return text, None
-        t0 = time.perf_counter()
-        self.stats["language_regenerated"] += 1
-        reminder = {
-            "ar": "تنبيه مهم: الإجابة السابقة لم تكن بالعربية. اكتب الإجابة بالعربية فقط.",
-            "en": "Important: the previous answer was not in English. Write in English only.",
-        }
-        retry_values = {**values, "task": values["task"] + "\n" + reminder[lang]}
-        text2, _ = self._call(prompt, retry_values)
-        t["language_retry"] = (time.perf_counter() - t0) * 1000
-        if text2 and _answer_language(text2) in (lang, None):
-            return text2, "regenerated"
-        self.stats["language_translated"] += 1
-        t0 = time.perf_counter()
-        tr, _ = self._call(
-            "translate_answer", {"text": text2 or text, "language_name": LANG_NAME[lang]}
+        text = self._script_check(text, lang, prompt, values, t)
+        # Cross-lingual text is a retrieval aid only. It must not be treated as
+        # evidence of a table row the user asked for (phantom coverage gaps).
+        text = self._number_check(text, standalone, lang, included, prompt, values, t)
+        # Instrument-year attribution: the translation is used only to find the
+        # passage line that matches the question, never to require a value.
+        text = self._designation_check(
+            text, lang, f"{standalone} {match_text}".strip(), included, prompt, values, t
         )
-        t["translate_answer"] = (time.perf_counter() - t0) * 1000
-        if tr and _answer_language(tr) in (lang, None):
-            return tr, "translated"
-        return text2 or text, "failed"
+        if weak:  # near passages are not always about the topic asked for
+            text = self._premise_check(text, standalone, lang, included, prompt, values, t)
+        # Keep verification warnings out of the answer body and out of the next
+        # verifier's input; they are shown only beside a supported partial answer.
+        body, more_notes = split_answer(text)
+        notes.extend(more_notes)
+        if not body:
+            return replace(
+                _finish(question, standalone, lang, task, "", included, fix),
+                text=NOT_FOUND[lang],
+                not_found=True,
+            )
+        if task in ("list", "compare", "compare_sides"):  # is one of the asked things missing?
+            text = self._completeness_check(body, standalone, lang, included, prompt, values, t)
+            text, more_notes = split_answer(text)
+            notes.extend(more_notes)
+        else:
+            text = body
+        a = _finish(question, standalone, lang, task, text, included, fix)
+        if not a.not_found and not refusal_only(a.text):
+            # after the not-found decision: the warning must never turn an empty or
+            # refused answer into a "real" one
+            if notes:
+                a.text = a.text.rstrip() + "\n\n" + "\n\n".join(dict.fromkeys(notes))
+            a.text = self._quality_warning(a.text, lang, included)
+            unique_total = len(
+                {" ".join((s.text or "").split()) for s in sources if (s.text or "").strip()}
+            )
+            if len(included) < unique_total:
+                # Truncation by the context budget is stated, never silent.
+                a.text = a.text.rstrip() + "\n\n" + CONTEXT_LIMITED[lang].format(
+                    n=len(included), total=unique_total
+                )
+        return a
 
 
 # ---------------------------------------------------------------------- utilities
-def _uuid(s: str) -> Any:
-    import uuid
-
-    return uuid.UUID(s)
 
 
-def _doc_of(res: Any, version_id: str) -> str:
-    return next((h.document_id for h in res.hits if h.version_id == version_id), "")
-
-
-def _json_part(text: str) -> str:
-    m = re.search(r"\{.*\}", text, re.DOTALL)
-    return m.group(0) if m else text
-
-
-def _diverse(sections: list[Section], per_doc: int, docs: int) -> list[Section]:
-    out: list[Section] = []
-    count: Counter[str] = Counter()
-    for s in sections:
-        d = s.hits[0].document_id
-        if d not in count and len(count) >= docs:
-            continue
-        if count[d] < per_doc:
-            out.append(s)
-            count[d] += 1
-    return out
-
-
-def _sources_from_sections(sections: list[Section]) -> list[SourceRef]:
-    out = []
-    for i, s in enumerate(sections, 1):
-        h = s.hits[0]
-        out.append(
-            SourceRef(
-                i,
-                "section",
-                h.file_name,
-                h.version_id,
-                h.document_id,
-                page=h.page,
-                slide=h.slide,
-                sheet=h.sheet,
-                heading_path=h.heading_path,
-                chunk_ids=[x.chunk_id for x in s.hits],
-                text=s.text,
-            )
-        )
-    return out
-
-
-def _format_sources(sources: list[SourceRef], budget: int = SOURCE_CHAR_BUDGET) -> str:
-    parts = []
-    for s in sources:
-        body = s.text[: budget // max(len(sources), 1)]
-        parts.append(f"[{s.n}] {s.label()}\n{body}")
-    return "\n\n".join(parts)
-
-
-def _answer_language(text: str) -> str | None:
-    """Language of the answer prose (citation markers and digits ignored)."""
-    return detect_language(_CITE.sub(" ", text))
-
-
-def _finish(
-    question: str,
-    standalone: str,
-    lang: str,
-    task: str,
-    text: str,
-    sources: list[SourceRef],
-    fix: str | None,
-) -> Answer:
-    text = text.strip()
-    if NOT_FOUND[lang] in text or NOT_FOUND["ar" if lang == "en" else "en"] in text:
-        return Answer(
-            question, standalone, lang, task, NOT_FOUND[lang], True, sources, [], language_fix=fix
-        )
-    valid = {s.n for s in sources}
-    cited: list[int] = []
-    invalid = 0
-
-    def keep(m: re.Match[str]) -> str:
-        nonlocal invalid
-        n = int(m.group(1))
-        if n in valid:
-            if n not in cited:
-                cited.append(n)
-            return m.group(0)
-        invalid += 1
-        return ""
-
-    text = _CITE.sub(keep, text)
-    return Answer(
-        question,
-        standalone,
-        lang,
-        task,
-        text,
-        False,
-        sources,
-        cited,
-        invalid_citations=invalid,
-        language_fix=fix,
-    )

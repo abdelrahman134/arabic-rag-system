@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from app.generation import pipeline as gp
-from app.generation.table_sql import SQLRejected, validate
+from app.generation.table_sql import SQLRejected, invented_constants, validate
 from app.ingestion.enrich import EnrichResult
 
 
@@ -69,6 +69,25 @@ def test_sql_validation_accepts_select_and_with() -> None:
     assert validate("WITH x AS (SELECT * FROM t1) SELECT count(*) FROM x", {"t1", "x"})
 
 
+@pytest.mark.parametrize(
+    ("sql", "question", "found"),
+    [
+        # "How many days of annual leave do employees get?" was answered with 30 * 30 = 900
+        ('SELECT SUM(CAST("d" AS INTEGER)) * 30 AS n FROM "t1"', "How many days?", ["30"]),
+        ('WITH x AS (SELECT "a" / 7 AS w FROM t1) SELECT w FROM x', "How many weeks?", ["7"]),
+        ('SELECT "a" * CAST(30 AS INTEGER) FROM "t1"', "How many days?", ["30"]),
+        ('SELECT 42 AS answer FROM "t1"', "How many days?", ["42"]),
+        ('SELECT "a" * 12 FROM "t1"', "What is the cost for 12 months?", []),
+        ('SELECT "a" * 12 FROM "t1"', "كم التكلفة خلال ١٢ شهراً؟", []),
+        ('SELECT 100.0 * sum("a") / sum("b") FROM "t1"', "What share?", []),
+        ('SELECT "a" / 1000000 FROM "t1" WHERE "b" > 7 LIMIT 5', "In millions?", []),
+        ("SELECT substring(\"a\", 1, 4) FROM \"t1\"", "Which year?", []),
+    ],
+)
+def test_invented_constants_in_sql_are_found(sql: str, question: str, found: list[str]) -> None:
+    assert invented_constants(sql, question) == found
+
+
 class _FakeLLM:
     model_label = "fake:model"
 
@@ -77,7 +96,12 @@ class _FakeLLM:
         self.calls: list[str] = []
 
     def complete(
-        self, session: Any, prompt: Any, values: dict[str, str], stats: Counter[str]
+        self,
+        session: Any,
+        prompt: Any,
+        values: dict[str, str],
+        stats: Counter[str],
+        no_think: bool = False,
     ) -> EnrichResult:
         self.calls.append(prompt.name)
         text = self.replies.get(prompt.name, ["{}"]).pop(0)
@@ -99,15 +123,6 @@ def _pipe(replies: dict[str, list[str | None]]) -> tuple[gp.QueryPipeline, _Fake
     llm = _FakeLLM(replies)
     p = gp.QueryPipeline(Settings(), None, _session, None, llm=llm)  # type: ignore[arg-type]
     return p, llm
-
-
-def test_route_rules_and_llm() -> None:
-    p, llm = _pipe({"router": ['{"route": "table_calc"}', '{"route": "fact"}', "not json"]})
-    assert p._route("السلام عليكم، شكراً لمساعدتك") == "chitchat"
-    assert llm.calls == []  # greetings never reach the LLM
-    assert p._route("كم عدد موظفي تقنية المعلومات؟") == "table_calc"
-    assert p._route("Which documents mention the travel policy?") == "metadata"  # rule hint
-    assert p._route("ما هي المدة؟") == "fact"  # invalid JSON -> fact
 
 
 def test_language_post_check_regenerates_then_translates() -> None:
@@ -144,3 +159,50 @@ def test_diverse_sections_for_compare() -> None:
         [sec("a"), sec("a"), sec("a"), sec("b"), sec("c"), sec("d")], per_doc=2, docs=3
     )
     assert [s.hits[0].document_id for s in out] == ["a", "a", "b", "c"]
+
+
+def _text_src(text: str) -> gp.SourceRef:
+    return gp.SourceRef(1, "chunk", "a.pdf", "v", "d", text=text)
+
+
+VALUES = {"task": "", "sources": "", "question": "q"}
+
+
+def test_invented_number_is_removed_not_annotated() -> None:
+    p, _ = _pipe({"answer_ar": ["الإجازة 30 يومًا [1]. والمكافأة 7450 ريالًا [1]."]})
+    text = p._number_check(
+        "الإجازة 30 يومًا [1]. والمكافأة 7450 ريالًا [1].",
+        "كم مدة الإجازة؟", "ar", [_text_src("مدة الإجازة السنوية 30 يومًا.")], "answer_ar", VALUES, {},
+    )
+    assert "30" in text and "7450" not in text
+
+
+def test_answer_of_only_invented_numbers_becomes_not_found() -> None:
+    p, _ = _pipe({"answer_en": ["The bonus is 7450 riyals [1]."]})
+    text = p._number_check(
+        "The bonus is 7450 riyals [1].", "What is the bonus?", "en",
+        [_text_src("Annual leave is 30 days.")], "answer_en", VALUES, {},
+    )
+    assert text == gp.NOT_FOUND["en"]
+
+
+def test_own_small_counts_are_kept() -> None:
+    p, _ = _pipe({"answer_en": [None]})
+    text = "There are 3 conditions: age, licence and insurance [1]."
+    out = p._number_check(
+        text, "What are the conditions?", "en",
+        [_text_src("Conditions: age, licence, insurance.")], "answer_en", VALUES, {},
+    )
+    assert out.startswith(text)
+
+
+def test_time_budget_skips_optional_calls_but_not_the_language_fix() -> None:
+    p, llm = _pipe({"translate_answer": ["الإجازة 30 يومًا [1]."], "answer_ar": ["x"]})
+    p.settings.answer_budget_seconds = 0.001
+    p._clock.start = -1e9
+    assert p._completeness_check(
+        "a and b", "compare a and b", "en", [_text_src("a")], "answer_en", VALUES, {}
+    ) == "a and b"
+    text, fix = p._language_check("Leave is 30 days [1].", "ar", "answer_ar", VALUES, {})
+    assert (text, fix) == ("الإجازة 30 يومًا [1].", "translated")
+    assert llm.calls == ["translate_answer"]

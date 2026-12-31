@@ -101,6 +101,26 @@ class QdrantIndex:
                 ],
             )
 
+    def copy_from(self, source: str, batch: int = 256) -> int:
+        """Copy every point of ``source`` (vectors and payload) into this collection."""
+        offset, n = None, 0
+        while True:
+            pts, offset = self.client.scroll(
+                source, limit=batch, offset=offset, with_payload=True, with_vectors=True
+            )
+            if pts:
+                self.client.upsert(
+                    self.collection,
+                    wait=True,
+                    points=[
+                        models.PointStruct(id=p.id, vector=p.vector, payload=p.payload)
+                        for p in pts
+                    ],
+                )
+            n += len(pts)
+            if offset is None:
+                return n
+
     def _version_filter(self, version_id: uuid.UUID) -> models.Filter:
         return models.Filter(
             must=[
@@ -123,6 +143,15 @@ class QdrantIndex:
         self.client.set_payload(
             self.collection,
             payload={"is_latest": latest},
+            points=models.FilterSelector(filter=self._version_filter(version_id)),
+            wait=True,
+        )
+
+    def set_review_ok(self, version_id: uuid.UUID, ok: bool) -> None:
+        """Rewrite review_ok on every point of a version (repair after a status change)."""
+        self.client.set_payload(
+            self.collection,
+            payload={"review_ok": ok},
             points=models.FilterSelector(filter=self._version_filter(version_id)),
             wait=True,
         )

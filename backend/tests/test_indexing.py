@@ -165,8 +165,12 @@ class _Session:
     def get(self, _model: Any, key: str) -> Any:
         return self.rows.get(key)
 
-    def merge(self, row: Any) -> None:
-        self.rows[row.key] = row
+    def execute(self, stmt: Any) -> None:
+        """Record an ``INSERT ... ON CONFLICT DO NOTHING`` (the real write path)."""
+        from types import SimpleNamespace
+
+        values = stmt.compile().params
+        self.rows.setdefault(values["key"], SimpleNamespace(**values))
 
 
 def _client(monkeypatch: pytest.MonkeyPatch, outcomes: list[Any]) -> tuple[Any, _FakeOpenAI]:
@@ -252,6 +256,84 @@ class TinyEmbedder:
         return out
 
 
+class _Scalars:
+    def __init__(self, items: list[Any]) -> None:
+        self.items = items
+
+    def all(self) -> list[Any]:
+        return self.items
+
+
+class _PointsSession:
+    """Just enough Session for version_points: one document, its units and chunks."""
+
+    def __init__(self, doc: Any, units: list[Any], chunks: list[Any]) -> None:
+        self.doc, self.units, self.chunks = doc, units, chunks
+
+    def get(self, model: Any, pk: Any) -> Any:
+        return self.doc
+
+    def scalar(self, stmt: Any) -> int:
+        return len(self.units)
+
+    def scalars(self, stmt: Any) -> _Scalars:
+        if "quality_flags" in str(stmt):  # the pages in review
+            return _Scalars([{} for u in self.units if u.needs_review])
+        return _Scalars(self.chunks)
+
+
+def test_version_points_review_ok_follows_units_not_status() -> None:
+    """review_ok is stamped while the version is EMBEDDING: it must use unit flags."""
+    from types import SimpleNamespace
+
+    from app.db.models import ChunkKind
+    from app.ingestion.stages.indexing import version_points
+
+    vid = uuid.uuid4()
+    doc = SimpleNamespace(
+        id=uuid.uuid4(),
+        document_key="ssb:test:doc",
+        deleted_at=None,
+        roles=[SimpleNamespace(id=7)],
+    )
+    version = SimpleNamespace(
+        id=vid,
+        document_id=doc.id,
+        is_latest=True,
+        file_name="news.txt.txt",
+        file_type="txt",
+    )
+    chunk = SimpleNamespace(
+        id=uuid.uuid4(),
+        kind=ChunkKind.CHILD,
+        ordinal=1,
+        context_header="News",
+        description=None,
+        text="A story about LLM compute.",
+        page=None,
+        slide=None,
+        sheet=None,
+        heading_path=None,
+        language="en",
+        parent_id=None,
+        quality_score=1.0,
+        line_start=1,
+        line_end=2,
+        is_table=False,
+        description_status="disabled",
+    )
+    unit = SimpleNamespace(needs_review=False)
+    points = version_points(
+        _PointsSession(doc, [unit], [chunk]), Settings(), version, TinyEmbedder()
+    )
+    assert points[0]["payload"]["review_ok"] is True
+    unit.needs_review = True
+    points = version_points(
+        _PointsSession(doc, [unit], [chunk]), Settings(), version, TinyEmbedder()
+    )
+    assert points[0]["payload"]["review_ok"] is False
+
+
 @pytest.fixture
 def qdrant_index() -> Any:
     from qdrant_client import QdrantClient
@@ -307,7 +389,8 @@ def test_full_pipeline_versioning_and_index(
         assert _pipeline(db_settings, stages).run(r.version_id).value == "ready"
         ids.append(r.version_id)
     v1, v2 = ids
-    assert qdrant_index.count_version(v1) == 0  # superseded version removed from the index
+    # the replaced version stays in the index, but only a search for earlier versions sees it
+    assert qdrant_index.count_version(v1) == 1
     assert qdrant_index.count_version(v2) == 1
     hits = qdrant_index.client.query_points(
         qdrant_index.alias,
@@ -323,7 +406,9 @@ def test_full_pipeline_versioning_and_index(
         with_payload=True,
     ).points
     assert hits == []  # a role without access sees nothing
-    payload = qdrant_index.client.scroll(qdrant_index.collection, limit=1)[0][0].payload
+    payload = qdrant_index.client.scroll(
+        qdrant_index.collection, qdrant_index._version_filter(v2), limit=1
+    )[0][0].payload
     for key in (
         "chunk_id",
         "document_id",
@@ -343,6 +428,9 @@ def test_full_pipeline_versioning_and_index(
     ):
         assert key in payload
     assert payload["is_latest"] is True and payload["description_status"] == "disabled"
+    # review_ok follows the units' authoritative review state, not the transient
+    # EMBEDDING status the version has while its points are built.
+    assert payload["review_ok"] is True
 
 
 def test_failure_reason_carries_the_provider_message(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,0 +1,9 @@
+# Questions for the small fix after Phase 35b. Written before the first run of the new code.
+- {id: f1, query: {table: area_contacts, ask: per, by: flag, where: [[inside_eez, "=", true]]}, en: ["Other ships inside Egypt's EEZ, how many for each flag?"], ar: ["السفن الأخرى اللي جوه المنطقة الاقتصادية المصرية، كام واحدة لكل علم؟"]}
+- {id: f2, query: {table: ship_sightings, ask: per, by: place, where: [[date, between, ["2026-01-01", "2026-12-31"]]]}, en: ["How many sightings did each place have in 2026?"], ar: ["كام مشاهدة لكل مكان في سنة 2026؟"]}
+- {id: f3, query: {table: vessel_events, ask: per, by: vessel, where: [[vessel, in, [GULF FALCON, CEDAR TRADER]], [severity, in, [info, critical]]]}, en: ["How many info or critical events for each of GULF FALCON and CEDAR TRADER?"], ar: ["كم حدث معلومات أو حرج لكل من GULF FALCON و CEDAR TRADER؟"]}
+- {id: f4, query: {table: tracked_vessels, ask: count_different, column: destination, where: [[ship_type, "=", Container Ship]]}, en: ["How many different destinations do our container ships have?"], ar: ["سفن الحاويات المتتبعة رايحة كام وجهة مختلفة؟"]}
+- {id: f5, query: {table: positions, ask: count, where: [[vessel, "=", MERIDIAN LILY], [speed, ">", 13]]}, en: ["How many MERIDIAN LILY reports had a speed above 13 knots?"], ar: ["كام تقرير لـ MERIDIAN LILY كانت سرعته فوق 13 عقدة؟"]}
+- {id: f6, query: {table: ship_sightings, ask: count, where: [[place, "=", Limassol]]}, en: ["How many warship sightings are there in Limassol?"], ar: ["كام مرة شوهدت سفينة حربية في ليماسول؟"]}
+- {id: f7, state: not_recorded, ship: ZAYTUNA, en: ["Who is the chief engineer of ZAYTUNA?"], ar: ["مين كبير المهندسين على ZAYTUNA؟"]}
+- {id: f8, query: {table: area_contacts, ask: max, column: speed, where: [[name, "=", CORAL WAVE]]}, en: ["What is the highest speed of CORAL WAVE?"], ar: ["ما أعلى سرعة للسفينة CORAL WAVE؟"]}

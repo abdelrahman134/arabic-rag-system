@@ -81,6 +81,17 @@ any format. Choose the roles that may see them, or leave it empty for the defaul
 - Other formats show the extracted text with the passage highlighted.
 - **Download original** is always available.
 
+### Vessel data import (page "Vessel data import")
+
+Only for the vessel (SSB) data; documents are uploaded as before.
+
+- **Import now** fetches new rows once. **Trial run** checks everything and saves nothing. **Stop the
+  import** leaves the old data untouched. **Undo the last import** goes back and pauses the schedule.
+- **Schedule:** every so many minutes or hours, or fixed times of day. A change works at once. It is
+  off until you turn it on. After a failure it tries again after 15 minutes, up to 3 times.
+- **Months of full detail:** empty means that nothing is ever deleted.
+- Setting up the source for the first time: `CONNECT_SSB_SOURCE.md`.
+
 ## 4. Conversations and privacy
 
 - Users see and delete their own conversations. Deleting hides the conversation from the
@@ -125,6 +136,31 @@ This is how you check, on your classified documents, that answers are right.
 
 Run the same set again after any change (new documents, new model, re-processing) and
 compare. A change that lowers accuracy should be undone.
+
+### Learning from disliked answers
+
+Vessel questions are understood with the help of verified examples. Disliked answers can become new
+ones, after a person has checked them:
+
+```bash
+python -m app.cli review export /tmp/review.jsonl
+```
+
+Each line holds the question and how it was understood (`meaning`). Correct `meaning`, set `verified`
+to `true` on the lines that are right, and leave the others alone. Then:
+
+```bash
+python -m app.cli review import /tmp/review.jsonl
+```
+
+Real vessel names are replaced by invented ones, and questions with identifiers are refused, because
+examples may be used for every user's question. Restart the API to use them. Delete the review file
+afterwards: it contains users' questions.
+
+### Reading scanned documents again
+
+After an OCR change, `python -m app.cli reocr NEW_COLLECTION --dry-run` lists the scanned documents.
+Make a backup, then repeat with `--backup-done`, check some documents, and finish with `--switch`.
 
 ## 7. Health and logs
 

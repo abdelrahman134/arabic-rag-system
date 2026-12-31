@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 import uuid
 from collections import Counter
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 
+from app.core.corpus import corpus_of
 from app.core.language import detect_language
 from app.db.models import Chunk, ChunkKind, Document, Unit, VersionStatus
 from app.generation.prompts import load_prompt
@@ -17,6 +19,7 @@ from app.ingestion.chunking import chunk_unit
 from app.ingestion.enrich import EnrichmentClient
 from app.ingestion.pipeline import StageContext
 from app.ingestion.status import set_status
+from app.ingestion.versions import checked_effective_date
 from app.retrieval.embeddings import Embedder
 from app.retrieval.index import QdrantIndex
 from app.retrieval.sparse import document_vector
@@ -133,6 +136,14 @@ class ChunkStage:
         ctx.session.flush()
 
 
+#: A document says from when it applies on its first page or so.
+VERSION_INFO_CHARS = 3000
+#: Up to this many parts (of ``max_parent_chars``) a document is read whole when asked about.
+SHORT_DOCUMENT_PARTS = 2
+#: Section summaries kept for one document: all of them are read together for its summary.
+MAX_SECTIONS = 36
+
+
 class EnrichStage:
     """Document summary/keywords and per-chunk context descriptions via the enrichment LLM."""
 
@@ -187,33 +198,14 @@ class EnrichStage:
         elif res.error:
             enrichment["error"] = res.error
 
-        units = ctx.session.scalars(select(Unit).where(Unit.version_id == v.id)).all()
-        if len(units) >= cfg.section_summary_min_units:
-            section_prompt = load_prompt("enrichment", "section_summary", "v1")
-            sections = []
-            for u in units:
-                if u.needs_review or not u.markdown.strip():
-                    continue
-                r = self.client.complete(
-                    ctx.session,
-                    section_prompt,
-                    {
-                        "title": title,
-                        "heading_path": u.heading_path or "",
-                        "language": language_name,
-                        "text": u.markdown[: cfg.max_parent_chars],
-                    },
-                    ctx.stats,
-                )
-                sections.append(
-                    {
-                        "unit": u.ordinal,
-                        "heading_path": u.heading_path,
-                        "page": u.page,
-                        "summary": r.text,
-                        "status": r.status,
-                    }
-                )
+        start = full_text[:VERSION_INFO_CHARS]
+        date_prompt = load_prompt("enrichment", "effective_date", "v1")
+        res = self.client.complete(
+            ctx.session, date_prompt, {"title": title, "text": start}, ctx.stats
+        )
+        enrichment["effective_date"] = checked_effective_date(res.text, start)
+
+        if sections := self._sections(ctx, list(parents.values()), title, language_name):
             enrichment["sections"] = sections
 
         chunk_prompt = load_prompt("enrichment", "chunk_context", "v1")
@@ -242,6 +234,69 @@ class EnrichStage:
         v.enrichment = enrichment
         ctx.session.flush()
 
+    def _sections(
+        self, ctx: StageContext, parents: list[Chunk], title: str, language: str
+    ) -> list[dict[str, Any]]:
+        """A summary of every part of a long document, in order; together they cover it all.
+
+        A short document needs none: a question about it reads its text. A part that could not
+        be summarised is kept without a summary, so an answer can say that it is missing.
+        """
+        size = ctx.settings.enrich.max_parent_chars
+        groups: list[list[Chunk]] = []
+        for c in parents:
+            if groups and sum(len(x.text) for x in groups[-1]) + len(c.text) <= size:
+                groups[-1].append(c)
+            else:
+                groups.append([c])
+        if len(groups) <= SHORT_DOCUMENT_PARTS:
+            return []
+        prompt = load_prompt("enrichment", "section_summary", "v1")
+        rows = ctx.session.execute(
+            select(Unit.id, Unit.ordinal).where(Unit.version_id == ctx.version.id)
+        )
+        order = {r.id: r.ordinal for r in rows}
+
+        def summary(heading: str | None, text: str) -> tuple[str | None, str]:
+            r = self.client.complete(
+                ctx.session,
+                prompt,
+                {"title": title, "heading_path": heading or "", "language": language, "text": text},
+                ctx.stats,
+            )
+            return r.text, r.status
+
+        out: list[dict[str, Any]] = []
+        for g in groups:
+            # a passage longer than one part is read in pieces
+            text = "\n".join(c.text for c in g)
+            starts = range(0, len(text), size)
+            pieces = [summary(g[0].heading_path, text[k : k + size]) for k in starts]
+            good = all(p for p, _ in pieces)
+            out.append(
+                {
+                    "unit": order.get(g[0].unit_id), "unit_to": order.get(g[-1].unit_id),
+                    "heading_path": g[0].heading_path, "page": g[0].page, "page_to": g[-1].page,
+                    "summary": " ".join(p or "" for p, _ in pieces) if good else None,
+                    "status": pieces[-1][1],
+                }
+            )  # fmt: skip
+        if len(out) <= MAX_SECTIONS:
+            return out
+        merged: list[dict[str, Any]] = []
+        step = -(-len(out) // MAX_SECTIONS)
+        for k in range(0, len(out), step):
+            part = out[k : k + step]
+            if len(part) == 1 or not all(x["summary"] for x in part):
+                merged += part
+                continue
+            text_, status = summary(part[0]["heading_path"], "\n".join(x["summary"] for x in part))
+            merged.append(
+                part[0] | {"unit_to": part[-1]["unit_to"], "page_to": part[-1]["page_to"],
+                           "summary": text_, "status": status}
+            )  # fmt: skip
+        return merged
+
 
 class EmbedStage:
     """Dense (bge-m3 on header + description + text) and BM25 sparse (§6-normalised) vectors."""
@@ -264,6 +319,20 @@ class EmbedStage:
         ctx.stats["points"] += len(points)
 
 
+#: A document stays searchable when less than this share of its pages could not be read.
+MAX_UNREAD_SHARE = 0.5
+
+
+def may_be_searched(flagged: Sequence[dict[str, Any] | None], total: int) -> bool:
+    """Whether a document with these pages in review (their quality flags) may be found.
+
+    An unread page has no passage in the index, so it cannot give a wrong answer: it is only
+    missing. The document stays marked for review, and answers from it name the unread pages.
+    With most pages unread the rest is probably misread as well: then the document waits.
+    """
+    return not flagged or len(flagged) < MAX_UNREAD_SHARE * total
+
+
 def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> list[dict[str, Any]]:
     """Qdrant points (dense + sparse + payload) for a version's child chunks.
 
@@ -273,6 +342,11 @@ def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> l
     doc = session.get(Document, v.document_id)
     assert doc is not None
     role_ids = [] if doc.deleted_at is not None else sorted(r.id for r in doc.roles)
+    flagged = session.scalars(
+        select(Unit.quality_flags).where(Unit.version_id == v.id, Unit.needs_review.is_(True))
+    ).all()
+    total = session.scalar(select(func.count()).select_from(Unit).where(Unit.version_id == v.id))
+    review_ok = may_be_searched(flagged, total or 0)
     children = session.scalars(
         select(Chunk)
         .where(Chunk.version_id == v.id, Chunk.kind == ChunkKind.CHILD)
@@ -298,6 +372,18 @@ def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> l
                     "document_id": str(doc.id),
                     "version_id": str(v.id),
                     "is_latest": bool(v.is_latest),
+                    # Source family for corpus-aware retrieval (absent = main on
+                    # points indexed before the field existed).
+                    "corpus": corpus_of(doc.document_key),
+                    # needs_review documents are not silently treated as reliable:
+                    # retrieval excludes them unless an operator opts in.
+                    #
+                    # This must NOT read the version status: points are built while
+                    # the version is still EMBEDDING, so every document would be
+                    # stamped review_ok=false and become permanently invisible.
+                    # The authoritative review state is the units' needs_review
+                    # flag, which the quality stage has already set by now.
+                    "review_ok": review_ok,
                     "file_name": v.file_name,
                     "file_type": v.file_type,
                     "page": c.page,
@@ -322,11 +408,15 @@ def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> l
 
 
 def promote_in_index(index: QdrantIndex):  # type: ignore[no-untyped-def]
-    """FinalizeStage hook: flip the new version to latest, delete superseded versions."""
+    """FinalizeStage hook: flip the new version to latest and the old ones to not latest.
+
+    Old versions stay in the index with ``is_latest=false``. Every search filters on it, so
+    they are only found when the question asks for an earlier version.
+    """
 
     def hook(ctx: StageContext, demoted: list[object]) -> None:
         index.set_latest(ctx.version.id, True)
         for old in demoted:
-            index.delete_version(old)  # type: ignore[arg-type]
+            index.set_latest(old, False)  # type: ignore[arg-type]
 
     return hook

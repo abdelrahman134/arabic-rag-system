@@ -79,6 +79,11 @@ class _EndpointSettings(BaseSettings):
     # Qwen-style chat_template_kwargs; vLLM accepts them, Google's endpoint returns 400.
     send_template_kwargs: bool = True
     disable_thinking: bool = False  # send enable_thinking=false (Qwen3-style models)
+    # How a JSON schema is sent for constrained decoding: "json_schema" (vLLM, Groq),
+    # "llama_cpp" (llama.cpp server) or "json_object" (endpoint without schema support).
+    schema_mode: Literal["json_schema", "llama_cpp", "json_object"] = "json_schema"
+    # vLLM repetition penalty for answer generation only (list answers loop without it).
+    answer_repetition_penalty: float = Field(default=1.08, ge=1.0, le=2.0)
     # Stop calling after this many consecutive failures (or at once on 401/402/403/quota).
     breaker_failures: int = Field(default=3, ge=1)
     breaker_reset_s: int = Field(default=900, ge=0)
@@ -140,7 +145,15 @@ class OCRSettings(_EndpointSettings):
     model: str = "SalahALHaismawi/Nuqta-Arabic-OCR-0.8B"  # for VLM-based OCR backends
     local_path: Path = Path("./models/ocr/nuqta-arabic-ocr-0.8b")
     device: Device = Device.CPU
+    # Scanned PDF pages are rendered again at this resolution for OCR only (the stored page
+    # image for the viewer keeps PARSING_PDF_RENDER_DPI).
     render_dpi: int = Field(default=300, ge=72, le=600)
+    # Level the page, then read columns, table cells and tall blocks one by one.
+    layout: bool = True
+    # Second engine whose numbers are compared with the first ("" = no check).
+    check_backend: Literal["", "tesseract"] = ""
+    # Numbers in scanned table cells are read a second time by Tesseract (when installed).
+    cell_check: bool = True
     max_new_tokens: int = Field(default=2048, gt=0)
     max_pixels: int = Field(default=2_400_000, gt=0)  # model-card recommended input size
     dtype: Literal["auto", "bfloat16", "float32"] = "float32"  # precision the CER was measured in
@@ -181,7 +194,6 @@ class EnrichmentSettings(_EndpointSettings):
     model: str = "UNSET-choose-in-phase-4"
     max_parent_chars: int = Field(default=6000, gt=0)
     max_document_chars: int = Field(default=24000, gt=0)
-    section_summary_min_units: int = Field(default=10, ge=1)
     disable_thinking: bool = True  # Qwen3-style chat_template_kwargs
 
 
@@ -213,7 +225,7 @@ class QdrantSettings(BaseSettings):
     collection_alias: str = "chunks"
     # Physical collection behind the alias; reembed_all creates a new one and moves the alias.
     collection: str = "chunks_bge-m3_v1"
-    bm25_avg_len: float = Field(default=150.0, gt=0)  # avg child-chunk length in tokens
+    bm25_avg_len: float = Field(default=145.0, gt=0)  # avg child-chunk length in tokens
 
 
 class ChunkingSettings(BaseSettings):
@@ -269,6 +281,15 @@ class QualitySettings(BaseSettings):
 
     min_score: float = Field(default=0.75, ge=0.0, le=1.0)
     min_chars_per_page: int = Field(default=30, ge=0)
+    # Corrupted Arabic text-layer guard (opt-in): flags dotless/rasm glyphs or
+    # split/isolated Arabic tokens that pass the lexical score but are unreadable.
+    arabic_corruption_guard: bool = False
+    arabic_corruption_min_chars: int = Field(default=80, ge=0)
+    arabic_corruption_max_dotless_pct: float = Field(default=2.0, ge=0)
+    arabic_corruption_max_persian_pct: float = Field(default=2.0, ge=0)
+    arabic_corruption_max_single_token_pct: float = Field(default=30.0, ge=0, le=100)
+    arabic_corruption_max_short_token_pct: float = Field(default=45.0, ge=0, le=100)
+    arabic_corruption_max_tokens_per_100_chars: float = Field(default=28.0, ge=0)
 
 
 class RetrievalSettings(BaseSettings):
@@ -280,19 +301,46 @@ class RetrievalSettings(BaseSettings):
     # Phase 3 was measured at 30; 20 is the latency default (GPU_REMEASURE #17).
     candidates: int = Field(default=20, gt=0)
     rerank_top_k: int = Field(default=6, gt=0)
-    # Calibrated in Phase 3 on the synthetic eval set (eval/reports/phase3_summary.md):
-    # keeps 99/102 answerable questions and drops 12/15 must-refuse ones. Re-calibrate
-    # on the GPU server and on real documents (docs/GPU_REMEASURE.md #16).
-    rerank_min_score: float = Field(default=0.22, ge=0.0, le=1.0)
+    # Extra passages for list/table/"all cases between years" questions, which need more
+    # rows in context than a single-fact lookup. Other routes keep their own top_k.
+    list_question_top_k: int = Field(default=12, gt=0)
+    # Domain aliases applied to the query before retrieval, JSON, e.g.
+    # {"قوة القدس": "فيلق القدس"} when documents use a different name for an entity.
+    query_aliases: dict[str, str] = Field(default_factory=dict)
+    # "Not found" without asking the LLM below this score of the best passage. Phase 33:
+    # unanswerable questions scored at most 0.007, the right document often 0.02-0.2, so the
+    # earlier 0.22 caused false "not found" answers (D-33-11). Above it the LLM still says
+    # "not found" when the passages do not hold the answer.
+    rerank_min_score: float = Field(default=0.02, ge=0.0, le=1.0)
+    #: Below this score the best passages are also scored against the translated question.
+    rerank_sure_score: float = Field(default=0.22, ge=0.0, le=1.0)
     # Further hits (after the best one passed rerank_min_score) are kept down to this score
     # (Phase 4: compare / conflicting-source questions lost their second source at 0.22).
     rerank_keep_score: float = Field(default=0.01, ge=0.0, le=1.0)
+    #: A document that matches this well answers the question alone; below it the ship texts
+    #: are searched as well.
+    documents_only_score: float = Field(default=0.5, ge=0.0, le=1.0)
+    #: "List all": passages read, and calls to the model at most (each reads one full prompt).
+    list_candidates: int = Field(default=60, gt=0)
+    list_max_calls: int = Field(default=3, ge=1)
     rrf_k: int = Field(default=60, gt=0)
     cross_lingual_expansion: bool = True
+    #: Lower acceptance floor for cross-lingual hits only (query language != passage
+    #: language) when the translated query ranks the same passage in its top 3.
+    #: Measured on the live corpus (2026-12-14): correct Arabic->English table
+    #: evidence scores 0.01-0.09 with bge-reranker-v2-m3 while wrong same-language
+    #: hits score 0.4-0.99; the single 0.22 gate rejected the correct passages.
+    cross_lingual_min_score: float = Field(default=0.05, ge=0.0, le=1.0)
+    # needs_review documents are excluded from retrieval unless an operator opts in
+    # (their extraction is known to be unreliable).
+    include_needs_review: bool = False
     # candidates re-scored against the translated query when the best score is below
     # rerank_min_score (0 disables the rescue)
     cross_lingual_rescore: int = Field(default=10, ge=0)
     verification_enabled: bool = False
+    #: Terms with a fixed translation in this company, JSON {"العربية": "English"}; used in both
+    #: directions to complete the translated question.
+    glossary: dict[str, str] = Field(default_factory=dict)
 
 
 class ConcurrencySettings(BaseSettings):
@@ -300,9 +348,9 @@ class ConcurrencySettings(BaseSettings):
 
     model_config = _base_config("CONCURRENCY_")
 
-    chat_max_inflight: int = Field(default=32, gt=0)
-    chat_queue_max: int = Field(default=200, gt=0)
-    ingest_pause_when_chat_inflight_over: int = Field(default=8, ge=0)
+    chat_max_inflight: int = Field(default=2, gt=0)
+    chat_queue_max: int = Field(default=8, gt=0)
+    ingest_pause_when_chat_inflight_over: int = Field(default=2, ge=0)
     night_mode_enabled: bool = False
     night_window: str = "22:00-06:00"
 
@@ -324,6 +372,25 @@ class AuthSettings(BaseSettings):
     lockout_minutes: int = Field(default=15, gt=0)
     password_min_length: int = Field(default=12, ge=8)
     password_require_classes: int = Field(default=3, ge=1, le=4)
+
+
+class SsbSettings(BaseSettings):
+    """Scheduled import of the SSB data. Address and password of the source live only here."""
+
+    model_config = _base_config("SSB_")
+
+    #: http(s)://host:port/path or postgresql://host:port/database (no user or password in it)
+    source_url: str = ""
+    source_user: str = ""
+    source_password: SecretStr = SecretStr("")
+    #: host:port of the gateway (production: the closed network has no other way out)
+    source_via: str = ""
+    source_ca_file: str = ""  # certificate of a private authority, for https
+    source_folder: Path = Path("./data/ssb-inbox")
+    import_config: Path = Path("./configs/ssb_source.yaml")
+    # The import is a background job: chat keeps the rest of the machine.
+    import_threads: int = Field(default=2, gt=0)
+    import_memory_gb: float = Field(default=2.0, gt=0)
 
 
 class Settings(BaseSettings):
@@ -351,6 +418,15 @@ class Settings(BaseSettings):
     )
     digit_style: Literal["western", "arabic_indic"] = "western"
     ui_default_language: Literal["ar", "en"] = "ar"
+    # SSB vessel/identifier inventory: rows per answer page and the inline cap.
+    ssb_inventory_page_size: int = Field(default=20, gt=0)
+    ssb_inventory_max_rows: int = Field(default=200, gt=0)
+    # Phase 3.7/3.8 staged behaviour (development candidate defaults, not a
+    # production configuration). A mode is enabled only after its gates pass.
+    verifier_mode: Literal["off", "observe", "enforce"] = "observe"
+    #: Once a question has taken this long, optional second LLM calls (completeness, premise,
+    #: list retry, ...) are skipped. Checks made in code always run. 0 = no limit.
+    answer_budget_seconds: float = Field(default=12.0, ge=0)
     admin_can_view_deleted_history: bool = False
     upload_max_mb: int = Field(default=200, gt=0)
     # which server runs the generation LLM (docker-compose.prod.yml profile of the same
@@ -380,6 +456,7 @@ class Settings(BaseSettings):
     retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
     concurrency: ConcurrencySettings = Field(default_factory=ConcurrencySettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)
+    ssb: SsbSettings = Field(default_factory=SsbSettings)
 
     @field_validator("local_model_hosts", "default_document_roles", "cors_origins", mode="before")
     @classmethod

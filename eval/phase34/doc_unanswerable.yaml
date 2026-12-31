@@ -1,0 +1,62 @@
+# Nothing in the corpus answers these. Wordings drafted by openai/gpt-oss-120b; Arabic not yet reviewed by a native speaker.
+- {"id": "u000", "en": "What is the monthly accrual rate for annual leave?", "ar": "ما هو معدل تراكم إجازة السنوية لكل شهر؟"}
+- {"id": "u001", "en": "How many sick leave days are paid at 50% after the first 90 days?", "ar": "كم عدد أيام الإجازة المرضية التي تُدفع بنسبة 50% بعد أول 90 يومًا؟"}
+- {"id": "u002", "en": "What is the procedure to request maternity leave?", "ar": "ما هو الإجراء لتقديم طلب إجازة الأمومة؟"}
+- {"id": "u003", "en": "Can remote work be approved for more than two days per week under special circumstances?", "ar": "هل يمكن الموافقة على العمل عن بُعد لأكثر من يومين في الأسبوع في ظروف استثنائية؟"}
+- {"id": "u004", "en": "Is there a paid leave for jury duty?", "ar": "هل هناك إجازة مدفوعة للواجب القضائي (جوري)؟"}
+- {"id": "u005", "en": "What is the policy on unpaid leave?", "ar": "ما هي سياسات الإجازة غير المدفوعة؟"}
+- {"id": "u006", "en": "How is the carry‑over maximum (10 days vs 15 days) determined?", "ar": "كيف يتم تحديد الحد الأقصى للترحيل بين 10 أيام و15 يومًا؟"}
+- {"id": "u007", "en": "What password complexity requirements exist besides the 12‑character minimum?", "ar": "ما هي متطلبات تعقيد كلمة المرور بخلاف الطول؟"}
+- {"id": "u008", "en": "What is the process to unlock an account after it is locked due to failed attempts?", "ar": "ما هي عملية فتح الحساب بعد قفل بسبب محاولات فاشلة؟"}
+- {"id": "u009", "en": "Are there any exceptions to the 24‑hour security incident reporting rule?", "ar": "هل هناك استثناءات لقاعدة الإبلاغ عن الحوادث خلال 24 ساعة؟"}
+- {"id": "u010", "en": "Which encryption standard is used for full‑disk encryption on laptops?", "ar": "أي معيار تشفير يُستخدم لتشفير القرص الكامل على اللابتوبات؟"}
+- {"id": "u011", "en": "What is the approval workflow for purchases between 50,001 and 500,000 SAR?", "ar": "ما هو سير عمل الموافقة على المشتريات بين 50,001 و500,000 ريال سعودي؟"}
+- {"id": "u012", "en": "Which department signs the PRC‑07 form attached to purchase requests?", "ar": "أي قسم يوقع على نموذج PRC-07؟"}
+- {"id": "u013", "en": "What is the preferred method of supplier payment (bank transfer, check, etc.)?", "ar": "ما هي طريقة الدفع المفضلة للموردين (تحويل بنكي، شيك)؟"}
+- {"id": "u014", "en": "Are grade‑B employees allowed business‑class upgrades on long‑haul flights?", "ar": "هل يُسمح بترقية درجة السفر للموظفين من الفئة ب على الرحلات الطويلة؟"}
+- {"id": "u015", "en": "How are per‑diem rates adjusted for trips paid in foreign currency?", "ar": "كيف يتم تعديل بدلات اليومية للرحلات بعملة أجنبية؟"}
+- {"id": "u016", "en": "What are the criteria (topics, providers) for the mandatory 40‑hour training per employee?", "ar": "ما هي معايير الـ40 ساعة تدريب إلزامية (المواضيع، المزودين)؟"}
+- {"id": "u017", "en": "How can employees access the training platform \"منصة نماء\" (URL, login details)?", "ar": "كيف يمكن الوصول إلى منصة نماء (الرابط، بيانات الدخول)؟"}
+- {"id": "u018", "en": "What is the escalation path for a delayed project like P‑104?", "ar": "ما هو مسار التصعيد لمشروع متأخر مثل P-104؟"}
+- {"id": "u019", "en": "What is the process for updating the HQ staff directory workbook?", "ar": "ما هي العملية لتحديث دفتر دليل الموظفين بالمقر الرئيسي؟"}
+- {"id": "u100", "en": "What is the company’s policy on employee gym membership reimbursement?", "ar": "ما هي سياسة الشركة بخصوص تعويض عضوية الصالة الرياضية للموظفين؟"}
+- {"id": "u101", "en": "How can I request a corporate credit card and what are the spending limits?", "ar": "كيف أطلب بطاقة ائتمان الشركة وما هي حدود الإنفاق؟"}
+- {"id": "u102", "en": "Is there a childcare assistance program for working parents?", "ar": "هل توجد برنامج مساعدة للأطفال للآباء العاملين؟"}
+- {"id": "u103", "en": "What pension or retirement benefits does the company provide?", "ar": "ما هي المزايا التقاعدية أو المعاشية التي تقدمها الشركة؟"}
+- {"id": "u104", "en": "Are stock options or equity grants available to employees?", "ar": "هل تتوفر خيارات أسهم أو منح أسهم للموظفين؟"}
+- {"id": "u105", "en": "What is the procedure for filing an overtime request and how is overtime paid?", "ar": "ما هي إجراءات تقديم طلب العمل الإضافي وكيف يُدفع الأجر الإضافي؟"}
+- {"id": "u106", "en": "Can you explain the performance appraisal process and timeline?", "ar": "هل يمكنك شرح عملية تقييم الأداء والجدول الزمني لها؟"}
+- {"id": "u107", "en": "Is there an employee assistance program for mental health counseling?", "ar": "هل توجد برنامج مساعدة للموظفين لتقديم استشارات الصحة النفسية؟"}
+- {"id": "u108", "en": "What are the guidelines for business travel insurance coverage?", "ar": "ما هي إرشادات تغطية التأمين على رحلات العمل؟"}
+- {"id": "u109", "en": "How do I get access to the guest Wi‑Fi network for visitors?", "ar": "كيف أحصل على وصول إلى شبكة الواي‑فاي للضيوف للزوار؟"}
+- {"id": "u110", "en": "Is there a dress code policy for client‑facing meetings?", "ar": "هل هناك سياسة للزي الرسمي في الاجتماعات مع العملاء؟"}
+- {"id": "u111", "en": "What is the procedure for submitting a grievance or complaint?", "ar": "ما هي إجراءات تقديم شكوى أو تظلم؟"}
+- {"id": "u112", "en": "Does the company offer a relocation assistance package for new hires?", "ar": "هل تقدم الشركة حزمة مساعدة للانتقال للموظفين الجدد؟"}
+- {"id": "u113", "en": "How can I enroll in the tuition reimbursement program?", "ar": "كيف يمكنني التسجيل في برنامج سداد الرسوم التعليمية؟"}
+- {"id": "u114", "en": "Are there any employee referral bonuses for successful hires?", "ar": "هل هناك مكافآت إحالة موظفين عند توظيفهم بنجاح؟"}
+- {"id": "u115", "en": "When is the annual company holiday party scheduled?", "ar": "متى يُحدد موعد حفل الشركة السنوي للعطلات؟"}
+- {"id": "u116", "en": "What is the company’s policy on pet-friendly offices?", "ar": "ما هي سياسة الشركة بخصوص السماح بالحيوانات الأليفة في المكاتب؟"}
+- {"id": "u117", "en": "How are holiday (public) days compensated if they fall on a weekend?", "ar": "كيف يتم تعويض أيام العطل الرسمية إذا صادفت عطلة نهاية الأسبوع؟"}
+- {"id": "u118", "en": "Is there a formal mentorship program for junior staff?", "ar": "هل توجد برنامج توجيه رسمي للموظفين الجدد؟"}
+- {"id": "u119", "en": "What are the guidelines for using personal mobile devices for work calls?", "ar": "ما هي الإرشادات لاستخدام الأجهزة المحمولة الشخصية في مكالمات العمل؟"}
+- {"id": "u120", "en": "How can I request a standing desk or ergonomic chair?", "ar": "كيف أطلب مكتبًا واقفًا أو كرسيًا مريحًا؟"}
+- {"id": "u200", "en": "Who is the contact person for the procurement committee?", "ar": "من هو الشخص المسؤول عن لجنة المشتريات؟"}
+- {"id": "u201", "en": "What is the procedure to request a password reset after account lock?", "ar": "ما هي إجراءات إعادة تعيين كلمة المرور بعد إقفال الحساب؟"}
+- {"id": "u202", "en": "Which manager approves annual leave requests that exceed 30 days?", "ar": "أي مدير يوافق على إجازة سنوية تتجاوز 30 يومًا؟"}
+- {"id": "u203", "en": "How is the per‑diem grade determined for employees on short trips?", "ar": "كيف يتم تحديد درجة البدل اليومي للموظفين الذين يسافرون في رحلات قصيرة؟"}
+- {"id": "u204", "en": "Where can I find the template for the expense claim form?", "ar": "أين يمكنني العثور على نموذج طلب استرداد النفقات؟"}
+- {"id": "u205", "en": "When will the new email migration be completed?", "ar": "متى ستكتمل عملية ترحيل البريد الإلكتروني؟"}
+- {"id": "u206", "en": "What is the process to obtain a waiver for the two‑day remote‑work limit?", "ar": "ما هي العملية للحصول على استثناء من حد يومين للعمل عن بُعد؟"}
+- {"id": "u207", "en": "Who is responsible for maintaining the Data Centre Tier III hardware?", "ar": "من المسؤول عن صيانة الأجهزة في مركز البيانات من المستوى الثالث؟"}
+- {"id": "u208", "en": "What criteria are used to select the ERP integration partner?", "ar": "ما هي المعايير لاختيار شريك تكامل نظام ERP؟"}
+- {"id": "u209", "en": "How can I access the HR newsletter archives from 2024?", "ar": "كيف يمكنني الوصول إلى أرشيف النشرة الداخلية للموارد البشرية لعام 2024؟"}
+- {"id": "u210", "en": "Which department oversees the vehicle replacement schedule?", "ar": "أي قسم يشرف على جدول استبدال سيارات الشركة؟"}
+- {"id": "u211", "en": "What is the budget allocation for opening the Jeddah branch?", "ar": "ما هو حجم الميزانية المخصصة لافتتاح فرع جدة؟"}
+- {"id": "u212", "en": "Who should I contact to report a security incident outside of working hours?", "ar": "إلى من يجب أن أبلغ عن حادث أمني خارج ساعات العمل؟"}
+- {"id": "u213", "en": "What is the exact address of the temporary parking lot P3?", "ar": "ما هو العنوان الدقيق لموقف السيارات المؤقت P3؟"}
+- {"id": "u214", "en": "How are the mandatory training hours tracked and reported?", "ar": "كيف يتم تتبع وتقرير ساعات التدريب الإلزامية؟"}
+- {"id": "u215", "en": "What is the overtime pay policy during Ramadan reduced hours?", "ar": "ما هي سياسة الأجر الإضافي خلال ساعات العمل المخفضة في رمضان؟"}
+- {"id": "u216", "en": "Which supplier is preferred for purchases above 500,000 SAR?", "ar": "أي مورد يُفضَّل للمشتريات التي تتجاوز 500,000 ريال سعودي؟"}
+- {"id": "u217", "en": "What is the escalation path if a purchase request is delayed by the procurement committee?", "ar": "ما هو مسار التصعيد إذا تأخرت طلبية الشراء بسبب لجنة المشتريات؟"}
+- {"id": "u218", "en": "Who approves the annual budget variances for each department?", "ar": "من يوافق على الفروقات في الميزانية السنوية لكل قسم؟"}
+- {"id": "u219", "en": "How is the employee performance rating linked to the salary scale?", "ar": "كيف يرتبط تقييم أداء الموظف بجدول الرواتب؟"}

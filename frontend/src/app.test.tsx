@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import ar from "./i18n/locales/ar.json";
 import en from "./i18n/locales/en.json";
 import { parseSse } from "./api/client";
-import type { Me } from "./api/types";
+import type { Me, Message } from "./api/types";
 import { AuthContext } from "./auth/AuthContext";
 import type { AuthState } from "./auth/AuthContext";
 import { visibleNav } from "./components/Layout";
@@ -14,6 +14,7 @@ import i18n, { applyLanguage } from "./i18n";
 import { renderAnswer } from "./lib/answer";
 import { toDigitStyle } from "./lib/format";
 import { matchBlocks } from "./lib/highlight";
+import { MessageView } from "./pages/Chat";
 import { Documents } from "./pages/Documents";
 
 const flat = (o: object, p = ""): string[] =>
@@ -64,7 +65,7 @@ describe("role-based UI", () => {
   it("auditors see history, audit, usage and evaluation, not chat or users", () => {
     const perms = ["view_all_history", "view_audit_log", "view_evaluation", "view_usage_dashboard"];
     const nav = visibleNav((p) => perms.includes(p)).map((n) => n.to);
-    expect(nav).toEqual(["/documents", "/admin/history", "/admin/audit", "/admin/usage", "/admin/evaluation"]);
+    expect(nav).toEqual(["/documents", "/admin/history", "/admin/audit", "/admin/usage", "/admin/quality", "/admin/evaluation"]);
   });
   it("the upload button is shown only with upload_document", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(JSON.stringify({ items: [], total: 0 }), { status: 200 }));
@@ -98,6 +99,15 @@ describe("answers and citations", () => {
     expect(container.querySelectorAll("td")).toHaveLength(2);
     expect(container.querySelectorAll("li")).toHaveLength(2);
   });
+  it("keeps dates, coordinates and signs in reading order inside Arabic", () => {
+    const { container } = render(
+      <div dir="rtl">{renderAnswer("من 2026-11-05 07:53 UTC عند (27.5, 33.0) وخط -12.5 والعدد 1,454.\n\n| السفينة |\n|---|\n| PEARL KARIM |", null, new Set())}</div>,
+    );
+    expect([...container.querySelectorAll("p bdi[dir=ltr]")].map((b) => b.textContent)).toEqual(["2026-11-05 07:53 UTC", "27.5, 33.0", "-12.5"]);
+    const cell = container.querySelector("td");
+    expect(cell?.hasAttribute("dir")).toBe(false); // aligned with its header
+    expect(cell?.querySelector("bdi")?.textContent).toBe("PEARL KARIM");
+  });
   it("converts digits for Arabic answers only when configured", () => {
     expect(toDigitStyle("14 يوماً", "arabic_indic", "ar")).toBe("١٤ يوماً");
     expect(toDigitStyle("14 days", "arabic_indic", "en")).toBe("14 days");
@@ -106,6 +116,21 @@ describe("answers and citations", () => {
   it("finds the cited passage despite Arabic spelling variants", () => {
     const blocks = ["# سياسة الإجازات", "يجب تقديم طلب الإجازة السنوية قبل 14 يوماً على الأقل.", "تُصرف البدلات شهرياً."];
     expect(matchBlocks(blocks, "يجب تقديم طلب الاجازة السنويه قبل 14 يوما على الاقل")).toEqual([1]);
+  });
+});
+
+describe("clarification", () => {
+  it("shows how the question was understood and asks the clicked choice", async () => {
+    const onChoose = vi.fn();
+    const m: Message = {
+      id: "a", role: "assistant", content: "أي سفينة تقصد؟", language: "ar", route: "vessel_data", not_found: true,
+      sources: [], error: null, created_at: "", latency_ms: 1, feedback: null,
+      understood: "أقصى سرعة للسفينة BLUE HERON", choices: ["ما أقصى سرعة MMSI 249990012؟", "ما أقصى سرعة MMSI 371100013؟"],
+    };
+    withAuth(["chat"], <MessageView m={m} onCite={vi.fn()} onChoose={onChoose} />);
+    expect(screen.getByText(/أقصى سرعة للسفينة BLUE HERON/)).toBeTruthy();
+    screen.getByRole("button", { name: /371100013/ }).click();
+    expect(onChoose).toHaveBeenCalledWith("ما أقصى سرعة MMSI 371100013؟");
   });
 });
 

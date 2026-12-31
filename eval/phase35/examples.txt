@@ -1,0 +1,238 @@
+# id | wording. {n:words} marks the words that state condition n of the query ({k:..}: the limit,
+# {h:..}: the condition on the counted result). Arabic not reviewed by a native speaker.
+x00 How many position reports did each vessel send between 16 and 22 November 2026?
+x00 AIS fixes per ship from 2026-11-16 to 2026-11-22
+x00 كم موقعًا أرسلت كل سفينة بين 16 و22 نوفمبر 2026؟
+x00 عدد إشارات AIS لكل مركب من 16 لحد 22 نوفمبر 2026
+x01 How many position reports between 16 and 22 November 2026 show a speed {1:above 14 knots}?
+x01 Fixes {1:faster than 14 knots}, 16-22 Nov 2026: how many?
+x01 كم نقطة AIS بسرعة {1:تزيد على 14 عقدة} بين 16 و22 نوفمبر 2026؟
+x01 كام إشارة كانت سرعتها {1:أكتر من 14 عقدة} من 16 لـ 22 نوفمبر 2026؟
+x02 How many different ships reported a position between 16 and 22 November 2026?
+x02 number of distinct vessels with AIS fixes from 16/11/2026 to 22/11/2026
+x02 كم سفينة مختلفة أرسلت موقعها بين 16 و22 نوفمبر 2026؟
+x02 كام مركب مختلف بعت إشارات من 16 لحد 22 نوفمبر 2026؟
+x03 How many AIS fixes do PEARL KARIM and LINA MARINE have together?
+x03 position reports from PEARL KARIM or LINA MARINE, total number
+x03 كم عدد نقاط AIS للسفينتين PEARL KARIM وLINA MARINE؟
+x03 كام إشارة لـ PEARL KARIM أو LINA MARINE؟
+x04 How many position reports came from ships {1:other than CEDAR TRADER}?
+x04 count all AIS fixes {1:except those of CEDAR TRADER}
+x04 كم عدد مواقع AIS لكل السفن {1:ما عدا CEDAR TRADER}؟
+x04 عدد الإشارات {1:من غير CEDAR TRADER}
+x05 On which {k:three} days were there the most fixes {1:above 14 knots}?
+x05 {k:Top 3} days by number of position reports {1:over 14 knots}
+x05 ما {k:الأيام الثلاثة} التي سُجل فيها أكبر عدد من المواقع بسرعة {1:تتجاوز 14 عقدة}؟
+x05 {k:أكتر 3 أيام} فيها إشارات بسرعة {1:فوق 14 عقدة}
+x06 How many position reports arrived each day?
+x06 daily number of AIS fixes
+x06 كم عدد مواقع AIS المسجلة في كل يوم؟
+x06 عدد الإشارات يوم بيوم
+x07 Show the daily number of fixes for AMAL 7 and AMAL 17 together
+x07 How many position reports did AMAL 7 or AMAL 17 send per day?
+x07 كم موقعًا أرسلت AMAL 7 أو AMAL 17 في كل يوم؟
+x07 إشارات AMAL 7 وAMAL 17 يوميًا، كم العدد؟
+x08 How many fixes per day, {1:leaving out LINA MARINE}?
+x08 Daily position reports of all vessels {1:except LINA MARINE}
+x08 كم عدد المواقع اليومية لكل السفن {1:باستثناء LINA MARINE}؟
+x08 عدد الإشارات كل يوم {1:من غير LINA MARINE}
+x09 Which days have {h:at least 5} position reports?
+x09 days with {h:five or more} AIS fixes
+x09 ما الأيام التي سُجل فيها {h:5 مواقع على الأقل}؟
+x09 الأيام اللي فيها {h:5 إشارات أو أكثر}
+x10 For our tracked ships {1:above 60,000 tonnes deadweight}, how many come from each port of origin?
+x10 tracked vessels {1:over 60000 dwt} by origin port
+x10 كم سفينة متتبعة {1:تزيد حمولتها الساكنة على 60000 طن} من كل ميناء انطلاق؟
+x10 السفن اللي بنتابعها و{1:حمولتها الساكنة فوق 60000 طن}، قسمها حسب ميناء الانطلاق
+x11 How many of the ships we track are {1:heading to Damietta} and were {2:built before 2008}?
+x11 tracked vessels {1:bound for Damietta}, {2:older than 2008}, count
+x11 كم سفينة من السفن المتتبعة {1:وجهتها دمياط} و{2:بُنيت قبل 2008}؟
+x11 كام مركب من اللي بنتابعهم {1:رايح دمياط} و{2:مبني قبل 2008}؟
+x12 Our tracked ships {1:bound for Egypt} sail under how many different flags?
+x12 number of distinct flags among tracked vessels {1:going to Egypt}
+x12 كم علمًا مختلفًا ترفعه السفن المتتبعة {1:المتجهة إلى مصر}؟
+x12 السفن اللي بنتابعها و{1:رايحة مصر} رافعة كام علم مختلف؟
+x13 How many tracked vessels are going to {1:Jeddah} or {2:Suez}?
+x13 our ships with destination {1:Jeddah} or {2:Suez}: how many?
+x13 كم عدد السفن المتتبعة المتجهة إلى {1:جدة} أو {2:السويس}؟
+x13 كام مركب بنتابعه رايح {1:جدة} أو {2:السويس}؟
+x14 How many tracked ships are {1:not Saudi}?
+x14 number of our vessels under a flag {1:other than Saudi Arabia}
+x14 كم سفينة متتبعة {1:لا ترفع العلم السعودي}؟
+x14 كام مركب من اللي بنتابعهم {1:مش سعودي}؟
+x15 Which {k:three} tracked vessels have the highest deadweight?
+x15 {k:top 3} of our ships by dwt
+x15 ما {k:السفن الثلاث} المتتبعة ذات أكبر حمولة ساكنة؟
+x15 {k:أكبر 3 سفن} بنتابعها من حيث الحمولة الساكنة
+x16 How many of our tracked ships left from each origin port?
+x16 tracked vessels by port of departure
+x16 كم سفينة متتبعة انطلقت من كل ميناء؟
+x16 قسّم السفن المتتبعة حسب ميناء الانطلاق
+x17 For tracked {1:ro-ro} and {2:chemical tankers}, how many ships per flag?
+x17 our {1:Ro-Ro} or {2:chemical tanker} vessels by flag
+x17 كم عدد سفن {1:الرورو} و{2:ناقلات الكيماويات} المتتبعة لكل علم؟
+x17 السفن المتتبعة من نوع {1:رورو} أو {2:ناقلة كيماويات}، كم لكل دولة علم؟
+x18 Break down our tracked ships by type, {1:without the Lebanese ones}
+x18 tracked vessels per ship type, flag {1:not Lebanon}
+x18 وزّع السفن المتتبعة حسب النوع {1:باستثناء اللبنانية}
+x18 عدد السفن المتتبعة لكل نوع، {1:من غير اللي علمها لبنان}
+x19 Which ship types do we track {h:at least twice}?
+x19 types with {h:2 or more} tracked vessels
+x19 ما أنواع السفن التي نتتبع منها {h:سفينتين على الأقل}؟
+x19 أنواع السفن اللي عندنا منها {h:2 أو أكثر} في السفن المتتبعة
+x20 How many events of each severity were there from 1 to 10 December 2026?
+x20 alerts by severity level, 2026-12-01 to 2026-12-10
+x20 كم عدد الأحداث لكل مستوى خطورة من 1 إلى 10 ديسمبر 2026؟
+x20 التنبيهات حسب درجة الخطورة بين 1 و10 ديسمبر 2026
+x21 How many {1:AIS gap} events have {2:warning} level?
+x21 count of {2:warning-level} {1:signal losses}
+x21 كم حدث {1:فجوة AIS} بمستوى {2:تحذير}؟
+x21 كام تنبيه {1:انقطاع إشارة} درجته {2:تحذير}؟
+x22 How many different kinds of events are recorded?
+x22 number of distinct alert types
+x22 كم نوعًا مختلفًا من الأحداث مسجل؟
+x22 كام نوع تنبيه مختلف عندنا؟
+x23 How many events were {1:critical} or {2:warning}?
+x23 total number of alerts at {2:warning} or {1:critical} severity
+x23 كم عدد الأحداث {1:الحرجة} أو {2:التحذيرية}؟
+x23 كام تنبيه كان {1:حرج} أو {2:تحذير}؟
+x24 How many events are {1:not destination changes}?
+x24 count the alerts, {1:except changes of destination}
+x24 كم حدثًا {1:ليس تغييرًا في الوجهة}؟
+x24 عدد الأحداث كلها {1:ما عدا تغيير الوجهة}
+x25 Which {k:two} event types occur most among the {1:warnings}?
+x25 {k:top 2} kinds of {1:warning-level} alerts
+x25 ما {k:أكثر نوعين} تكرارًا من الأحداث {1:التحذيرية}؟
+x25 {k:أكتر نوعين} تنبيهات بدرجة {1:تحذير}
+x26 How many events does every vessel have?
+x26 alerts per ship
+x26 كم عدد الأحداث لكل سفينة؟
+x26 التنبيهات سفينة سفينة، كم لكل واحدة؟
+x27 For each vessel, how many {1:info} or {2:warning} events are there?
+x27 number of {1:informational} and {2:warning} alerts per ship
+x27 كم حدثًا بمستوى {1:معلومات} أو {2:تحذير} لكل سفينة؟
+x27 لكل مركب، كام تنبيه {1:معلوماتي} أو {2:تحذير}؟
+x28 Events per ship {1:apart from critical ones}
+x28 How many {1:non-critical} alerts does each vessel have?
+x28 كم عدد الأحداث {1:غير الحرجة} لكل سفينة؟
+x28 تنبيهات كل سفينة {1:من غير الحرجة}
+x29 Which vessels have {h:more than 10} events?
+x29 ships with {h:over ten} alerts
+x29 ما السفن التي لديها {h:أكثر من 10 أحداث}؟
+x29 السفن اللي عليها {h:أكتر من 10} تنبيهات
+x30 Among the other ships in the area {1:bound for Egypt}, how many are there per flag?
+x30 area contacts {1:heading to Egypt} by flag
+x30 كم عدد السفن الأخرى في المنطقة {1:المتجهة إلى مصر} لكل علم؟
+x30 السفن التانية في المنطقة اللي {1:رايحة مصر}، قسمها حسب العلم
+x31 How many ships in the area that we do not track are {1:going to Mersin} and were {2:observed at least 30 times}?
+x31 area contacts {1:for Mersin} {2:seen 30 times or more}, how many
+x31 كم سفينة أخرى في المنطقة {1:وجهتها مرسين} و{2:رُصدت 30 مرة على الأقل}؟
+x31 كام سفينة في المنطقة مش من المتتبعة {1:رايحة مرسين} و{2:اترصدت 30 مرة أو أكتر}؟
+x32 How many different flags do the other ships in the area fly?
+x32 distinct flags among area contacts
+x32 كم علمًا مختلفًا للسفن الأخرى المرصودة في المنطقة؟
+x32 السفن التانية في المنطقة ليها كام علم مختلف؟
+x33 How many of the other ships in the area are {1:Greek} or {2:Panamanian}?
+x33 area contacts flagged {1:Greece} or {2:Panama}, number
+x33 كم سفينة أخرى في المنطقة {1:يونانية} أو {2:بنمية}؟
+x33 كام سفينة غير متتبعة في المنطقة علمها {1:اليونان} أو {2:بنما}؟
+x34 How many ships in the area outside our tracking are {1:not Egyptian}?
+x34 number of area contacts {1:without an Egyptian flag}
+x34 كم عدد السفن الأخرى في المنطقة التي {1:لا ترفع العلم المصري}؟
+x34 السفن التانية في المنطقة {1:غير المصرية}، كم عددها؟
+x35 Where do {k:most} of the other ships in the area {1:bound for Egypt} go?
+x35 {k:most common} destination among area contacts {1:heading to Egypt}
+x35 ما الوجهة {k:الأكثر} تكرارًا بين السفن الأخرى في المنطقة {1:المتجهة إلى مصر}؟
+x35 {k:أكتر} وجهة للسفن التانية في المنطقة اللي {1:رايحة مصر}
+x36 How many of the other vessels in the area go to each destination?
+x36 area contacts by destination
+x36 كم سفينة أخرى في المنطقة تتجه إلى كل وجهة؟
+x36 وزّع السفن غير المتتبعة في المنطقة على الوجهات
+x37 For the other ships in the area under {1:Marshall Islands} or {2:Panama} flag, how many go to each destination?
+x37 destinations of {2:Panamanian} and {1:Marshallese} area contacts, with counts
+x37 كم عدد السفن الأخرى في المنطقة بعلم {1:جزر مارشال} أو {2:بنما} لكل وجهة؟
+x37 السفن التانية في المنطقة {2:البنمية} أو اللي علمها {1:جزر مارشال}، كام لكل وجهة؟
+x38 Destinations of the other ships in the area {1:that are not Turkish}, with numbers
+x38 area contacts per destination, {1:excluding the Turkish flag}
+x38 كم سفينة أخرى في المنطقة لكل وجهة {1:باستثناء التركية}؟
+x38 وجهات السفن التانية في المنطقة {1:من غير السفن التركية} وعددها
+x39 Which flags have {h:at least 10} of the other ships in the area?
+x39 flags with {h:10 or more} area contacts
+x39 ما الأعلام التي لها {h:10 سفن على الأقل} بين السفن الأخرى في المنطقة؟
+x39 أعلام السفن غير المتتبعة اللي عددها {h:10 أو أكثر}
+x40 How many military contacts {1:heading for Limassol} does each navy have?
+x40 naval AIS contacts {1:bound for Limassol} per navy
+x40 كم جهة اتصال عسكرية {1:متجهة إلى ليماسول} لكل بحرية؟
+x40 القطع العسكرية على AIS {1:الرايحة ليماسول}، كام لكل بحرية؟
+x41 How many military AIS contacts {1:going to Limassol} sail {2:faster than 10 knots}?
+x41 warships on AIS {1:for Limassol} {2:above 10 knots}, count
+x41 كم سفينة عسكرية على AIS {1:وجهتها ليماسول} وسرعتها {2:أعلى من 10 عقد}؟
+x41 كام قطعة عسكرية {1:رايحة ليماسول} وماشية {2:بأكتر من 10 عقدة}؟
+x42 The military contacts {1:above 10 knots} belong to how many different navies?
+x42 number of distinct navies among military AIS contacts {1:over 10 knots}
+x42 كم بحرية مختلفة تنتمي إليها جهات الاتصال العسكرية التي {1:تتجاوز سرعتها 10 عقد}؟
+x42 كام بحرية مختلفة في الجهات العسكرية اللي {1:سرعتها فوق 10}؟
+x43 How many military ships on AIS are heading to {1:Limassol} or {2:Souda}?
+x43 military contacts with destination {2:Souda} or {1:Limassol}, total
+x43 كم سفينة عسكرية على AIS متجهة إلى {1:ليماسول} أو {2:سودا}؟
+x43 كام جهة عسكرية رايحة {1:ليماسول} أو {2:سودا}؟
+x44 How many military AIS contacts are {1:not going to Souda}?
+x44 naval contacts on AIS with a destination {1:other than Souda}
+x44 كم جهة اتصال عسكرية {1:وجهتها ليست سودا}؟
+x44 القطع العسكرية اللي {1:مش رايحة سودا}، كم عددها؟
+x45 Where are the military AIS contacts heading, and how many to each place?
+x45 military contacts per destination
+x45 كم سفينة عسكرية على AIS تتجه إلى كل وجهة؟
+x45 وزّع جهات الاتصال العسكرية حسب الوجهة
+x46 For military contacts bound for {1:Souda} or {2:Limassol}, how many per navy?
+x46 navies of the AIS warships going to {2:Limassol} or {1:Souda}, with counts
+x46 كم جهة اتصال عسكرية وجهتها {1:سودا} أو {2:ليماسول} لكل بحرية؟
+x46 السفن العسكرية الرايحة {1:سودا} أو {2:ليماسول}، قسمها على البحريات
+x47 Military AIS contacts per navy, {1:without those going to Limassol}
+x47 How many naval ships on AIS {1:not bound for Limassol} does each navy have?
+x47 كم جهة اتصال عسكرية لكل بحرية {1:باستثناء المتجهة إلى ليماسول}؟
+x47 عدد القطع العسكرية لكل بحرية {1:من غير اللي رايحة ليماسول}
+x48 To which destinations are {h:3 or more} military AIS contacts going?
+x48 destinations with {h:at least three} military contacts
+x48 ما الوجهات التي تتجه إليها {h:3 جهات اتصال عسكرية على الأقل}؟
+x48 الوجهات اللي رايح لها {h:3 أو أكثر} من السفن العسكرية
+x49 How many ship sightings were reported at each place in October 2026?
+x49 sightings per location, October 2026
+x49 كم مشاهدة سُجلت في كل مكان خلال أكتوبر 2026؟
+x49 مشاهدات السفن في أكتوبر 2026 حسب المكان
+x50 How many sightings in October 2026 have {1:medium} confidence?
+x50 {1:medium-confidence} ship sightings, Oct 2026: number
+x50 كم مشاهدة في أكتوبر 2026 بدرجة ثقة {1:متوسطة}؟
+x50 كام مشاهدة ثقتها {1:متوسطة} في شهر أكتوبر 2026؟
+x51 How many different confidence levels do the sightings use?
+x51 distinct confidence values in the ship sightings
+x51 كم درجة ثقة مختلفة مستخدمة في المشاهدات؟
+x51 المشاهدات فيها كام درجة ثقة مختلفة؟
+x52 How many ship sightings were there in {1:Djibouti} or {2:Limassol}?
+x52 total sightings at {2:Limassol} and {1:Djibouti}
+x52 كم مشاهدة كانت في {1:جيبوتي} أو {2:ليماسول}؟
+x52 كام مرة شافوا سفن في {1:جيبوتي} أو {2:ليماسول}؟
+x53 How many sightings took place {1:anywhere but Djibouti}?
+x53 number of ship sightings {1:outside Djibouti}
+x53 كم عدد المشاهدات في أماكن {1:غير جيبوتي}؟
+x53 المشاهدات كلها {1:ما عدا جيبوتي}، كم؟
+x54 Which {k:two} ships were sighted most with {1:medium} confidence?
+x54 {k:top 2} ships by {1:medium-confidence} sightings
+x54 ما {k:أكثر سفينتين} شوهدتا بدرجة ثقة {1:متوسطة}؟
+x54 {k:أكتر سفينتين} ليهم مشاهدات بثقة {1:متوسطة}
+x55 How many sightings are there for each confidence level?
+x55 ship sightings by confidence
+x55 كم مشاهدة لكل درجة ثقة؟
+x55 قسم المشاهدات على درجات الثقة
+x56 Sightings of {1:RMS Heron} or {2:HS Nereus} per navy
+x56 How many times was {1:RMS Heron} or {2:HS Nereus} sighted, by navy?
+x56 كم مشاهدة للسفينة {1:RMS Heron} أو {2:HS Nereus} لكل بحرية؟
+x56 مشاهدات {1:RMS Heron} و{2:HS Nereus} حسب البحرية
+x57 Sightings per confidence level, {1:leaving out corvettes}
+x57 How many sightings of ships {1:other than corvettes} at each confidence level?
+x57 كم مشاهدة لكل درجة ثقة {1:باستثناء الكورفيتات}؟
+x57 المشاهدات حسب الثقة {1:من غير الكورفيت}
+x58 Which navies were sighted {h:at least 10 times}?
+x58 navies with {h:10 or more} ship sightings
+x58 ما البحريات التي شوهدت {h:10 مرات على الأقل}؟
+x58 البحريات اللي ليها {h:10 مشاهدات أو أكتر}

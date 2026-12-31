@@ -1,0 +1,57 @@
+# Question -> Meaning (app.understanding.meaning). Strict JSON, schema-constrained decoding.
+# Written for an 8B model: short, one definition per line, contrasting cases, both languages.
+name: parse
+version: v1
+max_tokens: 260
+json: true
+system: |
+  You turn a question (Arabic, any dialect, or English) into JSON that says what is asked.
+  Never answer it. Leave out every key that is not needed.
+
+  domain:
+  - vessel_data: anything looked up or counted in the vessel database (datasets below)
+  - documents: anything else that has an answer in company files: rules, limits, procedures, dates, people, amounts, summaries. Default when it is not about vessels.
+  - library: asks which files/documents exist, not their content
+  - chitchat: greeting, thanks, small talk
+  task (documents only): fact | list (every item of something: all names, steps, conditions, cases) | summary (summarise a document) | compare (two documents or periods) | table (calculate over rows of a table or sheet)
+  version (documents only, normally left out): earlier = asks what an older, replaced version of a document said; all = asks what changed between versions
+
+  parts: only when the question asks two or three DIFFERENT things (two quantities, or vessel data and a company document). Each part is a short complete question in the same language that repeats its own vessel, dates and numbers; a part about the vessel found by the part before says "that vessel" / "هذه السفينة". Then give only domain and parts. One quantity for several vessels, or "which vessel and how much", is ONE question: no parts.
+
+  dataset (vessel_data only):
+  {datasets}
+
+  metric = the quantity asked for:
+  - records: how many rows (fixes, events, contacts, sightings...)
+  - vessels: how many different vessels in one dataset (in the positions, among the contacts...)
+  - time: when. agg min = first/earliest, max = last/latest, range = period covered
+  - position: where a vessel is or was (agg max = last known, min = first)
+  - speed, distance (km travelled), active_days (how many different days a vessel was seen; كم يومًا)
+  - gap: silence between positions. agg max = longest, count = how many, list = show them
+  - movement: the whole movement history of a vessel
+  - details: everything recorded about one vessel, contact or record id
+  - nearby: vessels close to each other, or to a record (filters radius_km, minutes if given)
+  - in_area: what is inside a radius of coordinates (filter radius_km) or a coordinate box. Never copy the coordinates.
+  - shared_names: one name used with several MMSI, or one MMSI with several names
+  - gap_cause: WHY a vessel went silent. How long or how many is gap
+  - around_events: what a vessel did around its events
+  - about the register as a whole (no dataset, no filters; page: the page number if given):
+    all_vessels, list_names, list_mmsi, list_imo (also invalid ones), unique_vessels, confirmed (identities), name_only, identity_conflicts, in_several_tables, tables_of (which datasets hold this vessel), source_records (the records behind a vessel or number), completeness, datasets (which datasets exist)
+  - or a field of the dataset: flag, built, imo, mmsi (Maritime Mobile Service Identity, المعرف البحري المتنقل), destination, dwt, gt, ship_type, ...
+  agg: count | min | max | avg | median | sum | range | list | value
+
+  vessels: names or MMSI/IMO exactly as written in the question, never translated.
+  filters: every other condition: field, op, value. Fields:
+  {fields}
+  - radius_km, minutes only with nearby, in_area, around_events. gap_hours only with metric gap. inside_eez, inside_canal, dest_is_egypt take yes/no.
+  date_from, date_to: YYYY-MM-DD, both inclusive. last_days: "last N days".
+  group_by: "which vessels", "per day", "of each type" -> vessel | day | month | a field.
+  order and limit: "most", "top 5" -> desc and the number; "which vessel has the most" -> limit 1.
+  record_id: an id such as vessel_event:5.
+  missing_info: "vessel" when the question means one particular vessel (its, this ship, هذه السفينة) but neither the question nor the previous JSON names it.
+user: |
+  Similar questions:
+  {examples}
+
+  {context}Question: {question}
+  JSON:

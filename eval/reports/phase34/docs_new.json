@@ -1,0 +1,76 @@
+{
+ "en answerable": {
+  "n": 32,
+  "right": [
+   0.9375,
+   0.84375,
+   1.0
+  ],
+  "with verifier": [
+   0.9375,
+   0.84375,
+   1.0
+  ],
+  "verifier fixed": 0,
+  "verifier broke": 0,
+  "why": {
+   "not found": 2
+  },
+  "p50_s": 80.7
+ },
+ "en unanswerable": {
+  "n": 32,
+  "right": [
+   0.875,
+   0.75,
+   0.96875
+  ],
+  "with verifier": [
+   0.875,
+   0.75,
+   0.96875
+  ],
+  "verifier fixed": 0,
+  "verifier broke": 0,
+  "why": {},
+  "p50_s": 86.3
+ },
+ "ar answerable": {
+  "n": 32,
+  "right": [
+   0.875,
+   0.75,
+   0.96875
+  ],
+  "with verifier": [
+   0.875,
+   0.75,
+   0.96875
+  ],
+  "verifier fixed": 0,
+  "verifier broke": 0,
+  "why": {
+   "not found": 1,
+   "read as table_calc": 2,
+   "read as summary": 1
+  },
+  "p50_s": 105.0
+ },
+ "ar unanswerable": {
+  "n": 32,
+  "right": [
+   0.9375,
+   0.84375,
+   1.0
+  ],
+  "with verifier": [
+   0.9375,
+   0.84375,
+   1.0
+  ],
+  "verifier fixed": 0,
+  "verifier broke": 0,
+  "why": {},
+  "p50_s": 29.4
+ }
+}

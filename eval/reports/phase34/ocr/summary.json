@@ -1,0 +1,42 @@
+{
+ "tesseract__before": {
+  "real": {
+   "n": 70,
+   "cer": 0.34,
+   "wer": 0.5987,
+   "digits": 0.2485,
+   "order": 0.3071,
+   "s": 2.1143
+  }
+ },
+ "tesseract__layout+denoise": {
+  "real": {
+   "n": 70,
+   "cer": 0.3443,
+   "wer": 0.6071,
+   "digits": 0.2659,
+   "order": 0.3,
+   "s": 2.9186
+  }
+ },
+ "tesseract__layout+light": {
+  "real": {
+   "n": 70,
+   "cer": 0.3455,
+   "wer": 0.6215,
+   "digits": 0.2809,
+   "order": 0.2857,
+   "s": 2.8043
+  }
+ },
+ "tesseract__layout": {
+  "real": {
+   "n": 70,
+   "cer": 0.3426,
+   "wer": 0.6123,
+   "digits": 0.2558,
+   "order": 0.3071,
+   "s": 2.9914
+  }
+ }
+}

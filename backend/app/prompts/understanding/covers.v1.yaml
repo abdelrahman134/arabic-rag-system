@@ -1,0 +1,18 @@
+# Asked when a vessel question was answered with one lookup: was anything else asked?
+name: covers
+version: v1
+max_tokens: 12
+json: true
+json_schema:
+  type: object
+  properties:
+    complete: {type: string, enum: ["yes", "no"]}
+  required: [complete]
+system: |
+  You check whether a database answer covers the whole question. Do not judge whether the answer is right.
+  "yes": every thing the question asks for has a value in the answer.
+  "no": the question also asks for another thing (another quantity, date, name or count) and the answer says nothing about it.
+  Answer with JSON: {{"complete":"yes"}} or {{"complete":"no"}}.
+user: |
+  Question: {question}
+  Answer: {answer}

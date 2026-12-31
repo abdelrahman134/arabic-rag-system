@@ -1,0 +1,172 @@
+# HELD-OUT half: frozen before any tuning. NEVER tune on it, never add it to the example bank.
+# Arabic wording: NOT YET REVIEWED BY A NATIVE SPEAKER.
+- id: h01_fix_count_month
+  m: {dataset: positions, metric: records, agg: count, vessels: [CEDAR TRADER], time: ["2026-11-01", "2026-11-30"]}
+  truth: [fix_count, CEDAR TRADER, "2026-11"]
+  en: ["How many AIS fixes does CEDAR TRADER have in November 2026?", "Number of positions CEDAR TRADER sent during November 2026", "In Nov 2026, how often was CEDAR TRADER observed?", "Total reports from CEDAR TRADER for the month of November 2026", "ceder trader november 2026 pings count"]
+  ar: ["كم عدد نقاط AIS للسفينة CEDAR TRADER في نوفمبر 2026؟", "ما عدد المواقع التي أرسلتها CEDAR TRADER خلال شهر نوفمبر 2026؟", "CEDAR TRADER بعتت كام إشارة في نوفمبر 2026؟", "كم نقطة جتنا من CEDAR TRADER في نوفمبر 2026؟", "عدد تثبيتات سيدار تريدر في شهر نوفمبر 2026"]
+- id: h02_last_time
+  m: {dataset: positions, metric: time, agg: max, vessels: [LINA MARINE]}
+  truth: [last_time, LINA MARINE]
+  en: ["When was LINA MARINE last seen?", "What is the most recent timestamp for LINA MARINE?", "Date of the final signal received from LINA MARINE", "Until when do we have data on LINA MARINE?", "lina marine latest ping when"]
+  ar: ["متى شوهدت السفينة LINA MARINE آخر مرة؟", "ما أحدث توقيت مسجل للسفينة LINA MARINE؟", "آخر مرة ظهرت فيها LINA MARINE كانت إمتى؟", "متى آخر إشارة وصلت من LINA MARINE؟", "تاريخ آخر رصد لسفينة لينا مارين"]
+- id: h03_max_speed
+  m: {dataset: positions, metric: speed, agg: max, vessels: [PEARL KARIM]}
+  truth: [max_speed, PEARL KARIM]
+  en: ["What was the highest speed of PEARL KARIM?", "How fast did PEARL KARIM go at its peak?", "Top recorded SOG of PEARL KARIM", "Maximum knots reached by PEARL KARIM", "pearl karim fastest speed"]
+  ar: ["ما أعلى سرعة سجلتها السفينة PEARL KARIM؟", "ما السرعة القصوى للسفينة PEARL KARIM؟", "أسرع سرعة وصلتلها PEARL KARIM كام؟", "كم أقصى سرعة وصلت لها PEARL KARIM؟", "أعلى سرعة لسفينة بيرل كريم"]
+- id: h04_distance
+  m: {dataset: positions, metric: distance, agg: sum, vessels: [NOUR ALBAHR II]}
+  truth: [distance, NOUR ALBAHR II]
+  en: ["How many kilometres did NOUR ALBAHR II sail?", "Total distance along the track of NOUR ALBAHR II", "How far did NOUR ALBAHR II go?", "Track length for the vessel NOUR ALBAHR II", "nour albahr ii km travelled"]
+  ar: ["كم كيلومترًا أبحرت السفينة NOUR ALBAHR II؟", "ما إجمالي المسافة على مسار NOUR ALBAHR II؟", "NOUR ALBAHR II قطعت مسافة قد إيه؟", "كم المسافة اللي مشتها NOUR ALBAHR II؟", "طول مسار السفينة ذات MMSI ٦٢٢١١٠٠٠٢"]
+- id: h05_gap_count_10
+  m: {dataset: positions, metric: gap, agg: count, vessels: [AMAL 7], filters: ["gap_hours>10"]}
+  truth: [gap_count, AMAL 7, 10]
+  en: ["How many times was AMAL 7 silent for over 10 hours?", "Number of AMAL 7 gaps greater than 10 hours", "Count transmission losses above 10 h for AMAL 7.", "AMAL 7: how many blackouts lasted more than ten hours (10h)?", "amal 7 gaps over 10h count"]
+  ar: ["كم مرة صمتت السفينة AMAL 7 لأكثر من 10 ساعات؟", "ما عدد فجوات AMAL 7 التي تتجاوز 10 ساعات؟", "AMAL 7 قطعت الإرسال أكتر من 10 ساعات كام مرة؟", "كم انقطاع فوق 10 ساعات عند AMAL 7؟", "عدد فجوات أمل 7 الأطول من ١٠ ساعات"]
+- id: h06_last_position
+  m: {dataset: positions, metric: position, agg: max, vessels: [MERIDIAN LILY]}
+  truth: [last_position, MERIDIAN LILY]
+  en: ["What is the last known position of MERIDIAN LILY?", "Where is MERIDIAN LILY according to the latest data?", "Latest coordinates of MERIDIAN LILY", "Where did we last locate MERIDIAN LILY?", "meridian lily current location"]
+  ar: ["ما آخر موقع معروف للسفينة MERIDIAN LILY؟", "أين توجد السفينة MERIDIAN LILY حسب أحدث البيانات؟", "MERIDIAN LILY فين دلوقتي حسب آخر بيانات؟", "وين آخر مكان لـ MERIDIAN LILY؟", "إحداثيات آخر موقع لسفينة ميريديان ليلي"]
+- id: h07_active_days
+  m: {dataset: positions, metric: active_days, agg: count, vessels: [AMAL 17]}
+  truth: [active_days, AMAL 17]
+  en: ["How many days did AMAL 17 appear in the AIS data?", "Number of separate dates on which AMAL 17 was detected", "For how many days do we have positions of AMAL 17?", "Distinct reporting days, AMAL 17", "amal 17 how many days active"]
+  ar: ["كم يومًا ظهرت السفينة AMAL 17 في بيانات AIS؟", "ما عدد التواريخ المختلفة التي رُصدت فيها AMAL 17؟", "AMAL 17 كانت باينة كام يوم؟", "كم يوم عندنا مواقع للسفينة AMAL 17؟", "عدد الأيام التي رصدت فيها أمل 17"]
+- id: h08_compare_speed
+  m: {dataset: positions, metric: speed, agg: avg, vessels: [GULF FALCON, GULF FALCONER], compare: true}
+  truth: [compare_avg_speed, GULF FALCON, GULF FALCONER]
+  en: ["Compare the average speed of GULF FALCON and GULF FALCONER.", "Which is faster on average, GULF FALCON or GULF FALCONER?", "Mean speed: GULF FALCON against GULF FALCONER", "Is GULF FALCONER slower on average than GULF FALCON?", "avg sog gulf falcon vs gulf falconer"]
+  ar: ["قارن متوسط سرعة GULF FALCON وGULF FALCONER.", "أي السفينتين أسرع في المتوسط: GULF FALCON أم GULF FALCONER؟", "مين أسرع في المتوسط GULF FALCON ولا GULF FALCONER؟", "من أسرع بالمعدل GULF FALCON والا GULF FALCONER؟", "مقارنة معدل السرعة بين GULF FALCON و GULF FALCONER"]
+- id: h09_compare_gap
+  m: {dataset: positions, metric: gap, agg: max, vessels: [PEARL KARIM, ZAYTUNA], compare: true}
+  truth: [compare_gap, PEARL KARIM, ZAYTUNA]
+  en: ["Compare the longest gaps of PEARL KARIM and ZAYTUNA.", "Who was silent longer at most, PEARL KARIM or ZAYTUNA?", "Longest blackout: PEARL KARIM vs ZAYTUNA", "Between PEARL KARIM and ZAYTUNA, which had the greater maximum reporting gap?", "max gap pearl karim / zaytuna"]
+  ar: ["قارن أطول فجوة بين PEARL KARIM وZAYTUNA.", "أيهما كان أقصى انقطاع لها أطول: PEARL KARIM أم ZAYTUNA؟", "مين اختفت فترة أطول PEARL KARIM ولا ZAYTUNA؟", "من غابت أطول PEARL KARIM والا ZAYTUNA؟", "أطول انقطاع لكل من بيرل كريم وزيتونة"]
+- id: h10_rank_distance
+  m: {dataset: positions, metric: distance, agg: sum, group: vessel, order: desc, limit: 3}
+  truth: [rank_distance, 3]
+  en: ["Which three vessels travelled the farthest?", "Top 3 ships by distance sailed", "Rank the three vessels with the longest tracks.", "The 3 ships that covered the most kilometres", "top 3 by mileage"]
+  ar: ["ما أكثر ثلاث سفن قطعت مسافة؟", "رتب أعلى 3 سفن حسب المسافة المقطوعة.", "إيه أكتر 3 مراكب مشيت مسافة؟", "عطني أكثر 3 سفن قطعت كيلوات", "السفن الثلاث صاحبة أطول مسارات"]
+- id: h11_vessels_gap_40
+  m: {dataset: positions, metric: gap, agg: count, group: vessel, filters: ["gap_hours>40"]}
+  truth: [vessels_with_gap, 40]
+  en: ["Which ships had AIS interruptions of more than 40 hours?", "List vessels with a silence above 40h.", "Who lost signal for over 40 hours?", "Vessels having a gap exceeding 40 hours", "gaps >40h which ships"]
+  ar: ["ما السفن التي انقطع إرسالها أكثر من 40 ساعة؟", "اذكر السفن ذات الفجوات التي تتجاوز 40 ساعة.", "أنهي مراكب قطعت الإشارة أكتر من 40 ساعة؟", "أي سفن انقطعت فوق 40 ساعة؟", "سفن لديها فجوة أكبر من ٤٠ ساعة"]
+- id: h12_vessels_on_day
+  m: {dataset: positions, metric: records, agg: count, group: vessel, time: ["2026-11-18", "2026-11-18"]}
+  truth: [vessels_on_day, "2026-11-18"]
+  en: ["Which ships reported on 18 November 2026?", "Vessels with fixes dated 2026-11-18", "What vessels were transmitting on November 18, 2026?", "Give the list of ships observed on 18 Nov 2026.", "who was active 2026-11-18"]
+  ar: ["أي السفن أرسلت مواقعها يوم 18 نوفمبر 2026؟", "ما السفن التي لها نقاط بتاريخ 2026-11-18؟", "إيه المراكب اللي كانت شغالة يوم 18 نوفمبر 2026؟", "منو السفن اللي أرسلت يوم 18 نوفمبر 2026؟", "قائمة السفن المرصودة ٢٠٢٦-١١-١٨"]
+- id: h13_daily_range
+  m: {dataset: positions, metric: records, agg: count, group: day, time: ["2026-11-05", "2026-11-10"]}
+  truth: [daily_range, "2026-11-05", "2026-11-10"]
+  en: ["How many fixes were recorded per day between 2026-11-05 and 2026-11-10?", "Daily fix totals from 2026-11-05 to 2026-11-10", "Break down the AIS reports by date for 2026-11-05 through 2026-11-10.", "For each day from 5 November 2026 to 10 November 2026, how many positions came in?", "fixes by day 2026-11-05 - 2026-11-10"]
+  ar: ["كم عدد النقاط المسجلة يوميًا بين 2026-11-05 و2026-11-10؟", "ما إجمالي التثبيتات لكل يوم من 2026-11-05 إلى 2026-11-10؟", "كام إشارة كل يوم من 2026-11-05 لحد 2026-11-10؟", "كم نقطة باليوم من 2026-11-05 إلى 2026-11-10؟", "توزيع تقارير المواقع على الأيام من 5 نوفمبر 2026 إلى 10 نوفمبر 2026"]
+- id: h14_fix_total
+  m: {dataset: positions, metric: records, agg: count}
+  truth: [n_fixes]
+  en: ["How many AIS fixes are there in total?", "Size of the whole position dataset", "What is the overall number of position reports in the data?", "Count all AIS observations for every ship combined.", "total fixes all vessels"]
+  ar: ["كم عدد نقاط AIS إجمالًا؟", "ما العدد الكلي لتقارير المواقع في البيانات؟", "إجمالي الإشارات عندنا كام؟", "كم مجموع النقاط كلها؟", "عدد كل التثبيتات لجميع السفن"]
+- id: h15_coverage
+  m: {dataset: positions, metric: time, agg: range}
+  truth: [coverage]
+  en: ["What period do the AIS fixes cover?", "From when to when does the position data run?", "Time span of the AIS dataset", "What are the start and end dates of the AIS observations?", "ais data date range"]
+  ar: ["ما الفترة الزمنية التي تغطيها نقاط AIS؟", "من متى إلى متى تمتد بيانات المواقع؟", "بيانات الـ AIS من إمتى لإمتى؟", "بيانات المواقع من متى لين متى؟", "المدى الزمني لبيانات التتبع"]
+- id: h16_events_two_filters
+  m: {dataset: events, metric: records, agg: count, filters: ["severity=critical", "kind=ais_gap"]}
+  truth: [events, {severity: critical, kind: ais_gap}]
+  en: ["How many AIS gap events are critical?", "Number of critical alerts of the ais_gap type", "Count ais_gap events with critical severity.", "Of the AIS gap alerts, how many were rated critical?", "critical ais_gap total"]
+  ar: ["كم عدد أحداث فجوة AIS ذات الخطورة الحرجة؟", "ما عدد التنبيهات الحرجة من نوع ais_gap؟", "كام حدث ais_gap درجته حرجة؟", "كم تنبيه ais_gap مستواه حرج؟", "عدد أحداث ais_gap بمستوى critical"]
+- id: h17_events_kind_vessel
+  m: {dataset: events, metric: records, agg: count, vessels: [PEARL KARIM], filters: ["kind=dest_changed"]}
+  truth: [events, {vessel: PEARL KARIM, kind: dest_changed}]
+  en: ["How many destination changes were logged for PEARL KARIM?", "Number of dest_changed events for PEARL KARIM", "How often did PEARL KARIM change its declared destination?", "Count PEARL KARIM's destination-change alerts.", "pearl karim changed destination how many times"]
+  ar: ["كم مرة تغيرت وجهة السفينة PEARL KARIM؟", "ما عدد أحداث تغيير الوجهة للسفينة PEARL KARIM؟", "PEARL KARIM غيرت وجهتها كام مرة؟", "كم مرة غيرت PEARL KARIM وجهتها؟", "عدد أحداث dest_changed لبيرل كريم"]
+- id: h18_events_by_severity
+  m: {dataset: events, metric: records, agg: count, group: severity}
+  truth: [events_by, severity]
+  en: ["How are the vessel events distributed by severity?", "Event counts for each severity level", "Split the alerts by how serious they are.", "How many info, warning and critical events are there?", "events per severity"]
+  ar: ["كيف تتوزع أحداث السفن حسب مستوى الخطورة؟", "ما عدد الأحداث في كل مستوى خطورة؟", "قسم التنبيهات حسب درجة الخطورة", "كم حدث في كل درجة خطورة؟", "إحصاء الأحداث حسب الشدة"]
+- id: h19_event_record
+  m: {dataset: events, metric: details, record_id: "vessel_event:58"}
+  truth: [record, events, "vessel_event:58"]
+  en: ["Tell me about vessel_event:58.", "What does the record vessel_event:58 say?", "Describe event vessel_event:58", "I need the full entry for vessel_event:58", "vessel_event:58 details"]
+  ar: ["حدثني عن vessel_event:58.", "ماذا يقول السجل vessel_event:58؟", "vessel_event:58 ده عن إيه؟", "شنو صاير في vessel_event:58؟", "تفاصيل vessel_event:58"]
+- id: h20_rank_events
+  m: {dataset: events, metric: records, agg: count, group: vessel, order: desc, limit: 1}
+  truth: [rank_events, 1]
+  en: ["Which vessel has the most recorded events?", "What ship triggered the highest number of alerts?", "Name the vessel flagged most often in the event log.", "Who generated the most alerts?", "ship with most events"]
+  ar: ["أي سفينة لديها أكبر عدد من الأحداث المسجلة؟", "ما السفينة التي أثارت أكثر التنبيهات؟", "أنهي مركب عليها أكتر أحداث؟", "أي سفينة عليها أكثر تنبيهات؟", "السفينة الأكثر ورودًا في سجل الأحداث"]
+- id: h21_imo_missing
+  m: {dataset: tracked, metric: imo, vessels: [MERIDIAN LILY]}
+  truth: [field_missing, MERIDIAN LILY, imo]
+  en: ["What is the IMO number of MERIDIAN LILY?", "Which IMO belongs to MERIDIAN LILY?", "Give me MERIDIAN LILY's IMO.", "Do we know the IMO of MERIDIAN LILY?", "imo meridian lily"]
+  ar: ["ما رقم IMO للسفينة MERIDIAN LILY؟", "ما رقم المنظمة البحرية الدولية للسفينة MERIDIAN LILY؟", "رقم الـ IMO بتاع MERIDIAN LILY كام؟", "كم رقم IMO حق MERIDIAN LILY؟", "رقم IMO لميريديان ليلي"]
+- id: h22_destination
+  m: {dataset: tracked, metric: destination, vessels: [ZAYTUNA]}
+  truth: [field, ZAYTUNA, destination]
+  en: ["Where is ZAYTUNA heading?", "What is the declared destination of ZAYTUNA?", "Which port is ZAYTUNA bound for?", "ZAYTUNA is on its way to which port?", "zaytuna dest"]
+  ar: ["إلى أين تتجه السفينة ZAYTUNA؟", "ما الوجهة المعلنة للسفينة ZAYTUNA؟", "ZAYTUNA رايحة فين؟", "وين رايحة السفينة ZAYTUNA؟", "وجهة السفينة زيتونة"]
+- id: h23_dwt
+  m: {dataset: tracked, metric: dwt, vessels: [PEARL KARIM]}
+  truth: [field, PEARL KARIM, dwt]
+  en: ["What is the deadweight of PEARL KARIM?", "How many tonnes DWT is PEARL KARIM?", "Deadweight tonnage recorded for PEARL KARIM", "What cargo capacity (DWT) does PEARL KARIM have?", "pearl karim dwt"]
+  ar: ["ما الحمولة الساكنة للسفينة PEARL KARIM؟", "كم طنًا تبلغ حمولة PEARL KARIM (DWT)؟", "حمولة PEARL KARIM كام طن؟", "كم حمولة السفينة PEARL KARIM؟", "الحمولة الساكنة لبيرل كريم"]
+- id: h24_egypt_bound
+  m: {dataset: tracked, metric: records, agg: count, filters: ["dest_is_egypt=yes"]}
+  truth: [tracked_count, {dest_is_egypt: 1}]
+  en: ["How many tracked vessels are bound for Egypt?", "Number of watched ships heading to an Egyptian port", "Count the tracked vessels whose destination is Egyptian.", "How many of our tracked ships are going to Egypt?", "tracked ships to egypt count"]
+  ar: ["كم سفينة متتبعة متجهة إلى مصر؟", "ما عدد السفن المتتبعة التي وجهتها ميناء مصري؟", "كام مركب متتبعة رايحة مصر؟", "كم سفينة نتابعها رايحة لمصر؟", "عدد السفن المراقبة المتوجهة إلى موانئ مصر"]
+- id: h25_unknown_vessel
+  m: {dataset: positions, metric: speed, agg: avg, vessels: [SILVER COMET]}
+  truth: [unknown_vessel, SILVER COMET]
+  en: ["What is the average speed of SILVER COMET?", "How fast is SILVER COMET on average?", "Mean SOG of the ship SILVER COMET", "SILVER COMET's average knots", "avg speed silver comet"]
+  ar: ["ما متوسط سرعة السفينة SILVER COMET؟", "كم معدل سرعة SILVER COMET؟", "SILVER COMET سرعتها كام في المتوسط؟", "كم سرعة SILVER COMET بالمعدل؟", "متوسط سرعة سيلفر كوميت"]
+- id: h26_contacts_two_filters
+  m: {dataset: contacts, metric: records, agg: count, filters: ["flag=LR", "inside_eez=yes"]}
+  truth: [contacts_count, {flag: LR, inside_eez: 1}]
+  en: ["How many Liberian-flagged area contacts are inside Egypt's EEZ?", "Area contacts under the Liberia flag within the Egyptian economic zone: how many?", "Count contacts in the area flying LR inside the Egyptian EEZ.", "Number of area contacts registered in Liberia and located in Egypt's economic waters", "liberia area contacts in eez"]
+  ar: ["كم عدد جهات اتصال المنطقة التي ترفع علم ليبيريا داخل المنطقة الاقتصادية المصرية؟", "ما عدد اتصالات المنطقة المسجلة في ليبيريا والموجودة في المياه الاقتصادية المصرية؟", "كام جهة اتصال في المنطقة علمها ليبيريا وجوه المنطقة الاقتصادية المصرية؟", "كم اتصال بالمنطقة علمه ليبيريا وداخل المنطقة الاقتصادية المصرية؟", "جهات اتصال المنطقة بعلم LR ضمن المياه الاقتصادية لمصر، كم عددها؟"]
+- id: h27_military_contact
+  m: {dataset: military, metric: details, vessels: [HS TRITON]}
+  truth: [military_contact, 237900101]
+  en: ["What details are recorded for the military AIS contact HS TRITON?", "Show me the military contact HS TRITON.", "Everything on the warship contact HS TRITON (MMSI 237900101)", "What do we know about the naval AIS contact HS TRITON?", "military contact hs triton info"]
+  ar: ["ما التفاصيل المسجلة لجهة اتصال AIS العسكرية HS TRITON؟", "اعرض جهة الاتصال العسكرية HS TRITON.", "هاتلي كل حاجة عن جهة الاتصال العسكرية HS TRITON", "وش عندنا عن الاتصال العسكري HS TRITON؟", "بيانات الاتصال العسكري HS TRITON"]
+- id: h28_sightings_ship
+  m: {dataset: sightings, metric: records, agg: count, vessels: [RMS Valiant]}
+  truth: [sightings_count, {ship: RMS Valiant}]
+  en: ["How many times was RMS Valiant sighted?", "Number of ship sightings of RMS Valiant", "Count the sighting records for RMS Valiant.", "How often has RMS Valiant been spotted?", "rms valiant sightings"]
+  ar: ["كم مرة شوهدت RMS Valiant؟", "ما عدد مشاهدات السفينة RMS Valiant؟", "RMS Valiant اتشافت كام مرة؟", "كم مرة انشافت RMS Valiant؟", "عدد سجلات مشاهدة RMS Valiant"]
+- id: h29_screening_sanctioned
+  m: {dataset: screening, metric: records, agg: count, filters: ["class=sanctioned"]}
+  truth: [screening_count, sanctioned]
+  en: ["How many screening records are classified as sanctioned?", "Number of sanctioned entries in the screening state", "Count screened vessels with class sanctioned.", "How many screened hulls came out as sanctioned?", "screening sanctioned count"]
+  ar: ["كم سجل فحص مصنف ضمن الخاضعة للعقوبات؟", "ما عدد السجلات المصنفة sanctioned في حالة الفحص؟", "كام سجل فحص طلع عليه عقوبات؟", "كم سجل فحص تصنيفه معاقب؟", "عدد حالات الفحص بتصنيف sanctioned"]
+- id: h30_oldest
+  m: {dataset: tracked, metric: built, agg: min, group: vessel, order: asc, limit: 1}
+  truth: [tracked_extreme, built, min]
+  en: ["Which tracked vessel is the oldest?", "What is the earliest-built ship we follow?", "Name the tracked hull with the lowest build year.", "Oldest ship on the watch list by year built", "oldest tracked ship"]
+  ar: ["أي سفينة متتبعة هي الأقدم بناءً؟", "ما أقدم سفينة نتابعها حسب سنة البناء؟", "أنهي مركب متتبعة هي الأقدم؟", "أي سفينة متتبعة أقدم وحدة بناء؟", "السفينة المتتبعة ذات أقدم سنة بناء"]
+- id: h31_doc_probation
+  m: {domain: documents, task: fact}
+  truth: [doc, ["90"], text/onboarding_guide.md]
+  en: ["How long is the probation period for new employees?", "How many days is a new hire on trial?", "Length of the trial period when joining the company", "When does probation end for someone who just started?", "probation lenght"]
+  ar: ["ما مدة فترة التجربة للموظفين الجدد؟", "كم يومًا تستمر فترة الاختبار عند الالتحاق بالشركة؟", "الموظف الجديد بيقعد تحت الاختبار قد إيه؟", "كم مدة فترة التجربة للموظف الجديد؟", "مده فتره التجربه للموظف الجديد"]
+- id: h32_doc_archive
+  m: {domain: documents, task: fact}
+  truth: [doc, ["10"], legacy/archive_policy.doc]
+  en: ["How long must financial records be kept?", "Retention period for financial records", "For how many years do we archive finance documents?", "After how long can accounting records be destroyed?", "finance records retention yrs"]
+  ar: ["ما مدة الاحتفاظ بالسجلات المالية؟", "كم سنة يجب حفظ المستندات المالية؟", "بنحتفظ بالسجلات المالية كام سنة؟", "كم سنة نحتفظ بالسجلات المالية؟", "مدة أرشفة الوثائق الماليه"]
+- id: h33_doc_assembly
+  m: {domain: documents, task: fact}
+  truth: [doc, ["الشمال|north"], text/evacuation_notes_utf16.txt]
+  en: ["Where is the emergency assembly point?", "Where should we gather after an evacuation?", "Location of the muster point in an emergency", "If the fire alarm rings, where do we meet?", "assembly pt location"]
+  ar: ["أين نقطة التجمع في حالات الطوارئ؟", "أين يجب أن نتجمع بعد الإخلاء؟", "نتجمع فين لو حصل طوارئ؟", "وين نتجمع إذا صارت حالة طوارئ؟", "مكان نقطه التجمع عند الإخلاء"]
+- id: h34_doc_summary
+  m: {domain: documents, task: summary}
+  truth: [doc, ["12", "90"], it/information_security_policy.docx]
+  en: ["Summarize the Information Security Policy.", "What are the key rules in the information security policy?", "Overview of our information security policy", "Give a brief of the infosec policy document.", "infosec policy summary"]
+  ar: ["لخص سياسة أمن المعلومات.", "ما أهم بنود سياسة أمن المعلومات؟", "اديني ملخص لسياسة أمن المعلومات", "عطني ملخص سياسة أمن المعلومات", "نبذة عن سياسه امن المعلومات"]

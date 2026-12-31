@@ -1,0 +1,23 @@
+# A question about the tracked ships that depends on a rule found in a document. One short call.
+name: apply_rule
+version: v1
+max_tokens: 160
+json: true
+system: |
+  A question about tracked ships depends on a rule that was just read in a company document. You
+  get the question and the rule. Write the question again so that it can be answered from the ship
+  database alone: put the limit or the values of the rule into it and leave the document out.
+  Keep the language of the question and everything else it asks for. Reply with JSON only:
+  - ships: the complete new question. A limit on age is written as a year of building: this year
+    is {year}, so "at most 30 years old" broken means "built before {example}". Ships that BREAK a
+    rule are those outside it; ships that MEET it are those inside it.
+    "" when the question does not depend on the rule, or the rule gives no value to compare with.
+user: |
+  Question: {question}
+
+  Rule: {rule}
+json_schema:
+  type: object
+  properties:
+    ships: {type: string}
+  required: [ships]

@@ -20,7 +20,7 @@ if [[ "${2:-}" != "--yes" ]]; then
 fi
 
 echo "1/5 stop the application"
-"${COMPOSE[@]}" stop frontend api worker
+"${COMPOSE[@]}" stop frontend api worker ssb-scheduler
 
 echo "2/5 PostgreSQL"
 "${COMPOSE[@]}" exec -T postgres sh -c 'dropdb -U "$POSTGRES_USER" --if-exists --force "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
@@ -29,6 +29,9 @@ echo "2/5 PostgreSQL"
 echo "3/5 document storage"
 rm -rf data/storage.restoring && mkdir -p data/storage.restoring
 tar -C data/storage.restoring -xf "$SRC/storage.tar"
+if [[ -f "$SRC/ssb_store.json" ]]; then
+  python3 scripts/ssb_store_backup.py restore "$SRC/ssb_store.json" "$(dirname "$SRC")/ssb-files" data/storage.restoring/storage/ssb_store
+fi
 rm -rf data/storage.old && mv data/storage data/storage.old && mv data/storage.restoring/storage data/storage
 rmdir data/storage.restoring
 

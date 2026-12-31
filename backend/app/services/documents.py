@@ -6,11 +6,13 @@ import enum
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Document, DocumentVersion, Role, VersionStatus
+from app.ingestion.versions import mark_superseded
 from app.services.storage import Storage, original_key, sha256_file
 
 
@@ -55,6 +57,7 @@ def register_file(
     title: str,
     role_names: list[str],
     create_roles: bool = False,
+    file_metadata: dict[str, Any] | None = None,
 ) -> RegisterResult:
     """Store an upload and create a document version.
 
@@ -92,6 +95,7 @@ def register_file(
         storage_key=key,
         status=VersionStatus.UPLOADED,
         is_latest=False,
+        file_metadata=dict(file_metadata or {}),
     )
     session.add(version)
     session.flush()
@@ -111,6 +115,7 @@ def promote_to_latest(session: Session, version: DocumentVersion) -> list[uuid.U
     )
     for old in demoted:
         old.is_latest = False
+        mark_superseded(old, version)
     version.is_latest = True
     session.flush()
     return [v.id for v in demoted]

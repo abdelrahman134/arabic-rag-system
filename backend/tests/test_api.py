@@ -81,6 +81,18 @@ class FakePipeline:
                 else "This information was not found in the available documents."
             )
             return Answer(question, question, lang, "fact", text_, True, [], [])
+        if "state probe" in question:
+            return Answer(
+                question,
+                question,
+                lang,
+                "fact",
+                "INSUFFICIENT REFERENT: no item was provided.",
+                True,
+                [],
+                [],
+                answer_state="missing_input",
+            )
         src = SourceRef(
             n=1,
             kind="section",
@@ -642,6 +654,55 @@ def test_documents_lifecycle(env: Env) -> None:
     assert _audit(env.settings, "document_deleted")
 
 
+
+def test_ssb_documents_open_to_ssb_admins_only(env: Env) -> None:
+    """Phase 2.7: the scoped SSB admin permission, not a global one, opens SSB files."""
+    c = env.client
+    ssb = _upload(env, "up", "ssb-note.txt", b"SSB note").json()[0]
+    main = _upload(env, "up", "hr-note.txt", b"HR note").json()[0]
+    with session_scope(env.settings) as s:
+        d = s.get(Document, uuid.UUID(ssb["document_id"]))
+        assert d is not None
+        d.document_key = "ssb:obs:news:test-doc"
+        v = s.get(DocumentVersion, uuid.UUID(ssb["version_id"]))
+        assert v is not None
+        v.status, v.is_latest, v.unit_count = VersionStatus.READY, True, 1
+        s.add(
+            Unit(
+                version_id=v.id,
+                ordinal=1,
+                unit_type=UnitType.PAGE,
+                page=1,
+                markdown="SSB note",
+                quality_score=0.9,
+            )
+        )
+
+    def listed(user: str) -> set[str]:
+        return {x["id"] for x in c.get("/api/documents", headers=env.h(user)).json()["items"]}
+
+    # chat_user keeps its explicit grant; the auditor has none.
+    assert ssb["document_id"] in listed("chat")
+    assert ssb["document_id"] not in listed("aud")
+    # the admin role sees every SSB document, but not the unrelated main document.
+    assert ssb["document_id"] in listed("boss")
+    assert main["document_id"] not in listed("boss")
+    assert main["document_id"] in listed("chat")  # default visibility
+    # super_admin already had global document admin.
+    assert ssb["document_id"] in listed("root") and main["document_id"] in listed("root")
+    # direct access to details and the original file follows the same rule.
+    for user in ("boss", "root", "chat"):
+        assert c.get(f"/api/documents/{ssb['document_id']}", headers=env.h(user)).status_code == 200
+        orig = c.get(f"/api/versions/{ssb['version_id']}/original", headers=env.h(user))
+        assert orig.status_code == 200 and orig.content == b"SSB note"
+    assert c.get(f"/api/documents/{ssb['document_id']}", headers=env.h("aud")).status_code == 404
+    assert (
+        c.get(f"/api/versions/{ssb['version_id']}/original", headers=env.h("aud")).status_code
+        == 404
+    )
+    # ... and the SSB permission never opens a non-SSB document.
+    assert c.get(f"/api/documents/{main['document_id']}", headers=env.h("boss")).status_code == 404
+
 def test_upload_visibility_requires_permission(env: Env) -> None:
     r = _upload(env, "up", "x.txt", b"abc", roles=["hr"])
     assert r.status_code == 201  # uploader holds set_document_visibility
@@ -749,6 +810,16 @@ def test_chat_failure_is_stored(env: Env) -> None:
     conv = dict(ev)["conversation"]["id"]
     det = env.client.get(f"/api/conversations/{conv}", headers=env.h("chat")).json()
     assert det["messages"][-1]["error"] == "RuntimeError"
+
+
+def test_answer_state_is_in_the_sse_payload(env: Env) -> None:
+    """Phase 3.1.2C: the explicit answer state reaches the client (not stored)."""
+    ev = dict(_ask(env, "chat", "state probe"))
+    assert ev["answer"]["answer_state"] == "missing_input"
+    assert ev["answer"]["not_found"] is True
+    # A normal answer carries no state.
+    ev = dict(_ask(env, "chat", "What is the leave notice?"))
+    assert ev["answer"]["answer_state"] is None
 
 
 def test_chat_status(env: Env) -> None:

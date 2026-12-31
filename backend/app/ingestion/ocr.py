@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import base64
 import io
+import os
 import re
 import subprocess
 import tempfile
@@ -111,8 +112,11 @@ class TesseractEngine:
 
     name = "tesseract"
 
-    def __init__(self, langs: str = "ara+eng", psm: int = 6, timeout_s: float = 120) -> None:
-        """Configure languages and page segmentation mode."""
+    def __init__(
+        self, langs: str = "ara+eng", psm: int = 6, timeout_s: float = 120, fit: bool = True
+    ) -> None:
+        """Configure languages and page segmentation mode. ``fit``: bring lines to one size."""
+        self.fit = fit
         self.langs, self.psm, self.timeout_s = langs, psm, timeout_s
 
     def version(self) -> str:
@@ -120,9 +124,22 @@ class TesseractEngine:
         out = subprocess.run(["tesseract", "--version"], capture_output=True, text=True)
         return (out.stdout or out.stderr).splitlines()[0]
 
+    #: Tesseract was trained on small text: larger lines are reduced to this height.
+    LINE_PIXELS = 28
+
+    def _fit(self, image: Image.Image) -> Image.Image:
+        from app.ingestion.page_layout import line_height
+
+        k = self.LINE_PIXELS / max(1, line_height(image))
+        if k >= 0.9 or k < 0.2:  # small enough already, or no text line (a stamp, a drawing)
+            return image
+        size = (max(1, round(image.width * k)), max(1, round(image.height * k)))
+        return image.convert("L").resize(size, Image.Resampling.LANCZOS)
+
     def read(self, image: Image.Image) -> OCRResult:
         """Run Tesseract on a temporary PNG."""
         t0 = time.perf_counter()
+        image = self._fit(image) if self.fit else image
         with tempfile.NamedTemporaryFile(suffix=".png") as tmp:
             image.convert("RGB").save(tmp.name)
             proc = subprocess.run(
@@ -130,6 +147,8 @@ class TesseractEngine:
                 capture_output=True,
                 text=True,
                 timeout=self.timeout_s,
+                # Its threads wait for each other: on a busy machine a cell took 20 s, not 0.1.
+                env=os.environ | {"OMP_THREAD_LIMIT": "1"},
             )
         if proc.returncode != 0:
             raise RuntimeError(f"tesseract failed: {proc.stderr.strip()[-300:]}")
@@ -176,6 +195,25 @@ class RapidOCREngine:
         return OCRResult(clean_ocr_text(text), self.name, time.perf_counter() - t0)
 
 
+def number_certainty(tokenizer: Any, ids: list[int], chosen: list[float]) -> dict[str, float]:
+    """Every number of the output with the probability of its least certain token."""
+    text, sure, part, low = "", [], [], 1.0
+    for i, p in zip(ids, chosen, strict=False):
+        part.append(i)
+        low = min(low, p)
+        piece = tokenizer.decode(part)
+        if "\ufffd" in piece and len(part) < 4:  # half of an Arabic letter or digit
+            continue
+        text += piece
+        sure += [low] * len(piece)
+        part, low = [], 1.0
+    out: dict[str, float] = {}
+    for m in re.finditer(r"\d+(?:[.,/:٫٬-]\d+)*", text):
+        p = round(min(sure[m.start() : m.end()]), 3)
+        out[m.group(0)] = min(p, out.get(m.group(0), 1.0))
+    return out
+
+
 class _LocalVLM:
     """Shared loader for local transformers image-text-to-text models (CPU or CUDA)."""
 
@@ -211,8 +249,17 @@ class _LocalVLM:
         prompt: str,
         max_new_tokens: int,
         chat_kwargs: dict[str, Any] | None = None,
+        numbers: dict[str, float] | None = None,
     ) -> str:
+        """The model's text. ``numbers`` is filled with how sure it was of every number."""
         import torch
+        from transformers import LogitsProcessorList
+
+        chosen: list[float] = []
+
+        def note(_ids: Any, scores: Any) -> Any:
+            chosen.append(float(scores[0].float().softmax(-1).max()))
+            return scores
 
         with self._lock:
             if self._model is None:
@@ -235,12 +282,16 @@ class _LocalVLM:
                 **(chat_kwargs or {}),
             ).to(self._model.device)
             with torch.inference_mode():
-                out = self._model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
-            return str(
-                self._processor.decode(
-                    out[0, inputs["input_ids"].shape[1] :], skip_special_tokens=True
+                out = self._model.generate(
+                    **inputs,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=False,
+                    logits_processor=LogitsProcessorList([note] if numbers is not None else []),
                 )
-            )
+            ids = out[0, inputs["input_ids"].shape[1] :]
+            if numbers is not None:
+                numbers.update(number_certainty(self._processor.tokenizer, ids.tolist(), chosen))
+            return str(self._processor.decode(ids, skip_special_tokens=True))
 
 
 def _openai_vision(
@@ -303,6 +354,7 @@ class NuqtaEngine:
         cfg = self.settings.ocr
         im = limit_pixels(image.convert("RGB"), cfg.max_pixels, page_like_upscale=True)
         t0 = time.perf_counter()
+        numbers: dict[str, float] = {}
         if self._local is None:
             raw = _openai_vision(
                 self.settings,
@@ -314,14 +366,14 @@ class NuqtaEngine:
             )
         else:
             raw = self._local.generate(
-                im, NUQTA_PROMPT, cfg.max_new_tokens, {"enable_thinking": False}
+                im, NUQTA_PROMPT, cfg.max_new_tokens, {"enable_thinking": False}, numbers
             )
         text, looped = strip_repetition(raw)
         return OCRResult(
             clean_ocr_text(text),
             self.name,
             time.perf_counter() - t0,
-            {"loop_guard_triggered": looped, "input_size": im.size},
+            {"loop_guard_triggered": looped, "input_size": im.size, "numbers": numbers},
         )
 
 

@@ -1,0 +1,31 @@
+{
+ "label": "new system, final code, Qwen3-8B Q4_K_M local CPU",
+ "split": "heldout",
+ "done": 100,
+ "of": 100,
+ "en": {
+  "n": 50,
+  "correct": 0.9,
+  "direct": 0.86,
+  "consistency": 0.82,
+  "all_wordings_correct": 0.6,
+  "wrong_same_answer": 0.0,
+  "false_not_found": 0.06666666666666667,
+  "language_match": 1.0,
+  "median_ms": 892,
+  "meaning": 0.86
+ },
+ "ar": {
+  "n": 50,
+  "correct": 0.92,
+  "direct": 0.92,
+  "consistency": 0.9,
+  "all_wordings_correct": 0.9,
+  "wrong_same_answer": 0.0,
+  "false_not_found": 0.06,
+  "language_match": 1.0,
+  "median_ms": 912,
+  "meaning": 0.92
+ },
+ "gap_points": -2.0
+}

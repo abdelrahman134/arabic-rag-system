@@ -39,3 +39,13 @@ eval/reports/*.partial.jsonl
 loadtest/.venv/
 loadtest/results/
 bundle/
+
+# Scratch, backups and sealed answers: never tracked (see scripts/secret_scan.py)
+tmp_*
+*.bak
+*.bak[.-]*
+/*.env
+**/sealed_phase37*/
+sealed_expected*.json
+# Mapping of this installation (docs: CONNECT_SSB_SOURCE.md); the example is committed
+configs/ssb_source.yaml

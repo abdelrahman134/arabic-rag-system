@@ -38,7 +38,12 @@ for col, snap in meta["collections"].items():
 PY
 
 echo "3/4 Document storage (originals, page images, extracted tables)"
-tar -C data -cf "$OUT/storage.tar" storage
+tar -C data --exclude=storage/ssb_store --exclude='storage/ssb_store.*' -cf "$OUT/storage.tar" storage
+# The imported vessel data only grows: each of its files is copied once, to a folder that all
+# backups next to each other share. Keep "ssb-files" together with the backups.
+if [[ -d data/storage/ssb_store ]]; then
+  python3 scripts/ssb_store_backup.py save data/storage/ssb_store "$(dirname "$OUT")/ssb-files" "$OUT/ssb_store.json"
+fi
 
 echo "4/4 Settings"
 cp .env "$OUT/env"

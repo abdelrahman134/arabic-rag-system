@@ -1,0 +1,53 @@
+# Follow-ups and two-part questions. Arabic not yet reviewed by a native speaker.
+- {"id": "t00", "kind": "followup", "lang": "en", "first": "How far did CEDAR TRADER sail?", "then": "And what was its top speed?", "truth": [["max_speed", "CEDAR TRADER"]]}
+- {"id": "t00", "kind": "followup", "lang": "ar", "first": "كم المسافة التي أبحرتها CEDAR TRADER؟", "then": "وما أقصى سرعة لها؟", "truth": [["max_speed", "CEDAR TRADER"]]}
+- {"id": "t01", "kind": "followup", "lang": "en", "first": "Average speed of GULF FALCON?", "then": "and GULF FALCONER?", "truth": [["avg_speed", "GULF FALCONER"]]}
+- {"id": "t01", "kind": "followup", "lang": "ar", "first": "متوسط سرعة GULF FALCON؟", "then": "وGULF FALCONER؟", "truth": [["avg_speed", "GULF FALCONER"]]}
+- {"id": "t02", "kind": "followup", "lang": "en", "first": "Number of AIS reports for ZAYTUNA?", "then": "Where was it last seen?", "truth": [["last_position", "ZAYTUNA"]]}
+- {"id": "t02", "kind": "followup", "lang": "ar", "first": "عدد تقارير AIS للسفينة ZAYTUNA؟", "then": "فين آخر مكان ظهرت فيه؟", "truth": [["last_position", "ZAYTUNA"]]}
+- {"id": "t03", "kind": "followup", "lang": "en", "first": "What is the longest silence of LINA MARINE?", "then": "How many gaps over 12 hours did it have?", "truth": [["gap_count", "LINA MARINE", 12]]}
+- {"id": "t03", "kind": "followup", "lang": "ar", "first": "ما أطول فترة صمت للسفينة LINA MARINE؟", "then": "وكم فجوة أطول من 12 ساعة عندها؟", "truth": [["gap_count", "LINA MARINE", 12]]}
+- {"id": "t04", "kind": "followup", "lang": "en", "first": "Which flag does AMAL 17 sail under?", "then": "When was she built?", "truth": [["field", "AMAL 17", "built"]]}
+- {"id": "t04", "kind": "followup", "lang": "ar", "first": "تحت أي علم تبحر AMAL 17؟", "then": "وسنة بنائها؟", "truth": [["field", "AMAL 17", "built"]]}
+- {"id": "t05", "kind": "followup", "lang": "en", "first": "Give me the first position date of MERIDIAN LILY", "then": "And the last one?", "truth": [["last_time", "MERIDIAN LILY"]]}
+- {"id": "t05", "kind": "followup", "lang": "ar", "first": "متى أول ظهور للسفينة MERIDIAN LILY؟", "then": "وآخر ظهور؟", "truth": [["last_time", "MERIDIAN LILY"]]}
+- {"id": "t06", "kind": "followup", "lang": "en", "first": "Events recorded for PEARL KARIM?", "then": "How many of them are critical?", "truth": [["events", {"vessel": "PEARL KARIM", "severity": "critical"}]]}
+- {"id": "t06", "kind": "followup", "lang": "ar", "first": "كم حدثًا مسجلًا للسفينة PEARL KARIM؟", "then": "كام واحد منهم حرج؟", "truth": [["events", {"vessel": "PEARL KARIM", "severity": "critical"}]]}
+- {"id": "t07", "kind": "followup", "lang": "en", "first": "On how many days was AMAL 7 seen?", "then": "What distance did it cover?", "truth": [["distance", "AMAL 7"]]}
+- {"id": "t07", "kind": "followup", "lang": "ar", "first": "كام يوم ظهرت AMAL 7؟", "then": "كم المسافة التي قطعتها؟", "truth": [["distance", "AMAL 7"]]}
+- {"id": "t08", "kind": "followup", "lang": "en", "first": "Top speed of NOUR ALBAHR?", "then": "Same for LINA MARINE please", "truth": [["max_speed", "LINA MARINE"]]}
+- {"id": "t08", "kind": "followup", "lang": "ar", "first": "أقصى سرعة للسفينة NOUR ALBAHR؟", "then": "ونفس السؤال عن LINA MARINE", "truth": [["max_speed", "LINA MARINE"]]}
+- {"id": "t09", "kind": "followup", "lang": "en", "first": "How many ship sightings are there in Limassol?", "then": "And in Souda Bay?", "truth": [["sightings_count", {"place": "Souda Bay"}]]}
+- {"id": "t09", "kind": "followup", "lang": "ar", "first": "كم مشاهدة سفن في Limassol؟", "then": "وفي Souda Bay؟", "truth": [["sightings_count", {"place": "Souda Bay"}]]}
+- {"id": "t10", "kind": "followup", "lang": "en", "first": "How many vessel events are critical?", "then": "And how many are warnings?", "truth": [["events", {"severity": "warning"}]]}
+- {"id": "t10", "kind": "followup", "lang": "ar", "first": "كم عدد أحداث السفن الحرجة؟", "then": "وكم عدد التحذيرات؟", "truth": [["events", {"severity": "warning"}]]}
+- {"id": "t11", "kind": "followup", "lang": "en", "first": "How many AIS fixes does GULF FALCON have in November 2026?", "then": "And CEDAR TRADER?", "truth": [["fix_count", "CEDAR TRADER", "2026-11"]]}
+- {"id": "t11", "kind": "followup", "lang": "ar", "first": "كم نقطة AIS للسفينة GULF FALCON في نوفمبر 2026؟", "then": "وCEDAR TRADER؟", "truth": [["fix_count", "CEDAR TRADER", "2026-11"]]}
+- {"id": "t12", "kind": "followup", "lang": "en", "first": "Which vessel sailed the farthest?", "then": "What is its flag?", "truth": [["of_top", "rank_distance", "flag"]]}
+- {"id": "t12", "kind": "followup", "lang": "ar", "first": "أي سفينة قطعت أطول مسافة؟", "then": "ما علمها؟", "truth": [["of_top", "rank_distance", "flag"]]}
+- {"id": "t13", "kind": "followup", "lang": "en", "first": "Which vessel has the most AIS fixes?", "then": "When was it built?", "truth": [["of_top", "rank_fixes", "built"]]}
+- {"id": "t13", "kind": "followup", "lang": "ar", "first": "ما السفينة صاحبة أكبر عدد من نقاط AIS؟", "then": "متى بنيت؟", "truth": [["of_top", "rank_fixes", "built"]]}
+- {"id": "p00", "kind": "parts", "lang": "en", "first": "What is the top speed of CEDAR TRADER and how far did it travel?", "truth": [["max_speed", "CEDAR TRADER"], ["distance", "CEDAR TRADER"]]}
+- {"id": "p00", "kind": "parts", "lang": "ar", "first": "ما أقصى سرعة للسفينة CEDAR TRADER وكم المسافة التي قطعتها؟", "truth": [["max_speed", "CEDAR TRADER"], ["distance", "CEDAR TRADER"]]}
+- {"id": "p01", "kind": "parts", "lang": "en", "first": "How many AIS fixes does GULF FALCON have, and when was it last seen?", "truth": [["fix_count", "GULF FALCON"], ["last_time", "GULF FALCON"]]}
+- {"id": "p01", "kind": "parts", "lang": "ar", "first": "كم نقطة AIS للسفينة GULF FALCON ومتى شوهدت آخر مرة؟", "truth": [["fix_count", "GULF FALCON"], ["last_time", "GULF FALCON"]]}
+- {"id": "p02", "kind": "parts", "lang": "en", "first": "Tell me the flag of ZAYTUNA and the year it was built.", "truth": [["field", "ZAYTUNA", "flag"], ["field", "ZAYTUNA", "built"]]}
+- {"id": "p02", "kind": "parts", "lang": "ar", "first": "قل لي علم ZAYTUNA وسنة بنائها.", "truth": [["field", "ZAYTUNA", "flag"], ["field", "ZAYTUNA", "built"]]}
+- {"id": "p03", "kind": "parts", "lang": "en", "first": "Which vessel was the fastest, and what is its longest AIS gap?", "truth": [["of_top_value", "rank_max_speed", "longest_gap"]]}
+- {"id": "p03", "kind": "parts", "lang": "ar", "first": "ما أسرع سفينة وما أطول انقطاع لها؟", "truth": [["of_top_value", "rank_max_speed", "longest_gap"]]}
+- {"id": "p04", "kind": "parts", "lang": "en", "first": "Which vessel sailed the farthest and what is its average speed?", "truth": [["of_top_value", "rank_distance", "avg_speed"]]}
+- {"id": "p04", "kind": "parts", "lang": "ar", "first": "أي سفينة قطعت أطول مسافة وما متوسط سرعتها؟", "truth": [["of_top_value", "rank_distance", "avg_speed"]]}
+- {"id": "p05", "kind": "parts", "lang": "en", "first": "Average speed of LINA MARINE? Also the top speed of AMAL 17?", "truth": [["avg_speed", "LINA MARINE"], ["max_speed", "AMAL 17"]]}
+- {"id": "p05", "kind": "parts", "lang": "ar", "first": "متوسط سرعة LINA MARINE؟ وكمان أقصى سرعة AMAL 17؟", "truth": [["avg_speed", "LINA MARINE"], ["max_speed", "AMAL 17"]]}
+- {"id": "p06", "kind": "parts", "lang": "en", "first": "How many events does PEARL KARIM have and what is its longest silence?", "truth": [["events", {"vessel": "PEARL KARIM"}], ["longest_gap", "PEARL KARIM"]]}
+- {"id": "p06", "kind": "parts", "lang": "ar", "first": "كم حدثًا للسفينة PEARL KARIM وما أطول فترة صمت لها؟", "truth": [["events", {"vessel": "PEARL KARIM"}], ["longest_gap", "PEARL KARIM"]]}
+- {"id": "p07", "kind": "parts", "lang": "en", "first": "On how many days was MERIDIAN LILY seen, and what distance did she cover?", "truth": [["active_days", "MERIDIAN LILY"], ["distance", "MERIDIAN LILY"]]}
+- {"id": "p07", "kind": "parts", "lang": "ar", "first": "كام يوم ظهرت MERIDIAN LILY وقطعت مسافة قد إيه؟", "truth": [["active_days", "MERIDIAN LILY"], ["distance", "MERIDIAN LILY"]]}
+- {"id": "p08", "kind": "parts", "lang": "en", "first": "How many gaps over 12 hours does AMAL 7 have and how many AIS fixes in total?", "truth": [["gap_count", "AMAL 7", 12], ["fix_count", "AMAL 7"]]}
+- {"id": "p08", "kind": "parts", "lang": "ar", "first": "كم فجوة أطول من 12 ساعة للسفينة AMAL 7 وكم عدد نقاط AIS لها إجمالًا؟", "truth": [["gap_count", "AMAL 7", 12], ["fix_count", "AMAL 7"]]}
+- {"id": "p09", "kind": "parts", "lang": "en", "first": "How many critical vessel events are there, and how many sightings in Limassol?", "truth": [["events", {"severity": "critical"}], ["sightings_count", {"place": "Limassol"}]]}
+- {"id": "p09", "kind": "parts", "lang": "ar", "first": "كم حدثًا حرجًا للسفن وكم مشاهدة في Limassol؟", "truth": [["events", {"severity": "critical"}], ["sightings_count", {"place": "Limassol"}]]}
+- {"id": "p10", "kind": "parts", "lang": "en", "first": "Which vessel has the most events, and under which flag does it sail?", "truth": [["of_top", "rank_events", "flag"]]}
+- {"id": "p10", "kind": "parts", "lang": "ar", "first": "ما السفينة الأكثر أحداثًا وتحت أي علم تبحر؟", "truth": [["of_top", "rank_events", "flag"]]}
+- {"id": "p11", "kind": "parts", "lang": "en", "first": "What was CEDAR TRADER's highest speed, and on which date was it first seen?", "truth": [["max_speed", "CEDAR TRADER"], ["first_time", "CEDAR TRADER"]]}
+- {"id": "p11", "kind": "parts", "lang": "ar", "first": "أعلى سرعة سجلتها CEDAR TRADER وأول تاريخ ظهرت فيه؟", "truth": [["max_speed", "CEDAR TRADER"], ["first_time", "CEDAR TRADER"]]}

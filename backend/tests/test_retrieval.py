@@ -36,6 +36,18 @@ class _Reranker:
         return [self.scores.get(p.split()[0], 0.5) for p in passages]
 
 
+def _no_users() -> Any:
+    """Empty database: no role holds the SSB-wide permission, so roles stay as given."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from app.db.models import Base
+
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    return Session(engine)
+
+
 @pytest.fixture
 def qdrant_index() -> Any:
     from qdrant_client import QdrantClient
@@ -85,7 +97,7 @@ def test_permission_and_latest_filters_inside_qdrant(qdrant_index: Any) -> None:
         ]
     )
     s = Settings()
-    r = Retriever(s, client, _Embedder(), None, lambda: None, collection=index.alias)  # type: ignore[arg-type,return-value]
+    r = Retriever(s, client, _Embedder(), None, _no_users, collection=index.alias)  # type: ignore[arg-type,return-value]
     seen = {
         roles: {
             h.file_name
@@ -112,7 +124,7 @@ def test_threshold_gives_not_found(qdrant_index: Any) -> None:
         client,
         _Embedder(),
         _Reranker({"public": 0.02}),
-        lambda: None,
+        _no_users,
         collection=index.alias,
     )  # type: ignore[arg-type,return-value]
     res = r.search("ما راتب المدير العام؟", [1], min_score=0.1, expand=False)
@@ -121,8 +133,10 @@ def test_threshold_gives_not_found(qdrant_index: Any) -> None:
 
 def test_filter_shape() -> None:
     f = permission_filter([2, 5])
-    keys = {c.key for c in f.must}  # type: ignore[union-attr]
-    assert keys == {"is_latest", "allowed_role_ids"}
+    must = str(f.must)
+    assert "is_latest" in must and "allowed_role_ids" in must and "review_ok" in must
+    # An operator can opt needs_review documents back into retrieval.
+    assert "review_ok" not in str(permission_filter([2, 5], include_needs_review=True))
 
 
 def test_threshold_gates_query_not_each_hit(qdrant_index: Any) -> None:
@@ -140,7 +154,7 @@ def test_threshold_gates_query_not_each_hit(qdrant_index: Any) -> None:
         client,
         _Embedder(),
         _Reranker({"contract": 0.7, "procedure": 0.05, "noise": 0.001}),
-        lambda: None,
+        _no_users,
         collection=index.alias,
     )  # type: ignore[arg-type,return-value]
     res = r.search("قارن", [1], min_score=0.22, expand=False)
@@ -156,10 +170,63 @@ def test_cross_lingual_rescue_uses_translation(qdrant_index: Any) -> None:
         def score(self, query: str, passages: Sequence[str]) -> list[float]:
             return [0.9 if query.startswith("When") else 0.03 for _ in passages]
 
-    r = Retriever(
-        Settings(), client, _Embedder(), _ByQuery({}), lambda: None, collection=index.alias
-    )  # type: ignore[arg-type,return-value]
+    r = Retriever(Settings(), client, _Embedder(), _ByQuery({}), _no_users, collection=index.alias)  # type: ignore[arg-type,return-value]
     r.translator = lambda q, lang: "When is MFA mandatory?"  # type: ignore[assignment]
     res = r.search("متى تكون المصادقة متعددة العوامل إلزامية؟", [1], min_score=0.22, expand=False)
     assert [h.file_name for h in res.hits] == ["policy.pdf"]
     assert "rescored against the translated query" in res.notes
+
+
+def test_weak_score_is_evidence_and_gets_the_second_look(qdrant_index: Any) -> None:
+    """Phase 33: the right document often scores 0.02-0.2; nothing relevant stays below 0.01."""
+    client, index = qdrant_index
+    index.upsert([_point("policy marriage leave", [1], True)])
+    found = {}
+    for score in (0.039, 0.007):
+        rr = _Reranker({"policy": score})
+        r = Retriever(Settings(), client, _Embedder(), rr, _no_users, collection=index.alias)  # type: ignore[arg-type,return-value]
+        r.translator = lambda q, lang: "كم يومًا تبلغ إجازة الزواج؟"
+        res = r.search("What is the marriage leave?", [1], expand=False)
+        found[score] = len(res.hits)
+        assert "rescored against the translated query" in res.notes
+    assert found == {0.039: 1, 0.007: 0}
+
+
+def test_copy_keeps_vectors_payload_and_role_filter(qdrant_index: Any) -> None:
+    client, index = qdrant_index
+    index.upsert([_point("policy one", [1], True), _point("policy two", [2], True)])
+    name = index.collection + "_copy"
+    copy = QdrantIndex(client, name + "_alias", name, DIM)
+    copy.ensure()
+    try:
+        assert copy.copy_from(index.collection) == copy.count() == 2
+        r = Retriever(Settings(), client, _Embedder(), None, _no_users, collection=name)  # type: ignore[arg-type,return-value]
+        assert len(r.search("policy", [1], expand=False, rerank=False).hits) == 1
+    finally:
+        client.delete_collection(name)
+
+
+def test_only_scanned_latest_versions_are_read_again() -> None:
+    from app.cli import scanned_versions
+    from app.db.models import Document, DocumentVersion, ExtractionPath, Unit, UnitType
+
+    s = _no_users()
+    for name, path, latest in (
+        ("scan.pdf", ExtractionPath.OCR, True),
+        ("old_scan.pdf", ExtractionPath.OCR, False),
+        ("text.pdf", ExtractionPath.DIRECT, True),
+    ):
+        d = Document(title=name, document_key=name)
+        v = DocumentVersion(
+            document=d,
+            version_no=1,
+            file_name=name,
+            sha256=name,
+            storage_key=name,
+            file_type="pdf",
+            size_bytes=1,
+            is_latest=latest,
+        )
+        s.add(Unit(version=v, ordinal=1, unit_type=UnitType.PAGE, extraction_path=path))
+    s.commit()
+    assert [n for _, n in scanned_versions(s)] == ["scan.pdf"]

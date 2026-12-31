@@ -1,0 +1,206 @@
+# HELD OUT: never read and never tune on these. Written by a hosted model; a second one
+# understood every wording the same way. Not reviewed by a native speaker of Arabic.
+- id: m00
+  state: not_recorded
+  en:
+  - Who is the current registered owner of AMAL 17?
+  ar:
+  - مين هو المالك المسجل حالياً للسفينة AMAL 17؟
+- id: m01
+  state: not_recorded
+  en:
+  - How many crew members are currently onboard AMAL 7?
+  ar:
+  - كام طاقم على متن AMAL 7 دلوقتي؟
+- id: m02
+  state: not_recorded
+  en:
+  - What type of cargo is BLUE HERON carrying right now?
+  ar:
+  - مين نوع البضاعة اللي بتحملها BLUE HERON دلوقتي؟
+- id: m03
+  state: not_recorded
+  en:
+  - What is the premium for the marine insurance policy of CEDAR TRADER?
+  ar:
+  - كام سعر بوليصة التأمين البحري للسفينة CEDAR TRADER؟
+- id: m04
+  state: not_recorded
+  en:
+  - How much fuel is currently in the tanks of DELTA QUEEN?
+  ar:
+  - كام كمية الوقود الموجودة في خزانات DELTA QUEEN حالياً؟
+- id: m05
+  state: not_recorded
+  en:
+  - Why did GULF FALCON change its original itinerary?
+  ar:
+  - ليش غيّرت GULF FALCON خط سيرها الأصلي؟
+- id: m06
+  state: not_recorded
+  en:
+  - What are the plans for GULF FALCONER for the next voyage?
+  ar:
+  - وين خطط GULF FALCONER للرحلة الجاية؟
+- id: m07
+  state: not_recorded
+  en:
+  - What is the market price of the cargo on LINA MARINE?
+  ar:
+  - كام سعر السوق للبضاعة الموجودة على متن LINA MARINE؟
+- id: m08
+  state: not_recorded
+  en:
+  - Who is the Master of MERIDIAN LILY?
+  ar:
+  - مين قبطان السفينة MERIDIAN LILY؟
+- id: m09
+  state: not_recorded
+  en:
+  - What were the weather conditions that affected NOUR ALBAHR yesterday?
+  ar:
+  - مين كان حالة الطقس اللي أثرت على NOUR ALBAHR بالأمس؟
+- id: m10
+  state: not_recorded
+  en:
+  - How much does the daily charter rate for NOUR ALBAHR II cost?
+  ar:
+  - كام كلفة الإيجار اليومي للسفينة NOUR ALBAHR II؟
+- id: m11
+  state: not_recorded
+  en:
+  - What are the specific maintenance needs for PEARL KARIM's engine?
+  ar:
+  - مين الاحتياجات الميكانيكية الخاصة لمحرك PEARL KARIM؟
+- id: m12
+  state: not_recorded
+  en:
+  - What is the reason for the recent speed reduction of ZAYTUNA?
+  ar:
+  - ليش زادت بطء السفينة ZAYTUNA مؤخراً؟
+- id: m13
+  state: not_recorded
+  en:
+  - What is the nationality of the flag state's ambassador who issued AMAL 17's documents?
+  ar:
+  - مين جنسية سفير الدولة الراية اللي أصدرت وثائق AMAL 17؟
+- id: m14
+  state: not_found
+  en:
+  - What is the current speed of OCEAN STAR?
+  ar:
+  - إيه السرعة الحالية لسفينة OCEAN STAR؟
+- id: m15
+  state: not_found
+  en:
+  - Which flag does BLUE WAVE fly?
+  ar:
+  - ما العلم الذي ترفعه سفينة BLUE WAVE؟
+- id: m16
+  state: not_found
+  en:
+  - Where is SILVER LADY headed to?
+  ar:
+  - إنتي رايحة لفين؟ يعني مين ميناء وصول سفينة SILVER LADY؟
+- id: m17
+  state: not_found
+  en:
+  - Have there been any recent events recorded for GOLDEN HORIZON?
+  ar:
+  - في أحداث حديثة مرسّخة على النظام لسفينة GOLDEN HORIZON؟
+- id: m18
+  state: not_found
+  en:
+  - What is the estimated distance traveled by RED FALCON this week?
+  ar:
+  - إيه المسافة اللي قطعتها سفينة RED FALCON في الأسبوع ده؟
+- id: m19
+  state: not_found
+  en:
+  - Can you tell me the maximum speed reached by WHITE PEACOCK?
+  ar:
+  - قولّي أكبر سرعة وصلت لها سفينة WHITE PEACOCK.
+- id: m20
+  state: not_found
+  en:
+  - Under which country's flag is IRON GATE registered?
+  ar:
+  - سفينة IRON GATE مسجلة تحت علم أي دولة؟
+- id: m21
+  state: asks_vessel
+  en:
+  - What is the speed of it recorded on 2026-11-10?
+  ar:
+  - إيه سرعة المركبة دي في 10 نوفمبر 2026؟
+- id: m22
+  state: asks_vessel
+  en:
+  - Where is that vessel headed?
+  ar:
+  - لأين تتجه السفينة دي بالضبط؟
+- id: m23
+  state: asks_vessel
+  en:
+  - Did it trigger any risk alerts last week?
+  ar:
+  - هل أصدرت الرادارات أي إنذارات أمنية حولها الأسبوع الماضي؟
+- id: m24
+  state: asks_vessel
+  en:
+  - What type of ship is this one classified as?
+  ar:
+  - إيه تصنيف السفينة دي من حيث نوع الحمولة؟
+- id: m25
+  state: asks_vessel
+  en:
+  - Is that vessel currently inside the exclusive economic zone?
+  ar:
+  - هل المركبة دي داخل المنطقة الاقتصادية الخالصة دلوقتي؟
+- id: m26
+  state: asks_vessel
+  en:
+  - How fast is it moving right now?
+  ar:
+  - بسرعة قد إيه بتتحرك السفينة دي حالاً؟
+- id: m27
+  state: no_data
+  en:
+  - How many position reports did AMAL 17 send in June 2024?
+  ar:
+  - كام مرة بعتت البخرة AMAL 17 إحداثياتها في شهر يونيو 2024؟
+- id: m28
+  state: no_data
+  en:
+  - What was the highest speed recorded for BLUE HERON during March 2025?
+  ar:
+  - إيه أكتر سرعة وصلت إليها BLUE HERON في شهر مارس 2025؟
+- id: m29
+  state: no_data
+  en:
+  - Count the number of AIS events raised for GULF FALCON in October 2023.
+  ar:
+  - عد لي عدد التنبيهات اللي طلعت على GULF FALCON في شهر أكتوبر 2023.
+- id: m30
+  state: no_data
+  en:
+  - How many times was CEDAR TRADER reported in the database for July 2024?
+  ar:
+  - كام مرة ظهر في قاعدة البيانات اسم CEDAR TRADER في شهر يوليو 2024؟
+- id: m31
+  state: no_data
+  en:
+  - What is the maximum speed that LINA MARINE hit in December 2023?
+  ar:
+  - أعلى سرعة عملتها LINA MARINE كانت قد إيه في شهر ديسمبر 2023؟
+- id: m32
+  state: no_data
+  en:
+  - I need the total count of position reports for MERIDIAN LILY in January 2025.
+  ar:
+  - أنا محتاج أعرف العدد الكلي لتقارير المواقع اللي جات عن MERIDIAN LILY في شهر يناير 2025.
+- id: m33
+  state: no_data
+  en:
+  - How many warning or critical events did NOUR ALBAHR experience in February 2024?
+  ar:
+  - كام هاجرة أو تنبيه حرج حصلت على NOUR ALBAHR في شهر فبراير 2024؟

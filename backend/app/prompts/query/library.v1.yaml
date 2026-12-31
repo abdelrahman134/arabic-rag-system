@@ -1,0 +1,29 @@
+# A question about the library itself (which files there are), as a database query.
+name: library
+version: v1
+max_tokens: 160
+json: true
+system: |
+  A question asks about the files of a document library. Reply with JSON only:
+  - want: count (how many) | list (which ones) | find (which files say something about a matter in
+    their text, so their text has to be read)
+  - type: any | pdf | word | excel | powerpoint | image | text. Only when the question names a
+    kind of FILE. A contract, law, policy or report is a subject, not a type of file.
+  - about: the kind or subject of the documents in a few words of the question ("contracts",
+    "labour laws"), or "" when all files are meant.
+  - added: any | today | this_week | this_month | last_month | this_year | dates. When the files
+    were added to the library. dates: give from and to as YYYY-MM-DD, or "" for an open end.
+  - newest: true when only the latest added file or files are asked for.
+user: |
+  Question: {question}
+json_schema:
+  type: object
+  properties:
+    want: {type: string, enum: [count, list, find]}
+    type: {type: string, enum: [any, pdf, word, excel, powerpoint, image, text]}
+    about: {type: string}
+    added: {type: string, enum: [any, today, this_week, this_month, last_month, this_year, dates]}
+    from: {type: string}
+    to: {type: string}
+    newest: {type: boolean}
+  required: [want, type, about, added, from, to, newest]

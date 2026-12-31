@@ -56,9 +56,12 @@ class LocalReranker:
             if self._model is None:
                 self._model = self._load()
             tok, model, torch = self._model
-            out: list[float] = []
-            for i in range(0, len(passages), cfg.batch_size):
-                batch = list(passages[i : i + cfg.batch_size])
+            out = [0.0] * len(passages)
+            # Similar lengths together: less padding, same scores, much less CPU time.
+            order = sorted(range(len(passages)), key=lambda i: len(passages[i]))
+            for i in range(0, len(order), cfg.batch_size):
+                ids = order[i : i + cfg.batch_size]
+                batch = [passages[j] for j in ids]
                 enc = tok(
                     [query] * len(batch),
                     batch,
@@ -69,5 +72,6 @@ class LocalReranker:
                 ).to(cfg.device.value)
                 with torch.inference_mode():
                     logits = model(**enc).logits.view(-1).float()
-                out += torch.sigmoid(logits).cpu().tolist()
+                for j, value in zip(ids, torch.sigmoid(logits).cpu().tolist(), strict=True):
+                    out[j] = value
             return out

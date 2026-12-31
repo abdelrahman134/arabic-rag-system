@@ -1,0 +1,202 @@
+{
+ "files": [
+  {
+   "path": "files/Annual Safety Report 2025.pdf",
+   "document_key": "p38_doc00",
+   "title": "Annual Safety Report 2025",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "files/Supply Contract - Blue Harbour Ropes.pdf",
+   "document_key": "p38_doc01",
+   "title": "Supply Contract - Blue Harbour Ropes",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "files/تعليمات الطوارئ في الميناء.pdf",
+   "document_key": "p38_doc02",
+   "title": "تعليمات الطوارئ في الميناء",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "files/تقرير السلامة السنوي 2025.pdf",
+   "document_key": "p38_doc03",
+   "title": "تقرير السلامة السنوي 2025",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "files/دليل تشغيل الساحة والمستودعات.pdf",
+   "document_key": "p38_doc04",
+   "title": "دليل تشغيل الساحة والمستودعات",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "files/عقد توريد - المرفأ الأزرق للدهانات.pdf",
+   "document_key": "p38_doc05",
+   "title": "عقد توريد - المرفأ الأزرق للدهانات",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "files/لائحة الموارد البشرية 2023.docx",
+   "document_key": "p38_doc06",
+   "title": "لائحة الموارد البشرية 2023",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "files/لائحة الموارد البشرية 2026.docx",
+   "document_key": "p38_doc07",
+   "title": "لائحة الموارد البشرية 2026",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "files/محضر استلام مبنى - ممسوح.pdf",
+   "document_key": "p38_doc08",
+   "title": "محضر استلام مبنى - ممسوح",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "files/مخزون قطع الغيار 2026.xlsx",
+   "document_key": "p38_doc09",
+   "title": "مخزون قطع الغيار 2026",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_c03.pdf",
+   "document_key": "p38_scan_c03",
+   "title": "scan_c03",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_m03.pdf",
+   "document_key": "p38_scan_m03",
+   "title": "scan_m03",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_s03.pdf",
+   "document_key": "p38_scan_s03",
+   "title": "scan_s03",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_s06.pdf",
+   "document_key": "p38_scan_s06",
+   "title": "scan_s06",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_t01.pdf",
+   "document_key": "p38_scan_t01",
+   "title": "scan_t01",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_t02.pdf",
+   "document_key": "p38_scan_t02",
+   "title": "scan_t02",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_t03.pdf",
+   "document_key": "p38_scan_t03",
+   "title": "scan_t03",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_t04.pdf",
+   "document_key": "p38_scan_t04",
+   "title": "scan_t04",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_t06.pdf",
+   "document_key": "p38_scan_t06",
+   "title": "scan_t06",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_t07.pdf",
+   "document_key": "p38_scan_t07",
+   "title": "scan_t07",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_t11.pdf",
+   "document_key": "p38_scan_t11",
+   "title": "scan_t11",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  },
+  {
+   "path": "scans/scan_t12.pdf",
+   "document_key": "p38_scan_t12",
+   "title": "scan_t12",
+   "roles": [
+    "chat_user"
+   ],
+   "order": 1
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+# As frozen
+p33 en 48 / 120 40.0 (30.0-50.8)
+p33 ar 36 / 120 30.0 (20.0-40.8)
+  gap 10.0
+p34 en 57 / 120 47.5 (35.8-58.3)
+p34 ar 46 / 120 38.3 (27.5-49.2)
+  gap 9.2
+34b en 69 / 120 57.5 (46.7-67.5)
+34b ar 54 / 120 45.0 (34.2-55.8)
+  gap 12.5
+p33 -> p34 en +7.5 +0.8 +14.2 better 14 worse 5
+p33 -> p34 ar +8.3 +1.7 +16.7 better 15 worse 5
+p34 -> 34b en +10.0 +4.2 +16.7 better 14 worse 2
+p34 -> 34b ar +6.7 -0.8 +15.0 better 12 worse 4
+p33 -> 34b en +17.5 +9.2 +25.8 better 24 worse 3
+p33 -> 34b ar +15.0 +5.8 +25.8 better 24 worse 6
+
+# Without n07, n23, n26, n45 (wrong expected answers)
+p33 en 46 / 112 41.1 (30.4-51.8)
+p33 ar 36 / 112 32.1 (21.4-42.9)
+  gap 8.9
+p34 en 55 / 112 49.1 (37.5-60.7)
+p34 ar 46 / 112 41.1 (29.5-52.7)
+  gap 8.0
+34b en 67 / 112 59.8 (49.1-70.5)
+34b ar 54 / 112 48.2 (36.6-59.8)
+  gap 11.6
+p33 -> p34 en +8.0 +0.9 +15.2 better 14 worse 5
+p33 -> p34 ar +8.9 +0.9 +17.9 better 15 worse 5
+p34 -> 34b en +10.7 +4.5 +17.9 better 14 worse 2
+p34 -> 34b ar +7.1 -0.9 +16.1 better 12 worse 4
+p33 -> 34b en +18.8 +10.7 +27.7 better 24 worse 3
+p33 -> 34b ar +16.1 +6.2 +26.8 better 24 worse 6

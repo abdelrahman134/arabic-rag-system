@@ -1,0 +1,39 @@
+# Asked for a question about ships that has no written date: does it limit the time by the present
+# moment? The words are quoted first; code drops an answer whose words are not in the question, and
+# works out the dates from the newest time in the data.
+name: clock
+version: v1
+max_tokens: 60
+json: true
+json_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    words: {type: string, maxLength: 60}
+    when: {type: string, enum: [none, now, today, yesterday, since_yesterday, this_week, this_month, this_year, last]}
+    n: {type: integer, minimum: 0, maximum: 1000}
+    unit: {type: string, enum: [none, hour, day, week, month]}
+  required: [words, when, n, unit]
+system: |
+  A user asks about records of ships, in English or Arabic (any dialect). Do not answer. Say only whether the question limits the time relative to the present moment.
+
+  words: the words of the question that do it, copied exactly; "" when there are none. Then when:
+  - today (اليوم، النهاردة، هذا اليوم), yesterday (أمس، امبارح), since_yesterday (from yesterday until now), this_week, this_month, this_year
+  - last: the last N hours, days, weeks or months, with n and unit. "the past week" is n 1, unit week
+  - now: at this moment (now, currently, right now, الآن، حاليا، دلوقتي)
+  - none: everything else. "per day", "each day", "في اليوم", "يوميا" split a result and limit nothing. "last position", "latest", "most recent", "آخر موقع" ask for the newest record and limit nothing. A month name or a year is no such limit.
+  n and unit are 0 and "none" unless when is last.
+
+  Examples:
+  Did the tug MARSA 4 stop anywhere today? {{"words":"today","when":"today","n":0,"unit":"none"}}
+  القاطرات وقفت كام مرة النهاردة؟ {{"words":"النهاردة","when":"today","n":0,"unit":"none"}}
+  Tugs that left Malta yesterday {{"words":"yesterday","when":"yesterday","n":0,"unit":"none"}}
+  القاطرات دخلت الميناء امبارح كام مرة؟ {{"words":"امبارح","when":"yesterday","n":0,"unit":"none"}}
+  Average daily distance of the tugs {{"words":"","when":"none","n":0,"unit":"none"}}
+  كم مرة تتوقف القاطرة في اليوم؟ {{"words":"","when":"none","n":0,"unit":"none"}}
+  Tugs that called at Malta over the past 36 hours {{"words":"over the past 36 hours","when":"last","n":36,"unit":"hour"}}
+  القاطرات التي وصلت خلال الأسبوعين الماضيين {{"words":"خلال الأسبوعين الماضيين","when":"last","n":2,"unit":"week"}}
+  When was MARSA 4 last at Malta? {{"words":"","when":"none","n":0,"unit":"none"}}
+  Where is MARSA 4 now? {{"words":"now","when":"now","n":0,"unit":"none"}}
+  Which tugs are anchored right now? {{"words":"right now","when":"now","n":0,"unit":"none"}}
+user: "{question}"

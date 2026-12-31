@@ -1,0 +1,139 @@
+# Phase 34b development questions: seven error types (t1-t7) and look-alikes that must stay
+# right (g). Not in the example bank. Arabic not reviewed by a native speaker.
+- id: t1_days_zaytuna
+  truth: [query, {table: positions, ask: count_different, column: day, where: [[vessel, "=", ZAYTUNA]]}]
+  en: ["On how many different days was ZAYTUNA picked up by AIS?", "ZAYTUNA: count of distinct dates with a position"]
+  ar: ["في كم يوم مختلف ظهرت ZAYTUNA على AIS؟", "كام يوم مختلف عندنا فيه إشارات من ZAYTUNA؟"]
+- id: t1_days_pearl
+  truth: [query, {table: positions, ask: count_different, column: day, where: [[vessel, "=", PEARL KARIM]]}]
+  en: ["How many separate days of AIS data do we hold for PEARL KARIM?", "How many different days did PEARL KARIM transmit?"]
+  ar: ["ما عدد الأيام المختلفة التي أرسلت فيها PEARL KARIM موقعها؟", "PEARL KARIM طلعت في كم يوم مختلف؟"]
+- id: t1_days_events
+  truth: [query, {table: vessel_events, ask: count_different, column: day, where: [[vessel, "=", AMAL 7]]}]
+  en: ["On how many different days did AMAL 7 have an event?", "Number of distinct days with events for AMAL 7?"]
+  ar: ["كم عدد الأيام المختلفة التي سُجلت فيها أحداث للسفينة AMAL 7؟", "في كام يوم مختلف حصل حدث للمركب AMAL 7؟"]
+- id: t2_place_sightings
+  truth: [query, {table: ship_sightings, ask: per, by: place}]
+  en: ["Break the ship sightings down by location.", "How many ship sightings were there at each location?"]
+  ar: ["وزّع مشاهدات السفن على الأماكن مع العدد في كل واحد", "مشاهدات السفن: العدد لكل موقع"]
+- id: t2_severity_vessel
+  truth: [query, {table: vessel_events, ask: per, by: severity, where: [[vessel, "=", CEDAR TRADER]]}]
+  en: ["Events of CEDAR TRADER split by severity", "For CEDAR TRADER, how many events are there at each severity level?"]
+  ar: ["أحداث CEDAR TRADER مقسمة حسب درجة الخطورة", "كام حدث لـ CEDAR TRADER في كل مستوى خطورة؟"]
+- id: t2_navy_sightings
+  truth: [query, {table: ship_sightings, ask: per, by: navy}]
+  en: ["Ship sightings per navy, please.", "How are the ship sightings divided among the navies?"]
+  ar: ["عدد مشاهدات السفن لكل بحرية", "كيف تتوزع مشاهدات السفن بين القوات البحرية؟"]
+- id: t2_navy_military
+  truth: [query, {table: military_contacts, ask: per, by: navy}]
+  en: ["Military AIS contacts by navy", "How many military AIS contacts belong to each navy?"]
+  ar: ["كم جهة اتصال عسكرية على AIS تتبع كل بحرية؟", "جهات الاتصال العسكرية حسب البحرية"]
+- id: t2_flag_contacts
+  truth: [query, {table: area_contacts, ask: per, by: flag}]
+  en: ["Area contacts by flag", "How many area contacts sail under each flag?"]
+  ar: ["عدد جهات اتصال المنطقة لكل علم", "جهات اتصال المنطقة موزعة حسب جنسية العلم"]
+- id: t3_speed_lina
+  truth: [query, {table: positions, ask: max, column: speed, where: [[vessel, "=", LINA MARINE]]}]
+  en: ["LINA MARINE top speed innit?", "whats the top speed of LINA MARINE mate"]
+  ar: ["أقصى سرعة وصلتها LINA MARINE شنو؟", "أعلى سرعة للسفينة LINA MARINE كام يا ترى؟"]
+- id: t3_count_amal17
+  truth: [query, {table: positions, ask: count, where: [[vessel, "=", AMAL 17]]}]
+  en: ["AIS positions of AMAL 17 how many then?", "Number of AIS positions for AMAL 17 please"]
+  ar: ["عدد نقاط AIS حق AMAL 17 شكثر؟", "نقاط AIS بتاعة AMAL 17 كام دلوقتي؟"]
+- id: t3_flag_delta
+  truth: [field, DELTA QUEEN, flag]
+  en: ["DELTA QUEEN flag, which one is it?", "The flag of DELTA QUEEN, what is it?"]
+  ar: ["علم السفينة DELTA QUEEN إيش؟", "جنسية DELTA QUEEN وش تكون؟"]
+- id: t4_limassol
+  truth: [query, {table: ship_sightings, ask: count, where: [[place, "=", Limassol], [navy, "=", Hellenic Navy]]}]
+  en: ["How often were Hellenic Navy ships sighted at Limassol?", "Hellenic Navy sightings in Limassol: how many?"]
+  ar: ["كم مرة شوهدت سفن Hellenic Navy في ليماسول؟", "عدد مشاهدات Hellenic Navy عند ليماسول"]
+- id: t4_piraeus
+  truth: [query, {table: ship_sightings, ask: count, where: [[place, "=", Piraeus]]}]
+  en: ["How many ship sightings come from Piraeus?", "Piraeus: number of ship sightings"]
+  ar: ["كم مشاهدة للسفن في بيرايوس؟", "عدد المشاهدات المسجلة للسفن في بيريوس"]
+- id: t4_djibouti
+  truth: [query, {table: ship_sightings, ask: count, where: [[place, "=", Djibouti]]}]
+  en: ["Count the ship sightings at Djibouti.", "How many times was a ship sighted at Djibouti?"]
+  ar: ["كم مرة شوهدت سفن في جيبوتي؟", "جيبوتي فيها كام مشاهدة سفن؟"]
+- id: t4_mersin
+  truth: [query, {table: area_contacts, ask: count, where: [[destination, "=", MERSIN]]}]
+  en: ["How many area contacts are heading for Mersin?", "Area contacts with destination Mersin: total?"]
+  ar: ["كم جهة اتصال بالمنطقة وجهتها ميرسين؟", "عدد جهات اتصال المنطقة المتجهة إلى مرسين"]
+- id: t5_tracked_2010
+  truth: [query, {table: tracked_vessels, ask: count, where: [[built, ">", 2009]]}]
+  en: ["How many tracked vessels were built after 2009?", "Tracked vessels with a build year later than 2009: how many?"]
+  ar: ["كم سفينة متتبعة بُنيت بعد عام 2009؟", "عدد السفن المتتبعة اللي اتبنت بعد 2009"]
+- id: t5_contacts_2015
+  truth: [query, {table: area_contacts, ask: count, where: [[built, ">", 2015]]}]
+  en: ["How many area contacts were built after 2015?", "Count of area contacts constructed after 2015"]
+  ar: ["كم جهة اتصال بالمنطقة بُنيت بعد سنة 2015؟", "جهات اتصال المنطقة المبنية بعد 2015، كم عددها؟"]
+- id: t5_before_2005
+  truth: [query, {table: tracked_vessels, ask: count, where: [[built, "<", 2005]]}]
+  en: ["How many tracked vessels were built before 2005?", "Tracked vessels older than build year 2005: how many?"]
+  ar: ["كم سفينة متتبعة بُنيت قبل 2005؟", "عدد السفن المتتبعة المبنية قبل سنة 2005"]
+- id: t5_events_after
+  truth: [query, {table: vessel_events, ask: count, where: [[date, ">", "2026-12-01"]]}]
+  en: ["How many vessel events happened after 1 December 2026?", "Vessel events later than 1 December 2026: total number"]
+  ar: ["كم حدثًا للسفن وقع بعد 1 ديسمبر 2026؟", "عدد أحداث السفن اللي حصلت بعد يوم 1 ديسمبر 2026"]
+- id: t6_distance
+  truth: [compare_distance, CEDAR TRADER, ZAYTUNA]
+  en: ["CEDAR TRADER or ZAYTUNA, who sailed more km? Give both totals.", "Distance of CEDAR TRADER against ZAYTUNA, show each total."]
+  ar: ["مين قطع مسافة أكبر CEDAR TRADER ولا ZAYTUNA؟ اذكر مجموع كل واحدة", "المسافة: CEDAR TRADER مقابل ZAYTUNA، اعرض إجمالي كل سفينة"]
+- id: t6_fixes
+  truth: [compare_fixes, AMAL 7, LINA MARINE]
+  en: ["Who has more AIS positions, AMAL 7 or LINA MARINE? Show each count.", "AMAL 7 vs LINA MARINE: AIS positions, each total please"]
+  ar: ["أيهما لديها نقاط AIS أكثر، AMAL 7 أم LINA MARINE؟ اعرض عدد كل منهما", "AMAL 7 ضد LINA MARINE في عدد نقاط AIS، هات رقم كل واحدة"]
+- id: t6_gap
+  truth: [compare_gap, GULF FALCON, NOUR ALBAHR]
+  en: ["Which had the longer AIS silence, GULF FALCON or NOUR ALBAHR? List both.", "Longest AIS gap, GULF FALCON vs NOUR ALBAHR, show each."]
+  ar: ["أيهما انقطع إرسالها مدة أطول، GULF FALCON أم NOUR ALBAHR؟ اذكر المدتين", "أطول فجوة AIS لكل من GULF FALCON و NOUR ALBAHR"]
+- id: t7_area_total
+  truth: [query, {table: area_contacts, ask: count}]
+  en: ["How many ships have been observed in the area?", "Total number of ships seen in the monitored area?"]
+  ar: ["كم عدد السفن المرصودة في المنطقة؟", "كام مركب اترصد في المنطقة؟"]
+- id: t7_area_flag
+  truth: [query, {table: area_contacts, ask: count, where: [[flag, "=", Panama]]}]
+  en: ["How many Panama-flagged ships are in the area?", "Ships in the area under the flag of Panama: how many?"]
+  ar: ["كم سفينة ترفع علم بنما في المنطقة؟", "عدد سفن بنما الموجودة بالمنطقة"]
+- id: t7_area_eez
+  truth: [query, {table: area_contacts, ask: count, where: [[inside_canal, "=", true]]}]
+  en: ["How many of the ships in the area are inside the Suez Canal?", "Ships in the area that are in the canal now: count"]
+  ar: ["كم سفينة من سفن المنطقة موجودة داخل قناة السويس؟", "السفن اللي في المنطقة وجوه القناة كام؟"]
+- id: t7_area_biggest
+  truth: [query, {table: area_contacts, ask: max, column: length}]
+  en: ["What is the longest ship in the area, and how long is it?", "Longest ship seen in the area with its length"]
+  ar: ["ما أطول سفينة في المنطقة وكم طولها؟", "أطول مركب مرصود في المنطقة وطوله كام؟"]
+# ---- look-alikes that must stay right
+- id: g_per_day
+  truth: [daily, LINA MARINE]
+  en: ["How many AIS positions did LINA MARINE send on each day?", "LINA MARINE AIS positions day by day"]
+  ar: ["كم نقطة AIS أرسلتها LINA MARINE في كل يوم؟", "نقاط AIS للسفينة LINA MARINE يوم بيوم"]
+- id: g_critical
+  truth: [events, {vessel: CEDAR TRADER, severity: critical}]
+  en: ["How many critical events does CEDAR TRADER have?", "CEDAR TRADER critical events, number?"]
+  ar: ["كم حدثًا حرجًا للسفينة CEDAR TRADER؟", "كام حدث خطورته حرجة عند CEDAR TRADER؟"]
+- id: g_one_navy
+  truth: [query, {table: ship_sightings, ask: count, where: [[navy, "=", Azure Coast Guard]]}]
+  en: ["How many ship sightings are of the Azure Coast Guard?", "Azure Coast Guard ship sightings: count"]
+  ar: ["كم مشاهدة لسفن Azure Coast Guard؟", "عدد مشاهدات السفن التابعة لـ Azure Coast Guard"]
+- id: g_from_year
+  truth: [query, {table: tracked_vessels, ask: count, where: [[built, ">=", 2009]]}]
+  en: ["How many tracked vessels were built in 2009 or later?", "Tracked vessels built from 2009 onwards: how many?"]
+  ar: ["كم سفينة متتبعة بُنيت في 2009 أو بعدها؟", "عدد السفن المتتبعة المبنية من سنة 2009 فصاعدًا"]
+- id: g_since_day
+  truth: [query, {table: vessel_events, ask: count, where: [[date, ">=", "2026-12-01"]]}]
+  en: ["How many vessel events were there from 1 December 2026 on?", "Vessel events on 1 December 2026 or later: how many?"]
+  ar: ["كم حدثًا للسفن وقع ابتداءً من 1 ديسمبر 2026؟", "عدد أحداث السفن في 1 ديسمبر 2026 أو بعده"]
+- id: g_top_one
+  truth: [rank_distance, 1]
+  en: ["Which vessel sailed the most kilometres?", "Vessel with the greatest distance covered?"]
+  ar: ["ما السفينة التي أبحرت أكبر عدد من الكيلومترات؟", "أي مركب مشى أكبر مسافة؟"]
+- id: g_tracked_egypt
+  truth: [query, {table: tracked_vessels, ask: count, where: [[bound_for_egypt, "=", true]]}]
+  en: ["How many of our tracked vessels are bound for Egypt?", "Tracked vessels heading to Egypt: count"]
+  ar: ["كم سفينة من السفن المتتبعة متجهة إلى مصر؟", "عدد السفن المتتبعة اللي رايحة مصر"]
+- id: g_unknown_name
+  truth: [unknown_vessel, AMAL 9]
+  en: ["What is the top speed of AMAL 9?", "AMAL 9 max speed?"]
+  ar: ["ما أقصى سرعة للسفينة AMAL 9؟", "أعلى سرعة لـ AMAL 9 شنو؟"]

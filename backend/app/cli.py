@@ -9,6 +9,11 @@
     python -m app.cli seed-rbac
     python -m app.cli create-user <username> --roles super_admin [--display-name N]
     python -m app.cli api [--host 0.0.0.0] [--port 8000]
+    python -m app.cli import-ssb [--dry-run]       # one delivery of the SSB data, now
+    python -m app.cli import-ssb --compare         # reads all again: is anything missing here?
+    python -m app.cli test-ssb-source              # columns and 10 rows; saves nothing
+    python -m app.cli ssb-scheduler                # the service that follows the schedule
+    python -m app.cli repair-review-ok [--dry-run | --apply --backup F | --restore F | --verify]
 
 ``create-user`` reads the initial password from ``RAG_NEW_USER_PASSWORD`` or prompts for
 it (never from the command line, which would leave it in shell history). The user must
@@ -43,6 +48,7 @@ from typing import Any
 from sqlalchemy import select
 
 from app.core.bootstrap import bootstrap
+from app.core.language import detect_language
 from app.core.settings import Settings
 from app.db.models import Document, DocumentVersion, IngestRun
 from app.db.session import session_scope
@@ -224,6 +230,43 @@ def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_review(args: argparse.Namespace, settings: Settings) -> int:
+    """Export disliked questions for review, or import the rows a person verified."""
+    from sqlalchemy.orm import sessionmaker
+
+    from app.db.session import get_engine
+    from app.generation.pipeline import QueryPipeline
+    from app.retrieval.build import build_retriever, role_ids_for
+    from app.services.rbac import ssb_role_ids
+    from app.understanding import review
+    from app.understanding.store import open_store
+
+    roles = role_ids_for(settings, args.roles.split(","))
+    storage = LocalStorage(settings.storage_root)
+    factory = sessionmaker(bind=get_engine(settings), expire_on_commit=False)
+    if args.action == "export":
+        service = QueryPipeline(
+            settings, build_retriever(settings), factory, storage
+        ).understanding()
+        with factory() as s:
+            items = review.disliked(s)
+        rows = review.export_rows(
+            items, lambda q: service.ask(q, detect_language(q) or "ar", roles, []).public
+        )
+        args.file.write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8"
+        )
+        print(f"{len(rows)} questions written to {args.file}")
+        return 0
+    rows = [json.loads(x) for x in args.file.read_text(encoding="utf-8").splitlines() if x.strip()]
+    with factory() as s, open_store(s, ssb_role_ids(s, roles), storage) as store:
+        n, problems = review.import_rows(rows, store.index, settings.storage_root / review.FILE)
+    print(f"{n} verified examples added; restart the API to use them")
+    for p in problems:
+        print(f"skipped {p}", file=sys.stderr)
+    return 1 if problems else 0
+
+
 def cmd_versions(args: argparse.Namespace, settings: Settings) -> int:
     """List document versions and statuses."""
     with session_scope(settings) as s:
@@ -258,9 +301,11 @@ def cmd_worker(args: argparse.Namespace, settings: Settings) -> int:
     """Run an RQ worker on the ingest queue."""
     from rq import Worker
 
-    from app.workers.jobs import ingest_queue
+    from app.workers.jobs import ingest_queue, requeue_unfinished
 
     queue = ingest_queue(settings)
+    if lost := requeue_unfinished(settings):
+        print(f"{len(lost)} interrupted document(s) put back in the queue")
     Worker([queue], connection=queue.connection).work(with_scheduler=False)
     return 0
 
@@ -308,6 +353,134 @@ def cmd_render(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def scanned_versions(session: Any) -> list[tuple[Any, str]]:
+    """Latest versions with at least one page read by OCR (or flagged as unreadable)."""
+    from sqlalchemy import or_
+
+    from app.db.models import ExtractionPath, Unit
+
+    rows = session.execute(
+        select(DocumentVersion.id, DocumentVersion.file_name)
+        .where(
+            DocumentVersion.is_latest.is_(True),
+            DocumentVersion.id.in_(
+                select(Unit.version_id).where(
+                    or_(
+                        Unit.extraction_path == ExtractionPath.OCR,
+                        Unit.has_text_layer.is_(False),
+                    )
+                )
+            ),
+        )
+        .order_by(DocumentVersion.file_name)
+    ).all()
+    return [(i, n) for i, n in rows]
+
+
+def cmd_read_scans(args: argparse.Namespace, settings: Settings) -> int:
+    """Read the pages of waiting documents into the OCR cache. ``--all``: also of stored scans
+    and PDFs (one with a broken text layer is read from its page pictures too)."""
+    from app.db.session import get_engine
+    from app.ingestion.factory import _ocr
+    from app.ingestion.read_scans import read_version, waiting_versions
+
+    with session_scope(settings) as s:
+        todo = waiting_versions(s)
+        if args.all:
+            have = {i for i, _ in todo}
+            pdfs = s.execute(
+                select(DocumentVersion.id, DocumentVersion.file_name)
+                .where(DocumentVersion.is_latest.is_(True), DocumentVersion.file_type == "pdf")
+                .order_by(DocumentVersion.file_name)
+            ).all()
+            more = dict([*scanned_versions(s), *((i, n) for i, n in pdfs)])
+            todo += [(i, n) for i, n in more.items() if i not in have]
+    print(f"{len(todo)} document(s) to read on {settings.ocr.device.value}", flush=True)
+    failed = 0
+    for n, (vid, name) in enumerate(todo, 1):
+        if args.dry_run:
+            print(f"  {name}")
+            continue
+        try:
+            read_version(get_engine(settings), settings, vid, lambda: _ocr(settings))
+            print(f"{n}/{len(todo)} read     {name}", flush=True)
+        except Exception as exc:  # the normal worker reports it on the document itself
+            failed += 1
+            print(f"{n}/{len(todo)} skipped  {name}: {type(exc).__name__}", flush=True)
+            if "out of memory" in str(exc).lower():
+                print("the GPU has no memory left", file=sys.stderr)
+                return 3
+    return 1 if failed else 0
+
+
+def cmd_maintenance(args: argparse.Namespace, settings: Settings) -> int:
+    """Switch the chat's maintenance message on or off, or show it."""
+    from datetime import UTC, datetime
+
+    from app.core import maintenance
+
+    root = settings.storage_root
+    if args.action == "on":
+        maintenance.start(root, args.reason, datetime.now(UTC).isoformat(timespec="seconds"))
+    elif args.action == "off":
+        maintenance.stop(root)
+    now = maintenance.state(root)
+    print("chat is open" if now is None else f"chat is paused: {json.dumps(now)}")
+    return 0
+
+
+def cmd_reocr(args: argparse.Namespace, settings: Settings) -> int:
+    """Read scanned documents again into a NEW collection; other documents are copied.
+
+    Searches keep using the old collection until ``--switch``. The text in Postgres is
+    replaced at once, so make a backup first (``make backup``): going back means restoring
+    the backup, not only moving the alias.
+    """
+    from app.ingestion.factory import build_pipeline
+    from app.retrieval.index import QdrantIndex, make_client
+
+    with session_scope(settings) as s:
+        todo = scanned_versions(s)
+    print(f"{len(todo)} scanned document(s)")
+    for _, name in todo:
+        print(f"  {name}")
+    if args.dry_run:
+        return 0
+    client, alias = make_client(settings), settings.qdrant.collection_alias
+    live = {a.alias_name: a.collection_name for a in client.get_aliases().aliases}.get(alias)
+    exists = client.collection_exists(args.collection)
+    if live is None or args.collection == live:
+        print("--collection must be a new name and the live index must exist", file=sys.stderr)
+        return 2
+    new = settings.model_copy(deep=True)
+    new.qdrant.collection = args.collection
+    new.qdrant.collection_alias = f"{args.collection}__building"
+    if not args.switch:
+        if exists:
+            print(f"collection {args.collection!r} exists; choose a new name", file=sys.stderr)
+            return 2
+        if not args.backup_done:
+            print("make a backup first, then repeat with --backup-done", file=sys.stderr)
+            return 2
+        pipeline = build_pipeline(new)
+        dim = client.get_collection(live).config.params.vectors["dense"].size  # type: ignore[index]
+        index = QdrantIndex(client, new.qdrant.collection_alias, args.collection, dim)
+        print(f"{index.copy_from(live)} points copied from {live}")
+        failed = 0
+        for vid, name in todo:
+            status = pipeline.run(vid)
+            failed += status.value == "failed"
+            print(f"{status.value:12} {name}", flush=True)
+        print(f"built {args.collection}; check it, then run again with --switch")
+        return 1 if failed else 0
+    if not exists:
+        print(f"collection {args.collection!r} does not exist", file=sys.stderr)
+        return 2
+    QdrantIndex(client, alias, args.collection, 0).switch_alias()
+    print(f"alias {alias!r}: {live} -> {args.collection}; set QDRANT_COLLECTION and restart")
+    return 0
+
+
 def cmd_reembed_all(args: argparse.Namespace, settings: Settings) -> int:
     """Re-embed every indexed version into a NEW collection, then switch the alias.
 
@@ -343,7 +516,6 @@ def cmd_reembed_all(args: argparse.Namespace, settings: Settings) -> int:
             v.id
             for v in s.scalars(
                 select(DocumentVersion).where(
-                    DocumentVersion.is_latest.is_(True),
                     DocumentVersion.status.in_([VersionStatus.READY, VersionStatus.NEEDS_REVIEW]),
                 )
             )
@@ -379,6 +551,42 @@ def cmd_reembed_all(args: argparse.Namespace, settings: Settings) -> int:
         f"now set QDRANT_COLLECTION={target} in .env and restart api and worker; "
         f"delete {old} once answers are checked"
     )
+    return 0
+
+
+def cmd_index_earlier(args: argparse.Namespace, settings: Settings) -> int:
+    """Put replaced document versions back into the search index (``is_latest=false``).
+
+    Before Phase 34 they were removed when a newer version arrived. Ordinary searches do
+    not see them; nothing that is in the index is changed.
+    """
+    from app.db.models import VersionStatus
+    from app.ingestion.factory import _embedder
+    from app.ingestion.stages.indexing import version_points
+    from app.retrieval.index import QdrantIndex, make_client
+
+    alias = settings.qdrant.collection_alias
+    index = QdrantIndex(make_client(settings), alias, alias, 0)
+    embedder = None
+    with session_scope(settings) as s:
+        old = s.scalars(
+            select(DocumentVersion)
+            .where(
+                DocumentVersion.is_latest.is_(False),
+                DocumentVersion.status.in_([VersionStatus.READY, VersionStatus.NEEDS_REVIEW]),
+            )
+            .order_by(DocumentVersion.file_name)
+        ).all()
+        todo = [v for v in old if index.count_version(v.id) == 0]
+        print(f"{len(todo)} earlier version(s) are not in the index")
+        for v in todo:
+            if args.dry_run:
+                print(f"  {v.file_name} (version {v.version_no})")
+                continue
+            embedder = embedder or _embedder(settings)
+            points = version_points(s, settings, v, embedder)
+            index.upsert(points)
+            print(f"  {len(points):5} points  {v.file_name} (version {v.version_no})", flush=True)
     return 0
 
 
@@ -529,6 +737,123 @@ def cmd_api(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_import_ssb(args: argparse.Namespace, settings: Settings) -> int:
+    """One delivery of the SSB data. Safe to run twice."""
+    from app.ssb_import.run import Busy, import_ssb, low_priority
+
+    low_priority()
+    try:
+        out = import_ssb(
+            settings, by=args.by, kind=args.kind, dry_run=args.dry_run, compare=args.compare
+        )
+    except Busy:
+        print("An import is running already.", file=sys.stderr)
+        return 3
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+    return 0 if out["state"] == "done" else 1
+
+
+def cmd_test_ssb_source(args: argparse.Namespace, settings: Settings) -> int:
+    """Show what the source sends, with the names of our columns."""
+    from app.ssb_import.probe import probe
+
+    out = probe(settings)
+    print(json.dumps(out, indent=1, ensure_ascii=False, default=str))
+    return 0 if out["ok"] else 1
+
+
+def cmd_ssb_scheduler(args: argparse.Namespace, settings: Settings) -> int:
+    """Follow the schedule of the admin page until stopped."""
+    from app.db.session import get_engine
+    from app.ssb_import.history import History
+    from app.ssb_import.schedule import serve
+
+    serve(get_engine(settings), History(settings.storage_root).root)
+    return 0
+
+
+def cmd_ingest_ssb(args: argparse.Namespace, settings: Settings) -> int:
+    """Ingest the SSB sample (pilot by default) through the existing pipeline."""
+    from app.ssb import ingest as ssb_ingest
+    from app.ssb.sample import sample_root
+
+    if args.full and not args.authorized_full:
+        print(
+            "full SSB ingestion is gated: pass --authorized-full after the GO FULL instruction",
+            file=sys.stderr,
+        )
+        return 2
+    root = sample_root(args.root or None)
+    if args.refresh_metadata:
+        out = ssb_ingest.refresh_metadata(settings, root, dry_run=args.dry_run)
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+        return 0
+    plan = ssb_ingest.build_plan(
+        root, pilot=not args.full, narrative_limit=args.limit, table_limit=args.table_limit
+    )
+    ssb_ingest.write_plan(plan, Path(args.plan))
+    print(json.dumps(plan.summary(), ensure_ascii=False, indent=1)[:6000])
+    if args.dry_run:
+        return 0
+    out = ssb_ingest.ingest_plan(settings, plan, limit=args.max_items)
+    print(json.dumps(out, ensure_ascii=False, indent=1)[:6000])
+    return 0
+
+
+def cmd_repair_review_ok(args: argparse.Namespace, settings: Settings) -> int:
+    """Report, apply, verify or restore the ``review_ok`` payload repair.
+
+    Dry-run is the default and is read-only. ``--apply`` writes only the
+    ``review_ok`` payload of the stale points, after saving their previous
+    values to ``--backup``; ``--restore`` puts them back from that file.
+    """
+    from sqlalchemy.orm import sessionmaker
+
+    from app.db.session import get_engine
+    from app.ingestion.factory import build_index
+    from app.services.review_repair import (
+        apply_repair,
+        build_manifest,
+        index_review_state,
+        restore_repair,
+        version_review_states,
+    )
+
+    index = build_index(settings)
+    client = index.client
+    collection = args.collection or index.collection
+    factory = sessionmaker(bind=get_engine(settings), expire_on_commit=False)
+    with factory() as session:
+        states = version_review_states(session)
+    if args.restore:
+        out: dict[str, Any] = restore_repair(client, collection, Path(args.restore))
+    elif args.apply:
+        if not args.backup:
+            print("--apply requires --backup PATH (restore file)", file=sys.stderr)
+            return 2
+        out = apply_repair(client, collection, states, Path(args.backup))
+    elif args.verify:
+        rows = index_review_state(client, collection, states)
+        wrong = [r for r in rows if r.needs_repair]
+        out = {
+            "mode": "verify",
+            "collection": collection,
+            "versions_needing_repair": len(wrong),
+            "points_needing_repair": sum(r.wrong_points for r in wrong),
+        }
+    else:
+        out = build_manifest(client, collection, states)
+    text = json.dumps(out, ensure_ascii=False, indent=1)
+    if args.json:
+        Path(args.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.json).write_text(text, encoding="utf-8")
+    summary = out.get("summary", out)
+    print(json.dumps(summary, ensure_ascii=False, indent=1))
+    if args.json:
+        print(f"full manifest written to {args.json}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Entry point."""
     ap = argparse.ArgumentParser(prog="python -m app.cli")
@@ -551,6 +876,21 @@ def main(argv: list[str] | None = None) -> int:
     a = sub.add_parser("ask", help="answer a question through the query pipeline")
     a.add_argument("question")
     a.add_argument("--roles", default="chat_user", help="comma-separated role names")
+    rv = sub.add_parser("review", help="disliked answers: export for review, import verified ones")
+    rv.add_argument("action", choices=["export", "import"])
+    rv.add_argument("file", type=Path)
+    rv.add_argument("--roles", default="admin", help="roles used to read vessel names")
+    rs = sub.add_parser("read-scans", help="read scanned pages into the OCR cache (GPU mode)")
+    rs.add_argument("--all", action="store_true", help="also the scans that are already stored")
+    rs.add_argument("--dry-run", action="store_true")
+    mt = sub.add_parser("maintenance", help="pause the chat with a clear message")
+    mt.add_argument("action", choices=["on", "off", "status"])
+    mt.add_argument("--reason", default="reading scanned documents")
+    ro = sub.add_parser("reocr", help="read scanned documents again into a new collection")
+    ro.add_argument("collection", help="name of the new collection")
+    ro.add_argument("--dry-run", action="store_true", help="only list the documents")
+    ro.add_argument("--backup-done", action="store_true", help="confirm that a backup exists")
+    ro.add_argument("--switch", action="store_true", help="make the finished collection live")
     sub.add_parser("versions", help="list document versions")
     sub.add_parser("db-upgrade", help="apply database migrations")
     sub.add_parser("worker", help="run an ingestion worker")
@@ -567,6 +907,10 @@ def main(argv: list[str] | None = None) -> int:
         help="snapshots folder as seen by the Qdrant server",
     )
     sub.add_parser("purge-trash", help="delete documents whose trash retention has passed")
+    p = sub.add_parser(
+        "index-earlier-versions", help="put replaced document versions back into the index"
+    )
+    p.add_argument("--dry-run", action="store_true", help="only list them")
     re_ = sub.add_parser(
         "reembed-all", help="re-embed all chunks into a new collection, switch alias"
     )
@@ -581,6 +925,47 @@ def main(argv: list[str] | None = None) -> int:
     w = sub.add_parser("api", help="serve the HTTP API")
     w.add_argument("--host", default="127.0.0.1")
     w.add_argument("--port", type=int, default=8000)
+    rv = sub.add_parser(
+        "repair-review-ok", help="repair stale review_ok payloads (default: dry run)"
+    )
+    mode = rv.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true", help="write the authoritative values")
+    mode.add_argument("--restore", metavar="BACKUP", help="undo a repair from its backup file")
+    mode.add_argument("--verify", action="store_true", help="only count what still disagrees")
+    rv.add_argument("--dry-run", action="store_true", help="report only (the default)")
+    rv.add_argument("--backup", type=Path, help="where to write the restore file (with --apply)")
+    rv.add_argument("--json", type=Path, help="also write the full manifest/report here")
+    rv.add_argument("--collection", default="", help="physical collection (default: configured)")
+    im = sub.add_parser("import-ssb", help="fetch, check, import and publish one SSB delivery")
+    im.add_argument("--dry-run", action="store_true", help="check everything, save nothing")
+    im.add_argument(
+        "--compare",
+        action="store_true",
+        help="read all of the source again, save nothing: added must be 0",
+    )
+    im.add_argument("--kind", default="manual", choices=["manual", "schedule", "retry"])
+    im.add_argument("--by", default="", help="who started it")
+    sub.add_parser("test-ssb-source", help="columns and 10 sample rows of the SSB source")
+    sub.add_parser("ssb-scheduler", help="the service that starts the scheduled SSB imports")
+
+    ss = sub.add_parser("ingest-ssb", help="ingest the SSB sample (pilot by default)")
+    ss.add_argument("--root", default="", help="SSB sample directory (default: the known one)")
+    ss.add_argument("--full", action="store_true", help="full sample (needs --authorized-full)")
+    ss.add_argument(
+        "--authorized-full",
+        action="store_true",
+        help="confirm the GO FULL instruction was given",
+    )
+    ss.add_argument("--limit", type=int, default=1000, help="pilot narrative records")
+    ss.add_argument("--table-limit", type=int, default=8, help="pilot structured tables")
+    ss.add_argument("--max-items", type=int, default=None, help="stop after N items (resume)")
+    ss.add_argument("--dry-run", action="store_true", help="write the plan, ingest nothing")
+    ss.add_argument(
+        "--refresh-metadata",
+        action="store_true",
+        help="only re-apply SSB provenance to already-ingested SSB versions",
+    )
+    ss.add_argument("--plan", default="data/ssb/ingest_plan.json", help="plan output file")
     args = ap.parse_args(argv)
     settings = bootstrap()
     handlers = {
@@ -588,6 +973,10 @@ def main(argv: list[str] | None = None) -> int:
         "reprocess": cmd_reprocess,
         "search": cmd_search,
         "ask": cmd_ask,
+        "review": cmd_review,
+        "reocr": cmd_reocr,
+        "read-scans": cmd_read_scans,
+        "maintenance": cmd_maintenance,
         "versions": cmd_versions,
         "db-upgrade": cmd_db_upgrade,
         "worker": cmd_worker,
@@ -597,9 +986,15 @@ def main(argv: list[str] | None = None) -> int:
         "qdrant-snapshot": cmd_qdrant_snapshot,
         "qdrant-restore": cmd_qdrant_restore,
         "reembed-all": cmd_reembed_all,
+        "index-earlier-versions": cmd_index_earlier,
         "render": cmd_render,
         "create-user": cmd_create_user,
         "api": cmd_api,
+        "repair-review-ok": cmd_repair_review_ok,
+        "ingest-ssb": cmd_ingest_ssb,
+        "import-ssb": cmd_import_ssb,
+        "test-ssb-source": cmd_test_ssb_source,
+        "ssb-scheduler": cmd_ssb_scheduler,
     }
     return handlers[args.cmd](args, settings)
 

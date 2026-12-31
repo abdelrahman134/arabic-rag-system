@@ -19,10 +19,14 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.core.arabic import normalize_arabic
 from app.ingestion.plausibility import letter_share, text_plausibility
 
 _AR_WORD = re.compile("[\u0621-\u064a\u064b-\u065f\u0670\u0640]+")
 _WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
+_LAT_CHAR = re.compile("[A-Za-z]")
+_CYR_CHAR = re.compile("[\u0400-\u04ff]")
+_CODE_SPAN = re.compile(r"`[^`]*`")
 _PRESENTATION = re.compile("[\ufb50-\ufdff\ufe70-\ufefe]")
 _MOJIBAKE = re.compile(
     "[\u00d8\u00d9][\u0080-\u00bf\u2018-\u203a\u0152-\u0192]|\u00c3[\u0080-\u00bf]|\ufffd"
@@ -47,6 +51,12 @@ _NOISY_TOKEN_MAX = 0.2
 _NOISY_MIN_TOKENS = 8
 _IN_WORD_OK = set("-.,/:_@'\u2019%+&()")
 
+# Corrupted Arabic text-layer signals: some PDF extractors return Arabic as dotless/rasm
+# glyphs or as isolated/split letters. These look like valid Arabic to the lexical scorer
+# (valid_words stays high) so they pass min_score and block OCR fallback. Opt-in guard.
+_DOTLESS_AR = set("\u066e\u066f\u06ba\u06a1")
+_PERSIAN_AR = set("\u06cc\u06a9\u06af\u067e\u0686\u0698\u06d2\u06c1")
+
 
 @dataclass
 class Quality:
@@ -56,6 +66,97 @@ class Quality:
     ok: bool
     signals: dict[str, float] = field(default_factory=dict)
     reasons: list[str] = field(default_factory=list)
+    #: numbers that a second OCR engine read differently
+    uncertain: list[str] = field(default_factory=list)
+
+
+def detect_corrupted_arabic(
+    text,
+    *,
+    min_arabic_chars=80,
+    max_dotless_pct=2.0,
+    max_persian_pct=2.0,
+    max_single_token_pct=30.0,
+    max_short_token_pct=45.0,
+    max_tokens_per_100_chars=28.0,
+):
+    # Detect Arabic text that is likely a corrupted PDF text layer.
+    # Returns (flagged, signals, reasons). Flagged only when enough Arabic exists and a
+    # corruption signal crosses its threshold.
+    ar_tokens = _AR_WORD.findall(text)
+    chars = "".join(ar_tokens)
+    n = len(chars)
+    all_ar = [
+        c
+        for c in text
+        if "\u0600" <= c <= "\u06ff" or "\u0750" <= c <= "\u077f" or "\u08a0" <= c <= "\u08ff"
+    ]
+    signals = {
+        "arabic_chars": n,
+        "arabic_tokens": len(ar_tokens),
+        "arabic_script_chars": len(all_ar),
+    }
+    if len(all_ar) < min_arabic_chars and n < min_arabic_chars:
+        signals["corrupted_arabic"] = False
+        return False, signals, []
+    denom = max(len(all_ar), n, 1)
+    dotless = sum(1 for c in all_ar if c in _DOTLESS_AR)
+    persian = sum(1 for c in all_ar if c in _PERSIAN_AR)
+    dotless_pct = dotless / denom * 100
+    persian_pct = persian / denom * 100
+    reasons = []
+    if dotless_pct > max_dotless_pct:
+        reasons.append("dotless/rasm Arabic glyphs (corrupted text layer)")
+    if persian_pct > max_persian_pct:
+        reasons.append("Persian/Urdu letter forms in Arabic text (corrupted mapping)")
+    # Arabic-script chars present but few valid Arabic word tokens => corrupted glyph mapping.
+    if len(all_ar) >= min_arabic_chars and n < max(20, min_arabic_chars / 2):
+        reasons.append("Arabic-script chars without valid Arabic words (corrupted text layer)")
+        signals.update(
+            {
+                "dotless_ar_pct": round(dotless_pct, 3),
+                "persian_ar_pct": round(persian_pct, 3),
+                "single_ar_token_pct": 0.0,
+                "short_ar_token_pct": 0.0,
+                "ar_tokens_per_100_chars": 0.0,
+                "corrupted_arabic": True,
+            }
+        )
+        return True, signals, reasons
+    if not ar_tokens:
+        signals["corrupted_arabic"] = False
+        return False, signals, []
+    single = sum(1 for tok in ar_tokens if len(tok) == 1)
+    short = sum(1 for tok in ar_tokens if len(tok) <= 2)
+    token_count = len(ar_tokens)
+    single_pct = single / token_count * 100
+    short_pct = short / token_count * 100
+    tpc = token_count / (n / 100)
+    signals.update(
+        {
+            "dotless_ar_pct": round(dotless_pct, 3),
+            "persian_ar_pct": round(persian_pct, 3),
+            "single_ar_token_pct": round(single_pct, 3),
+            "short_ar_token_pct": round(short_pct, 3),
+            "ar_tokens_per_100_chars": round(tpc, 3),
+        }
+    )
+    bad_rev, ar_words = reversed_words(text)
+    rev_pct = bad_rev / ar_words * 100 if ar_words else 0.0
+    signals["reversed_words_pct"] = round(rev_pct, 3)
+    # Same 3% threshold the quality score uses for its "reversed Arabic words" reason:
+    # a reversed text layer is corruption even when the individual tokens look valid.
+    if ar_words >= 20 and rev_pct > 3.0:
+        reasons.append("reversed Arabic words (corrupted text layer)")
+    if (
+        single_pct > max_single_token_pct
+        and short_pct > max_short_token_pct
+        and tpc > max_tokens_per_100_chars
+    ):
+        reasons.append("split/isolated Arabic letters (corrupted text layer)")
+    flagged = bool(reasons)
+    signals["corrupted_arabic"] = flagged
+    return flagged, signals, reasons
 
 
 def reversed_words(text: str) -> tuple[int, int]:
@@ -78,10 +179,36 @@ def article_signals(text: str) -> tuple[float, float, int]:
     return share, ratio, len(words)
 
 
+def _single_script(word: str) -> bool:
+    """A word written in exactly one supported script (mixed or unknown is invalid)."""
+    return sum(bool(p.search(word)) for p in (_AR_CHAR, _LAT_CHAR, _CYR_CHAR)) == 1
+
+
+def _arabic_prose(text: str) -> bool:
+    """Predominantly Arabic-script letters, and not Persian/Urdu orthography.
+
+    The definite-article calibration only applies to Arabic prose; Persian uses
+    the same script without "ال" as an article, so it must not be judged by it.
+    """
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return False
+    arabic = sum(
+        1
+        for c in letters
+        if "\u0600" <= c <= "\u06ff" or "\u0750" <= c <= "\u077f" or "\u08a0" <= c <= "\u08ff"
+    )
+    return arabic / len(letters) >= 0.5 and not any(c in _PERSIAN_AR for c in text)
+
+
 def noisy_token_share(text: str) -> tuple[float, int]:
-    """(share of tokens with symbols inside them, tokens). Edge punctuation is ignored."""
+    """(share of tokens with symbols inside them, tokens). Edge punctuation is ignored.
+
+    Markdown inline code (``documents.jsonl``, ``gps-event``) is deliberately
+    symbolic and is not a sign of broken font mapping, so code spans are skipped.
+    """
     tokens = bad = 0
-    for tok in text.split():
+    for tok in _CODE_SPAN.sub(" ", text).split():
         core = tok.strip("".join(c for c in tok if unicodedata.category(c)[0] == "P"))
         if not core:
             continue
@@ -89,6 +216,23 @@ def noisy_token_share(text: str) -> tuple[float, int]:
         if any(unicodedata.category(c)[0] in "PS" and c not in _IN_WORD_OK for c in core):
             bad += 1
     return (bad / tokens if tokens else 0.0), tokens
+
+
+_LONE_WORD = re.compile("(?<![\\w\u064b-\u065f\u0640])[\u0621-\u064a\u064b-\u065f]+(?!\\w)")
+_MARK = re.compile("[\u064b-\u065f]")
+LONE_MIN_WORDS, LONE_MAX_SHARE = 15, 0.2
+
+
+def lone_letters(text: str) -> tuple[float, int]:
+    """(share of Arabic words that are one letter, words). "و" is a word of its own.
+
+    A text layer that comes apart into letters looks plausible letter by letter. On 200 good
+    pages the share is at most 0.05. From 0.1 to 0.2 some words are cut but the letters and the
+    numbers are all there, which is better than reading a picture; above it is rubble.
+    """
+    words = [_MARK.sub("", w) for w in _LONE_WORD.findall(text)]
+    lone = sum(len(w) == 1 and w != "و" for w in words)
+    return (lone / len(words) if words else 0.0), len(words)
 
 
 def assess(
@@ -115,17 +259,16 @@ def assess(
     moj = len(_MOJIBAKE.findall(text)) / max(chars, 1)
     words = _WORD.findall(text)
     valid = (
-        sum(
-            1
-            for w in words
-            if 1 <= len(w) <= 25 and (bool(_AR_CHAR.search(w)) != bool(re.search("[A-Za-z]", w)))
-        )
-        / len(words)
+        sum(1 for w in words if 1 <= len(w) <= 25 and _single_script(w)) / len(words)
         if words
         else 0.0
     )
     art_share, art_rev, art_words = article_signals(text)
-    no_articles = art_words >= _ARTICLE_MIN_WORDS and art_share < _ARTICLE_MIN_SHARE
+    # The article heuristic was calibrated on Arabic prose; it must not judge a
+    # Persian/Urdu text (Arabic script, different article) or a non-Arabic text.
+    no_articles = (
+        _arabic_prose(text) and art_words >= _ARTICLE_MIN_WORDS and art_share < _ARTICLE_MIN_SHARE
+    )
     noisy, n_tokens = noisy_token_share(text)
     is_noisy = n_tokens >= _NOISY_MIN_TOKENS and noisy > _NOISY_TOKEN_MAX
     score = plaus
@@ -135,6 +278,10 @@ def assess(
         score *= max(0.0, 1 - art_rev)
     if no_articles:
         score *= 0.5
+    lone, n_arabic = lone_letters(text)
+    in_pieces = n_arabic >= LONE_MIN_WORDS and lone > LONE_MAX_SHARE
+    if in_pieces:
+        score *= max(0.0, 0.8 - 2 * lone)
     score *= max(0.0, 1 - 2 * pres)
     score *= max(0.0, 1 - 3 * rev)
     score *= max(0.0, 1 - 20 * moj)
@@ -153,6 +300,7 @@ def assess(
         "article_share": round(art_share, 3),
         "reversed_article": round(art_rev, 3),
         "noisy_tokens": round(noisy, 3),
+        "lone_letters": round(lone, 3),
     }
     if page_area_pt2:
         density = chars / (page_area_pt2 / 1000)
@@ -166,6 +314,8 @@ def assess(
         reasons.append("presentation-form glyphs")
     if rev > 0.03:
         reasons.append("reversed Arabic words")
+    if in_pieces:
+        reasons.append("Arabic words in pieces (broken text layer)")
     if is_noisy:
         reasons.append("symbols inside words (random characters / broken font mapping)")
     if art_rev > _REVERSED_ARTICLE_MAX:
@@ -187,6 +337,8 @@ _CODE_FLIPPED = re.compile(r"(?<![\w-])-((?:\d+-)*\d+)([A-Z]{1,6})(?![\w-])")
 # pdfium splits a word ending in tanween-alef ("بدءاً") into lone alef, the reversed stem
 # and a lone fathatan: "ا ءدب ً". A lone alef or a lone combining mark is never a word.
 _SPLIT_TANWEEN = re.compile("(?<!\\S)\u0627 ([\u0621-\u064a]+) \u064b(?!\\S)")
+# The article cut off its word: "ا لكهرباء". A lone alef is never a word.
+_SPLIT_ARTICLE = re.compile("(?<!\\S)\u0627 (?=\u0644[\u0621-\u064a]{2})")
 # A sentence-final full stop placed before the number in RTL lines: "عام .2027".
 _PERIOD_BEFORE_NUM = re.compile(r"(?<!\S)\.(\d[\d,]*)(?=[ \t]*$)", re.MULTILINE)
 # Brackets pdfium cannot place in RTL runs come out as isolated tokens: ") ( ) ... ( ...".
@@ -250,6 +402,7 @@ def repair_arabic(text: str, *, pdf: bool = True) -> tuple[str, dict[str, int]]:
     counts = {
         "reversed_words": 0,
         "split_tanween": 0,
+        "split_article": 0,
         "percent": 0,
         "arabic_comma": 0,
         "codes": 0,
@@ -269,6 +422,7 @@ def repair_arabic(text: str, *, pdf: bool = True) -> tuple[str, dict[str, int]]:
                 lambda m: "".join(reversed(_CLUSTER.findall(m.group(1)))) + "\u0627\u064b",
                 text,
             )
+            text, counts["split_article"] = _SPLIT_ARTICLE.subn("\u0627", text)
         text = _AR_WORD.sub(word_sub, text)
         text, counts["percent"] = _PERCENT_BEFORE.subn(r"\1%", text)
         text, counts["arabic_comma"] = _AR_COMMA_BEFORE_NUM.subn("\\1\u060c", text)
@@ -302,3 +456,23 @@ def repair_payload(
             b["rows"] = new_rows
         out.append(b)
     return out, total
+
+
+_NUMBER = re.compile(r"\d+(?:[.,/:-]\d+)*")
+
+
+def unconfirmed_numbers(text: str, other: str) -> list[str]:
+    """Numbers of two or more digits in ``text`` that a second reading does not contain.
+
+    Compared digit by digit without separators, so "1,250" and "1250" agree.
+    """
+
+    def found(t: str) -> list[str]:
+        t = normalize_arabic(t).replace("٬", ",").replace("٫", ".")
+        return [x for x in _NUMBER.findall(t) if sum(c.isdigit() for c in x) >= 2]
+
+    def bare(x: str) -> str:
+        return re.sub(r"\D", "", x)
+
+    seen = {bare(x) for x in found(other)}
+    return list(dict.fromkeys(x for x in found(text) if bare(x) not in seen))

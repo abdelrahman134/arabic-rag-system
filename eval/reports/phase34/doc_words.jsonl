@@ -1,0 +1,320 @@
+{"key": "leave.annual.v2:en:0", "t": "كم عدد أيام الإجازة السنوية التي تقدمها الشركة؟", "r": "The company provides X days of annual leave."}
+{"key": "leave.annual.v2:ar:0", "t": "How many annual leave days is an employee entitled to?", "r": "X هو عدد أيام الإجازة السنوية التي يحق للموظف الحصول عليها."}
+{"key": "leave.annual.v2:en:1", "t": "ما هو الإجازة السنوية الممنوحة وفقًا للسياسة الأحدث؟", "r": "The annual leave entitlement according to the latest policy is X days per year."}
+{"key": "leave.annual.v2:ar:1", "t": "What is the annual leave duration according to the latest leave policy?", "r": "X هي مدة الإجازة السنوية وفقًا لسياسة الإجازات الأخيرة."}
+{"key": "leave.carryover.v2:en:0", "t": "ما هو الحد الأقصى لعدد الأيام المسموح بها للنقل؟", "r": "The maximum carry-over days limit is X."}
+{"key": "leave.carryover.v2:ar:0", "t": "What is the maximum remaining transit days?", "r": "الحد الأقصى لأيام النقل المتبقية هو X."}
+{"key": "leave.carryover.v2:en:1", "t": "كم عدد الأيام التي يمكن تحملها بأقصى حد في الإصدار الأحدث؟", "r": "Under the latest version, the maximum number of days that can be carried over is X."}
+{"key": "leave.carryover.v2:ar:1", "t": "In the latest version, how many days are allowed to be transferred?", "r": "في النسخة الأخيرة، X هو عدد الأيام المسموح بنقلها."}
+{"key": "leave.maternity:en:0", "t": "كم عدد الأسابيع من الإجازة الأمومة التي تُدفع بالكامل؟", "r": "X weeks of maternity leave are paid in full."}
+{"key": "leave.maternity:ar:0", "t": "How many weeks of full pay maternity leave?", "r": "X أسبوع إجازة أمومة بأجر كامل."}
+{"key": "leave.maternity:en:1", "t": "ما هي مدة الإجازة الأمومة المدفوعة بالكامل؟", "r": "The duration of fully paid maternity leave is X."}
+{"key": "leave.maternity:ar:1", "t": "What is the duration of maternity leave that pays the full salary?", "r": "مدة الإجازة الأمومة التي تدفع كامل الراتب هي X."}
+{"key": "leave.remote.v2:en:0", "t": "ما هو العدد الأقصى لليومين العمل عن بعد المسموح به أسبوعيًا وفقًا للسياسة v2؟", "r": "The maximum number of remote work days allowed per week under the v2 policy is X."}
+{"key": "leave.remote.v2:ar:0", "t": "What is the maximum number of remote work days per week according to Policy Release 2?", "r": "الحد الأقصى لأيام العمل عن بُعد في الأسبوع وفق سياسة الإصدار 2 هو X."}
+{"key": "leave.remote.v2:en:1", "t": "كم عدد الأيام في الأسبوع يمكن للعمال العمل عن بُعد وفقًا لإرشادات الإصدار 2؟", "r": "According to the version 2 guidelines, X days per week can employees work remotely."}
+{"key": "leave.remote.v2:ar:1", "t": "How many days a week are employees allowed to work remotely according to version 2 guide?", "r": "يُسمح للموظفين بعملهم عن بُعد لX أيام في الأسبوع حسب دليل النسخة 2."}
+{"key": "leave.marriage:en:0", "t": "ما هي مدة الإجازة الزوجية المدفوعة بالكامل؟", "r": "The duration of fully paid marriage leave is X."}
+{"key": "leave.marriage:ar:0", "t": "How many days of full pay wedding leave?", "r": "يُمنح يوم إجازة زواج بأجر كامل."}
+{"key": "leave.marriage:en:1", "t": "كم عدد أيام الإجازة بال全额 للزواج؟", "r": "X days of full-pay leave are given for a wedding."}
+{"key": "leave.marriage:ar:1", "t": "How many days of fully paid leave are granted in case of marriage?", "r": "X عدد أيام الإجازة المدفوعة بالكامل في حالة الزواج."}
+{"key": "leave.bereavement:en:0", "t": "ما هو حق الشركة في الإجازة المرضية المتعلقة بالأيام والراتب؟", "r": "The company's bereavement leave entitlement is X days with X pay."}
+{"key": "leave.bereavement:ar:0", "t": "What is the number of fully paid bereavement leave days according to company policy?", "r": "X هو عدد أيام إجازة الحزن المدفوعة بالكامل وفقًا لسياسة الشركة."}
+{"key": "leave.bereavement:en:1", "t": "كم عدد أيام الإجازة التعاطفية بال全额 التي تقدمها السياسة؟", "r": "The policy provides X days of full-pay bereavement leave."}
+{"key": "leave.bereavement:ar:1", "t": "How many days of full pay bereavement leave does the company provide?", "r": "تمنح الشركة يوم إجازة تعزية بأجر كامل X."}
+{"key": "leave.request_notice:en:0", "t": "ما هو أقل فترة إشعار لطلب الإجازة السنوية؟", "r": "The minimum notice period for requesting annual leave is X."}
+{"key": "leave.request_notice:ar:0", "t": "What is the minimum required duration for submitting an annual leave request?", "r": "الحد الأدنى للمدة المطلوبة لتقديم طلب إجازة سنوية هو X."}
+{"key": "leave.request_notice:en:1", "t": "كم عدد الأيام التي يجب أن أتقدم بها بطلب إجازتي السنوية مسبقًا؟", "r": "Please submit your annual leave request at least X weeks in advance."}
+{"key": "leave.request_notice:ar:1", "t": "How many days in advance should I submit my annual leave request?", "r": "يجب أن تقدم طلب إجازتك السنوية مسبقًا بفترة تُحدد في سياسة الإجازات، وقيمتها هي X."}
+{"key": "itsec.password_length:en:0", "t": "ما هو الطول الأدنى المطلوب للكلمات المرور وفقًا لسياسة الشركة؟", "r": "The required minimum length for passwords in the company policy is X."}
+{"key": "itsec.password_length:ar:0", "t": "What is the minimum password length according to the company's current policy?", "r": "الحد الأدنى لطول كلمة المرور وفقًا لسياسة الشركة الحالية هو X."}
+{"key": "itsec.password_length:en:1", "t": "كم عدد الأحرف المطلوبة على الأقل في كلمة مرور يجب أن تحتويها بعد تحديث السياسة الأخيرة؟", "r": "Since the recent policy update, X characters must be contained at minimum in a password."}
+{"key": "itsec.password_length:ar:1", "t": "After modifying the policy, what is the minimum number of characters required for a password?", "r": "بعد تعديل السياسة، X هو عدد الأحرف المطلوبة كحد أدنى لكلمة المرور."}
+{"key": "itsec.password_expiry:en:0", "t": "كم مرة يجب أن أغير كلمة مروري؟", "r": "Your password must be changed every 90 days."}
+{"key": "itsec.password_expiry:ar:0", "t": "How often should I change my password?", "r": "X مرة لازم أبدل كلمة السر."}
+{"key": "itsec.password_expiry:en:1", "t": "متى ستنتهي صلاحيتي للكلمة السرية؟", "r": "Your password will expire on X."}
+{"key": "itsec.password_expiry:ar:1", "t": "When does the password expire?", "r": "X تنتهي صلاحية الباسورد في تاريخ X."}
+{"key": "itsec.lockout:en:1", "t": "كم عدد المحاولات الفاشلة التي تؤدي إلى قفل الحساب؟", "r": "The number of failed attempts that will lock an account is X."}
+{"key": "itsec.lockout:ar:1", "t": "How many failed attempts lead to account lockout?", "r": "العدد المحدد للمحاولات الفاشلة التي تؤدي إلى قفل الحساب هو X."}
+{"key": "itsec.incident_hours:en:0", "t": "ما هو المدة الزمنية المطلوبة لتقديم تقارير الحوادث الأمنية إلى مكتب الأمن؟", "r": "The required timeframe for reporting security incidents to the Security Desk is X."}
+{"key": "itsec.incident_hours:ar:0", "t": "What is the required time frame for reporting security incidents to the Security Office?", "r": "X هو الإطار الزمني المطلوب للإبلاغ عن الحوادث الأمنية إلى مكتب الأمن."}
+{"key": "prc.direct_limit:en:0", "t": "ما هو القيمة القصوى المسموح بها لشراء مباشر؟", "r": "The maximum value permitted for a direct purchase is X."}
+{"key": "prc.direct_limit:ar:0", "t": "What is the maximum limit for direct purchase in Saudi Riyal?", "r": "الحد الأعلى للشراء المباشر بالريال السعودي هو X."}
+{"key": "prc.direct_limit:en:1", "t": "ما هو الحد الأقصى لإجراء عملية شراء مباشرة بالسعودي Riyal؟", "r": "The maximum amount for a direct purchase is X SAR."}
+{"key": "prc.direct_limit:ar:1", "t": "What is the maximum amount for direct purchase (SAR)?", "r": "ما هو أقصى مبلغ للشراء المباشر (SAR)؟ X"}
+{"key": "prc.quotes_band:en:0", "t": "كم عدد مكاتيب الموردين اللازمة لشراء بقيمة 100,000 ريال سعودي؟", "r": "The number of vendor quotations needed for a purchase amounting to 100,000 SAR is X."}
+{"key": "prc.quotes_band:ar:0", "t": "How many bids are required if the purchase value is 200,000 Saudi Riyals?", "r": "العدد المطلوب من العروض هو X عند قيمة الشراء 200,000 ريال سعودي."}
+{"key": "prc.quotes_band:en:1", "t": "ما هي متطلبات الاقتباس للشراء بقيم تتراوح بين 50,001 و 500,000 ريال سعودي؟", "r": "The quotation requirement for procurement values between 50,001 and 500,000 SAR is X."}
+{"key": "prc.quotes_band:ar:1", "t": "What is the number of coupons needed for transactions between 50,001 and 500,000 SAR?", "r": "X هو عدد الكوتشنات اللي لازم نجيبها للمعاملات بين 50,01 و 500,000 SAR."}
+{"key": "prc.tender:en:0", "t": "ما هو الحد الأدنى لقيمة العقد الذي يُثير مناقصة عامة؟", "r": "The contract value threshold that triggers a public tender is X."}
+{"key": "prc.tender:ar:0", "t": "What is the minimum amount that requires a public tender?", "r": "الحد الأدنى للمبلغ الذي يستلزم طرح مناقصة عامة هو X."}
+{"key": "prc.tender:en:1", "t": "متى يجب إجراء المشتريات من خلال مزاد علني وفقًا لسياسة الشركة؟", "r": "According to company policy, a procurement must be conducted through a public tender when the estimated value of the contract exceeds X."}
+{"key": "prc.tender:ar:1", "t": "When should a public tender be used if the project value exceeds 500,000 riyals?", "r": "يجب اللجوء إلى مناقصة عامة إذا تجاوزت قيمة المشروع 500,000 ريال."}
+{"key": "prc.committee:en:0", "t": "كم عدد أعضاء لجنة المشتريات؟", "r": "The number of members on the procurement committee is X."}
+{"key": "prc.committee:ar:0", "t": "How many members are on the procurement committee?", "r": "X عدد أعضاء لجنة المشتريات."}
+{"key": "prc.committee:en:1", "t": "ما هو حجم لجنة المشتريات؟", "r": "The size of the procurement committee is X."}
+{"key": "prc.committee:ar:1", "t": "What is the size of the procurement committee?", "r": "حجم لجنة المشتريات هو X."}
+{"key": "prc.form:en:0", "t": "ما هو النموذج الذي يجب إرفاقه بكل طلب؟", "r": "The form that must be attached to every request is X."}
+{"key": "prc.form:ar:0", "t": "What is the model that should be attached with each request?", "r": "يجب إرفاق النموذج X مع كل طلب."}
+{"key": "prc.form:en:1", "t": "ما هو النموذج المطلوب لكل طلبات؟", "r": "The required form for all requests is X."}
+{"key": "prc.form:ar:1", "t": "Which form is required to be attached to all requests?", "r": "يُطلب إرفاق استمارة X في جميع الطلبات."}
+{"key": "prc.payment_terms:en:0", "t": "ما هي سياسة الشركة في دفع الموردين بعد استلام الفاتورة؟", "r": "The company's policy for paying suppliers after receiving an invoice is to pay within X days."}
+{"key": "prc.payment_terms:ar:0", "t": "What is the payment term for suppliers according to company policy?", "r": "مدة سداد الفاتورة للموردين وفقًا لسياسة الشركة هي X."}
+{"key": "prc.payment_terms:en:1", "t": "كم عدد الأيام التي تسمح الشركة بها لتسوية فاتورة مورد؟", "r": "The company allows X days to settle a supplier invoice."}
+{"key": "prc.payment_terms:ar:1", "t": "How many days is the company allowed to pay the supplier's invoice after receiving it?", "r": "يُسمح للشركة بدفع فاتورة المورد لمدة X أيام بعد استلامها."}
+{"key": "min.next:en:0", "t": "متى تُنعقد الاجتماع القادم؟", "r": "The next meeting is scheduled for X."}
+{"key": "min.next:ar:0", "t": "What is the date of the next meeting?", "r": "موعد الاجتماع القادم هو X."}
+{"key": "min.next:en:1", "t": "متى هو موعد الاجتماع القادم؟", "r": "The date of the upcoming meeting is X."}
+{"key": "min.next:ar:1", "t": "What is the date of the next meeting?", "r": "التاريخ المحدد للاجتماع القادم هو X."}
+{"key": "memo.relocation:en:1", "t": "إلى أي مبنى وطابق ينتقل قسم المعلومات؟", "r": "The IT department is relocating to X building and X floor."}
+{"key": "memo.relocation:ar:1", "t": "To which building and floor will the IT department move?", "r": "سينتقل قسم الـ IT إلى المبنى X وطابق X."}
+{"key": "memo.parking:en:0", "t": "أين يجب على الموظفين أن يوقفوا سياراتهم مؤقتًا أثناء نقل المكتب؟", "r": "X should be parked in the designated temporary parking area near the entrance."}
+{"key": "memo.parking:ar:0", "t": "Where can we park our cars temporarily during the transportation process?", "r": "X نقدر نركن عربياتنا مؤقتًا أثناء عملية النقل."}
+{"key": "memo.parking:en:1", "t": "أي مواقف السيارات المخصصة للاستخدام المؤقت أثناء النقل؟", "r": "The designated parking lot for temporary use during the relocation is X."}
+{"key": "memo.parking:ar:1", "t": "Which parking area is designated for temporary stopping during transit?", "r": "يُستخدم موقف السيارات المخصص للوقوف المؤقت خلال الانتقال لتقديم خدمة وقوف مؤقت للمواطنين أثناء انتقالهم من مكان إلى آخر."}
+{"key": "travel.perdiem_a:en:0", "t": "ما هو المبلغ اليومي للإقامة من الدرجة أ؟", "r": "The daily per diem amount for grade A is X."}
+{"key": "travel.perdiem_a:ar:0", "t": "What is the daily allowance for grade A?", "r": "X هو مبلغ البدل اليومي للدرجة أ."}
+{"key": "travel.perdiem_a:en:1", "t": "كم يدفع الشركة يومياً لكل من الدرجة أ؟", "r": "The company pays X per day for a grade A per diem."}
+{"key": "travel.perdiem_a:ar:1", "t": "How much does the company pay daily for Class A allowance?", "r": "البدل اليومي للفئة أ يدفعه المكتب يوميًا بمبلغ X."}
+{"key": "travel.perdiem_b:en:0", "t": "ما هو معدل البدل اليومي للدرجة ب؟", "r": "The per diem rate for grade B is X."}
+{"key": "travel.perdiem_b:ar:0", "t": "What is the daily rate for degree B?", "r": "X هو بدل اليومية للدرجة ب."}
+{"key": "travel.perdiem_b:en:1", "t": "ما هو المبلغ اليومي للبدل لموظف الدرجة ب؟", "r": "The daily allowance for a grade B employee is X."}
+{"key": "travel.perdiem_b:ar:1", "t": "What is the daily allowance for grade B?", "r": "X يبلغ مبلغ البدل اليومي للدرجة ب."}
+{"key": "travel.claims:en:0", "t": "ما هو الوقت الأقصى المسموح لتقديم طلب مصاريف بعد العودة من رحلة؟", "r": "The maximum time allowed to file an expense claim after returning from a trip is X."}
+{"key": "travel.claims:ar:0", "t": "What is the maximum time limit for submitting expense claims after returning from a trip?", "r": "الحد الأقصى لتقديم طلبات المصاريف بعد العودة من السفر هو X."}
+{"key": "travel.claims:en:1", "t": "متى يجب أن أSubmit تكاليف سفريتي عندما أعود؟", "r": "You must submit your travel expenses within X days of returning."}
+{"key": "travel.claims:ar:1", "t": "If you come back, when do I have to provide my expenses?", "r": "لو رجعت، لازم أقدّم مصاريفي إمتى؟ X"}
+{"key": "train.hours:en:0", "t": "كم عدد ساعات التدريب الإلزامي المطلوبة لكل موظف سنويًا؟", "r": "The number of mandatory training hours required per employee each year is X."}
+{"key": "train.hours:ar:0", "t": "How many hours of mandatory training are required per employee annually?", "r": "X ساعات التدريب الإلزامي المطلوبة لكل موظف سنوياً."}
+{"key": "train.hours:en:1", "t": "ما هو الحد الأدنوي لساعات التدريب الإلزامي سنوياً لكل موظف؟", "r": "The annual mandatory training hour quota for each staff member is X."}
+{"key": "train.hours:ar:1", "t": "What is the minimum number of mandatory training hours per employee per year?", "r": "الحد الأدنى لساعات التدريب الإلزامي لكل موظف في السنة هو X."}
+{"key": "train.platform:en:0", "t": "ما هو اسم منصة تدريبنا؟", "r": "The name of our training platform is X."}
+{"key": "train.platform:ar:0", "t": "What is the name of the training platform we use?", "r": "X هو اسم منصة التدريب اللي بنستخدمها."}
+{"key": "train.platform:en:1", "t": "منصة ما التي نستخدمها لتدريب الموظفين؟", "r": "The platform used for employee training is X."}
+{"key": "train.platform:ar:1", "t": "What is the name of the training platform in the company?", "r": "اسم منصة التدريب في الشركة هو X."}
+{"key": "archive.financial:en:0", "t": "كم يجب أن تُحتفظ بالسجلات المالية؟", "r": "The retention period for financial records is determined by applicable laws and regulations, and the specific duration may vary depending on the jurisdiction and type of record, with X representing the unknown value."}
+{"key": "archive.financial:ar:0", "t": "How many years should financial records be kept?", "r": "يجب الاحتفاظ بالسجلات المالية لفترة تُحدد بـ X سنوات."}
+{"key": "archive.financial:en:1", "t": "ما هو فترة الاحتفاظ المطلوبة للوثائق المالية للشركة؟", "r": "The required retention period for the company's financial documents is X."}
+{"key": "archive.financial:ar:1", "t": "What is the retention period for financial documents in the company?", "r": "مدة حفظ المستندات المالية في الشركة هي X."}
+{"key": "archive.hr:en:0", "t": "كم مدة حفظ سجلات الموارد البشرية بعد أن يترك الموظف العمل؟", "r": "X is the unknown value."}
+{"key": "archive.hr:ar:0", "t": "How many years are human resources records kept after the end of service?", "r": "X سنة تُحفظ سجلات الموارد البشرية بعد انتهاء الخدمة."}
+{"key": "archive.hr:en:1", "t": "ما هو فترة الاحتفاظ بالملفات Nhân sự بعد انتهاء الخدمة؟", "r": "The retention period for HR files after the end of service is X."}
+{"key": "archive.hr:ar:1", "t": "What is the retention period for human resources files after an employee's employment ends?", "r": "مدة الاحتفاظ بملفات الموارد البشرية بعد انتهاء عمل الموظف هي X."}
+{"key": "rtf.ramadan_hours:en:0", "t": "ما هي أوقات عمل الشركة خلال رمضان؟", "r": "The company's working hours during Ramadan are X."}
+{"key": "rtf.ramadan_hours:ar:0", "t": "What are the working hours in the company during Ramadan?", "r": "ساعات العمل في الشركة خلال شهر رمضان هي X."}
+{"key": "rtf.ramadan_hours:en:1", "t": "متى تعمل المكتب في رمضان؟", "r": "The office operates from X until X during Ramadan."}
+{"key": "rtf.ramadan_hours:ar:1", "t": "When does work start and end during Ramadan?", "r": "يبدأ العمل في رمضان بعد صلاة الفجر ويستمر حتى غروب الشمس، وينتهي العمل عند غروب الشمس."}
+{"key": "odt.vehicle_replace:en:0", "t": "ما هو جدول استبدال السيارات الخاصة بالشركة؟", "r": "The replacement schedule for company vehicles is X."}
+{"key": "odt.vehicle_replace:ar:0", "t": "What is the company's vehicle replacement schedule?", "r": "جدول استبدال سيارات الشركة هو X."}
+{"key": "odt.vehicle_replace:en:1", "t": "بعد كم سنة أو كيلومتر يجب استبدال مركبة الشركة؟", "r": "The company vehicle must be replaced after X years or kilometers."}
+{"key": "odt.vehicle_replace:ar:1", "t": "After how many years or kilometers is it necessary to replace the company's car?", "r": "الشركة تحدد فترة أو مسافة الاستخدام الموصى بها لتبديل العربة، وتعتمد على نوع العربة والظروف التشغيلية، ولذلك لا يمكن تحديد القيمة بدقة دون معلومات إضافية."}
+{"key": "ppt.csat:en:0", "t": "ما هو مقياس رضا العملاء للشركة؟", "r": "The company's customer satisfaction score is X."}
+{"key": "ppt.csat:ar:0", "t": "What was the customer satisfaction rate in the latest report?", "r": "نسبة رضا العملاء في التقرير الأخير هي X."}
+{"key": "ppt.csat:en:1", "t": "ما هو مستوى رضا العملاء وفقًا للبيانات الأخيرة؟", "r": "X is the unknown value representing customer satisfaction according to the latest data."}
+{"key": "ppt.csat:ar:1", "t": "What is the current customer satisfaction rate in the company?", "r": "X هو معدل رضى العملاء الحالي في الشركة."}
+{"key": "strat.revenue_target:en:0", "t": "ما هو الهدف من الإيرادات للشركة في عام 2026؟", "r": "The company's revenue target for 2026 is X."}
+{"key": "strat.revenue_target:ar:0", "t": "What is the revenue target for 2026?", "r": "الهدف من الإيرادات للعام 2026 هو X."}
+{"key": "strat.revenue_target:en:1", "t": "كم هو الإيرادات التي يهدف الشركة لتحقيقها في 2026؟", "r": "The firm aims to achieve X revenue in 2026."}
+{"key": "strat.revenue_target:ar:1", "t": "What is the expected amount for the company in 2026?", "r": "المبلغ المتوقع للشركة في 2026 هو X."}
+{"key": "strat.hiring:en:0", "t": "كم عدد المهندسين الذين يخطط الشركة لتوظيفهم في عام 2026؟", "r": "The company plans to hire X engineers in 2026."}
+{"key": "strat.hiring:ar:0", "t": "How many engineers does the company plan to hire in 2026?", "r": "X تخطط الشركة لتوظيفه في عام ٢٠٢٦."}
+{"key": "strat.hiring:en:1", "t": "ما هو الهدف من التوظيف للهندسiers في عام 2026؟", "r": "The hiring target for engineers for the year 2026 is X."}
+{"key": "strat.hiring:ar:1", "t": "What is the recruitment target for engineers in 2026?", "r": "الهدف من التوظيف للمهندسين للعام ٢٠٢٦ هو تحقيق X."}
+{"key": "strat.energy:en:0", "t": "ما نسبة التقليل في استهلاك الطاقة التي حددتها الشركة كهدف؟", "r": "The company has set a target of X percent reduction in energy consumption."}
+{"key": "strat.energy:ar:0", "t": "What percentage does the company aim to reduce its energy consumption?", "r": "النسبة المئوية التي تسعى الشركة لتقليل استهلاك الطاقة فيها هي X."}
+{"key": "strat.energy:en:1", "t": "ما هو الهدف من المنظمة في تقليل استخدام الطاقة؟", "r": "The organization aims to lower its energy use by X."}
+{"key": "strat.energy:ar:1", "t": "What is the specific target for reducing energy consumption in the organization?", "r": "الهدف المحدد لتخفيض استهلاك الطاقة في المؤسسة هو X."}
+{"key": "strat.values:en:0", "t": "ما هي القيم الأساسية للشركة كما ت列 in الوثيقة؟", "r": "The company's core values, as listed in the document, are X."}
+{"key": "strat.values:ar:0", "t": "What are the core values mentioned by the company in the values document?", "r": "القيم الأساسية التي ذكرتها الشركة في وثيقة القيم هي X."}
+{"key": "strat.values:en:1", "t": "ما هي القيم التي تؤكد عليها المنظمة في بيانها القيمي؟", "r": "The organization emphasizes the values of X in its values statement."}
+{"key": "strat.values:ar:1", "t": "What values does the organization emphasize in its statement?", "r": "القيم التي تركز عليها المؤسسة في بيانها هي X."}
+{"key": "itr.falcon:en:0", "t": "متى مُجدول إصدار النظام لمشروع ERP Falcon؟", "r": "The go-live date for ERP Project Falcon is X."}
+{"key": "itr.falcon:ar:0", "t": "When is the start date of ERP Project Falcon?", "r": "X is the unknown value."}
+{"key": "itr.falcon:en:1", "t": "متى هو تاريخ الإطلاق لمشروع ERP \"Falcon\"؟", "r": "The launch date of the ERP ‘Project Falcon’ is X."}
+{"key": "itr.falcon:ar:1", "t": "What is the official start date of operation for the ERP Project Falcon system?", "r": "X هو تاريخ بدء تشغيل نظام ERP Project Falcon الرسمي."}
+{"key": "itr.uptime:en:0", "t": "ما هو الهدف من وقت التشغيل لمركز البيانات الترتيب الثالث؟", "r": "The uptime target for a Tier III data centre is X."}
+{"key": "itr.uptime:ar:0", "t": "What is the purpose of third-tier data center redundancy?", "r": "هدف الجهوزية لمركز البيانات من الفئة الثالثة هو X."}
+{"key": "itr.vendor:en:0", "t": "من هو شريك التكامل ERP للشركة؟", "r": "The ERP integration partner for the company is X."}
+{"key": "itr.vendor:ar:0", "t": "Who is the integrated ERP partner of the company?", "r": "شريك تكامل الـ ERP في الشركة هو X."}
+{"key": "itr.vendor:en:1", "t": "أي مزود هو المسؤول عن تكامل ERP؟", "r": "The vendor responsible for ERP integration is X."}
+{"key": "itr.vendor:ar:1", "t": "What is the name of the company responsible for integrating the ERP system?", "r": "X هو اسم الشركة المسؤولة عن تكامل نظام ERP."}
+{"key": "pst.p101:en:0", "t": "ما هو نسبة الانتهاء الحالية من مشروع ترقية محطة淡化 P-101؟", "r": "The current completion percentage of Project P-101 desalination plant upgrade is X."}
+{"key": "pst.p101:ar:0", "t": "What is the current completion percentage for project P-101 to update the desalination plant?", "r": "نسبة الإنجاز الحالية لمشروع P-101 لتحديث محطة التحلية هي X."}
+{"key": "pst.p101:en:1", "t": "كم من تطوير محطة淡化 المياه مشروع P-101 قد تم إنجازه؟", "r": "The percentage of completion for the Project P-101 desalination plant upgrade is X."}
+{"key": "pst.p101:ar:1", "t": "What percentage of the P-101 desalination station upgrade project has been completed?", "r": "تم إنجاز مشروع P-101 لتحديث محطة التحلية بنسبة مئوية تبلغ X%."}
+{"key": "pst.p104_progress:en:0", "t": "ما هو نسبة التقدم الحالية لمشروع P-104؟", "r": "The current progress percentage of Project P-104 is X."}
+{"key": "pst.p104_progress:ar:0", "t": "What is the current progress percentage for project P-104?", "r": "نسبة التقدّم الحالية لمشروع P-104 هي X."}
+{"key": "pst.p104_progress:en:1", "t": "ما هو الحالة الخاصة بمشروع P-104؟", "r": "The status of Project P-104 is X."}
+{"key": "pst.p104_progress:ar:1", "t": "What is the status of project P-104?", "r": "حالة مشروع P-104 هي X."}
+{"key": "ar25.revenue:en:0", "t": "ما كان إيرادات الشركة للسنة 2025؟", "r": "The company's revenue for the year 2025 was X."}
+{"key": "ar25.revenue:ar:0", "t": "What is the total revenue of the company in 2025?", "r": "إجمالي إيرادات الشركة في عام 2025 هو X."}
+{"key": "ar25.revenue:en:1", "t": "كم كان إجمالي الإيرادات التي حققتها الشركة بالريال السعودي في عام 2025؟", "r": "The firm's SAR generation in 2025 is X."}
+{"key": "ar25.revenue:ar:1", "t": "What were the company's revenues in Saudi Arabia in 2025?", "r": "X"}
+{"key": "ar25.projects_done:en:0", "t": "ما هو العدد الإجمالي للمشاريع التي تم إكمالها في عام 2025 حسب تقرير الشركة السنوي؟", "r": "The total number of projects finished in 2025, as reported in the company's annual report, is X."}
+{"key": "ar25.projects_done:ar:0", "t": "How many projects were completed in 2025 according to the company's annual report?", "r": "X عدد المشاريع التي اكتمل تنفيذها في عام 2025 بحسب التقرير السنوي للشركة."}
+{"key": "ar25.projects_done:en:1", "t": "كم عدد المشاريع التي أنهت الشركة وفقًا تقريرها السنوي لعام 2025؟", "r": "According to the 2025 annual report, X projects were completed by the company."}
+{"key": "ar25.projects_done:ar:1", "t": "How many projects were completed in the 2025 annual report?", "r": "في التقرير السنوي لسنة 2025، X هو عدد المشاريع التي أُنجزت."}
+{"key": "brief.energy_cut:en:0", "t": "ما كان نسبة التقليل في استخدام الطاقة في محطة جوبائل التجريبية؟", "r": "The percentage reduction in energy use at the Jubail pilot plant was X."}
+{"key": "brief.energy_cut:ar:0", "t": "What is the percentage reduction in energy consumption at Jubail pilot plant?", "r": "ما نسبة خفض استهلاك الطاقة في Jubail pilot plant؟  "}
+{"key": "brief.energy_cut:en:1", "t": "ما هو مقدار تقليل استهلاك الطاقة للنبات التجريبي في جوبائل؟", "r": "The decrease in energy consumption at the Jubail pilot plant is X."}
+{"key": "brief.energy_cut:ar:1", "t": "What was the decrease in energy consumption at Jubail pilot plant?", "r": "انخفاض استهلاك الطاقة في Jubail pilot plant هو X."}
+{"key": "brief.cost:en:0", "t": "ما هي تكلفة التجربة؟", "r": "The cost of the pilot is X."}
+{"key": "brief.cost:ar:0", "t": "What is the cost of the pilot project?", "r": "تكلفة المشروع التجريبي هي X."}
+{"key": "brief.cost:en:1", "t": "كم كان المبلغ المستغرق على التجربة الأولية؟", "r": "The amount spent on the pilot is X."}
+{"key": "brief.cost:ar:1", "t": "What was the cost of the pilot?", "r": "تكلفة البايلوت هي X."}
+{"key": "safety.incidents:en:0", "t": "ما كان العدد الإجمالي للحوادث القابلة للتسجيل لشركة في عام 2025؟", "r": "The total count of recordable incidents for the company in 2025 is X."}
+{"key": "safety.incidents:ar:0", "t": "How many reportable incidents did the company record in 2025?", "r": "العدد غير المعروف للحوادث القابلة للتسجيل التي سجلتها الشركة في عام 2025 هو X."}
+{"key": "safety.incidents:en:1", "t": "كم عدد الحوادث القابلة للتسجيل التي سجلتها المنظمة خلال عام 2025؟", "r": "The number of recordable incidents recorded by the organization during 2025 is X."}
+{"key": "safety.incidents:ar:1", "t": "What is the number of reportable incidents for the year 2025 in the company?", "r": "X هو عدد الحوادث القابلة للتوثيق للسنة 2025 في الشركة."}
+{"key": "safety.lti:en:0", "t": "كم عدد الإصابات التي تسببت في فقدان الوقت المسجلة عام 2025؟", "r": "The number of lost-time injuries recorded in 2025 is X."}
+{"key": "safety.lti:ar:0", "t": "How many injuries resulted in work stoppage in 2025?", "r": "العدد غير المعروف X."}
+{"key": "safety.lti:en:1", "t": "ما هو العدد الإجمالي للإصابات التي تؤدي إلى فقدان الوقت المسجلة لعام 2025؟", "r": "The total number of lost-time injuries reported for 2025 is X."}
+{"key": "safety.lti:ar:1", "t": "What is the number of injuries that resulted in time loss in the year 2025?", "r": "العدد المحدد للإصابات التي تسببت في فقدان الوقت في سنة 2025 هو X."}
+{"key": "safety.manhours:en:0", "t": "كم عدد ساعات العمل التي تم تسجيلها لمشروع التوسع في ساحل الخليج؟", "r": "The total man-hours logged for the Gulf Coast expansion project is X."}
+{"key": "safety.manhours:ar:0", "t": "How many registered working hours are there for the Gulf Expansion Project?", "r": "العدد المُسجَّل من ساعات العمل لمشروع توسعة الخليج هو X."}
+{"key": "safety.manhours:en:1", "t": "ما هو العدد الإجمالي للساعات التي عملت على مشروع التوسع في ساحل الخليج؟", "r": "The total number of man-hours worked on the Gulf Coast expansion project is X."}
+{"key": "safety.manhours:ar:1", "t": "What is the total number of hours worked on the Gulf Expansion Project?", "r": "X ساعات العمل تم إنجازها في مشروع توسعة الخليج."}
+{"key": "contract.number:en:0", "t": "ما هو معرف العقد للاتفاقية مع شركة Al-Mada Contracting؟", "r": "The contract identifier for the agreement with Al-Mada Contracting is X."}
+{"key": "contract.number:ar:0", "t": "What is the contract number for Al Mada Contracting Company?", "r": "رقم العقد الخاص بشركة المدى للمقاولات هو X."}
+{"key": "contract.number:en:1", "t": "ما هو رقم العقد الذي يشمل شركة Al-Mada Contracting؟", "r": "The contract number involving Al-Mada Contracting is X."}
+{"key": "contract.number:ar:1", "t": "What is the node ID with Mada Construction Company?", "r": "X هو معرف العقد مع شركة المدى للمقاولات."}
+{"key": "contract.value:en:0", "t": "ما هو المبلغ الكلي الذي تم الاتفاق عليه في عقد توسيع مكتب ريو؟", "r": "The total amount agreed upon in the Riyadh office expansion contract is X."}
+{"key": "contract.value:ar:0", "t": "What is the agreed amount in the Riyadh office expansion contract?", "r": "المبلغ المتفق عليه في عقد توسيع مكتب الرياض هو X."}
+{"key": "contract.value:en:1", "t": "ما هو قيمة العقد لاتفاقية Gulf Energy Services؟", "r": "The contract value for the Gulf Energy Services agreement is X."}
+{"key": "contract.value:ar:1", "t": "What is the value of the contract with Gulf Energy Services?", "r": "قيمة العقد مع Gulf Energy Services هي X."}
+{"key": "contract.duration:en:0", "t": "ما هي مدة العقد؟", "r": "The contract duration is X."}
+{"key": "contract.duration:ar:0", "t": "What is the duration of the contract?", "r": "مدة العقد هي X."}
+{"key": "contract.duration:en:1", "t": "كم عدد الشهور التي يُحدد العقد لها؟", "r": "The contract is set for X months."}
+{"key": "contract.duration:ar:1", "t": "How many months does the contract last?", "r": "مدة العقد تستمر لفترة X أشهر."}
+{"key": "audit.auditor:en:0", "t": "من هو المدقق الخارجي للشركة؟", "r": "The company's external auditor is X."}
+{"key": "audit.auditor:ar:0", "t": "Who is the external auditor of the company?", "r": "X هو المدقق الخارجي للشركة."}
+{"key": "audit.auditor:en:1", "t": "ما هي الشركة التي تخدم كمدقق خارجي؟", "r": "The external auditor is X."}
+{"key": "audit.auditor:ar:1", "t": "Which company was appointed as an external auditor?", "r": "تم تعيين شركة X كمدقق خارجي."}
+{"key": "audit.deadline:en:0", "t": "ما هو موعد تسليم إصلاح المشروع؟", "r": "The remediation deadline for the project is X."}
+{"key": "audit.deadline:ar:0", "t": "What is the deadline for correction?", "r": "X هو الموعد النهائي للتصحيح."}
+{"key": "audit.deadline:en:1", "t": "متى يجب إكمال التصحيح؟", "r": "The remediation must be completed by X."}
+{"key": "audit.deadline:ar:1", "t": "When is the correction required?", "r": "X لازم يخلص التصحيح."}
+{"key": "legacy_pdf.summer_hours:en:0", "t": "ما هي أوقات العمل الصيفية للشركة؟", "r": "The company's summer working hours are from X to X."}
+{"key": "legacy_pdf.summer_hours:ar:0", "t": "What is the start of work schedule in summer?", "r": "موعد بدء العمل في الصيف هو X."}
+{"key": "img.email_maintenance:en:0", "t": "متى يتم تحديد صيانة البريد الإلكتروني؟", "r": "The email maintenance is scheduled for X."}
+{"key": "img.email_maintenance:ar:0", "t": "When is email maintenance scheduled?", "r": "X صيانة البريد الإلكتروني."}
+{"key": "img.email_maintenance:en:1", "t": "متى هي تواريخ ووقت الصيانة القادمة للنظام البريدي؟", "r": "The date and time of the upcoming email system maintenance are X."}
+{"key": "img.email_maintenance:ar:1", "t": "What is the date and time of the email maintenance?", "r": "X هو تاريخ ووقت صيانة البريد الإلكتروني."}
+{"key": "img.receipt_total:en:0", "t": "ما هو المبلغ الإجمالي في سند الاستلام رقم 88123؟", "r": "The total amount on receipt number 88123 is X."}
+{"key": "img.receipt_total:ar:0", "t": "What is the total amount of invoice number 88123?", "r": "إجمالي الفاتورة رقم 88123 هو X."}
+{"key": "img.sprint:en:0", "t": "ما هو موعد تسليم هدف تحقق المصادقة API في Sprint 14 على الأبيض؟", "r": "The deadline for the API authentication goal in Sprint 14 on the Whiteboard is X."}
+{"key": "img.sprint:ar:0", "t": "What is the latest due date for the API auth goal in Sprint 14 on the Whiteboard?", "r": "X هو آخر معاد لتسليم هدف API auth في Sprint 14 على الـ Whiteboard؟"}
+{"key": "u000:en:0", "t": "ما هو معدل التراكم الشهري لعطلة السنوية؟", "r": "The monthly accrual rate for annual leave is X."}
+{"key": "u000:ar:0", "t": "What is the annual leave accrual rate per month?", "r": "معدل تراكم إجازة السنوية لكل شهر هو X."}
+{"key": "u004:en:0", "t": "هل هناك إجازة مدفوعة للخدمة في المحكمة؟", "r": "X is the unknown value."}
+{"key": "u004:ar:0", "t": "Is there a paid leave for judicial duty (Jori)?", "r": "يُحدد القانون الإجازة المدفوعة للواجب القضائي (جوري) وفقًا لطبيعة العمل والسياسات الداخلية للشركة، ويجب التحقق من السياسات الخاصة بالشركة لتحديد ما إذا كانت تقدم إجازة مدفوعة لهذا الواجب."}
+{"key": "u005:en:0", "t": "ما هي السياسة المتعلقة بالراحة غير المدفوعة؟", "r": "The policy on unpaid leave is outlined in Section 4.2 of the Employee Handbook, and X represents the maximum number of days allowed per year."}
+{"key": "u005:ar:0", "t": "What are the policies for unpaid leave?", "r": "سياسة الإجازة غير المدفوعة تُحدد عدد الأيام التي يمكن للموظف الحصول عليها دون دفع رواتب، وX هي العدد المحدد لذلك."}
+{"key": "u009:en:0", "t": "هل هناك أي استثناءات لقاعدة إبلاغ الحوادث الأمنية في 24 ساعة؟", "r": "X is the unknown value."}
+{"key": "u009:ar:0", "t": "Are there exceptions to the rule of reporting incidents within 24 hours?", "r": "في حالة وجود استثناءات لقاعدة الإبلاغ عن الحوادث خلال 24 ساعة، سيتم تحديدها بوضوح في السياسة الداخلية للشركة."}
+{"key": "u012:en:0", "t": "أي قسم يوقع على النموذج PRC‑07 المرفق بالطلبات الشرائية؟", "r": "The department that signs the PRC-07 form attached to purchase requests is X."}
+{"key": "u012:ar:0", "t": "Which department signs the PRC-07 form?", "r": "يوقع قسم التقييم والتحكيم على نموذج PRC-07."}
+{"key": "u013:en:0", "t": "ما هو الطريقة المفضلة لدفع مبلغ المورّد (التحويل البنكي، الشيك، إلخ.)؟", "r": "The preferred method of supplier payment is X."}
+{"key": "u013:ar:0", "t": "What is the preferred payment method for suppliers (bank transfer, check)?", "r": "طريقة الدفع المفضلة للموردين هي X."}
+{"key": "u015:en:0", "t": "كيف يتم تعديل أسعار المعيشة اليومية للرحلات التي تُدفع بالعملة الأجنبية؟", "r": "The per‑diem rates for trips paid in foreign currency are adjusted based on the exchange rate applicable on the date of payment, with X representing the unknown exchange rate value."}
+{"key": "u015:ar:0", "t": "How are daily allowances for trips in foreign currency adjusted?", "r": "يتم تعديل بدلات اليومية للرحلات بعملة أجنبية وفقًا لسعر الصرف الرسمي الذي يُعلن عنه من قبل البنك المركزي."}
+{"key": "u016:en:0", "t": "ما هي المعايير (المواضيع، المقدّمين) للتدريب الإلزامي البالغ 40 ساعة لكل موظف؟", "r": "The mandatory 40-hour training per employee includes the following criteria (topics, providers): X."}
+{"key": "u016:ar:0", "t": "What are the criteria for the 40 hours of mandatory training (topics, providers)?", "r": "يُحدد المعيار 40 ساعة تدريب إلزامية المواضيع والمقترحات التي يجب أن يغطيها التدريب، مع تحديد X كقيمة مجهولة."}
+{"key": "u017:en:0", "t": "كيف يمكن للموظفين الوصول إلى منصة التدريب \"منصة نماء\" (الرابط، تفاصيل الدخول)?", "r": "Employees can access the training platform \"منصة نماء\" by visiting the URL provided in their welcome email, using their assigned login credentials."}
+{"key": "u017:ar:0", "t": "How can one access the Namaa platform (the link, login credentials)?", "r": "يمكن الوصول إلى منصة نماء عبر الرابط المخصص، وبيانات الدخول تشمل اسم المستخدم وكلمة المرور المُسجلة."}
+{"key": "u019:en:0", "t": "ما هو الإجراء لتحديث دليل مكتب القيادة workbook؟", "r": "The process for updating the HQ staff directory workbook is to notify the HR department of any changes and submit the updated information through the designated internal system."}
+{"key": "u019:ar:0", "t": "What is the process for updating the employee handbook at the headquarters?", "r": "العملية لتحديث دفتر دليل الموظفين بالمقر الرئيسي تشمل إدخال البيانات الجديدة وتحديث المعلومات المطلوبة، حيث يتم تحديد X كقيمة غير معروفة."}
+{"key": "u100:en:0", "t": "ما هي سياسة الشركة بشأن تغطية النفقات المتعلقة بالعضوية في النادي الصحي للموظفين؟", "r": "The company's policy on employee gym membership reimbursement is outlined in the Employee Benefits Guide, and the specific details, including eligible plans and reimbursement amounts, are determined by the Human Resources department."}
+{"key": "u100:ar:0", "t": "What is the company's policy regarding reimbursement for gym membership for employees?", "r": "سياسة الشركة بخصوص تعويض عضوية الصالة الرياضية للموظفين هي أن الشركة لا تقدم أي تعويضات مالية لعضوية الصالة الرياضية."}
+{"key": "u101:en:0", "t": "كيف يمكنني طلب بطاقة ائتمان تجارية وما هي حدود الإنفاق؟", "r": "To request a corporate credit card and了解 spending limits, please contact the finance department for details on the process and X."}
+{"key": "u101:ar:0", "t": "How do I request a company credit card and what are the spending limits?", "r": "لطلب بطاقة ائتمان الشركة، يرجى التواصل مع قسم الموارد البشرية، وحدود الإنفاق تُحدد في سياسات الشركة."}
+{"key": "u102:en:0", "t": "هل هناك برنامج مساعدة في رعاية الأطفال للآباء العاملين؟", "r": "X is the unknown value."}
+{"key": "u102:ar:0", "t": "Is there a childcare program for working parents?", "r": "يوجد برنامج مساعدة للأطفال للآباء العاملين، وقيمة X تُحدد عدد الأطفال المؤهلين."}
+{"key": "u103:en:0", "t": "ما هي المزايا أو الفوائد التقاعدية التي تقدمها الشركة؟", "r": "The company provides the following pension or retirement benefits: X."}
+{"key": "u103:ar:0", "t": "What pension or retirement benefits does the company offer?", "r": "تُقدّم الشركة مزايا تقاعدية أو معاشية تشمل X."}
+{"key": "u104:en:0", "t": "هل توجد خيارات الأسهم أو منح المساهمة متاحة للموظفين؟", "r": "X is the unknown value."}
+{"key": "u104:ar:0", "t": "Are there stock options or equity grants available for employees?", "r": "X"}
+{"key": "u105:en:0", "t": "ما هو الإجراء لتقديم طلب إضافي وكم يتم دفعه الإضافي؟", "r": "The procedure for filing an overtime request and how overtime is paid is outlined in the company's payroll policy document, which details the required forms, approval process, and payment methods for overtime hours worked."}
+{"key": "u105:ar:0", "t": "What are the procedures for submitting an overtime request and how is the overtime pay paid?", "r": "يتم تقديم طلب العمل الإضافي وفقًا للإجراءات المحددة في سياسة الشركة، ويُدفع الأجر الإضافي حسب الشروط والسياسات المعتمدة."}
+{"key": "u106:en:0", "t": "هل يمكنك شرح عملية تقييم الأداء وجدول الزمن؟", "r": "The performance appraisal process and timeline are outlined in the employee handbook, with appraisals conducted annually during the months of October through November."}
+{"key": "u106:ar:0", "t": "Can you explain the performance evaluation process and its timeline?", "r": "تُحدد عملية تقييم الأداء الجدول الزمني المخصص لها، وتشمل مراحل التخطيط والتنفيذ والتقييم النهائي، حيث يُستخدم X لتمثيل القيمة غير المعروفة."}
+{"key": "u107:en:0", "t": "هل هناك برنامج مساعدة الموظفين لاستشارات الصحة النفسية؟", "r": "X is the unknown value."}
+{"key": "u107:ar:0", "t": "Is there a employee assistance program for providing mental health counseling?", "r": "يوجد برنامج مساعدة للموظفين لتقديم استشارات الصحة النفسية، وقيمة X تُمثل عدد الموظفين الذين يحصلون على الاستشارات."}
+{"key": "u108:en:0", "t": "ما هي الإرشادات الخاصة بتأمين السفر التجاري؟", "r": "The guidelines for business travel insurance coverage are outlined in the company's travel policy document, which details eligible expenses, coverage limits, and required documentation for claims."}
+{"key": "u108:ar:0", "t": "What are the guidelines for business travel insurance coverage?", "r": "إرشادات تغطية التأمين على رحلات العمل تشمل تحديد المخاطر المحتملة، وتحديد الحد الأدنى من التغطية المطلوبة، والموافقة على شروط التأمين، وتحديث البيانات الشخصية والمالية بشكل دوري."}
+{"key": "u109:en:0", "t": "كيف يمكنني الحصول على الوصول إلى شبكة الواي فاي الخاصة بالضيوف؟", "r": "To access the guest Wi-Fi network for visitors, please visit the reception desk and request assistance from our staff."}
+{"key": "u109:ar:0", "t": "How do I get access to the guest WiFi network for visitors?", "r": "X يُستخدم لتحديد القيمة غير المعروفة."}
+{"key": "u110:en:0", "t": "هل هناك سياسة لباس للاجتماعات مع العملاء؟", "r": "The company has a dress code policy for client-facing meetings, and the specific requirements are outlined in the employee handbook."}
+{"key": "u110:ar:0", "t": "Is there a policy for formal dress in meetings with clients?", "r": "الشركة لا تمتلك سياسة محددة للزي الرسمي في الاجتماعات مع العملاء، وينبغي على الموظفين ارتداء الزي الذي يعكس المهنية والاحتراف."}
+{"key": "u111:en:0", "t": "ما هو الإجراء لتقديم شكوى أو مظلمة؟", "r": "The procedure for submitting a grievance or complaint is outlined in Section 5.2 of the Employee Handbook, and details can be found there."}
+{"key": "u111:ar:0", "t": "What are the procedures for submitting a complaint or appeal?", "r": "إجراءات تقديم شكوى أو تظلم تُحدد في القواعد والإجراءات الداخلية للشركة، ويمكن التعرف على التفاصيل المحددة لكل نوع من أنواع الشكاوى أو التظلمات من خلال التواصل مع قسم الشكاوى أو الاطلاع على الوثائق الرسمية ذات العلاقة."}
+{"key": "u112:en:0", "t": "هل تقدم الشركة حزمة مساعدة في الإقامة للعاملين الجدد؟", "r": "The company offers a relocation assistance package for new hires, with X representing the specific details of the package."}
+{"key": "u112:ar:0", "t": "Does the company offer a transition package for new employees?", "r": "تقدم الشركة حزمة مساعدة للانتقال للموظفين الجدد، وتشمل هذه الحزمة X."}
+{"key": "u113:en:0", "t": "كيف يمكنني التسجيل في برنامج استرداد الرسوم الدراسية؟", "r": "To enroll in the tuition reimbursement program, please contact the HR department for further details."}
+{"key": "u113:ar:0", "t": "How can I register for the educational fees payment program?", "r": "لتسجيلك في برنامج سداد الرسوم التعليمية، يرجى زيارة الموقع الرسمي للجامعة أو الاتصال بالإدارة المالية لتقديم طلب التسجيل."}
+{"key": "u114:en:0", "t": "هل هناك أي مكافآت للاستعانة بالموظفين لأجل توظيف ناجح؟", "r": "X is the unknown value."}
+{"key": "u114:ar:0", "t": "Are there referral bonuses for employees when they are successfully hired?", "r": "يُحدد المكافآت الإحالة لموظفي الشركة عند توظيفهم بنجاح من قبل الإدارة العليا، وستكون المكافأة مُعلنة في سياسات التوظيف."}
+{"key": "u115:en:0", "t": "متى يتم تحديد حفل العطلة السنوي للشركة؟", "r": "The annual company holiday party is scheduled for X."}
+{"key": "u115:ar:0", "t": "When is the company's annual holiday party scheduled?", "r": "يُحدد موعد حفل الشركة السنوي للعطلات في وقت يُعلن عنه لاحقاً."}
+{"key": "u116:en:0", "t": "ما هي سياسة الشركة относительно المكاتب الصديقة للحيوانات؟", "r": "The company's policy on pet-friendly offices is outlined in the employee handbook, and specific guidelines are provided for employees who wish to bring pets to work."}
+{"key": "u116:ar:0", "t": "What is the company's policy regarding allowing pets in offices?", "r": "سياسة الشركة بخصوص السماح بالحيوانات الأليفة في المكاتب هي أن X."}
+{"key": "u117:en:0", "t": "كيف يتم تعويض الأيام الرسمية (العطلة) إذا كانت تقع في نهاية الأسبوع؟", "r": "X is the unknown value."}
+{"key": "u117:ar:0", "t": "How are public holidays compensated if they fall on a weekend?", "r": "يتم تعويض أيام العطل الرسمية إذا صادفت عطلة نهاية الأسبوع بتعويض يوم عمل."}
+{"key": "u118:en:0", "t": "هل هناك برنامج توجيه رسمي للموظفين الجدد؟", "r": "X is the unknown value."}
+{"key": "u118:ar:0", "t": "Is there an official orientation program for new employees?", "r": "يوجد برنامج توجيه رسمي للموظفين الجدد، وX هو عدد الموظفين الجدد الذين تم توجيههم خلال العام الماضي."}
+{"key": "u119:en:0", "t": "ما هي الإرشادات الخاصة باستخدام الأجهزة المحمولة الشخصية لإجراء مكالمات العمل؟", "r": "The guidelines for using personal mobile devices for work calls are outlined in the company's telecommunications policy, which specifies X for the unknown value."}
+{"key": "u119:ar:0", "t": "What are the guidelines for using personal mobile devices in work calls?", "r": "يُرجى مراجعة الإرشادات المقدمة من قسم التكنولوجيا لاستخدام الأجهزة المحمولة الشخصية في مكالمات العمل، حيث يُعتبر X هو القيمة غير المعروفة."}
+{"key": "u120:en:0", "t": "كيف يمكنني طلب مكتب قائم أو كرسي إرجونيكي؟", "r": "To request a standing desk or ergonomic chair, please contact the HR department and submit a formal request form detailing your needs."}
+{"key": "u120:ar:0", "t": "How do I request a standing desk or a comfortable chair?", "r": "لطلب مكتبًا واقفًا أو كرسيًا مريحًا، يرجى التواصل مع قسم الموارد البشرية للحصول على التفاصيل والإجراءات اللازمة."}
+{"key": "u200:en:0", "t": "من هو الشخص المُتصل في لجنة المشتريات؟", "r": "The contact person for the procurement committee is X."}
+{"key": "u200:ar:0", "t": "Who is the person responsible for the procurement committee?", "r": "الشخص المسؤول عن لجنة المشتريات هو X."}
+{"key": "u202:en:0", "t": "أي مدير يوافق على طلبات الإجازة السنوية التي تتجاوز 30 يومًا؟", "r": "The manager who approves annual leave requests exceeding 30 days is X."}
+{"key": "u202:ar:0", "t": "Which manager approves annual leave exceeding 30 days?", "r": "X هو مدير يوافق على إجازة سنوية تتجاوز 30 يومًا."}
+{"key": "u203:en:0", "t": "كيف يتم تحديد درجة المعيشة اليومية للعاملين في الرحلات القصيرة؟", "r": "The per-diem grade for employees on short trips is determined based on the destination's location and the employee's duty station, with X representing the unknown value."}
+{"key": "u203:ar:0", "t": "How is the daily allowance rate determined for employees traveling on short trips?", "r": "يتم تحديد درجة البدل اليومي للموظفين الذين يسافرون في رحلات قصيرة وفقًا لسياسات الشركة والإجراءات المتبعة."}
+{"key": "u204:en:0", "t": "أين يمكنني العثور على نموذج طلب الإنفاق؟", "r": "The template for the expense claim form can be found in the company's shared drive under the \"Forms\" folder."}
+{"key": "u204:ar:0", "t": "Where can I find the expense reimbursement request form?", "r": "يمكنك العثور على نموذج طلب استرداد النفقات في قسم الموارد البشرية أو في الموقع الإلكتروني للشركة."}
+{"key": "u207:en:0", "t": "من هو المسؤول عن صيانة معدات Data Centre Tier III؟", "r": "The responsible party for maintaining the Data Centre Tier III hardware is X."}
+{"key": "u207:ar:0", "t": "Who is responsible for maintaining the third-level equipment in the data center?", "r": "المسؤول عن صيانة الأجهزة في مركز البيانات من المستوى الثالث هو X."}
+{"key": "u209:en:0", "t": "كيف يمكنني الوصول إلى أرشيف бюلлетين الموارد البشرية من عام 2024؟", "r": "To access the HR newsletter archives from 2024, please contact the HR department for X."}
+{"key": "u209:ar:0", "t": "How can I access the internal newsletter archive for Human Resources for 2024?", "r": "للاطلاع على أرشيف النشرة الداخلية للموارد البشرية لعام 2024، يرجى زيارة الموقع الرسمي للشركة أو الاتصال بالقسم المعني."}
+{"key": "u210:en:0", "t": "أي قسم يشرف على جدول استبدال السيارات؟", "r": "The department that oversees the vehicle replacement schedule is X."}
+{"key": "u210:ar:0", "t": "Which department oversees the company's vehicle replacement schedule?", "r": "يشرف قسم الموارد البشرية على جدول استبدال سيارات الشركة."}
+{"key": "u211:en:0", "t": "ما هو التخصيص المالي لفتح فرع جدة؟", "r": "The budget allocation for opening the Jeddah branch is X."}
+{"key": "u211:ar:0", "t": "What is the budget allocated for opening a branch in Jeddah?", "r": "القيمة المخصصة لافتتاح فرع جدة هي X."}
+{"key": "u213:en:0", "t": "ما هو العنوان الدقيق للمرآب المؤقت P3؟", "r": "The exact address of the temporary parking lot P3 is X."}
+{"key": "u213:ar:0", "t": "What is the exact title of the temporary parking situation P3?", "r": "X هو العنوان الدقيق لموقف السيارات المؤقت P3."}
+{"key": "u215:en:0", "t": "ما هي سياسة دفع مكافأة العمل الإضافي خلال ساعات العمل المخفضة في رمضان؟", "r": "The overtime pay policy during Ramadan reduced hours is X."}
+{"key": "u215:ar:0", "t": "What is the policy on additional pay during reduced working hours in Ramadan?", "r": "سياسة الأجر الإضافي خلال ساعات العمل المخفضة في رمضان هي X."}
+{"key": "u216:en:0", "t": "ما هو المورد المفضل لشراء السلع التي تتجاوز 500,000 ريال سعودي؟", "r": "The preferred supplier for purchases above 500,000 SAR is X."}
+{"key": "u216:ar:0", "t": "Which source is preferred for purchases exceeding 500,000 Saudi Riyal?", "r": "يُفضّل استخدام مورد الميزانية المخصصة للمشتريات التي تتجاوز 500,000 ريال سعودي (X)."}
+{"key": "u217:en:0", "t": "ما هو مسار الترقي إذا تأخرت طلب شراء من قبل لجنة المشتريات؟", "r": "The escalation path for a purchase request delayed by the procurement committee is X."}
+{"key": "u217:ar:0", "t": "What is the escalation path if the purchase order is delayed due to the procurement committee?", "r": "في حالة تأخر طلبية الشراء بسبب لجنة المشتريات، فإن مسار التصعيد هو X."}
+{"key": "u218:en:0", "t": "من يوافق على اختلافات الميزانية السنوية لكل قسم؟", "r": "The approval of annual budget variances for each department is determined by X."}
+{"key": "u218:ar:0", "t": "Who approves the differences in the annual budget for each department?", "r": "X يوافق على الفروقات في الميزانية السنوية لكل قسم."}
+{"key": "u219:en:0", "t": "كيف يتم ربط تقييم أداء الموظف بالمستوى المرتبط بالراتب؟", "r": "The employee performance rating is linked to the salary scale through a structured evaluation process that determines eligibility for salary adjustments, with X representing the unknown value."}
+{"key": "u219:ar:0", "t": "How is employee performance evaluation linked to the salary scale?", "r": "يُستخدم تقييم أداء الموظف لتحديد مستوى الرواتب الذي يُدرج في جدول الرواتب."}
+{"key": "n00:en:0", "t": "كم عدد مساحات التوقف في المكتب في دمام؟", "r": "The number of parking spaces at the Dammam office is X."}
+{"key": "n00:ar:0", "t": "How many parking spaces are there in the Dammam office?", "r": "X عدد مواقف السيارات في مكتب الدمام."}
+{"key": "n01:en:0", "t": "ما هو كود الملابس للزيارات العميلية؟", "r": "The dress code for customer visits is X."}
+{"key": "n01:ar:0", "t": "What are the dress code rules when visiting clients?", "r": "قواعد اللباس عند زيارة العملاء تُحدد في سياسة الشركة وتشمل ارتداء ملابس نظيفة وأنيقة تمثل الاحترافية والاحترام."}
+{"key": "n02:en:0", "t": "أي بنك يتعامل مع تحويلات الرواتب؟", "r": "The bank handling the payroll transfers is X."}
+{"key": "n02:ar:0", "t": "Which bank handles salary transfers?", "r": "يُحدد البنك المركزي تحويل الرواتب، ويكون هذا البنك مسؤولًا عن ذلك."}
+{"key": "n03:en:0", "t": "ما هو فترة الضمان للطابعات المكتبية؟", "r": "The warranty period of the office printers is X."}
+{"key": "n03:ar:0", "t": "What is the warranty period for office printers?", "r": "مدة ضمان طابعات المكاتب تختلف حسب نوع الطابعة وشركة الصانعة، ويمكن معرفة التفاصيل الدقيقة من خلال الوثائق الرسمية للمنتج أو الاتصال بالدعم الفني."}
+{"key": "n04:en:0", "t": "أي شركة نقل تسلم البرقيات؟", "r": "The courier company that delivers the mail is X."}
+{"key": "n04:ar:0", "t": "Which shipping company delivers the mail?", "r": "الشركة المحددة لتسليم البريد هي X."}
+{"key": "n05:en:0", "t": "كم هو مبلغ دعم اشتراك النادي؟", "r": "The amount of the gym membership subsidy is X."}
+{"key": "n05:ar:0", "t": "What is the value of the subscription support for the sports club?", "r": "قيمة دعم الاشتراك في النادي الرياضي هي X."}
+{"key": "n06:en:0", "t": "متى يغلق المطعم؟", "r": "The canteen closing time is X."}
+{"key": "n06:ar:0", "t": "When does the employee restaurant close?", "r": "X يغلق مطعم الموظفين في الوقت الذي يحدده المدير."}
+{"key": "n07:en:0", "t": "ما العقوبات التي تطبق على الفواتير المتأخرة من العملاء؟", "r": "The applicable fines for late invoices from customers are X."}
+{"key": "n07:ar:0", "t": "What is the penalty for customers delaying payment of invoices?", "r": "غرامة تأخر العملاء في سداد الفواتير هي X."}
+{"key": "n08:en:0", "t": "كم عدد الطائرات بدون طيار التي يمتلكها الشركة؟", "r": "The number of drones the company owns is X."}
+{"key": "n08:ar:0", "t": "How many drones does the company own?", "r": "الشركة تمتلك X طائرات مسيّرة."}
+{"key": "n09:en:0", "t": "ما هو المكافأة الإحالة للاستعارة الجديدة؟", "r": "The referral bonus for new hires is X."}
+{"key": "n09:ar:0", "t": "What is the reward for recommending a new employee?", "r": "ما مكافأة ترشيح موظف جديد؟ X"}
+{"key": "n10:en:0", "t": "ما هو سعر سهم الشركة؟", "r": "The share price of the company is X."}
+{"key": "n10:ar:0", "t": "What is the share price of the company?", "r": "X هو سعر سهم الشركة."}
+{"key": "n11:en:0", "t": "ما هو الفندق المستخدم لزوار مسقط؟", "r": "The hotel used for visitors in Muscat is X."}
+{"key": "n11:ar:0", "t": "What is the authorized hotel for visitors in Muscat?", "r": "X هو الفندق المعتمد للزوار في مسقط."}

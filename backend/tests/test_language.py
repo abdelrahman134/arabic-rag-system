@@ -86,3 +86,25 @@ def test_very_short_inputs(text: str) -> None:
 def test_tie_falls_back_to_previous() -> None:
     assert detect_language("مرحبا hello", previous="en") in ("ar", "en")  # letters decide
     assert detect_language("ab جد", previous="en") == "en"  # 1 word each, 2 letters each
+
+
+@pytest.mark.parametrize(
+    ("question", "lang"),
+    [
+        ("ما ملخص Information Security Policy Handbook 2024؟", "ar"),
+        ("وفقًا للمصادر، ما هو annual leave in version 2 of the leave policy؟", "ar"),
+        ("MMSI بتاع MSC LEA II؟", "ar"),
+        ("What does سياسة الإجازات السنوية للموظفين say about sick leave?", "en"),
+        ("speed of BLUE HERON", "en"),
+    ],
+)
+def test_question_language_ignores_borrowed_names(question: str, lang: str) -> None:
+    from app.core.language import question_language
+
+    assert question_language(question) == lang
+
+
+def test_short_reply_keeps_the_conversation_language() -> None:
+    from app.core.language import question_language
+
+    assert question_language("ok", "ar") == "ar"

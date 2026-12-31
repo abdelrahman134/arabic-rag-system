@@ -15,6 +15,7 @@ Every candidate is stored in ``extraction_attempts`` with its score.
 
 from __future__ import annotations
 
+import shutil
 import time
 from collections.abc import Callable
 from typing import Any, Literal
@@ -25,19 +26,23 @@ from sqlalchemy import delete, select
 from app.core.language import detect_language
 from app.db.models import ExtractionAttempt, ExtractionPath, Unit, VersionStatus
 from app.ingestion.model import Block, ParsedUnit
-from app.ingestion.ocr import Describer, OCREngine
-from app.ingestion.parsers.pdf import parse_pdf, pdfium_page_texts
+from app.ingestion.ocr import Describer, OCREngine, TesseractEngine
+from app.ingestion.page_layout import deskew, lift_stamps, read_page, turn
+from app.ingestion.parsers.pdf import parse_pdf, pdfium_page_texts, render_page
 from app.ingestion.pipeline import StageContext
 from app.ingestion.quality import (
     Quality,
     assess,
+    detect_corrupted_arabic,
     repair_arabic,
     repair_payload,
     repair_trustworthy,
+    unconfirmed_numbers,
 )
 from app.ingestion.status import set_status
 
 PARSED_KEY = "parsed_blocks"  # unit.quality_flags key holding the untouched parser output
+PAGE_MIN_SIDE = 900  # smaller images are pictures or crops, not pages
 IMAGE_LABEL = {"ar": "[نص من صورة]", "en": "[text from image]"}
 VISION_LABEL = {"ar": "[وصف الصورة]", "en": "[image description]"}
 
@@ -52,6 +57,11 @@ def _plain(blocks: list[dict[str, Any]]) -> str:
     return "\n".join(p for p in parts if p.strip())
 
 
+def _doubts(blocks: list[dict[str, Any]]) -> list[str]:
+    """Numbers the reader of the page itself was not sure of."""
+    return list(dict.fromkeys(n for b in blocks for n in b.get("doubtful") or []))
+
+
 def _is_empty_table(b: dict[str, Any]) -> bool:
     return b.get("kind") == "table" and not any(c for r in (b.get("rows") or []) for c in r)
 
@@ -61,12 +71,19 @@ class QualityStage:
 
     name = "quality"
 
-    def __init__(self, ocr: Callable[[], OCREngine], vision: Callable[[], Describer | None]):
+    def __init__(
+        self,
+        ocr: Callable[[], OCREngine],
+        vision: Callable[[], Describer | None],
+        check: OCREngine | None = None,
+    ):
         """Engines are created lazily (factories) so units without images cost nothing."""
         self._ocr_factory, self._vision_factory = ocr, vision
         self._ocr: OCREngine | None = None
         self._vision: Describer | None = None
         self._vision_loaded = False
+        self._check = check
+        self._cells: Any = False  # not looked for yet
 
     # -------------------------------------------------------------- engines
     def ocr(self) -> OCREngine:
@@ -212,11 +229,67 @@ class QualityStage:
                 if alt is not None and alt[1].score > chosen_q.score:
                     blocks, chosen_q, path = alt[0], alt[1], ExtractionPath.SECOND
 
+        # Corrupted Arabic text layer guard (opt-in): a page can score well lexically but
+        # contain unreadable split/dotless glyphs, which blocks whole-page OCR. When flagged,
+        # force the OCR fallback so the real text can be recovered.
+        corruption_flagged = False
+        corruption_signals: dict[str, Any] = {}
+        if (
+            cfg.arabic_corruption_guard
+            and u.has_text_layer
+            and u.unit_type.value == "page"
+            and chosen_q is not None
+            and chosen_q.ok
+        ):
+            cand = _plain([b for b in blocks if b.get("kind") != "image"])
+            corruption_flagged, corruption_signals, corruption_reasons = detect_corrupted_arabic(
+                cand,
+                min_arabic_chars=cfg.arabic_corruption_min_chars,
+                max_dotless_pct=cfg.arabic_corruption_max_dotless_pct,
+                max_persian_pct=cfg.arabic_corruption_max_persian_pct,
+                max_single_token_pct=cfg.arabic_corruption_max_single_token_pct,
+                max_short_token_pct=cfg.arabic_corruption_max_short_token_pct,
+                max_tokens_per_100_chars=cfg.arabic_corruption_max_tokens_per_100_chars,
+            )
+            if corruption_flagged:
+                flags["corruption_guard"] = {
+                    "flagged": True,
+                    "signals": corruption_signals,
+                    "reasons": corruption_reasons,
+                }
+                # mark as not-ok so the normal OCR fallback runs below
+                chosen_q = Quality(
+                    min(chosen_q.score, cfg.min_score - 0.01),
+                    False,
+                    {
+                        **chosen_q.signals,
+                        **{
+                            k: v
+                            for k, v in corruption_signals.items()
+                            if isinstance(v, (int, float))
+                        },
+                    },
+                    list(
+                        dict.fromkeys(
+                            chosen_q.reasons
+                            + ["suspected_corrupted_arabic_text_layer"]
+                            + corruption_reasons
+                        )
+                    ),
+                )
+                ctx.stats["corrupted_arabic_pages"] += 1
+            else:
+                flags["corruption_guard"] = {"flagged": False, "signals": corruption_signals}
+
         if (chosen_q is None or not chosen_q.ok) and u.image_key and u.unit_type.value == "page":
             ocr_blocks, q_ocr = self._ocr_page(ctx, u, cfg, page_area, lang)
             if q_ocr is not None and (chosen_q is None or q_ocr.score > chosen_q.score):
                 blocks, chosen_q, path = ocr_blocks, q_ocr, ExtractionPath.OCR
+            elif corruption_flagged and chosen_q is not None and not chosen_q.ok:
+                # OCR unavailable/failed but we know the text is corrupted: keep it flagged.
+                pass
 
+        flags.pop("uncertain_numbers", None)  # filled below, first by the pictures of the page
         image_texts, vision_used = self._image_regions(ctx, u, blocks, lang, flags)
         if (chosen_q is None or not chosen_q.ok) and image_texts:
             q_img = assess(image_texts, min_score=cfg.min_score)
@@ -242,6 +315,10 @@ class QualityStage:
         ).markdown()
         u.extraction_path = path if readable else ExtractionPath.NONE
         u.quality_score = chosen_q.score if chosen_q else 0.0
+        doubtful = chosen_q.uncertain if chosen_q and path is ExtractionPath.OCR else []
+        if doubtful:
+            seen = flags.get("uncertain_numbers", [])
+            flags["uncertain_numbers"] = list(dict.fromkeys([*doubtful, *seen]))
         flags["quality"] = (
             {"signals": chosen_q.signals, "reasons": chosen_q.reasons}
             if chosen_q
@@ -328,10 +405,10 @@ class QualityStage:
         self, ctx: StageContext, u: Unit, cfg: Any, page_area: float | None, lang: str
     ) -> tuple[list[dict[str, Any]], Quality | None]:
         assert u.image_key is not None
-        image = Image.open(ctx.storage.local_path(u.image_key))
         t0 = time.perf_counter()
         try:
-            r = self.ocr().read(image)
+            image = self._page_image(ctx, u)
+            out_blocks, text, engine = self._read(ctx, image, lang)
         except Exception as exc:
             self._record(
                 ctx,
@@ -344,19 +421,85 @@ class QualityStage:
                 error=f"{type(exc).__name__}: {exc}"[:500],
             )
             return [], None
-        q = assess(r.text, min_score=cfg.min_score)
+        q = assess(text, min_score=cfg.min_score)
+        doubtful = [*_doubts(out_blocks), *self._doubtful_numbers(image, text)]
+        if doubtful:
+            # Kept and searchable, but marked: a person should compare them with the page.
+            q.signals["uncertain_numbers"] = len(doubtful)
+            q.uncertain.extend(doubtful[:200])
+            q.reasons.append("these numbers could not be confirmed: " + ", ".join(doubtful[:20]))
+            ctx.stats["ocr_pages_uncertain_numbers"] += 1
         self._record(
             ctx,
             u,
             ExtractionPath.OCR,
-            r.engine,
-            r.text,
+            engine,
+            text,
             q,
             int((time.perf_counter() - t0) * 1000),
             chosen=q.ok,
         )
         ctx.stats["ocr_pages"] += 1
-        return [{"kind": "paragraph", "text": r.text, "ocr": True}], q
+        return out_blocks, q
+
+    def _page_image(self, ctx: StageContext, u: Unit) -> Image.Image:
+        """The page at OCR resolution; the stored viewer image when it cannot be rendered."""
+        assert u.image_key is not None
+        stored = Image.open(ctx.storage.local_path(u.image_key))
+        if ctx.version.file_type != "pdf" or not u.page:
+            return stored
+        try:
+            page = render_page(
+                ctx.storage.local_path(ctx.version.storage_key), u.page, ctx.settings.ocr.render_dpi
+            )
+        except Exception:  # e.g. a protected file: the stored render still works
+            ctx.stats["ocr_render_failed"] += 1
+            return stored
+        return page if page.width > stored.width else stored
+
+    def _read(
+        self, ctx: StageContext, image: Image.Image, lang: str
+    ) -> tuple[list[dict[str, Any]], str, str]:
+        """OCR blocks of a page image, their plain text and the engine name."""
+        engine, cfg = self.ocr(), ctx.settings.ocr
+        if not cfg.layout or min(image.size) < PAGE_MIN_SIDE:
+            r = engine.read(image)
+            return [{"kind": "paragraph", "text": r.text, "ocr": True}], r.text, r.engine
+        plain, stamps = lift_stamps(image)
+        level, angle = deskew(image)
+        check = self._cell_check(cfg)
+        blocks = read_page(
+            level,
+            engine.read,
+            rtl=lang == "ar",
+            max_pixels=cfg.max_pixels,
+            check=check.read if check else None,
+            plain=turn(plain, angle) if stamps else None,
+            stamps=stamps,
+        )
+        if stamps:
+            ctx.stats["ocr_stamps"] += len(stamps)
+        if angle:
+            ctx.stats["ocr_deskewed"] += 1
+        return blocks, _plain(blocks), f"{engine.name}+layout"
+
+    def _cell_check(self, cfg: Any) -> OCREngine | None:
+        """Second engine for the numbers of table cells, where it is installed."""
+        if self._cells is False:
+            found = cfg.cell_check and shutil.which("tesseract")
+            self._cells = TesseractEngine("eng", 7, fit=False) if found else None
+        cells: OCREngine | None = self._cells
+        return cells
+
+    def _doubtful_numbers(self, image: Image.Image, text: str) -> list[str]:
+        """Numbers (dates, ids, amounts) of the OCR text that a second engine did not see."""
+        if self._check is None:
+            return []
+        try:
+            other = self._check.read(image).text
+        except Exception:  # the check is optional: never lose the page over it
+            return []
+        return unconfirmed_numbers(text, other)
 
     def _image_regions(
         self,
@@ -370,6 +513,7 @@ class QualityStage:
         texts: list[str] = []
         vision_used = False
         page_img: Image.Image | None = None
+        tables: list[dict[str, Any]] = []
         for b in blocks:
             if b.get("kind") != "image" or b.get("ocr"):
                 continue
@@ -384,20 +528,26 @@ class QualityStage:
                 continue
             t0 = time.perf_counter()
             parts: list[str] = []
+            inner: list[dict[str, Any]] = []
             try:
-                r = self.ocr().read(image)
-                ocr_text = r.text
+                inner, ocr_text, engine = self._read(ctx, image, lang)
+                tables += [x for x in inner if x["kind"] == "table"]
                 self._record(
                     ctx,
                     u,
                     ExtractionPath.OCR,
-                    r.engine,
+                    engine,
                     ocr_text,
                     assess(ocr_text),
                     int((time.perf_counter() - t0) * 1000),
                     scope="region",
                 )
                 ctx.stats["ocr_images"] += 1
+                if doubtful := [*_doubts(inner), *self._doubtful_numbers(image, ocr_text)]:
+                    flags["uncertain_numbers"] = [
+                        *flags.get("uncertain_numbers", []),
+                        *doubtful[:200],
+                    ]
             except Exception as exc:
                 ocr_text = ""
                 self._record(
@@ -411,8 +561,9 @@ class QualityStage:
                     error=f"{type(exc).__name__}: {exc}"[:500],
                     scope="region",
                 )
-            if ocr_text.strip():
-                parts.append(f"{IMAGE_LABEL.get(lang, IMAGE_LABEL['ar'])} {ocr_text}")
+            shown = _plain([x for x in inner if x["kind"] != "table"])
+            if shown.strip():
+                parts.append(f"{IMAGE_LABEL.get(lang, IMAGE_LABEL['ar'])} {shown}")
             vis = self.vision()
             words = len(ocr_text.split())
             if vis is not None and words < ctx.settings.vlm.describe_below_words:
@@ -449,6 +600,7 @@ class QualityStage:
             b["ocr"] = True
             if b["text"]:
                 texts.append(b["text"])
+        blocks += tables  # their rows can now reach the table store
         return "\n".join(texts), vision_used
 
 

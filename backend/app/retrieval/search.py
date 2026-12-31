@@ -22,19 +22,23 @@ import time
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from itertools import zip_longest
 from typing import Any
 
 from qdrant_client import QdrantClient, models
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.language import detect_language
+from app.core.corpus import MAIN, SSB
+from app.core.language import question_language
 from app.core.settings import Settings
 from app.db.models import Chunk
 from app.retrieval.embeddings import Embedder
 from app.retrieval.index import DENSE, SPARSE
 from app.retrieval.rerank import Reranker
 from app.retrieval.sparse import query_vector
+from app.retrieval.translation import check_translation
+from app.services.rbac import ssb_role_ids
 
 Translator = Callable[[str, str], str | None]  # (query, target language) -> translation
 
@@ -88,18 +92,106 @@ class SearchResult:
     not_found: bool
     timings_ms: dict[str, float] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    #: What was asked versus what the permitted corpus could provide.
+    coverage: Any = None
 
 
-def permission_filter(role_ids: Sequence[int]) -> models.Filter:
-    """Latest versions the user may read (any of their roles is allowed)."""
-    return models.Filter(
-        must=[
-            models.FieldCondition(key="is_latest", match=models.MatchValue(value=True)),
-            models.FieldCondition(
-                key="allowed_role_ids", match=models.MatchAny(any=list(role_ids))
-            ),
-        ]
-    )
+def point_counts_for_version(
+    client: QdrantClient, collection: str, version_id: str
+) -> tuple[int, int]:
+    """(points, points excluded by review_ok) of one document version.
+
+    Read-only. Used to verify searchability instead of inferring it from the
+    registry.
+    """
+    must = [models.FieldCondition(key="version_id", match=models.MatchValue(value=str(version_id)))]
+    total = client.count(collection, count_filter=models.Filter(must=must), exact=True).count
+    blocked = client.count(
+        collection,
+        count_filter=models.Filter(
+            must=[
+                *must,
+                models.FieldCondition(key="review_ok", match=models.MatchValue(value=False)),
+            ]
+        ),
+        exact=True,
+    ).count
+    return int(total), int(blocked)
+
+
+def permission_filter(
+    role_ids: Sequence[int],
+    *,
+    include_needs_review: bool = False,
+    corpus: str | None = None,
+    versions: str = "latest",
+    documents: Sequence[str] | None = None,
+    only_in_review: bool = False,
+) -> models.Filter:
+    """Latest versions the user may read (any of their roles is allowed).
+
+    ``versions``: "latest" (default), "earlier" (only replaced ones) or "all". The role
+    filter is the same in every case.
+
+    ``needs_review`` documents are excluded by default: their extraction is known
+    to be unreliable, so citing them as fact would be worse than saying nothing.
+
+    ``corpus`` restricts the source family (``main`` / ``ssb``). It is a routing
+    tag applied inside the same query filter - never a replacement for the role
+    filter. Points indexed before the field existed count as ``main``.
+
+    ``documents`` narrows the search to these documents, among those the roles allow.
+    ``only_in_review`` finds nothing but documents that wait for review.
+    """
+    must = [
+        models.FieldCondition(key="allowed_role_ids", match=models.MatchAny(any=list(role_ids))),
+    ]
+    if versions != "all":
+        current = models.MatchValue(value=versions != "earlier")
+        must.insert(0, models.FieldCondition(key="is_latest", match=current))
+    if documents is not None:
+        must.append(
+            models.FieldCondition(key="document_id", match=models.MatchAny(any=list(documents)))
+        )
+    if only_in_review:
+        must.append(models.FieldCondition(key="review_ok", match=models.MatchValue(value=False)))
+    elif not include_needs_review:
+        # review_ok is absent on points indexed before this field existed: treat
+        # absent as allowed so a rollout never hides the whole corpus, while
+        # explicitly flagged needs_review documents are excluded.
+        must.append(
+            # Nested filters are valid in Qdrant; the stubs type must as Condition only.
+            models.Filter(  # type: ignore[arg-type]
+                should=[
+                    models.FieldCondition(key="review_ok", match=models.MatchValue(value=True)),
+                    models.IsEmptyCondition(is_empty=models.PayloadField(key="review_ok")),
+                ]
+            )
+        )
+    if corpus == MAIN:
+        must.append(
+            models.Filter(  # type: ignore[arg-type]
+                should=[
+                    models.FieldCondition(key="corpus", match=models.MatchValue(value=MAIN)),
+                    models.IsEmptyCondition(is_empty=models.PayloadField(key="corpus")),
+                ]
+            )
+        )
+    elif corpus:
+        must.append(models.FieldCondition(key="corpus", match=models.MatchValue(value=corpus)))
+    return models.Filter(must=must)
+
+
+def apply_query_aliases(query: str, aliases: dict[str, str]) -> str:
+    """Replace known domain aliases in a query (e.g. قوة القدس -> فيلق القدس).
+
+    Documents often use one name for an entity while users use another; without this
+    the reranker scores the right passage below the relevance threshold.
+    """
+    for alias, canonical in (aliases or {}).items():
+        if alias and canonical:
+            query = query.replace(alias, canonical)
+    return query
 
 
 class Retriever:
@@ -130,78 +222,171 @@ class Retriever:
         rerank: bool = True,
         expand: bool = True,
         previous_language: str | None = None,
+        corpus: str | None = None,
+        versions: str = "latest",
+        documents: Sequence[str] | None = None,
+        candidate_limit: int | None = None,
+        only_in_review: bool = False,
     ) -> SearchResult:
-        """Retrieve for ``query`` as a user holding ``role_ids``."""
+        """Retrieve for ``query`` as a user holding ``role_ids``.
+
+        ``corpus`` routes to one source family. Without it every place goes to the
+        documents, and the ship texts are searched as well, in places of their own,
+        only when no document is a clear match. ``documents`` searches inside these
+        documents only; ``candidate_limit`` is the number of passages read per family.
+        """
         cfg = self.settings.retrieval
+        limit = candidate_limit or cfg.candidates
         top_k = top_k or cfg.rerank_top_k
         min_score = cfg.rerank_min_score if min_score is None else min_score
+        query = apply_query_aliases(query, cfg.query_aliases)
         t: dict[str, float] = {}
         notes: list[str] = []
         if not role_ids:  # no roles: nothing is visible (never "no filter")
             return SearchResult(query, None, None, [], [], [], True, t, ["user has no roles"])
 
         t0 = time.perf_counter()
-        lang = detect_language(query, previous_language)  # type: ignore[arg-type]
+        lang = question_language(query, previous_language)  # type: ignore[arg-type]
         translation = None
         if cfg.cross_lingual_expansion and self.translator is not None and lang:
             target = "en" if lang == "ar" else "ar"
             translation = self.translator(query, target)
             if translation is None:
                 notes.append("query translation unavailable: keyword search on original only")
+            else:
+                translation, found = check_translation(query, translation, target, cfg.glossary)
+                notes += found
         t["translate"] = (time.perf_counter() - t0) * 1000
 
         t0 = time.perf_counter()
         dense = self.embedder.embed([query])[0]
         t["embed"] = (time.perf_counter() - t0) * 1000
 
-        t0 = time.perf_counter()
-        flt = permission_filter(role_ids)
-        prefetch = [models.Prefetch(query=dense, using=DENSE, limit=cfg.candidates, filter=flt)]
-        for q in [query] + ([translation] if translation else []):
-            idx, vals = query_vector(q)
-            if idx:
-                prefetch.append(
-                    models.Prefetch(
-                        query=models.SparseVector(indices=idx, values=vals),
-                        using=SPARSE,
-                        limit=cfg.candidates,
-                        filter=flt,
+        # SSB administrators see every SSB document. The expansion is resolved
+        # only for the SSB corpus and only when it is queried; the role filter
+        # itself stays in the Qdrant query (never "no filter").
+        ssb_roles: list[int] | None = None
+
+        def roles_for(source_corpus: str | None) -> Sequence[int]:
+            nonlocal ssb_roles
+            if source_corpus != SSB:
+                return role_ids
+            if ssb_roles is None:
+                with self.session_factory() as s:
+                    ssb_roles = ssb_role_ids(s, list(role_ids))
+            return ssb_roles
+
+        def fetch(source_corpus: str | None) -> list[Hit]:
+            """One hybrid RRF query for one corpus (or every corpus)."""
+            flt = permission_filter(
+                roles_for(source_corpus),
+                include_needs_review=cfg.include_needs_review,
+                corpus=source_corpus,
+                versions=versions,
+                documents=documents,
+                only_in_review=only_in_review,
+            )
+            prefetch = [models.Prefetch(query=dense, using=DENSE, limit=limit, filter=flt)]
+            for q in [query] + ([translation] if translation else []):
+                idx, vals = query_vector(q)
+                if idx:
+                    prefetch.append(
+                        models.Prefetch(
+                            query=models.SparseVector(indices=idx, values=vals),
+                            using=SPARSE,
+                            limit=limit,
+                            filter=flt,
+                        )
                     )
-                )
-        res = self.client.query_points(
-            self.collection,
-            prefetch=prefetch,
-            query=models.FusionQuery(fusion=models.Fusion.RRF),
-            query_filter=flt,
-            limit=cfg.candidates,
-            with_payload=True,
-        )
-        candidates = [_hit(p) for p in res.points]
+            res = self.client.query_points(
+                self.collection,
+                prefetch=prefetch,
+                query=models.FusionQuery(fusion=models.Fusion.RRF),
+                query_filter=flt,
+                limit=limit,
+                with_payload=True,
+            )
+            return [_hit(p) for p in res.points]
+
+        use_reranker = rerank and self.reranker is not None
+        examined = [corpus or MAIN]
+        t0 = time.perf_counter()
+        candidates = fetch(corpus or MAIN)
         t["qdrant"] = (time.perf_counter() - t0) * 1000
 
+        def scored(hits: list[Hit]) -> float:
+            """Scores the passages in place; the best score."""
+            if self.reranker is None or not hits:
+                return 0.0
+            for h, x in zip(
+                hits, self.reranker.score(query, [h.passage() for h in hits]), strict=True
+            ):
+                h.rerank_score = x
+            return max(h.rerank_score or 0.0 for h in hits)
+
         t0 = time.perf_counter()
-        if rerank and self.reranker is not None and candidates:
-            scores = self.reranker.score(query, [h.passage() for h in candidates])
-            for h, s in zip(candidates, scores, strict=True):
-                h.rerank_score = s
+        top = scored(candidates) if use_reranker else 0.0
+        if corpus is None and documents is None and top < cfg.documents_only_score:
+            examined.append(SSB)
+            ships = fetch(SSB)
+            if use_reranker:
+                scored(ships)
+                candidates += ships
+            else:  # nothing says which family is right: take turns
+                both = zip_longest(candidates, ships)
+                candidates = [h for pair in both for h in pair if h is not None][:limit]
+        if use_reranker and self.reranker is not None and candidates:
             ranked = sorted(candidates, key=lambda h: h.rerank_score or 0.0, reverse=True)
-            if translation and (ranked[0].rerank_score or 0.0) < min_score:
+            translated_top: set[str] = set()
+            if translation and (ranked[0].rerank_score or 0.0) < max(
+                min_score, cfg.rerank_sure_score
+            ):
                 # Cross-lingual rescue: the reranker scores question/source pairs in two
                 # languages low (Phase 3: right chunk at rank 1 with 0.02-0.06). Only when
-                # the query would otherwise be "not found", re-score the best candidates
+                # no passage is a sure match, re-score the best candidates
                 # against the translated query and keep the higher score.
                 head = ranked[: cfg.cross_lingual_rescore]
                 again = self.reranker.score(translation, [h.passage() for h in head])
                 for h, s2 in zip(head, again, strict=True):
                     h.rerank_score = max(h.rerank_score or 0.0, s2)
                 ranked = sorted(candidates, key=lambda h: h.rerank_score or 0.0, reverse=True)
+                translated_top = {
+                    h.chunk_id
+                    for h, _ in sorted(
+                        zip(head, again, strict=True), key=lambda p: p[1], reverse=True
+                    )[:3]
+                }
                 notes.append("rescored against the translated query")
-            # min_score decides "not found" (is anything relevant at all?); once the best
+            # min_score decides "not candidates" (is anything relevant at all?); once the best
             # hit passes it, further hits only need keep_score: the second document of a
             # comparison or a conflicting source often scores far below the first.
-            if ranked and (ranked[0].rerank_score or 0.0) >= min_score:
-                floor = min(min_score, cfg.rerank_keep_score)
-                hits = [h for h in ranked if (h.rerank_score or 0.0) >= floor][:top_k]
+            best = ranked[0].rerank_score or 0.0 if ranked else 0.0
+            cross = (
+                bool(translation)
+                and bool(ranked)
+                and bool(ranked[0].language)
+                and ranked[0].language != lang
+            )
+            if best >= min_score:
+                hits = [
+                    h
+                    for h in ranked
+                    if (h.rerank_score or 0.0) >= min(min_score, cfg.rerank_keep_score)
+                ][:top_k]
+            elif (
+                cross
+                and best >= cfg.cross_lingual_min_score
+                and ranked[0].chunk_id in translated_top
+            ):
+                # The absolute gate was calibrated on one-language pairs; for a
+                # cross-lingual hit it rejects evidence that both the original and the
+                # translated query rank first. Accept only with that agreement.
+                notes.append("accepted by the cross-lingual gate")
+                hits = [
+                    h
+                    for h in ranked
+                    if (h.rerank_score or 0.0) >= min(min_score, cfg.rerank_keep_score)
+                ][:top_k]
             else:
                 hits = []
         else:
@@ -212,8 +397,30 @@ class Retriever:
         sections = self._expand(hits) if expand else []
         t["expand"] = (time.perf_counter() - t0) * 1000
         t["total"] = sum(v for k, v in t.items() if k != "total")
+        from app.evidence.model import Coverage
+
+        # Authorization-safe: only the corpus families actually searched and
+        # generic limitations. Never a count of inaccessible documents, so an
+        # ordinary user cannot tell "absent" from "inaccessible".
+        coverage = Coverage(
+            subject_requested=query,
+            subject_matched=", ".join(sorted({h.file_name for h in hits}))[:500],
+            datasets_examined=examined,
+            records_considered=len(candidates),
+            result_limit=top_k,
+            truncated=bool(candidates) and len(hits) >= top_k and len(candidates) > len(hits),
+            limitations=(
+                []
+                if hits
+                else [
+                    "No matching evidence passed the relevance threshold "
+                    "in the permitted documents."
+                ]
+            )
+            + (["Translation was used for keyword search only."] if translation else []),
+        )
         return SearchResult(
-            query, lang, translation, candidates, hits, sections, not hits, t, notes
+            query, lang, translation, candidates, hits, sections, not hits, t, notes, coverage
         )
 
     def _expand(self, hits: list[Hit]) -> list[Section]:
