@@ -11,6 +11,7 @@ Whatever was not covered is said by code, never left to the model.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import time
@@ -75,6 +76,11 @@ SAY: dict[str, dict[str, str]] = {
         "unread": "Not readable and therefore not covered: {pages}.",
         "range": " (pages 1-{n})",
         "pages": "pages {p}",
+        "page": "page {p}",
+        "unread_here": "Note: {pages} of “{doc}” could not be read, so nothing from there is "
+        "used here.",
+        "unread_maybe": "Note: {pages} of “{doc}” could not be read. The answer may be there; "
+        "please look at the page itself.",
         "more": "This list may be incomplete: more passages match than could be read.",
         "count": "There are {n} documents{what} that you can open.",
         "none": "There is no document{what} that you can open.",
@@ -103,6 +109,10 @@ SAY: dict[str, dict[str, str]] = {
         "unread": "صفحات غير مقروءة ولذلك لا يشملها الملخص: {pages}.",
         "range": " (الصفحات 1-{n})",
         "pages": "الصفحات {p}",
+        "page": "الصفحة {p}",
+        "unread_here": "تنبيه: تعذّرت قراءة {pages} من «{doc}»، لذلك لم يُستخدم منها شيء هنا.",
+        "unread_maybe": "تنبيه: تعذّرت قراءة {pages} من «{doc}». قد تكون الإجابة فيها، فراجع "
+        "الصفحة نفسها.",
         "more": "قد تكون هذه القائمة غير كاملة: المقاطع المطابقة أكثر مما أمكن قراءته.",
         "count": "عدد المستندات{what} التي يمكنك فتحها: {n}.",
         "none": "لا يوجد مستند{what} يمكنك فتحه.",
@@ -274,10 +284,43 @@ class DocumentLane:
                 doc=named[0].title, others=", ".join(x.line() for x in older)
             )  # fmt: skip
         if a.not_found and named:
-            return self._not_inside(a, question, standalone, lang, roles, named[0])
-        if a.not_found:
+            a = self._not_inside(a, question, standalone, lang, roles, named[0])
+        elif a.not_found:
             self._review_note(a, standalone, lang, roles, titles)
+        self._unread_note(a, lang, named)
         return a
+
+    def _unread_note(self, a: Answer, lang: str, named: list[Title]) -> None:
+        """Pages without readable text in the documents the answer rests on, or in those that
+        came closest when nothing was found: the answer may stand there."""
+        if a.route == "summary":
+            return  # says so itself
+        used = {s.version_id for s in a.sources} | {x.version_id for x in named}
+        if a.not_found:
+            sure = self.settings.retrieval.rerank_sure_score
+            close = [c for c in a.retrieval_candidates or [] if (c.get("score") or 0.0) >= sure]
+            used |= {str(c.get("version_id")) for c in close[:3]}
+        ids = []
+        for x in used:
+            with contextlib.suppress(ValueError, TypeError, AttributeError):
+                ids.append(UUID(x))
+        if not ids:
+            return
+        with self.session_factory() as s:
+            rows = s.execute(
+                select(DocumentVersion.file_name, Unit.page)
+                .join(Unit, Unit.version_id == DocumentVersion.id)
+                .where(DocumentVersion.id.in_(ids), Unit.needs_review.is_(True))
+                .order_by(DocumentVersion.file_name, Unit.page)
+            ).all()
+        pages: dict[str, list[int]] = {}
+        for name, page in rows:
+            if page:
+                pages.setdefault(name, []).append(page)
+        for name, found in pages.items():
+            say = SAY[lang]["pages" if len(found) > 1 else "page"].format(p=spans(found))
+            key = "unread_maybe" if a.not_found else "unread_here"
+            a.text = a.text.rstrip() + "\n\n" + SAY[lang][key].format(pages=say, doc=name)
 
     def _rule_and_ships(
         self, question: str, lang: str, roles: list[int], t: dict[str, float], plan: Plan

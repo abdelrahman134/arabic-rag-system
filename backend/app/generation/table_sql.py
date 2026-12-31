@@ -263,6 +263,14 @@ def _rows_behind(con: duckdb.DuckDBPyConnection, sql: str) -> dict[str, Any] | N
         "columns": [cols[i] for i in keep],
         "count": len(rows),
         "rows": [[r[i] for i in keep] for r in rows[:SHOWN_ROWS]],
+        "values": sorted(  # all numbers the calculation could use, also of rows not shown
+            {
+                f"{r[i]:g}" if isinstance(r[i], float) else str(r[i])
+                for r in rows
+                for i in keep
+                if isinstance(r[i], int | float) and not isinstance(r[i], bool)
+            }
+        ),
     }
 
 

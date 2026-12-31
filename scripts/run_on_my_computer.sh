@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Part B of Phases 34 to 37: proves and tunes the new version on this computer (WSL2 + Docker).
+# Part B of Phases 34 to 38: proves and tunes the new version on this computer (WSL2 + Docker).
 # Ships and documents are tested in the same run. Only the current version is tested.
 #
 #   scripts/run_on_my_computer.sh            next steps, in order, until something needs you
 #   scripts/run_on_my_computer.sh <step>     one step: check backup build test-phase35 heldout
-#                                            documents import-tests tune ocr report rollback
+#                                            documents documents38 import-tests tune ocr report rollback
 #   scripts/run_on_my_computer.sh status     what is done
 #
 # A failed step says why and stops. The next run continues there. The script never deploys,
 # merges, deletes data or changes the live collection. Results: data/part-b/RESULTS_TO_SEND.md
 set -euo pipefail
 cd "$(dirname "$0")/.."
-STEPS=(check backup build test-phase35 heldout documents import-tests tune ocr report)
+STEPS=(check backup build test-phase35 heldout documents documents38 import-tests tune ocr report)
 # at least 460 questions of the bank: fewer say too little about a language
 W=data/part-b; SMALL="${PART_B_BANK:-460}"; ((SMALL >= 460)) || SMALL=460; LOAD_S="${PART_B_LOAD_SECONDS:-180}"; SOAK_S="${PART_B_SOAK_SECONDS:-3600}"
 if [[ -n "${COMPOSE_FILE:-}" ]]; then DC=(docker compose); else DC=(docker compose -f docker-compose.prod.yml); fi
@@ -206,6 +206,37 @@ step_documents() {
   finish documents
 }
 
+# Phase 38: 94 questions about invented contracts, rules, reports, lists and scanned pages, and how
+# exactly 30 scanned pages are read. Again in a database, a collection and a folder of their own.
+step_documents38() {
+  need build; only_local
+  (cd "$W/src-p35/eval/docpack38" && sha256sum --quiet -c FROZEN.sha256) || stop "the document pack was changed"
+  local d=$W/results/docpack38 db=rag_docpack38
+  mkdir -p "$d"; chmod a+rwX "$W/results" "$d"
+  local own="-e POSTGRES_DB=$db -e QDRANT_COLLECTION_ALIAS=chunks38 -e QDRANT_COLLECTION=chunks38_v1 -e STORAGE_ROOT=/results/docpack38/storage"
+  local job="-v $PWD/$W/src-p35/eval:/eval -v $PWD/$W/results:/results -e PYTHONPATH=/app:/ -e ALLOW_REMOTE_MODELS=false -e ENRICH_ENABLED=false $own"
+  read -r -a EXTRA <<<"$own"
+  once docpack38-database "${DC[@]}" exec -T postgres sh -c \
+    "psql -U \"\$POSTGRES_USER\" -d postgres -tAc \"select 1 from pg_database where datname='$db'\" | grep -q 1 || createdb -U \"\$POSTGRES_USER\" $db"
+  once docpack38-tables in_image rag-backend:p35 "$W/src-p35" python -m app.cli db-upgrade
+  JOB_IMAGE=rag-backend:p35 INGEST_CMD="python -m eval.docpack38.read_scans /results/docpack38/scans.jsonl" \
+    INGEST_VOLUMES="$job" once docpack38-scans scripts/gpu_mode.sh ingest
+  JOB_IMAGE=rag-backend:p35 INGEST_CMD="python -m app.cli ingest /eval/docpack38 --metadata /eval/docpack38/ingest.json --sync --create-roles" \
+    INGEST_VOLUMES="$job" once docpack38-read scripts/gpu_mode.sh ingest
+  pause_app
+  once docpack38-summaries in_image rag-backend:p35 "$W/src-p35" python -m app.cli reprocess
+  once docpack38-ask in_image rag-backend:p35 "$W/src-p35" python -m eval.documents37.run ask --set docpack38 \
+    --out /results/docpack38/answers.jsonl --minutes 100000
+  once docpack38-score in_image rag-backend:p35 "$W/src-p35" python -m eval.documents37.run score --set docpack38 \
+    /results/docpack38/answers.jsonl --out /results/docpack38/scores
+  once docpack38-scan-score in_image rag-backend:p35 "$W/src-p35" python -m eval.docpack38.score \
+    /results/docpack38/scans.jsonl --out /results/docpack38/scores/docpack38-cells__p35.json
+  EXTRA=()
+  resume_app
+  cp "$d"/scores/docpack38*__p35.json "$W/"
+  finish documents38
+}
+
 watch_gpu() { # <file>: peak memory from now on; sets $GPU_PID
   rm -f "$1"
   "${HELP[@]}" gpu "$1" & GPU_PID=$!
@@ -338,6 +369,6 @@ echo "$version" >"$W/version"
 case "${1:-}" in
   "") for STEP in "${STEPS[@]}"; do is_done "$STEP" || { say "=== $STEP"; "step_$STEP"; }; done; say "all steps are done" ;;
   status) for STEP in "${STEPS[@]}"; do is_done "$STEP" && echo "done     $STEP" || echo "waiting  $STEP"; done ;;
-  check | backup | build | test-phase35 | heldout | documents | import-tests | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
+  check | backup | build | test-phase35 | heldout | documents | documents38 | import-tests | tune | ocr | report | rollback) STEP=$1; "step_$1" ;;
   *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

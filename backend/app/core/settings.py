@@ -152,6 +152,8 @@ class OCRSettings(_EndpointSettings):
     layout: bool = True
     # Second engine whose numbers are compared with the first ("" = no check).
     check_backend: Literal["", "tesseract"] = ""
+    # Numbers in scanned table cells are read a second time by Tesseract (when installed).
+    cell_check: bool = True
     max_new_tokens: int = Field(default=2048, gt=0)
     max_pixels: int = Field(default=2_400_000, gt=0)  # model-card recommended input size
     dtype: Literal["auto", "bfloat16", "float32"] = "float32"  # precision the CER was measured in

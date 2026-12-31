@@ -68,9 +68,7 @@ def rank_tables(
     pool = sorted(tables, key=lambda tb: not named(tb))[:MAX_COMPARED]
     texts = [f"{tb.file_name} {tb.sheet or ''}\n{tb.schema}"[:1500] for tb in pool]
     scores = score(question, texts) if score is not None else [0.0] * len(pool)
-    order = sorted(
-        range(len(pool)), key=lambda i: (not named(pool[i]), -scores[i], i)
-    )
+    order = sorted(range(len(pool)), key=lambda i: (not named(pool[i]), -scores[i], i))
     return [(scores[i], pool[i]) for i in order]
 
 
@@ -93,11 +91,7 @@ def _rows_entity_ok(question: str, result: dict[str, Any]) -> bool:
         return True
     columns = [str(c) for c in result.get("columns") or []]
     rows = result.get("rows") or []
-    id_cols = [
-        i
-        for i, c in enumerate(columns)
-        if ID_COLUMN.search(c)
-    ]
+    id_cols = [i for i, c in enumerate(columns) if ID_COLUMN.search(c)]
     if not id_cols:
         # No named identifier column: check values that look like identifiers.
         id_cols = [
@@ -169,8 +163,14 @@ class TableLane:
         }
 
     def _table_calc(
-        self, question: str, standalone: str, lang: str, roles: list[int], t: dict[str, float],
-        documents: list[str] | None = None, agreed: bool = True,
+        self,
+        question: str,
+        standalone: str,
+        lang: str,
+        roles: list[int],
+        t: dict[str, float],
+        documents: list[str] | None = None,
+        agreed: bool = True,
         otherwise: Callable[..., Answer] | None = None,
     ) -> Answer:
         """``documents``: only tables of these. ``agreed``: both readings of the question see a
@@ -263,6 +263,7 @@ class TableLane:
                 page_to=tb.page_to,
                 sheet=tb.sheet,
                 text=f"Query: {result['sql']}\nResult:\n{format_result(result)}",
+                calculated_from=(result.get("used") or {}).get("values") or [],
             )
             a = self._generate(question, standalone, lang, "table_calc", [src], t)
             a.sql = result["sql"]

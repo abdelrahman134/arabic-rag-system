@@ -600,7 +600,7 @@ def test_two_readings_of_the_question_choose_the_way(
 
         def lane(*_: Any, name: str = name, **__: Any) -> Any:
             taken.append(name)
-            return SimpleNamespace(not_found=False)
+            return SimpleNamespace(not_found=False, route="summary")
 
         monkeypatch.setattr(p, name, lane)
     lib.ask(p, "annual leave", first)
@@ -692,12 +692,12 @@ UNSURE = {"quality": {"reasons": ["symbols inside words"], "signals": {"chars": 
     [
         ([], 5, True),
         ([EMPTY, EMPTY], 36, True),  # a cover and a picture page hide nothing
-        ([EMPTY, UNSURE], 36, False),
+        ([EMPTY, UNSURE], 36, True),  # misread pages are not in the index either (Phase 38)
         ([EMPTY] * 5, 10, False),  # much of the file could not be read
-        ([{}], 36, False),  # reason not known
+        ([{}], 4, True),
     ],
 )
-def test_a_page_without_text_does_not_hide_the_document(
+def test_an_unread_page_does_not_hide_the_document(
     flagged: list[dict[str, Any]], total: int, want: bool
 ) -> None:
     assert may_be_searched(flagged, total) is want

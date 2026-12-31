@@ -15,6 +15,7 @@ Every candidate is stored in ``extraction_attempts`` with its score.
 
 from __future__ import annotations
 
+import shutil
 import time
 from collections.abc import Callable
 from typing import Any, Literal
@@ -25,8 +26,8 @@ from sqlalchemy import delete, select
 from app.core.language import detect_language
 from app.db.models import ExtractionAttempt, ExtractionPath, Unit, VersionStatus
 from app.ingestion.model import Block, ParsedUnit
-from app.ingestion.ocr import Describer, OCREngine
-from app.ingestion.page_layout import deskew, read_page
+from app.ingestion.ocr import Describer, OCREngine, TesseractEngine
+from app.ingestion.page_layout import deskew, lift_stamps, read_page, turn
 from app.ingestion.parsers.pdf import parse_pdf, pdfium_page_texts, render_page
 from app.ingestion.pipeline import StageContext
 from app.ingestion.quality import (
@@ -56,6 +57,11 @@ def _plain(blocks: list[dict[str, Any]]) -> str:
     return "\n".join(p for p in parts if p.strip())
 
 
+def _doubts(blocks: list[dict[str, Any]]) -> list[str]:
+    """Numbers the reader of the page itself was not sure of."""
+    return list(dict.fromkeys(n for b in blocks for n in b.get("doubtful") or []))
+
+
 def _is_empty_table(b: dict[str, Any]) -> bool:
     return b.get("kind") == "table" and not any(c for r in (b.get("rows") or []) for c in r)
 
@@ -77,6 +83,7 @@ class QualityStage:
         self._vision: Describer | None = None
         self._vision_loaded = False
         self._check = check
+        self._cells: Any = False  # not looked for yet
 
     # -------------------------------------------------------------- engines
     def ocr(self) -> OCREngine:
@@ -245,13 +252,30 @@ class QualityStage:
                 max_tokens_per_100_chars=cfg.arabic_corruption_max_tokens_per_100_chars,
             )
             if corruption_flagged:
-                flags["corruption_guard"] = {"flagged": True, "signals": corruption_signals, "reasons": corruption_reasons}
+                flags["corruption_guard"] = {
+                    "flagged": True,
+                    "signals": corruption_signals,
+                    "reasons": corruption_reasons,
+                }
                 # mark as not-ok so the normal OCR fallback runs below
                 chosen_q = Quality(
                     min(chosen_q.score, cfg.min_score - 0.01),
                     False,
-                    {**chosen_q.signals, **{k: v for k, v in corruption_signals.items() if isinstance(v, (int, float))}},
-                    list(dict.fromkeys(chosen_q.reasons + ["suspected_corrupted_arabic_text_layer"] + corruption_reasons)),
+                    {
+                        **chosen_q.signals,
+                        **{
+                            k: v
+                            for k, v in corruption_signals.items()
+                            if isinstance(v, (int, float))
+                        },
+                    },
+                    list(
+                        dict.fromkeys(
+                            chosen_q.reasons
+                            + ["suspected_corrupted_arabic_text_layer"]
+                            + corruption_reasons
+                        )
+                    ),
                 )
                 ctx.stats["corrupted_arabic_pages"] += 1
             else:
@@ -398,12 +422,12 @@ class QualityStage:
             )
             return [], None
         q = assess(text, min_score=cfg.min_score)
-        doubtful = self._doubtful_numbers(image, text)
+        doubtful = [*_doubts(out_blocks), *self._doubtful_numbers(image, text)]
         if doubtful:
             # Kept and searchable, but marked: a person should compare them with the page.
             q.signals["uncertain_numbers"] = len(doubtful)
             q.uncertain.extend(doubtful[:200])
-            q.reasons.append("two OCR engines read these numbers differently: " + ", ".join(doubtful[:20]))
+            q.reasons.append("these numbers could not be confirmed: " + ", ".join(doubtful[:20]))
             ctx.stats["ocr_pages_uncertain_numbers"] += 1
         self._record(
             ctx,
@@ -425,8 +449,9 @@ class QualityStage:
         if ctx.version.file_type != "pdf" or not u.page:
             return stored
         try:
-            page = render_page(ctx.storage.local_path(ctx.version.storage_key), u.page,
-                               ctx.settings.ocr.render_dpi)
+            page = render_page(
+                ctx.storage.local_path(ctx.version.storage_key), u.page, ctx.settings.ocr.render_dpi
+            )
         except Exception:  # e.g. a protected file: the stored render still works
             ctx.stats["ocr_render_failed"] += 1
             return stored
@@ -440,13 +465,30 @@ class QualityStage:
         if not cfg.layout or min(image.size) < PAGE_MIN_SIDE:
             r = engine.read(image)
             return [{"kind": "paragraph", "text": r.text, "ocr": True}], r.text, r.engine
+        plain, stamps = lift_stamps(image)
         level, angle = deskew(image)
+        check = self._cell_check(cfg)
         blocks = read_page(
-            level, lambda x: engine.read(x).text, rtl=lang == "ar", max_pixels=cfg.max_pixels
+            level,
+            engine.read,
+            rtl=lang == "ar",
+            max_pixels=cfg.max_pixels,
+            check=check.read if check else None,
+            plain=turn(plain, angle) if stamps else None,
+            stamps=stamps,
         )
+        if stamps:
+            ctx.stats["ocr_stamps"] += len(stamps)
         if angle:
             ctx.stats["ocr_deskewed"] += 1
         return blocks, _plain(blocks), f"{engine.name}+layout"
+
+    def _cell_check(self, cfg: Any) -> OCREngine | None:
+        """Second engine for the numbers of table cells, where it is installed."""
+        if self._cells is False:
+            found = cfg.cell_check and shutil.which("tesseract")
+            self._cells = TesseractEngine("eng", 7, fit=False) if found else None
+        return self._cells
 
     def _doubtful_numbers(self, image: Image.Image, text: str) -> list[str]:
         """Numbers (dates, ids, amounts) of the OCR text that a second engine did not see."""
@@ -500,8 +542,11 @@ class QualityStage:
                     scope="region",
                 )
                 ctx.stats["ocr_images"] += 1
-                if doubtful := self._doubtful_numbers(image, ocr_text):
-                    flags["uncertain_numbers"] = [*flags.get("uncertain_numbers", []), *doubtful[:200]]
+                if doubtful := [*_doubts(inner), *self._doubtful_numbers(image, ocr_text)]:
+                    flags["uncertain_numbers"] = [
+                        *flags.get("uncertain_numbers", []),
+                        *doubtful[:200],
+                    ]
             except Exception as exc:
                 ocr_text = ""
                 self._record(

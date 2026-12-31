@@ -84,11 +84,21 @@ def _uncertain_note(text: str, lang: str, sources: list[SourceRef]) -> str:
         if hit:
             vals = ", ".join(hit[:8])
             notes.append(
-                f"تنبيه: قيم غير مؤكدة لأن قراءة الصفحة الممسوحة ضوئيًا اختلفت ({vals}). "
+                f"تنبيه: قيم غير مؤكدة لأنه لم يمكن تأكيد قراءتها في الصفحة الممسوحة ضوئيًا ({vals}). "
                 f"قارنها بصورة الصفحة: {src.label()}."
                 if lang == "ar"
-                else f"Note: uncertain values, because the scanned page was read in two ways ({vals}). "
+                else f"Note: uncertain values: their reading from the scanned page could not be confirmed ({vals}). "
                 f"Compare them with the page image: {src.label()}."
+            )
+        behind = [n for n in dict.fromkeys(numbers("\n".join(src.calculated_from))) if n in known]
+        if behind:
+            vals = ", ".join(behind[:8])
+            notes.append(
+                f"تنبيه: حُسبت النتيجة من قيم لم يمكن تأكيد قراءتها في الصفحة الممسوحة ضوئيًا "
+                f"({vals}). قارنها بصورة الصفحة: {src.label()}."
+                if lang == "ar"
+                else f"Note: the result was calculated from values of the scanned page that could "
+                f"not be confirmed ({vals}). Compare them with the page image: {src.label()}."
             )
     return text.rstrip() + "".join("\n\n" + n for n in dict.fromkeys(notes)) if notes else text
 
@@ -319,7 +329,8 @@ class AnswerChecks:
             ).all()
         found = {(str(v), p): (f or {}).get("uncertain_numbers") or [] for v, p, f in rows}
         for src in sources:
-            src.uncertain = found.get((str(src.version_id), src.page), [])
+            pages = range(src.page, (src.page_to or src.page) + 1) if src.page else ()
+            src.uncertain = [n for p in pages for n in found.get((str(src.version_id), p), [])]
 
     def _mark_versions(self, sources: list[SourceRef], lang: str) -> None:
         """Say which version a passage comes from, for documents that have several."""

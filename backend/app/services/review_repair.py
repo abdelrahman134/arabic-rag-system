@@ -38,8 +38,8 @@ class VersionReview:
     file_name: str
     status: str
     flagged_units: int = 0
-    #: Every flagged unit is only a page without text (see ``may_be_searched``).
-    only_empty: bool = False
+    #: The flagged units are the smaller part (see ``may_be_searched``).
+    few_unread: bool = False
     total_units: int = 0
     points: int = 0
     review_ok_points: int = 0
@@ -49,7 +49,7 @@ class VersionReview:
     @property
     def expected_review_ok(self) -> bool:
         """True when no unit is flagged for review, or only a few pages without text."""
-        return self.flagged_units == 0 or self.only_empty
+        return self.flagged_units == 0 or self.few_unread
 
     @property
     def wrong_points(self) -> int:
@@ -96,7 +96,7 @@ def version_review_states(session: Session) -> list[VersionReview]:
             file_name=str(name),
             status=str(getattr(status, "value", status)),
             flagged_units=len(flagged.get(vid, [])),
-            only_empty=may_be_searched(flagged.get(vid, []), int(total.get(vid, 0))),
+            few_unread=may_be_searched(flagged.get(vid, []), int(total.get(vid, 0))),
             total_units=int(total.get(vid, 0)),
         )
         for vid, name, status in versions

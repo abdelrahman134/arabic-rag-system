@@ -218,6 +218,23 @@ def noisy_token_share(text: str) -> tuple[float, int]:
     return (bad / tokens if tokens else 0.0), tokens
 
 
+_LONE_WORD = re.compile("(?<![\\w\u064b-\u065f\u0640])[\u0621-\u064a\u064b-\u065f]+(?!\\w)")
+_MARKS = re.compile("[\u064b-\u065f]")
+LONE_MIN_WORDS, LONE_MAX_SHARE = 15, 0.2
+
+
+def lone_letters(text: str) -> tuple[float, int]:
+    """(share of Arabic words that are one letter, words). "و" is a word of its own.
+
+    A text layer that comes apart into letters looks plausible letter by letter. On 200 good
+    pages the share is at most 0.05. From 0.1 to 0.2 some words are cut but the letters and the
+    numbers are all there, which is better than reading a picture; above it is rubble.
+    """
+    words = [_MARKS.sub("", w) for w in _LONE_WORD.findall(text)]
+    lone = sum(len(w) == 1 and w != "و" for w in words)
+    return (lone / len(words) if words else 0.0), len(words)
+
+
 def assess(
     text: str,
     *,
@@ -261,6 +278,10 @@ def assess(
         score *= max(0.0, 1 - art_rev)
     if no_articles:
         score *= 0.5
+    lone, n_arabic = lone_letters(text)
+    in_pieces = n_arabic >= LONE_MIN_WORDS and lone > LONE_MAX_SHARE
+    if in_pieces:
+        score *= max(0.0, 0.8 - 2 * lone)
     score *= max(0.0, 1 - 2 * pres)
     score *= max(0.0, 1 - 3 * rev)
     score *= max(0.0, 1 - 20 * moj)
@@ -279,6 +300,7 @@ def assess(
         "article_share": round(art_share, 3),
         "reversed_article": round(art_rev, 3),
         "noisy_tokens": round(noisy, 3),
+        "lone_letters": round(lone, 3),
     }
     if page_area_pt2:
         density = chars / (page_area_pt2 / 1000)
@@ -292,6 +314,8 @@ def assess(
         reasons.append("presentation-form glyphs")
     if rev > 0.03:
         reasons.append("reversed Arabic words")
+    if in_pieces:
+        reasons.append("Arabic words in pieces (broken text layer)")
     if is_noisy:
         reasons.append("symbols inside words (random characters / broken font mapping)")
     if art_rev > _REVERSED_ARTICLE_MAX:

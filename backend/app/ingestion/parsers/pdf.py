@@ -13,19 +13,25 @@ from __future__ import annotations
 
 import io
 import re
+from collections import Counter
 from collections.abc import Callable
+from functools import partial
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
 import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_c
 from PIL import Image
 
 from app.ingestion.model import Block, ParsedDocument, ParsedUnit
 from app.ingestion.pipeline import IngestionError
+from app.ingestion.quality import lone_letters
 
 _AR_LETTER = re.compile("[\u0621-\u064a]")
 _LATIN_LETTER = re.compile("[A-Za-z]")
+_WORD = re.compile("[\\w\u064b-\u065f]+")
+_LAM_ALEF = ("لا", "لأ", "لإ", "لآ")
 
 ImageSink = Callable[[bytes, str], str]
 Backend = Literal["pypdfium2", "docling_parse"]
@@ -37,6 +43,9 @@ _PDFIUM_ERR = {
     5: "unsupported security scheme",
     6: "page error",
 }
+
+
+_MAYBE_TURNED = re.compile(r"(?<![\w-])-((?:\d+-)*\d+)([A-Za-z]{1,6})(?![\w-])")
 
 
 def open_pdf(path: Path) -> pdfium.PdfDocument:
@@ -95,6 +104,112 @@ def _converter(backend: Backend, artifacts: str) -> Any:
     return DocumentConverter(
         format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=opts, backend=cls)}
     )
+
+
+def turned_codes(path: Path) -> list[dict[str, str]]:
+    """Per page: codes that the text layer holds in the wrong order, and what the page shows.
+
+    In right-to-left text pdfium returns ``YT-026`` as ``-026YT``. The places of the characters
+    on the page decide, so a real ``-20C`` stays as it is.
+    """
+    out: list[dict[str, str]] = []
+    pdf = open_pdf(path)
+    try:
+        for page in pdf:
+            tp = page.get_textpage()
+            found: dict[str, str] = {}
+            straight: set[str] = set()
+            text = tp.get_text_range()
+            exact = len(text) == tp.count_chars()  # else places and characters do not match
+            for m in _MAYBE_TURNED.finditer(text) if exact else ():
+                if m[0] in found:
+                    continue
+                digits, letters = tp.get_charbox(m.start(1)), tp.get_charbox(m.start(2))
+                if letters[2] <= digits[0] + 0.5:
+                    found[m[0]] = f"{m[2]}-{m[1]}"
+                else:
+                    straight.add(m[0])
+            out.append({k: v for k, v in found.items() if k not in straight})
+    finally:
+        pdf.close()
+    return out
+
+
+def turned_ligatures(tp: Any) -> dict[str, str]:
+    """Words of a page whose joined letters the text layer holds backwards ("خالل" for "خلال").
+
+    One sign on the page then stands for several letters, so they have the same place. Letters
+    written side by side never do: "خالد" stays as it is. "لا" shows which way the page has it:
+    one sign for "ال" does not exist.
+    """
+    n = tp.count_chars()
+    signs = [chr(pdfium_c.FPDFText_GetUnicode(tp.raw, i) or 32) for i in range(n)]
+    places = [tp.get_charbox(i) if _AR_LETTER.match(c) else None for i, c in enumerate(signs)]
+    joined: list[tuple[int, int]] = []
+    i = 0
+    while i < n:
+        j = i + 1
+        while places[i] is not None and j < n and places[j] == places[i]:
+            j += 1
+        if j - i > 1:
+            joined.append((i, j))
+        i = j
+    text, right = "".join(signs), signs[:]
+    turned = sum(text[a:b][::-1] in _LAM_ALEF for a, b in joined)
+    if turned <= sum(text[a:b] in _LAM_ALEF for a, b in joined):
+        return {}  # nothing shows it, or this page holds them the right way
+    for a, b in joined:
+        if text[a:b] not in _LAM_ALEF:
+            right[a:b] = signs[a:b][::-1]
+    found: dict[str, str] = {}
+    straight: set[str] = set()
+    whole = "".join(right)
+    for m in _WORD.finditer(text):
+        good = whole[m.start() : m.end()]
+        if good == m[0]:
+            straight.add(good)
+        else:
+            found[m[0]] = good
+    return {k: v for k, v in found.items() if k not in straight}
+
+
+def _straighten(blocks: list[Block], codes: dict[str, str], words: dict[str, str]) -> None:
+    def fix(text: str) -> str:
+        if codes:
+            text = _MAYBE_TURNED.sub(lambda m: codes.get(m[0], m[0]), text)
+        return _WORD.sub(lambda m: words.get(m[0], m[0]), text) if words else text
+
+    for b in blocks if codes or words else ():
+        b.text = fix(b.text)
+        if b.rows:
+            b.rows = [[fix(c) for c in row] for row in b.rows]
+
+
+def _native(tp: Any, height: float, bbox: tuple[float, float, float, float]) -> str:
+    """The text of the PDF library itself inside a box (top left origin), lines joined."""
+    left, top, right, bottom = bbox
+    text = tp.get_text_bounded(left - 1, height - bottom - 1, right + 1, height - top + 1)
+    return " ".join(text.replace("\ufffe", "").split())
+
+
+def whole_words(joined: str, native: str) -> str:
+    """The better of two readings of one block.
+
+    Docling puts a block together from pieces and writes a space between them. Arabic fonts
+    are cut into many pieces, so its words come apart ("ن وع ا ل ح ادث"). pdfium knows the
+    letters of the same place as words. Its text is taken when it has the same letters in
+    fewer pieces.
+    """
+    if joined == native:
+        return joined
+    if not _AR_LETTER.search(joined):  # a code or a number: exactly the same characters
+        same = sorted("".join(joined.split())) == sorted("".join(native.split()))
+        return native if same and len(native.split()) < len(joined.split()) else joined
+    a, b = Counter(_AR_LETTER.findall(joined)), Counter(_AR_LETTER.findall(native))
+    # Docling also doubles letters where pieces overlap, so it may have some more.
+    if (a & b).total() < max(0.9 * b.total(), 0.7 * a.total()):
+        return joined
+    return native if lone_letters(native)[0] < lone_letters(joined)[0] else joined
 
 
 def rtl_columns(rows: list[list[str]]) -> list[list[str]]:
@@ -160,9 +275,9 @@ def _is_rtl(blocks: list[Block]) -> bool:
     return len(_AR_LETTER.findall(text)) > len(_LATIN_LETTER.findall(text))
 
 
-def _table_rows(item: Any) -> tuple[list[list[str]], int]:
+def _table_rows(item: Any, read: Callable[[Any, str], str]) -> tuple[list[list[str]], int]:
     grid = item.data.grid
-    rows = rtl_columns([[(c.text or "").strip() for c in row] for row in grid])
+    rows = rtl_columns([[read(c.bbox, (c.text or "").strip()) for c in row] for row in grid])
     header = 0
     for row in grid:
         if row and all(getattr(c, "column_header", False) for c in row):
@@ -203,6 +318,18 @@ def parse_pdf(
         )
         for i in range(n_pages)
     ]
+    pdf = open_pdf(path)
+    texts = [page.get_textpage() for page in pdf]
+    arabic_page = [bool(_AR_LETTER.search(tp.get_text_range())) for tp in texts]
+
+    def better(page_no: int, box: Any, text: str) -> str:
+        if box is None or not text or not arabic_page[page_no - 1]:
+            return text
+        height = sizes[page_no - 1][1]
+        b = box.to_top_left_origin(page_height=height)
+        inside = _native(texts[page_no - 1], height, (b.l, b.t, b.r, b.b))
+        return whole_words(text, inside)
+
     stack: list[str] = []
     from docling_core.types.doc.labels import DocItemLabel
 
@@ -223,27 +350,32 @@ def parse_pdf(
             b = b.to_top_left_origin(page_height=sizes[page_no - 1][1])  # crop-friendly
         bbox = (float(b.l), float(b.t), float(b.r), float(b.b)) if b is not None else None
         label = item.label
+        text = better(page_no, prov.bbox, item.text) if getattr(item, "text", "") else ""
         if label in (DocItemLabel.TITLE, DocItemLabel.SECTION_HEADER):
             level = 1 if label == DocItemLabel.TITLE else int(getattr(item, "level", 1) or 1) + 1
-            stack = [*stack[: level - 1], item.text.strip()]
+            stack = [*stack[: level - 1], text.strip()]
             if unit.heading_path is None or not unit.blocks:
                 unit.heading_path = " > ".join(stack)
-            unit.blocks.append(Block(kind="heading", text=item.text, level=level, bbox=bbox))
+            unit.blocks.append(Block(kind="heading", text=text, level=level, bbox=bbox))
         elif label == DocItemLabel.TABLE:
-            rows, hdr = _table_rows(item)
+            rows, hdr = _table_rows(item, partial(better, page_no))
             unit.blocks.append(Block(kind="table", rows=rows, header_rows=hdr, bbox=bbox))
         elif label == DocItemLabel.PICTURE:
             unit.blocks.append(Block(kind="image", bbox=bbox))
             unit.flags["has_images"] = True
         elif label == DocItemLabel.LIST_ITEM:
-            unit.blocks.append(Block(kind="list_item", text=item.text, bbox=bbox))
+            unit.blocks.append(Block(kind="list_item", text=text, bbox=bbox))
         elif label == DocItemLabel.FOOTNOTE:
-            unit.blocks.append(Block(kind="footnote", text=item.text, bbox=bbox))
+            unit.blocks.append(Block(kind="footnote", text=text, bbox=bbox))
         elif label == DocItemLabel.CAPTION:
-            unit.blocks.append(Block(kind="caption", text=item.text, bbox=bbox))
-        elif hasattr(item, "text") and item.text and item.text.strip():
-            unit.blocks.append(Block(kind="paragraph", text=item.text, bbox=bbox))
-    for u in units:
+            unit.blocks.append(Block(kind="caption", text=text, bbox=bbox))
+        elif text.strip():
+            unit.blocks.append(Block(kind="paragraph", text=text, bbox=bbox))
+    ligatures = [turned_ligatures(tp) if a else {} for tp, a in zip(texts, arabic_page, strict=True)]
+    del texts
+    pdf.close()
+    for u, codes, words in zip(units, turned_codes(path), ligatures, strict=True):
+        _straighten(u.blocks, codes, words)
         if _is_rtl(u.blocks):
             u.blocks = rtl_reading_order(u.blocks, float(u.flags["page_w_pt"]))
     if image_sink is not None:

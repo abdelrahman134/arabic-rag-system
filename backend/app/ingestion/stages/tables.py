@@ -9,7 +9,13 @@ from sqlalchemy import delete, select
 from app.db.models import TableRecord, Unit
 from app.ingestion.pipeline import StageContext
 from app.services.storage import derived_prefix
-from app.tables.extract import TypedTable, detect_tables, schema_description, total_mismatches
+from app.tables.extract import (
+    TypedTable,
+    check_scanned,
+    detect_tables,
+    schema_description,
+    total_mismatches,
+)
 from app.tables.join import join_pages
 from app.tables.store import write_tables
 
@@ -66,6 +72,8 @@ class TablesStage:
             k = 0
             bad_flags: list[str] = []
             wrong_totals: dict[str, list[str]] = {}
+            confirmed: set[str] = set()
+            unsure: set[str] = set()
             for b in blocks:
                 new_blocks.append(b)
                 if b.get("kind") not in ("table", "chart") or not b.get("rows"):
@@ -120,7 +128,13 @@ class TablesStage:
                     bad_flags.extend(f for f in t.structure_flags if f not in bad_flags)
                     out.append((name, t))
                     if b.get("ocr"):  # a misread digit shows when the column does not add up
-                        wrong_totals |= total_mismatches(t)
+                        wrong = total_mismatches(t)
+                        if chain is None:
+                            good, bad, _rules = check_scanned(b, t)
+                            confirmed |= good
+                            unsure |= bad
+                            wrong = {c: [n for n in ns if n not in good] for c, ns in wrong.items()}
+                        wrong_totals |= wrong
                     names.append(_names(name, t, t.first_data_row))
                     if chain is not None:
                         joined_names[id(chain)] = (name, t)
@@ -128,6 +142,13 @@ class TablesStage:
                 for text in free_text:
                     new_blocks.append({"kind": "paragraph", "text": text})
             u.blocks = new_blocks
+            if confirmed or unsure:
+                flags = dict(u.quality_flags or {})
+                before = [
+                    n for n in flags.get("uncertain_numbers") or [] if n not in confirmed - unsure
+                ]
+                flags["uncertain_numbers"] = list(dict.fromkeys([*before, *sorted(unsure)]))
+                u.quality_flags = flags
             if wrong_totals:
                 flags = dict(u.quality_flags or {})
                 known = list(flags.get("uncertain_numbers") or [])

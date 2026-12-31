@@ -319,20 +319,18 @@ class EmbedStage:
         ctx.stats["points"] += len(points)
 
 
-#: A document stays searchable when at most this share of its pages gave no text at all.
-MAX_EMPTY_SHARE = 0.25
+#: A document stays searchable when less than this share of its pages could not be read.
+MAX_UNREAD_SHARE = 0.5
 
 
 def may_be_searched(flagged: Sequence[dict[str, Any] | None], total: int) -> bool:
     """Whether a document with these pages in review (their quality flags) may be found.
 
-    A page where nothing was read (a cover, a picture) cannot give a wrong answer: it is only
-    missing, and the document stays marked for review. A page with doubtful text hides it.
+    An unread page has no passage in the index, so it cannot give a wrong answer: it is only
+    missing. The document stays marked for review, and answers from it name the unread pages.
+    With most pages unread the rest is probably misread as well: then the document waits.
     """
-    if not flagged:
-        return True
-    reasons = [((f or {}).get("quality") or {}).get("reasons") for f in flagged]
-    return all(r == ["no text"] for r in reasons) and len(flagged) <= MAX_EMPTY_SHARE * total
+    return not flagged or len(flagged) < MAX_UNREAD_SHARE * total
 
 
 def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> list[dict[str, Any]]:
@@ -347,9 +345,7 @@ def version_points(session: Any, settings: Any, v: Any, embedder: Embedder) -> l
     flagged = session.scalars(
         select(Unit.quality_flags).where(Unit.version_id == v.id, Unit.needs_review.is_(True))
     ).all()
-    total = session.scalar(
-        select(func.count()).select_from(Unit).where(Unit.version_id == v.id)
-    )
+    total = session.scalar(select(func.count()).select_from(Unit).where(Unit.version_id == v.id))
     review_ok = may_be_searched(flagged, total or 0)
     children = session.scalars(
         select(Chunk)

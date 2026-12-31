@@ -52,6 +52,8 @@ class SourceRef:
     pending: bool = False
     #: Numbers of a scanned page that could not be confirmed (second engine, column total).
     uncertain: list[str] = field(default_factory=list)
+    #: Numbers a calculation was made from (the answer shows only its result).
+    calculated_from: list[str] = field(default_factory=list)
 
     def label(self) -> str:
         """Human-readable location."""

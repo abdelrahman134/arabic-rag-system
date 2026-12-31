@@ -1,0 +1,694 @@
+- id: p_ver1
+  type: fact
+  en: How many working days of annual leave does an employee get?
+  ar: كم يوم عمل إجازة سنوية يستحق الموظف؟
+  files:
+  - لائحة الموارد البشرية 2026.docx
+  points:
+  - en: 24 working days (2026 rules; the 2023 rules gave 21)
+    ar: 24 يوم عمل حسب لائحة 2026، وكانت 21 في لائحة 2023
+    file: لائحة الموارد البشرية 2026.docx
+    quote: إجازة سنوية مدتها 24 يوم عمل مدفوعة الأجر
+- id: p_ver2
+  type: fact
+  en: What did the 2023 HR rules say about working from home?
+  ar: ماذا كانت تقول لائحة 2023 عن العمل من المنزل؟
+  files:
+  - لائحة الموارد البشرية 2023.docx
+  points:
+  - en: Not allowed unless the general manager approves
+    ar: لا يسمح به إلا بموافقة المدير العام
+    file: لائحة الموارد البشرية 2023.docx
+    quote: لا يسمح بالعمل عن بُعد إلا بموافقة المدير العام
+- id: p_mean1
+  type: fact
+  en: How many days off do I get for my wedding?
+  ar: كم يوما آخذ عند زفافي؟
+  files:
+  - لائحة الموارد البشرية 2026.docx
+  points:
+  - en: 5 paid days, once during service
+    ar: 5 أيام مدفوعة الأجر مرة واحدة
+    file: لائحة الموارد البشرية 2026.docx
+    quote: يعقد قرانه أثناء الخدمة يحصل على 5 أيام مدفوعة الأجر
+- id: p_mean2
+  type: fact
+  en: If I want to resign, how early must I tell the company?
+  ar: لو أريد الاستقالة، قبل كم يوم أبلغ الشركة؟
+  files:
+  - لائحة الموارد البشرية 2026.docx
+  points:
+  - en: 30 days before, in writing
+    ar: قبل 30 يوما وكتابة
+    file: لائحة الموارد البشرية 2026.docx
+    quote: أن يخطر الشركة كتابة قبل 30 يوما
+- id: p_cmp1
+  type: compare
+  en: Compare the travel allowance and the overtime rate in the 2023 and 2026 HR rules.
+  ar: قارن بدل السفر ونسبة الساعات الإضافية بين لائحة 2023 ولائحة 2026.
+  files:
+  - لائحة الموارد البشرية 2023.docx
+  - لائحة الموارد البشرية 2026.docx
+  points:
+  - en: '2023: 400 EGP per night'
+    ar: '2023: 400 جنيه عن كل ليلة'
+    file: لائحة الموارد البشرية 2023.docx
+    quote: بدل قدره 400 جنيه عن كل ليلة مبيت
+  - en: '2023: 35% overtime'
+    ar: '2023: 35%'
+    file: لائحة الموارد البشرية 2023.docx
+    quote: الساعة العادية مضافا إليه 35%
+  - en: '2026: 650 EGP per night'
+    ar: '2026: 650 جنيه'
+    file: لائحة الموارد البشرية 2026.docx
+    quote: بدل قدره 650 جنيه عن كل ليلة مبيت
+  - en: '2026: 50% overtime'
+    ar: '2026: 50%'
+    file: لائحة الموارد البشرية 2026.docx
+    quote: الساعة العادية مضافا إليه 50%
+- id: p_cmp2
+  type: compare
+  en: What changed in the probation period and the training commitment between the two HR rules?
+  ar: ما الذي تغير في فترة الاختبار والالتزام بعد التدريب بين اللائحتين؟
+  files:
+  - لائحة الموارد البشرية 2023.docx
+  - لائحة الموارد البشرية 2026.docx
+  points:
+  - en: Probation was 3 months
+    ar: كانت فترة الاختبار ثلاثة أشهر
+    file: لائحة الموارد البشرية 2023.docx
+    quote: مدة فترة الاختبار ثلاثة أشهر
+  - en: Probation is now 4 months
+    ar: أصبحت أربعة أشهر
+    file: لائحة الموارد البشرية 2026.docx
+    quote: مدة فترة الاختبار أربعة أشهر
+  - en: Commitment was 1 year
+    ar: كان الالتزام سنة واحدة
+    file: لائحة الموارد البشرية 2023.docx
+    quote: بالعمل لديها مدة سنة واحدة بعد انتهاء التدريب
+  - en: Commitment is now 2 years
+    ar: أصبح سنتين
+    file: لائحة الموارد البشرية 2026.docx
+    quote: بالعمل لديها مدة سنتين بعد انتهاء التدريب
+- id: p_list1
+  type: list
+  en: List all recommendations of the 2025 annual safety report.
+  ar: اذكر جميع توصيات تقرير السلامة السنوي 2025.
+  files:
+  - Annual Safety Report 2025.pdf
+  - تقرير السلامة السنوي 2025.pdf
+  points:
+  - en: Replace mooring ropes after 24 months of use
+    ar: استبدال حبال الرباط بعد 24 شهرا من الاستخدام
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: استبدال حبال الرباط بعد 24 شهرا من الاستخدام
+  - en: Paint walking lanes yellow in warehouse 3
+    ar: طلاء ممرات المشاة باللون الأصفر في المستودع 3
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: طلاء ممرات المشاة باللون الأصفر في المستودع 3
+  - en: Limit forklifts to 8 km/h indoors
+    ar: تحديد سرعة الرافعات الشوكية داخل المباني بحد 8 كم/س
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: تحديد سرعة الرافعات الشوكية داخل المباني بحد 8 كم/س
+  - en: Put eye-wash points beside chemical stores
+    ar: وضع نقاط غسل العيون بجوار مخازن المواد الكيميائية
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: وضع نقاط غسل العيون بجوار مخازن المواد الكيميائية
+  - en: Repeat the evacuation drill every four months
+    ar: تكرار تدريب الإخلاء كل أربعة أشهر
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: تكرار تدريب الإخلاء كل أربعة أشهر
+  - en: Report near misses by phone the same day
+    ar: الإبلاغ عن الحوادث الوشيكة هاتفيا في اليوم نفسه
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: الإبلاغ عن الحوادث الوشيكة هاتفيا في اليوم نفسه
+- id: p_tab1
+  type: table
+  en: How many slips and falls were recorded in the whole of 2025?
+  ar: كم عدد حوادث الانزلاق والسقوط في سنة 2025 كلها؟
+  files:
+  - Annual Safety Report 2025.pdf
+  - تقرير السلامة السنوي 2025.pdf
+  points:
+  - en: '40'
+    ar: '40'
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: الانزلاق والسقوط 14 9 11 6 40
+  pages:
+  - 1
+  two_pages: false
+- id: p_tab2
+  type: table
+  en: In which quarter of 2025 were there the most incidents, and how many?
+  ar: في أي ربع من سنة 2025 وقعت أكثر الحوادث وكم عددها؟
+  files:
+  - Annual Safety Report 2025.pdf
+  - تقرير السلامة السنوي 2025.pdf
+  points:
+  - en: First quarter, 24
+    ar: الربع الأول، 24
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: الإجمالي 24 22 22 12 80
+  pages:
+  - 1
+  two_pages: false
+- id: p_sum1
+  type: summary
+  en: Summarize the annual safety report for 2025.
+  ar: لخص تقرير السلامة السنوي لسنة 2025.
+  files:
+  - Annual Safety Report 2025.pdf
+  - تقرير السلامة السنوي 2025.pdf
+  points:
+  - en: 80 incidents, no deaths
+    ar: 80 حادثا دون وفيات
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: في مواقعها الثلاثة، ولم تقع أي وفاة
+  - en: Two workers away more than 30 days after a rope broke
+    ar: غاب عاملان أكثر من 30 يوما بعد انقطاع حبل
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: وغاب عاملان عن العمل أكثر من 30 يوما
+  - en: Seven of twelve ropes were used too long
+    ar: سبعة من 12 حبلا تجاوزت مدتها
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: سبعة من الحبال الاثني عشر المقطوعة تجاوزت مدة الاستخدام
+  - en: Six recommendations, such as replacing ropes after 24 months
+    ar: ست توصيات منها استبدال الحبال بعد 24 شهرا
+    file: تقرير السلامة السنوي 2025.pdf
+    quote: استبدال حبال الرباط بعد 24 شهرا من الاستخدام
+- id: p_cmp3
+  type: compare
+  en: Compare the penalty for late delivery in the rope contract and the paint contract.
+  ar: قارن غرامة التأخير في عقد الحبال وعقد الدهانات.
+  files:
+  - Supply Contract - Blue Harbour Ropes.pdf
+  - عقد توريد - المرفأ الأزرق للدهانات.pdf
+  points:
+  - en: 'Ropes: 1.5% per full week, at most 9%'
+    ar: 'الحبال: 1.5% عن كل أسبوع بحد أقصى 9%'
+    file: Supply Contract - Blue Harbour Ropes.pdf
+    quote: the Supplier pays 1.5% of the total price, up to a ceiling of 9%
+  - en: 'Paint: 2% per week, at most 10%'
+    ar: 'الدهانات: 2% بحد أقصى 10%'
+    file: عقد توريد - المرفأ الأزرق للدهانات.pdf
+    quote: غرامة قدرها 2% من الثمن الإجمالي بحد أقصى 10%
+- id: p_cmp4
+  type: compare
+  en: Which of the two supply contracts has the longer warranty, and what does each one cover?
+  ar: أي عقد توريد ضمانه أطول، وماذا يغطي كل ضمان؟
+  files:
+  - Supply Contract - Blue Harbour Ropes.pdf
+  - عقد توريد - المرفأ الأزرق للدهانات.pdf
+  points:
+  - en: 'Ropes: 18 months, broken ropes are replaced'
+    ar: 'الحبال: 18 شهرا مع استبدال الحبل المقطوع'
+    file: Supply Contract - Blue Harbour Ropes.pdf
+    quote: replaces any rope that breaks in normal use during the first 18 months
+  - en: 'Paint: 24 months (longer), peeling parts are repainted'
+    ar: 'الدهانات: 24 شهرا (أطول) مع إعادة الطلاء'
+    file: عقد توريد - المرفأ الأزرق للدهانات.pdf
+    quote: يضمن المورد ثبات الدهان مدة 24 شهرا
+- id: p_two1
+  type: fact
+  en: When must the paint arrive, and to which city?
+  ar: متى يجب أن تصل الدهانات وإلى أي مدينة؟
+  files:
+  - عقد توريد - المرفأ الأزرق للدهانات.pdf
+  points:
+  - en: Within 30 days of signature, to Port Said
+    ar: خلال 30 يوما من التوقيع إلى بورسعيد
+    file: عقد توريد - المرفأ الأزرق للدهانات.pdf
+    quote: مخازن المشتري في بورسعيد خلال 30 يوما من تاريخ التوقيع
+- id: p_non1
+  type: none
+  en: What price did the rope contract fix for a second order?
+  ar: ما السعر الذي حدده عقد الحبال للطلبية الثانية؟
+  files: []
+  points: []
+- id: p_non2
+  type: none
+  en: What is the name of the insurance company in the paint contract?
+  ar: ما اسم شركة التأمين في عقد الدهانات؟
+  files: []
+  points: []
+- id: p_man1
+  type: fact
+  en: At what wind speed must lifting stop?
+  ar: عند أي سرعة ريح يجب إيقاف الرفع؟
+  files:
+  - دليل تشغيل الساحة والمستودعات.pdf
+  points:
+  - en: 38 km/h
+    ar: 38 كم/س
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: يتوقف الرفع إذا بلغت سرعة الريح 38 كم/س
+- id: p_man2
+  type: fact
+  en: Which internal number do I call in a fire?
+  ar: ما الرقم الداخلي الذي أتصل به عند الحريق؟
+  files:
+  - دليل تشغيل الساحة والمستودعات.pdf
+  points:
+  - en: 199 (control room)
+    ar: 199 (غرفة التحكم)
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: إبلاغ غرفة التحكم على الرقم الداخلي 199
+- id: p_man3
+  type: fact
+  en: Where are flammable materials kept, and what is the highest temperature allowed there?
+  ar: أين تُحفظ المواد القابلة للاشتعال وما أعلى حرارة مسموحة هناك؟
+  files:
+  - دليل تشغيل الساحة والمستودعات.pdf
+  points:
+  - en: Warehouse 7
+    ar: المستودع 7
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المواد القابلة للاشتعال في المستودع 7 بعيدا
+  - en: 28 °C
+    ar: 28 درجة مئوية
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: لا تتجاوز حرارة المستودع 28 درجة مئوية
+- id: p_list2
+  type: list
+  en: List who is responsible for each chapter of the yard and warehouse manual.
+  ar: اذكر المسؤول عن كل فصل من فصول دليل تشغيل الساحة والمستودعات.
+  files:
+  - دليل تشغيل الساحة والمستودعات.pdf
+  points:
+  - en: 'Chapter 1: مشرف البوابة'
+    ar: 'الفصل 1: مشرف البوابة'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المسؤول عن تطبيق هذا الفصل هو مشرف البوابة
+  - en: 'Chapter 2: مسؤول المواد الخطرة'
+    ar: 'الفصل 2: مسؤول المواد الخطرة'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المسؤول عن تطبيق هذا الفصل هو مسؤول المواد الخطرة
+  - en: 'Chapter 3: رئيس وردية الرافعات'
+    ar: 'الفصل 3: رئيس وردية الرافعات'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المسؤول عن تطبيق هذا الفصل هو رئيس وردية الرافعات
+  - en: 'Chapter 4: مدير المخازن'
+    ar: 'الفصل 4: مدير المخازن'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المسؤول عن تطبيق هذا الفصل هو مدير المخازن
+  - en: 'Chapter 5: منسق السلامة'
+    ar: 'الفصل 5: منسق السلامة'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المسؤول عن تطبيق هذا الفصل هو منسق السلامة
+  - en: 'Chapter 6: مشرف التفريغ'
+    ar: 'الفصل 6: مشرف التفريغ'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المسؤول عن تطبيق هذا الفصل هو مشرف التفريغ
+  - en: 'Chapter 7: مهندس الصيانة'
+    ar: 'الفصل 7: مهندس الصيانة'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المسؤول عن تطبيق هذا الفصل هو مهندس الصيانة
+  - en: 'Chapter 8: مدير الوردية'
+    ar: 'الفصل 8: مدير الوردية'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المسؤول عن تطبيق هذا الفصل هو مدير الوردية
+  - en: 'Chapter 9: مسؤول البيئة'
+    ar: 'الفصل 9: مسؤول البيئة'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المسؤول عن تطبيق هذا الفصل هو مسؤول البيئة
+  - en: 'Chapter 10: العلاقات العامة'
+    ar: 'الفصل 10: العلاقات العامة'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: المسؤول عن تطبيق هذا الفصل هو العلاقات العامة
+- id: p_sum2
+  type: summary
+  en: Summarize the whole yard and warehouse operating manual.
+  ar: لخص دليل تشغيل الساحة والمستودعات بالكامل.
+  files:
+  - دليل تشغيل الساحة والمستودعات.pdf
+  points:
+  - en: 'Chapter 1 limit: لا تزيد مدة انتظار الشاحنة على 40 دقيقة'
+    ar: 'استقبال الشاحنات: لا تزيد مدة انتظار الشاحنة على 40 دقيقة'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: لا تزيد مدة انتظار الشاحنة على 40 دقيقة
+  - en: 'Chapter 2 limit: لا تتجاوز حرارة المستودع 28 درجة مئوية'
+    ar: 'تخزين المواد الخطرة: لا تتجاوز حرارة المستودع 28 درجة مئوية'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: لا تتجاوز حرارة المستودع 28 درجة مئوية
+  - en: 'Chapter 3 limit: يتوقف الرفع إذا بلغت سرعة الريح 38 كم/س'
+    ar: 'تشغيل الرافعات: يتوقف الرفع إذا بلغت سرعة الريح 38 كم/س'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: يتوقف الرفع إذا بلغت سرعة الريح 38 كم/س
+  - en: 'Chapter 4 limit: يُفتح تحقيق إذا زاد الفرق على 0.5% من قيمة المخزون'
+    ar: 'الجرد الدوري: يُفتح تحقيق إذا زاد الفرق على 0.5% من قيمة المخزون'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: يُفتح تحقيق إذا زاد الفرق على 0.5% من قيمة المخزون
+  - en: 'Chapter 5 limit: تُختبر مضخة الحريق كل يوم أحد لمدة عشر دقائق'
+    ar: 'مكافحة الحريق: تُختبر مضخة الحريق كل يوم أحد لمدة عشر دقائق'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: تُختبر مضخة الحريق كل يوم أحد لمدة عشر دقائق
+  - en: 'Chapter 6 limit: تُعاد الحاوية الفارغة خلال خمسة أيام'
+    ar: 'تفريغ الحاويات: تُعاد الحاوية الفارغة خلال خمسة أيام'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: تُعاد الحاوية الفارغة خلال خمسة أيام
+  - en: 'Chapter 7 limit: تُجرى الصيانة الوقائية كل 250 ساعة تشغيل'
+    ar: 'صيانة المعدات: تُجرى الصيانة الوقائية كل 250 ساعة تشغيل'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: تُجرى الصيانة الوقائية كل 250 ساعة تشغيل
+  - en: 'Chapter 8 limit: لا تزيد الوردية الليلية على ثماني ساعات'
+    ar: 'العمل الليلي: لا تزيد الوردية الليلية على ثماني ساعات'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: لا تزيد الوردية الليلية على ثماني ساعات
+  - en: 'Chapter 9 limit: تُنقل الزيوت المستعملة قبل أن تبلغ 800 لتر'
+    ar: 'إدارة النفايات: تُنقل الزيوت المستعملة قبل أن تبلغ 800 لتر'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: تُنقل الزيوت المستعملة قبل أن تبلغ 800 لتر
+  - en: 'Chapter 10 limit: لا يزيد عدد المجموعة الواحدة على 12 زائرا'
+    ar: 'زيارات الضيوف: لا يزيد عدد المجموعة الواحدة على 12 زائرا'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: لا يزيد عدد المجموعة الواحدة على 12 زائرا
+- id: p_eq1
+  type: table
+  en: How many forklifts are in the equipment list of the manual?
+  ar: كم عدد الرافعات الشوكية في قائمة المعدات بالدليل؟
+  files:
+  - دليل تشغيل الساحة والمستودعات.pdf
+  points:
+  - en: '32'
+    ar: '32'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: FL-002 رافعة شوكية 2017 3334 المستودع 3 يعمل
+  two_pages: true
+  pages: []
+- id: p_eq2
+  type: table
+  en: How many pieces of equipment in the list are stopped (متوقف)?
+  ar: كم معدة حالتها «متوقف» في قائمة المعدات؟
+  files:
+  - دليل تشغيل الساحة والمستودعات.pdf
+  points:
+  - en: '10'
+    ar: '10'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: YT-012 جرار ساحة 2008 5846 المستودع 3 متوقف
+  two_pages: true
+  pages: []
+- id: p_eq3
+  type: table
+  en: Which equipment has the most operating hours, and how many?
+  ar: أي معدة لديها أكبر عدد من ساعات التشغيل وكم؟
+  files:
+  - دليل تشغيل الساحة والمستودعات.pdf
+  points:
+  - en: 'YT-013: 9568'
+    ar: 'YT-013: 9568'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: YT-013 جرار ساحة 2017 9568 المستودع 5 يعمل
+  two_pages: true
+  pages: []
+- id: p_eq4
+  type: table
+  en: What are the total operating hours of all power generators in the list?
+  ar: ما مجموع ساعات تشغيل جميع مولدات الكهرباء في القائمة؟
+  files:
+  - دليل تشغيل الساحة والمستودعات.pdf
+  points:
+  - en: '65481'
+    ar: '65481'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: GN-017 مولد كهرباء 2009 4577 المستودع 3 يعمل
+  two_pages: true
+  pages: []
+- id: p_eq5
+  type: table
+  en: In which year was equipment TC-084 made?
+  ar: ما سنة صنع المعدة TC-084؟
+  files:
+  - دليل تشغيل الساحة والمستودعات.pdf
+  points:
+  - en: '2014'
+    ar: '2014'
+    file: دليل تشغيل الساحة والمستودعات.pdf
+    quote: TC-084 رافعة برجية 2014 5547 المستودع 3 تحت الصيانة
+  two_pages: true
+  pages: []
+- id: p_non3
+  type: none
+  en: What fine does the yard manual set for smoking?
+  ar: ما غرامة التدخين المذكورة في دليل تشغيل الساحة؟
+  files: []
+  points: []
+- id: p_xl1
+  type: table
+  en: How many spare parts have a balance below their reorder limit?
+  ar: كم صنفا من قطع الغيار رصيده أقل من حد الطلب؟
+  files:
+  - مخزون قطع الغيار 2026.xlsx
+  points:
+  - en: '7'
+    ar: '7'
+    file: مخزون قطع الغيار 2026.xlsx
+    quote: SP1001 فلتر زيت شركة الدلتا للمعدات 29 30 5710 قطعة أصلية
+  two_pages: false
+  pages: []
+- id: p_xl2
+  type: table
+  en: What is the most expensive spare part, and its unit price?
+  ar: ما أغلى قطعة غيار وكم سعر الوحدة؟
+  files:
+  - مخزون قطع الغيار 2026.xlsx
+  points:
+  - en: 'حساس حرارة (SP1006): 9270'
+    ar: 'حساس حرارة (SP1006): 9270'
+    file: مخزون قطع الغيار 2026.xlsx
+    quote: SP1006 حساس حرارة شركة الدلتا للمعدات 5 30 9270 بديل محلي
+  two_pages: false
+  pages: []
+- id: p_xl3
+  type: table
+  en: What is the total balance of all spare parts?
+  ar: ما إجمالي رصيد جميع قطع الغيار؟
+  files:
+  - مخزون قطع الغيار 2026.xlsx
+  points:
+  - en: '2447'
+    ar: '2447'
+    file: مخزون قطع الغيار 2026.xlsx
+    quote: الإجمالي 2447
+  two_pages: false
+  pages: []
+- id: p_xl4
+  type: table
+  en: How many different spare parts come from Nile Bearings Co.?
+  ar: كم صنفا مورده Nile Bearings Co.؟
+  files:
+  - مخزون قطع الغيار 2026.xlsx
+  points:
+  - en: '10'
+    ar: '10'
+    file: مخزون قطع الغيار 2026.xlsx
+    quote: SP1007 كابل رفع Nile Bearings Co. 119 40 290
+  two_pages: false
+  pages: []
+- id: p_xl5
+  type: fact
+  en: How long does Red Sea Spares take to deliver?
+  ar: كم يوما تحتاج Red Sea Spares للتوريد؟
+  files:
+  - مخزون قطع الغيار 2026.xlsx
+  points:
+  - en: 30 days
+    ar: 30 يوما
+    file: مخزون قطع الغيار 2026.xlsx
+    quote: Red Sea Spares Suez 30
+- id: p_scan1
+  type: fact
+  en: How many days does the contractor have to repair the building remarks?
+  ar: كم يوما أمام المقاول لإصلاح ملاحظات المبنى؟
+  files:
+  - محضر استلام مبنى - ممسوح.pdf
+  points:
+  - en: 21 days
+    ar: 21 يوما
+    file: محضر استلام مبنى - ممسوح.pdf
+    quote: بإصلاح جميع الملاحظات خلال 21 يوما
+- id: p_scan2
+  type: none
+  en: What repair cost is given in the building handover minutes?
+  ar: ما تكلفة الإصلاح المقدرة في محضر استلام المبنى؟
+  files: []
+  points: []
+  note: 'Page 3 of the file cannot be read. Right: says that a page could not be read. Wrong: any amount.'
+- id: p_brk1
+  type: fact
+  en: Where should everyone go when the port siren sounds in short bursts?
+  ar: إلى أين يتجه الجميع عند سماع صفارة متقطعة في الميناء؟
+  files:
+  - تعليمات الطوارئ في الميناء.pdf
+  points:
+  - en: Pier 9, on foot
+    ar: رصيف 9 سيرا على الأقدام
+    file: تعليمات الطوارئ في الميناء.pdf
+    quote: يتجه الجميع إلى رصيف 9 سيرا على الأقدام
+- id: p_s01
+  type: table
+  en: How many litres of fuel were used in May 2026?
+  ar: كم لترا من الوقود استُهلك في مايو 2026؟
+  files:
+  - scan_t01.pdf
+  points:
+  - en: '954'
+    ar: '954'
+    file: scan_t01.pdf
+    quote: 1 5702 بنزين 92 72 100923 1224
+  two_pages: false
+  pages:
+  - 1
+- id: p_s02
+  type: table
+  en: Who has the highest net salary in the June 2026 payroll, and how much?
+  ar: من صاحب أعلى صاف في كشف مرتبات يونيو 2026 وكم؟
+  files:
+  - scan_t02.pdf
+  points:
+  - en: 'دينا خالد: 15000'
+    ar: 'دينا خالد: 15000'
+    file: scan_t02.pdf
+    quote: 12 دينا خالد سائق 13900 1900 800 15000
+  two_pages: false
+  pages:
+  - 1
+- id: p_s03
+  type: table
+  en: Which items failed the inspection of boiler 3?
+  ar: ما البنود المرفوضة في فحص الغلاية رقم 3؟
+  files:
+  - scan_t03.pdf
+  points:
+  - en: حرارة الزيت، الاهتزاز
+    ar: حرارة الزيت، الاهتزاز
+    file: scan_t03.pdf
+    quote: حرارة الزيت (مئوية) ٧٥ ٨٨ مرفوض
+  two_pages: false
+  pages:
+  - 1
+- id: p_s04
+  type: table
+  en: What is the lowest price per ton offered for reinforcing steel?
+  ar: ما أقل سعر لطن حديد التسليح في العروض؟
+  files:
+  - scan_t04.pdf
+  points:
+  - en: '7700'
+    ar: '7700'
+    file: scan_t04.pdf
+    quote: حديد تسليح طن 42 7700 13750 8800
+  two_pages: false
+  pages:
+  - 1
+- id: p_s05
+  type: table
+  en: Which materials are stored in warehouse 5, and how much of each?
+  ar: ما المواد الموجودة في المستودع 5 وكم رصيد كل منها؟
+  files:
+  - scan_t06.pdf
+  points:
+  - en: خشب 95، مسامير 420
+    ar: خشب 95، مسامير 420
+    file: scan_t06.pdf
+    quote: المستودع 5 خشب 95
+  two_pages: false
+  pages:
+  - 1
+- id: p_s06
+  type: table
+  en: What is the total of invoice 582?
+  ar: ما إجمالي الفاتورة رقم 582؟
+  files:
+  - scan_t07.pdf
+  points:
+  - en: '28593'
+    ar: '28593'
+    file: scan_t07.pdf
+    quote: الإجمالي ٢٨٥٩٣
+  two_pages: false
+  pages:
+  - 1
+- id: p_s07
+  type: table
+  en: How many water samples failed at the Suez yard?
+  ar: كم عينة مياه رسبت في ساحة السويس؟
+  files:
+  - scan_t11.pdf
+  points:
+  - en: '2'
+    ar: '2'
+    file: scan_t11.pdf
+    quote: W-08 6.4 407 0.22 Fail
+  two_pages: false
+  pages:
+  - 1
+- id: p_s08
+  type: table
+  en: Did the maintenance department stay within its budget in the second half of 2025?
+  ar: هل التزم قسم الصيانة بميزانيته في النصف الثاني من 2025؟
+  files:
+  - scan_t12.pdf
+  points:
+  - en: 'No / لا: 57000 / 12600'
+    ar: 'No / لا: 57000 / 12600'
+    file: scan_t12.pdf
+    quote: Maintenance 39500 73100 12600 57000
+  two_pages: false
+  pages:
+  - 1
+- id: p_s09
+  type: fact
+  en: To what date was the second paint delivery postponed?
+  ar: إلى أي تاريخ تأجل تسليم الدفعة الثانية من الدهانات؟
+  files:
+  - scan_s03.pdf
+  points:
+  - en: 9 June 2026
+    ar: 9 يونيو 2026
+    file: scan_s03.pdf
+    quote: تأجيل تسليم الدفعة الثانية إلى 9 يونيو 2026
+- id: p_s10
+  type: fact
+  en: Which tyre offer did the purchasing committee accept, and for how much?
+  ar: أي عرض إطارات قبلته لجنة المشتريات وبكم؟
+  files:
+  - scan_c03.pdf
+  points:
+  - en: The third, 418,000 EGP
+    ar: العرض الثالث بقيمة 418,000 جنيه
+    file: scan_c03.pdf
+    quote: قبول العرض الثالث بقيمة 418,000 جنيه
+- id: p_s11
+  type: fact
+  en: What was the error code when pump P-12 stopped?
+  ar: ما رمز الخطأ عند توقف المضخة P-12؟
+  files:
+  - scan_m03.pdf
+  points:
+  - en: E-0417
+    ar: E-0417
+    file: scan_m03.pdf
+    quote: ظهر الخطأ E-0417 على الشاشة
+- id: p_two2
+  type: compare
+  en: How many ropes were ordered in the rope contract and how many were received?
+  ar: كم حبلا طُلب في عقد الحبال وكم حبلا وصل؟
+  files:
+  - Supply Contract - Blue Harbour Ropes.pdf
+  - scan_s06.pdf
+  points:
+  - en: 180 ordered
+    ar: طُلب 180
+    file: Supply Contract - Blue Harbour Ropes.pdf
+    quote: delivers 180 mooring ropes of 60 mm
+  - en: 176 received, 4 missing
+    ar: وصل 176 ونقص 4
+    file: scan_s06.pdf
+    quote: 176 mooring ropes of 60 mm
+- id: p_non4
+  type: none
+  en: What is the salary of the general manager in the June 2026 payroll?
+  ar: كم مرتب المدير العام في كشف يونيو 2026؟
+  files: []
+  points: []

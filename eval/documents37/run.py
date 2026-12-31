@@ -34,11 +34,16 @@ KINDS = ("compare", "summary", "list", "table", "library", "none")
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")
 
 
+#: The questions of another folder in the same form: ``--set docpack38``.
+SET = "documents37"
+
+
 def items() -> list[dict[str, Any]]:
-    digest = hashlib.sha256(QUESTIONS.read_bytes()).hexdigest()
-    if digest not in (HERE / "FROZEN.sha256").read_text("utf-8"):
+    questions = QUESTIONS if SET == "documents37" else HERE.parent / SET / "questions.yaml"
+    digest = hashlib.sha256(questions.read_bytes()).hexdigest()
+    if digest not in (questions.parent / "FROZEN.sha256").read_text("utf-8"):
         raise SystemExit("questions.yaml is not the frozen file")
-    rows = yaml.safe_load(QUESTIONS.read_text("utf-8"))
+    rows = yaml.safe_load(questions.read_text("utf-8"))
     return [r | {"lang": lang, "q": r[lang]} for r in rows for lang in ("en", "ar")]
 
 
@@ -296,11 +301,15 @@ def read(p: Path) -> list[dict[str, Any]]:
 
 #: A point counts as said when all its numbers are in the answer and its meaning is near a line.
 NEAR = 0.6
+#: Questions whose answer stands on a page that cannot be read, and that page.
+UNREAD = {"p_scan2": 3}
 
 
 def verdict(x: dict[str, Any], row: dict[str, Any], near: Any) -> str:
     """right | part | asked_back | not_found | wrong (automatic; the published run is also read by hand)."""
     if x["type"] == "none":
+        if (page := UNREAD.get(x.get("id", ""))) and str(page) not in words(row["text"]):
+            return "wrong"  # it must say that this page could not be read
         return "right" if row["not_found"] else "wrong"
     if x["type"] == "library":
         t = row["truth"]
@@ -355,7 +364,7 @@ def score(files: list[Path], out: Path | None) -> None:
                  "verdict": {"right": "right", "not_found": "asked", "asked_back": "asked"}.get(v["verdict"], "wrong")}
                 for v in sel
             ]  # fmt: skip
-            name = f"documents37{'-' + kind if kind else ''}__p35.json"
+            name = f"{SET}{'-' + kind if kind else ''}__p35.json"
             (out / name).write_text(json.dumps({"rows": data}), "utf-8")
 
 
@@ -368,7 +377,9 @@ def main() -> None:
     ap.add_argument("--part", default="0/1")
     ap.add_argument("--minutes", type=float, default=120)
     ap.add_argument("--only", nargs="*", default=[])
+    ap.add_argument("--set", default=SET, help="folder of the questions in eval/")
     a = ap.parse_args()
+    globals()["SET"] = a.set
     if a.what == "check":
         check(a.plan, a.out, a.part, a.minutes)
     elif a.what == "show":

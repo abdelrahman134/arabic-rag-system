@@ -28,6 +28,7 @@ _TOTAL = re.compile(
 )
 MAX_HEADER_ROWS = 4
 TOTAL_COLUMN = "is_total_row"
+MIN_RULE_ROWS, MAX_RULE_COLUMNS = 4, 8
 #: A table scoring below this is not safe for text-to-SQL or aggregation.
 STRUCTURE_MIN = 0.6
 _FLAG_WEIGHTS = {
@@ -197,9 +198,7 @@ def _merged_number_cell(name: str) -> bool:
     return bool(re.search(r"\d[\d,./%]*\s+\d", name or ""))
 
 
-def structure_flags(
-    names: list[str], body: list[list[str]]
-) -> list[str]:
+def structure_flags(names: list[str], body: list[list[str]]) -> list[str]:
     """Structural defects of a detected table, from its header names and body.
 
     Text-presence checks cannot see these: Docling happily returns a table whose
@@ -261,6 +260,111 @@ def total_mismatches(t: TypedTable) -> dict[str, list[str]]:
         if abs(sum(above) - stated) > max(0.011 * len(above), 1e-6 * abs(stated)):
             out[name] = [f"{v:,}" for v in (*above, stated)]
     return out
+
+
+def row_rules(t: TypedTable) -> tuple[list[str], set[tuple[int, int]], set[tuple[int, int]]]:
+    """Arithmetic that holds across the columns of a scanned table: quantity x price = amount,
+    or parts that add up to a total.
+
+    Returns (the rules, cells of rows that fit, cells of rows that do not). A rule counts when
+    at least four rows, and three of four rows, follow it. Nothing is corrected: a row that
+    does not fit has a misread number, or a wrong number on the paper.
+    """
+    cols = [
+        c for c, kind in enumerate(t.types)
+        if kind in ("BIGINT", "DOUBLE") and "%" not in t.columns[c]
+    ][:MAX_RULE_COLUMNS]  # fmt: skip
+    mark = t.columns.index(TOTAL_COLUMN) if TOTAL_COLUMN in t.columns else None
+    rows = [
+        i for i, r in enumerate(t.rows)
+        if (mark is None or not r[mark]) and sum(r[c] is not None for c in cols) > 2
+    ]  # fmt: skip
+    if len(cols) < 3 or len(rows) < MIN_RULE_ROWS:
+        return [], set(), set()
+
+    def value(i: int, c: int) -> float | None:
+        v = t.rows[i][c]
+        return float(v) if isinstance(v, int | float) else None
+
+    tries: list[tuple[str, tuple[int, ...], Any]] = []
+    for z in cols:
+        rest = [c for c in cols if c != z]
+        for x, y in itertools.combinations(rest, 2):
+            tries.append((f"{t.columns[x]} x {t.columns[y]}", (z, x, y), lambda v: v[0] * v[1]))
+        for n in (2, 3, len(rest)):
+            for parts in itertools.combinations(rest, n) if n <= len(rest) else ():
+                for signs in (
+                    itertools.product((1, -1), repeat=n - 1) if n < 4 else [(1,) * (n - 1)]
+                ):
+                    name = t.columns[parts[0]] + "".join(
+                        f" {'+' if g > 0 else '-'} {t.columns[c]}"
+                        for g, c in zip(signs, parts[1:], strict=True)
+                    )
+                    tries.append(
+                        (name, (z, *parts),
+                         lambda v, s=(1, *signs): sum(a * b for a, b in zip(s, v, strict=True)))
+                    )  # fmt: skip
+    rules: list[str] = []
+    fits: set[tuple[int, int]] = set()
+    breaks: set[tuple[int, int]] = set()
+    for name, used, work in dict.fromkeys(tries):
+        good, bad = [], []
+        for i in rows:
+            v = [value(i, c) for c in used]
+            if any(x is None for x in v):
+                continue
+            want = work(v[1:])
+            near = abs(want - v[0]) <= max(0.011 * (len(used) - 1), 1e-6 * abs(want))  # type: ignore[operator]
+            (good if near else bad).append(i)
+        telling = {t.rows[i][used[0]] for i in good}
+        if len(good) < MIN_RULE_ROWS or len(telling) < 3 or len(good) < 3 * len(bad):
+            continue
+        if any(len({t.rows[i][c] for i in good}) < 2 for c in used):  # a column of 0 or 1
+            continue
+        rules.append(f"{t.columns[used[0]]} = {name}")
+        fits |= {(i, c) for i in good for c in used}
+        breaks |= {(i, c) for i in bad for c in used}
+    return rules, fits, breaks - fits
+
+
+def check_scanned(block: dict[str, Any], t: TypedTable) -> tuple[set[str], set[str], list[str]]:
+    """Compare the numbers of a scanned table with each other.
+
+    Returns (numbers confirmed by the arithmetic, numbers that do not fit, the rules used) and
+    updates the ``unclear`` cells of the block. No number is changed.
+    """
+    rules, fits, breaks = row_rules(t)
+    wrong = total_mismatches(t)
+    mark = t.columns.index(TOTAL_COLUMN) if TOTAL_COLUMN in t.columns else None
+    totals = [i for i, r in enumerate(t.rows) if mark is not None and r[mark]]
+    for c, name in enumerate(t.columns):
+        if c == mark or t.types[c] not in ("BIGINT", "DOUBLE") or len(totals) != 1:
+            continue
+        column = {(i, c) for i in range(totals[0] + 1) if t.rows[i][c] is not None}
+        if name in wrong:
+            rules.append(f"{name}: total")
+            breaks |= column - fits
+        elif totals[0] > 1 and len(column) == totals[0] + 1:
+            rules.append(f"{name}: total")
+            fits |= column
+    breaks -= fits
+    marked = {(int(y), int(x)) for y, x in block.get("unclear") or []}
+
+    def place(cell: tuple[int, int]) -> tuple[int, int]:
+        return t.first_data_row + cell[0], t.cells[cell[1]]
+
+    def written(places: set[tuple[int, int]]) -> set[str]:
+        rows = block["rows"]
+        return {rows[y][x] for y, x in places if y < len(rows) and x < len(rows[y]) and rows[y][x]}
+
+    good, bad = {place(c) for c in fits}, {place(c) for c in breaks}
+    marked = (marked | bad) - good
+    if marked:
+        block["unclear"] = sorted([y, x] for y, x in marked)
+    else:
+        block.pop("unclear", None)
+    unsure = written(marked)
+    return written(good) - unsure, unsure, rules
 
 
 def structure_score(flags: list[str]) -> float:
