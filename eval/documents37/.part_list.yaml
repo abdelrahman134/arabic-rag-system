@@ -1,0 +1,333 @@
+- id: lis01
+  type: list
+  en: List all the different annual paid leave entitlements specified in the Egyptian Labour Law, including any extra days for special categories of workers.
+  ar: اذكر جميع استحقاقات الإجازة السنوية المدفوعة المحددة في قانون العمل المصري، بما في ذلك الأيام الإضافية للفئات الخاصة من العاملين.
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  points:
+  - en: 15 days per year for the first year of service
+    ar: خمسة عشر يوماً في السنة للسنة الأولى من الخدمة
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: خمسة عشر مويًا في السنة األولى.
+  - en: 21 days per year from the second year onward
+    ar: واحد وعشرون يوماً في السنة من السنة الثانية فصاعداً
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: واحد وعشرون مويًا رابتعاًا من السنة الثانية.
+  - en: 30 days per year for employees with ten or more years of service or aged over fifty
+    ar: ثلاثون يوماً في السنة للعمال الذين أمضوا عشر سنوات أو أكثر أو الذين تجاوزت أعمارهم خمسين عاماً
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ثالثون مويًا لمن أمضى عشر سنوات لدى صاحب عمل أو أكثر، أو لمن تجاوزت سنه خمسين ماعًا.
+  - en: 45 days per year for persons with disabilities or dwarfs
+    ar: خمسة وأربعون يوماً في السنة للأشخاص ذوي الإعاقة والأقزام
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: خمسة وأربعون مويًا لألشخاص ذوي اإلعاقة واألقزام.
+  - en: An additional 7 days for hazardous or remote work as decreed by the minister
+    ar: سبعة أيام إضافية للعمال الخطرة أو العاملين في المناطق النائية حسب قرار الوزير
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: وتزاد اإلجازة سبعة أيام لألعمال الخطرة أو المضرة بالصحة أو في المناطق النائية بقرار من الوزير المختص.
+- id: lis02
+  type: list
+  en: List all the specific safety actions or recommendations that the NTSB made regarding canopies, side curtains, framing, weather training, and related guidance in the MAR2001 Sinking of Stretch Duck 7
+    report.
+  ar: قائمة جميع إجراءات السلامة أو التوصيات المحددة التي قدمتها لجنة التحقيق في حوادث النقل البحري (NTSB) بخصوص المظلات والستائر الجانبية والهياكل وتدريب الطقس والإرشادات ذات الصلة في تقرير غرق "سترتش
+    دك 7" (MAR2001).
+  files:
+  - MAR2001 Sinking of Stretch Duck 7.pdf
+  points:
+  - en: Recommend removal of canopies, side curtains, and their associated framing on original and stretch DUKWs lacking sufficient reserve buoyancy
+    ar: توصية بإزالة المظلات والستائر الجانبية والهياكل المرتبطة بها على القوارب الأصلية والمطولة التي تفتقر إلى طفو احتياطي كافٍ
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: require removal of canopies, side curtains, and their associated framing on original and stretch DUKWs lacking sufficient reserve buoyancy
+  - en: Safety Recommendation M‑02‑2 urging the Coast Guard to require canopy removal or approved canopies that do not restrict escape
+    ar: التوصية الأمنية M‑02‑2 التي تحث خفر السواحل على طلب إزالة المظلات أو الموافقة على مظلات لا تعيق الهروب
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: Safety Recommendation M‑02‑2 which recommended that the Coast Guard require removal of canopies
+  - en: Safety Recommendation M‑19‑16 to require removal of canopies, side curtains, and framing on amphibious vessels lacking reserve buoyancy
+    ar: التوصية الأمنية M‑19‑16 التي تطلب إزالة المظلات والستائر الجانبية والهياكل على القوارب البرمائية التي تفتقر إلى طفو احتياطي
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: Safety Recommendation M‑19‑16 to the Coast Guard to require removal of canopies, side curtains, and their associated framing
+  - en: Recommendation that the Coast Guard examine and possibly require additional weather‑related training for small passenger vessel operators
+    ar: توصية بأن يراجع خفر السواحل ويطلب ربما تدريبًا إضافيًا متعلقًا بالطقس لمشغلي القوارب الصغيرة للركاب
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: improved training is needed for small passenger vessel operators on rivers routes to recognize and better understand weather conditions
+  - en: Conclusion that NVIC 1‑01 did not effectively address Safety Recommendation M‑02‑2 regarding canopy removal
+    ar: استنتاج أن NVIC 1‑01 لم يتعامل بفعالية مع التوصية الأمنية M‑02‑2 المتعلقة بإزالة المظلات
+    file: MAR2001 Sinking of Stretch Duck 7.pdf
+    quote: NVIC 1‑01 did not effectively address the NTSB’s 2002 recommendation (M‑02‑2)
+- id: lis03
+  type: list
+  en: List all the regions that the report says climate risk is concentrated in, as mentioned in the Poverty Prosperity and Planet Report 2026 overview.
+  ar: قائمة جميع المناطق التي يشير إليها التقرير بأنها تركّز فيها مخاطر المناخ، كما ذُكرت في نظرة عامّة لتقرير الفقر والازدهار والكوكب 2026.
+  files:
+  - Poverty Prosperity and Planet 2026 - Overview.pdf
+  points:
+  - en: Middle East
+    ar: الشرق الأوسط
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: the risk is concentrated in the Middle East, North Africa, Afghanistan, and Pakistan
+  - en: North Africa
+    ar: شمال أفريقيا
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: the risk is concentrated in the Middle East, North Africa, Afghanistan, and Pakistan
+  - en: Afghanistan
+    ar: أفغانستان
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: the risk is concentrated in the Middle East, North Africa, Afghanistan, and Pakistan
+  - en: Pakistan
+    ar: باكستان
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: the risk is concentrated in the Middle East, North Africa, Afghanistan, and Pakistan
+  - en: Sub‑Saharan Africa
+    ar: إفريقيا جنوب الصحراء
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: nearly half and over a third of the population, respectively, are at high risk... in Sub‑Saharan Africa
+- id: lis04
+  type: list
+  en: List all the standard engine order positions shown on the Genesis River’s engine order telegraph (EOT) scale.
+  ar: قائمة جميع مواضع أوامر المحرك القياسية المعروضة على مقياس برقية أمر المحرك (EOT) لسفينة جينيسيس ريفر.
+  files:
+  - MAR2101 Collision Genesis River and Voyager Tow.pdf
+  points:
+  - en: stop
+    ar: إيقاف
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: stop, dead slow, slow, half, and full
+  - en: dead slow
+    ar: بطيء ميت
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: stop, dead slow, slow, half, and full
+  - en: slow
+    ar: بطيء
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: stop, dead slow, slow, half, and full
+  - en: half
+    ar: نصف
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: stop, dead slow, slow, half, and full
+  - en: full
+    ar: كامل
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: stop, dead slow, slow, half, and full
+  - en: Nav. Full
+    ar: السرعة العادية (Nav. Full)
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: Nav. Full engine order position
+  - en: Emerg. Full
+    ar: السرعة الطارئة (Emerg. Full)
+    file: MAR2101 Collision Genesis River and Voyager Tow.pdf
+    quote: Emerg. Full [emergency full]
+- id: lis05
+  type: list
+  en: What are the seven conditions that a person must meet to be listed as a mediator in the Egyptian Labor Law of 2025?
+  ar: ما هي الشروط السبعة التي يجب أن يفي بها الشخص ليكون مدرجًا كوسيط في قانون العمل المصري لسنة 2025؟
+  files:
+  - قانون العمل المصري رقم 14 لسنة 2025.pdf
+  points:
+  - en: Must have a university degree in law or equivalent
+    ar: يجب أن يكون حائزًا على شهادة جامعية في القانون أو ما يعادلها
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: 'يُشترط فيمن يُقيد بقائمة الوسطاء الشروط اآلتية: أن يكون لصاحًا على مؤهل لاعٍ ١- .'
+  - en: Must have a clean criminal record
+    ar: يجب أن يكون لديه سجل جنائي نظيف
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: أال يكون قد سبق إدانته فى جناية أو جنحة مخلة بالشرف أو األمانة، ما لم يكن قد رُد إليه اعتباره.
+  - en: Must have a good reputation
+    ar: يجب أن يكون لديه سمعة طيبة
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ٢- أن يكون محمود السيرة، حسن السمعة.
+  - en: Must not be a current civil servant
+    ar: يجب ألا يكون موظفًا حكوميًا حاليًا
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ٣- أال يكون من العاملين بالجهاز اإلدارى للدولة.
+  - en: Must not have been dismissed for disciplinary reasons
+    ar: يجب ألا يكون قد تم فصله بسبب أسباب تأديبية
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ٤- أال يكون قد سبق فصله بالطريق التأديبى.
+  - en: Must complete initial mediation training
+    ar: يجب إكمال التدريب الأولي على أعمال الوساطة
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ٥- قضاء مدة التدريب األولى على أعمال الوساطة ومجاالتها بالمركز.
+  - en: Must pass the mediator exam with at least 70%
+    ar: يجب أن ينجح في اختبار الوساطة بنسبة لا تقل عن سبعين بالمائة
+    file: قانون العمل المصري رقم 14 لسنة 2025.pdf
+    quote: ٦- اجتياز االختبار الذى يعقده مركز الوساطة والتحكيم بدرجة ال تقل عن سبعين بالمائة.
+- id: lis06
+  type: list
+  en: What are the five conditions a presidential candidate must meet according to the Constitution of Egypt (2014, revised 2019) as listed in Article 141?
+  ar: ما هي الشروط الخمسة التي يجب أن يفي بها المرشح للرئاسة وفقاً للدستور المصري (2014، معاد إصداره 2019) كما هو مدرج في المادة 141؟
+  files:
+  - Egypt Constitution 2014 rev 2019.pdf
+  points:
+  - en: Must be an Egyptian born to Egyptian parents
+    ar: يجب أن يكون مصرياً مولوداً من والديّ مصريين
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: A presidential candidate must be an Egyptian born to Egyptian parents
+  - en: Neither he, his parents or his spouse may have held other citizenship
+    ar: يجب ألا يكون له أو لوالديه أو لزوجته أي جنسية أخرى
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: neither he, his parents or his spouse may have held other citizenship
+  - en: Must have civil and political rights
+    ar: يجب أن يكون لديه الحقوق المدنية والسياسية
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: must have civil and political rights
+  - en: Must have performed the military service or have been exempted by law
+    ar: يجب أن يكون قد أدّى الخدمة العسكرية أو تم إعفاؤه بموجب القانون
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: must have performed the military service or have been exempted therefrom by law
+  - en: Cannot be younger than 40 years on the day that candidacy registration is opened
+    ar: يجب ألا يقل عمره عن 40 عاماً في اليوم الذي يُفتح فيه تسجيل المرشح
+    file: Egypt Constitution 2014 rev 2019.pdf
+    quote: cannot be younger than 40 years on the day that candidacy registration is opened
+- id: lis07
+  type: list
+  en: What are the obligations of an employee as outlined in Article 56 of the Egyptian Labor Law 2003?
+  ar: ما هي واجبات العامل كما هو موضح في المادة 56 من قانون العمل المصري لسنة 2003؟
+  files:
+  - قانون العمل المصري رقم 12 لسنة 2003.docx
+  points:
+  - en: Perform assigned duties with precision and honesty as specified by law, regulations, and contracts.
+    ar: أداء الواجبات المنوطة به بدقة وأمانة وفقاً لما هو محدد بالقانون واللوائح والعقود.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: يجب على العامل أن يؤدى بنفسه الواجبات المنوطة به بدقة وأمانة
+  - en: Execute duties within the specified time and with the care of a reasonable person.
+    ar: إنجاز الواجبات في الوقت المحدد وبعناية الشخص المعتاد.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن ينجزها في الوقت المحدد، وأن يبذل فيها عناية الشخص المعتاد
+  - en: Follow orders and instructions from the employer that do not conflict with contracts, law, or public morals.
+    ar: اتباع أوامر وتعليمات صاحب العمل غير المخالفة للعقد أو القانون أو الآداب العامة.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن ينفذ أوامر وتعليمات صاحب العمل الخاصة بتنفيذ الواجبات
+  - en: Maintain punctuality and adhere to established procedures for absenteeism or lateness.
+    ar: الحفاظ على مواعيد العمل والالتزام بالإجراءات المقررة عند الغياب أو التأخير.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يحافظ على مواعيد العمل، وأن يتبع الإجراءات المقررة في حالة التغيب
+  - en: Safeguard any tools, equipment, documents, or other items entrusted by the employer.
+    ar: حفظ ما يُسلم إليه من أدوات أو أجهزة أو مستندات أو أشياء أخرى.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يحافظ على ما يسلمه إليه صاحب العمل من أدوات أو أجهزة أو مستندات
+  - en: Use reasonable care to ensure the safety of these items.
+    ar: القيام بجميع الأعمال اللازمة لسلامة هذه الأشياء بعناية الشخص المعتاد.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: وأن يقوم بجميع الأعمال اللازمة لسلامتها
+  - en: Treat the employer and colleagues with courtesy and cooperation.
+    ar: معاملة صاحب العمل وزملاءه بالاحترام والتعاون.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يحسن معاملة صاحب العمل
+  - en: Respect the dignity of work and conduct oneself appropriately.
+    ar: حفظ كرامة العمل وسلوك ملائم.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يحافظ على كرامة العمل، وأن يسلك المسلك اللائق
+  - en: Adhere to safety and security regulations established by the employer.
+    ar: الالتزام بالنظم الموضوعة للمحافظة على سلامة المنشأة وأمنها.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يراعى النظم الموضوعة للمحافظة على سلامة المنشأة
+  - en: Keep trade secrets confidential and not disclose sensitive information.
+    ar: حفظ أسرار العمل وعدم إفشاء المعلومات السرية.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يحافظ على أسرار العمل، فلا يفشى المعلومات
+  - en: Provide accurate personal and social status information to the employer as required by law.
+    ar: إخطار صاحب العمل بالبيانات الصحيحة المتعلقة بالمحلة الاجتماعية والحالة العسكرية.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يخطر جهة العمل بالبيانات الصحيحة المتعلقة بمحل إقامته
+  - en: Follow employer‑set programs for skill development and professional growth.
+    ar: اتباع النظم التي يضعها صاحب العمل لتنمية وتطوير المهارات.
+    file: قانون العمل المصري رقم 12 لسنة 2003.docx
+    quote: أن يتبع النظم التى يضعها صاحب العمل لتنمية وتطوير مهاراته
+- id: lis08
+  type: list
+  en: What are the three dimensions of multidimensional poverty, the two types of vulnerability, and the three mechanisms that explain the widening employment gap as described in the Poverty, Prosperity,
+    and Planet Report 2026?
+  ar: ما هي الأبعاد الثلاثة للفقر متعدد الأبعاد، وأنواع الضعف الثنائية، والآليات الثلاثة التي تفسر تزايد فجوة التوظيف كما هو موضح في تقرير فقر الازدهار والكوكب 2026؟
+  files:
+  - Poverty Prosperity and Planet 2026 - Overview.pdf
+  points:
+  - en: Access to basic infrastructure
+    ar: الوصول إلى البنية التحتية الأساسية
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: access to basic infrastructure
+  - en: Physical vulnerability
+    ar: الضعف الفيزيائي
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: physical (limited access to water and electricity or limited mobility)
+  - en: Economic vulnerability
+    ar: الضعف الاقتصادي
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: economic (low income, little education, no social protection, no access to financial services)
+  - en: Agriculture has shed workers more quickly than other sectors have absorbed them
+    ar: أفقد الزراعة العمال بسرعة أكبر من ما تستوعبه القطاعات الأخرى
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: agriculture has shed workers more quickly than other sectors have absorbed them
+  - en: Technical change may have lowered the demand for less well educated workers
+    ar: قد أدت التغييرات التقنية إلى تقليل الطلب على العمال الأقل تعليمًا
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: technical change may have lowered the demand for less well educated workers
+  - en: Women leaving agriculture face constraints in taking up other work, ranging from care responsibilities and social norms to transport
+    ar: تواجه النساء اللواتي يتركن الزراعة قيودًا في التقدم إلى عمل آخر، بدءًا من مسؤوليات الرعاية والأنماط الاجتماعية إلى النقل
+    file: Poverty Prosperity and Planet 2026 - Overview.pdf
+    quote: women leaving agriculture face constraints in taking up other work
+- id: lis09
+  type: list
+  en: What are the key physical characteristics and routing details of the San Pedro Bay Pipeline as described in the report?
+  ar: ما هي الخصائص الفيزيائية الرئيسية وتفاصيل مسار خط أنابيب سان بيدرو بالي كما هو موصوف في التقرير؟
+  files:
+  - MIR2401 Anchor Strike of Underwater Pipeline.pdf
+  points:
+  - en: 'Diameter: 16 inches'
+    ar: 'القطر: 16 بوصة'
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: the San Pedro Bay Pipeline, a 16-inch-diameter, interstate transmission, common carrier pipeline,
+  - en: 'Total length: 17.3 miles'
+    ar: 'الطول الكلي: 17.3 ميل'
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: about 17.3 miles from Platform Elly to the Beta Pump Station
+  - en: First 10.9 miles lay on the ocean floor
+    ar: أول 10.9 ميل تقع على قاع المحيط
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: The first 10.9 miles of the pipeline laid on top of the ocean floor.
+  - en: Offshore section buried 10–15 feet below the ocean floor
+    ar: القسم البحري مدفون 10–15 قدم تحت قاع المحيط
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: the remainder of the offshore pipeline was buried 10–15 feet below the ocean floor until it reached the shoreline.
+  - en: Onshore section buried 5–15 feet below grade for 2.2 miles
+    ar: القسم البري مدفون 5–15 قدم تحت الأرض لمدة 2.2 ميل
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: the pipeline then continued onshore, where it was buried 5–15 feet below grade for about 2.2 miles to the Beta Pump Station.
+  - en: Starts at Platform Elly mainline valve
+    ar: يبدأ من صمام الخط الرئيسي لمنصة Elly
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: The San Pedro Bay Pipeline began at the 16-inch mainline valve located on Platform Elly
+  - en: Ends at Beta Pump Station
+    ar: ينتهي في محطة البتة المضخة
+    file: MIR2401 Anchor Strike of Underwater Pipeline.pdf
+    quote: to the Beta Pump Station located ashore at the Port of Long Beach
+- id: lis10
+  type: list
+  en: List all the types of work that the Syrian Labor Law defines as "العمل" (work) as mentioned in Article 35.
+  ar: قائمة بجميع أنواع العمل التي يعرّفها قانون العمل السوري كـ "العمل" كما هو مذكور في المادة 35.
+  files:
+  - قانون العمل السوري.pdf
+  points:
+  - en: Industrial work
+    ar: العمل الصناعي
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+  - en: Commercial work
+    ar: العمل التجاري
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+  - en: Agricultural work
+    ar: العمل الزراعي
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+  - en: Financial work
+    ar: العمل المالي
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+  - en: Other work
+    ar: العمل غير المحدد
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.
+  - en: Domestic services
+    ar: الخدمات المنزلية
+    file: قانون العمل السوري.pdf
+    quote: العمل كل عمل صناعي أو تجاري أو زراعي أو مالي أو غيره وكذلك أية مهنة بما في ذلك الخدمات المنزلية.

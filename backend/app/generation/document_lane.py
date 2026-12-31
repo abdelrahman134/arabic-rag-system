@@ -179,26 +179,25 @@ class DocumentLane:
     ) -> None:
         """Forget a title the model chose by mistake: it holds nothing, another document does,
         and that one's title is also nearer to the question. Then everything is searched."""
-        ranks: dict[str, int] = {}
         sides = {s.title.document_id for s in plan.sides if s.title is not None}
+        order = by_nearness(question, near, self._embed) if sides or plan.named else []
+        ranks = {t.document_id: i for i, t in enumerate(order)}
+        sure = self.settings.retrieval.rerank_sure_score
+
+        def best(asked: str, documents: list[str] | None) -> tuple[float, str]:
+            r = self.retriever.search(
+                asked, roles, corpus=MAIN, documents=documents, expand=False, top_k=1
+            )
+            return max(((h.rerank_score or 0.0, h.document_id) for h in r.hits), default=(0.0, ""))
 
         def wrong(x: Title, asked: str) -> bool:
-            best = {}
-            for docs in ([x.document_id], None):
-                r = self.retriever.search(
-                    asked, roles, corpus=MAIN, documents=docs, expand=False, top_k=1
-                )
-                best[docs is None] = r.hits[0] if r.hits else None
-            inside, any_ = best[False], best[True]
-            sure = self.settings.retrieval.rerank_sure_score
-            if any_ is None or (any_.rerank_score or 0.0) < sure or any_.document_id in sides:
+            if not ranks[x.document_id]:  # the nearest title: no search needed
                 return False
-            if inside is not None and (inside.rerank_score or 0.0) >= sure:
+            score, other = best(asked, None)
+            nearer = ranks.get(other, len(ranks)) < ranks[x.document_id]
+            if score < sure or other in sides or not nearer:
                 return False
-            if not ranks:
-                order = by_nearness(question, near, self._embed)
-                ranks.update({t.document_id: i for i, t in enumerate(order)})
-            return ranks.get(any_.document_id, len(ranks)) < ranks[x.document_id]
+            return best(asked, [x.document_id])[0] < sure
 
         plan.sides = [
             replace(s, title=None) if s.title is not None and wrong(s.title, s.about) else s
